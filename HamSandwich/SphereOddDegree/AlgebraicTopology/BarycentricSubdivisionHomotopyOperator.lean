@@ -83,7 +83,7 @@ theorem singularChainMap_generator (R : Type) [CommRing R] {X Y : TopCat.{0}}
     -- receipt: the bullet form was a parse break — unexpected token ·,
     -- expected |).
     first
-      | simp [singularChainComplexFunctor, SSet.singularChainComplexFunctor,
+      | simp [singularChainComplexFunctor, SSet.chainComplexFunctor,
           SimplicialObject.whiskering, Limits.sigmaConst]
       | simp [singularChainSimplicialModule, SimplicialObject.whiskering,
           Limits.sigmaConst]

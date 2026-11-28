@@ -192,12 +192,15 @@ theorem exists_nonbounding_cycle
   -- the nonzero quotient element is the class of a kernel element
   obtain ⟨p, hp⟩ := Submodule.mkQ_surjective
     (LinearMap.range sphereChainShortComplexTwo.moduleCatToCycles) Q
-  -- STRIKE 26 (run 46194918014 receipt: `obtain ⟨z, hzk⟩ := p` CLEARS the
-  -- free local `p` — rcases consumes the destructured term — so the hmem
-  -- have's `p` was an unknown identifier; `id p` keeps `p` alive).
-  obtain ⟨z, hzk⟩ := id p
+  -- STRIKE 28 (run 46196997314 receipt): the plain destructure (p is
+  -- substituted away EVERYWHERE — hp included) and hmem restated in the
+  -- literal-pair spelling — the strike-26 id-p keep-alive left z opaque
+  -- relative to p.val and the final exact died on the eta; literal-pair
+  -- projections reduce at default transparency, the exact hw rides.
+  obtain ⟨z, hzk⟩ := p
   -- its kernel element is NOT in the boundary range (else the class is 0)
-  have hmem : p ∉ LinearMap.range sphereChainShortComplexTwo.moduleCatToCycles := by
+  have hmem : (⟨z, hzk⟩ : ↥(LinearMap.ker (sphereChainShortComplexTwo.g).hom)) ∉
+      LinearMap.range sphereChainShortComplexTwo.moduleCatToCycles := by
     intro hin
     apply hQ
     rw [← hp]
