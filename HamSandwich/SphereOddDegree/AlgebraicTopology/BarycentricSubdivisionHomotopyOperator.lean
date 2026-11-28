@@ -74,10 +74,21 @@ theorem singularChainMap_generator (R : Type) [CommRing R] {X Y : TopCat.{0}}
       ≫ (((singularChainComplexFunctor (ModuleCat.{0} R)).obj (ModuleCat.of R R)).map f).f n
       = Limits.Sigma.ι (fun (_ : singularSimplices Y n) => ModuleCat.of R R)
         ((TopCat.toSSet.map f).app (Opposite.op (SimplexCategory.mk n)) σ) := by
-    simp [singularChainComplexFunctor, SSet.singularChainComplexFunctor,
-      SimplicialObject.whiskering, Limits.sigmaConst]
-  have := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom key) (1 : R)
-  simpa [ModuleCat.hom_comp, LinearMap.comp_apply] using this
+    -- STRIKE 26 (v4.33 port of the upstream key; the green SingularFaces
+    -- receipt): the sigma-const naturality closes under the green simp set;
+    -- the upstream's deprecated-alias spellings are hedged first, the green
+    -- singularChainSimplicialModule normal form second (the Operator:231-232
+    -- show receipt: the AFM/simplicial spelling is the pin's normal form).
+    first
+      · simp [singularChainComplexFunctor, SSet.singularChainComplexFunctor,
+          SimplicialObject.whiskering, Limits.sigmaConst]
+      · simp [singularChainSimplicialModule, SimplicialObject.whiskering,
+          Limits.sigmaConst]
+      · rfl
+  -- STRIKE 26: the green twin's exact-step (SingularFaces:54-55) — no simpa:
+  -- the composite-application defeq rides at default transparency (the
+  -- upstream simpa's over-normalization was the 80:2 type mismatch).
+  exact DFunLike.congr_fun (congrArg ModuleCat.Hom.hom key) (1 : R)
 
 /-- **Naturality of the boundary.** The pushforward is a chain map, so it commutes
 with the singular boundary:
@@ -113,8 +124,8 @@ noncomputable def pushUniversalHom (R : Type) [CommRing R] (X : TopCat.{0}) (n :
   ModuleCat.ofHom
     { toFun := fun r =>
         r • (singularChainMap R (TopCat.ofHom (singularSimplexAsContinuousMap X n σ)) (n + 1)).hom T
-      map_add' := by intro r s; simp [add_smul]
-      map_smul' := by intro a r; simp [mul_smul] }
+      map_add' := by intro r s; simp [add_smul]; rfl
+      map_smul' := by intro a r; simp [mul_smul]; rfl }
 
 /-- The degree-`n` homotopy operator on singular chains of `X` determined by a
 universal chain `T` on `Δⁿ`: it pushes `T` forward along each singular simplex
@@ -131,10 +142,14 @@ theorem homotopyFromUniversal_generator (R : Type) [CommRing R] (X : TopCat.{0})
     (σ : singularSimplices X n) :
     (homotopyFromUniversal R X n T).hom (chainGenerator R X n σ)
       = (singularChainMap R (TopCat.ofHom (singularSimplexAsContinuousMap X n σ)) (n + 1)).hom T := by
-  convert one_smul _ _
-  convert congr_arg
-    (fun f : ModuleCat.of R R ⟶ singularChainGroup R X (n + 1) => f.hom 1)
-    (Sigma.ι_desc (fun σ => pushUniversalHom R X n T σ) σ) using 1
+  -- STRIKE 26 (the green Operator receipt's structure — the ι_desc transport,
+  -- the evaluation at the scalar 1, the one_smul close; the upstream
+  -- convert-chain left metavariables):
+  unfold homotopyFromUniversal chainGenerator
+  have h1 := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom
+    (Sigma.ι_desc (fun σ : singularSimplices X n => pushUniversalHom R X n T σ) σ)) (1 : R)
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h1
+  exact h1.trans (one_smul _ _)
 
 /-! ## 4. The universal homotopy chain `T_n(ι_n)` -/
 
@@ -148,13 +163,14 @@ T_n = Cone_{b_n}(ι_n - sd(ι_n) - H(∂ι_n)),
 where the term `H(∂ι_n)` (present only for `n ≥ 1`) applies the homotopy operator
 built from the previous universal chain `T_{n-1}` to the boundary of `ι_n`. -/
 noncomputable def barycentricHomotopyUniversal (R : Type) [CommRing R] :
-    (n : ℕ) → singularChainGroup R (TopCat.of (Delta n)) (n + 1)
-  | 0 =>
+    (n : ℕ) → singularChainGroup R (TopCat.of (Delta n)) (n + 1) := fun n =>
+  match n with
+    | 0 =>
       (coneLinearMap R 0 0 (deltaBarycenter 0)).hom
         (chainGenerator R (TopCat.of (Delta 0)) 0 (stdSimplexIdSingularSimplex 0)
           - (barycentricSubdivisionLinearMap R (TopCat.of (Delta 0)) 0).hom
               (chainGenerator R (TopCat.of (Delta 0)) 0 (stdSimplexIdSingularSimplex 0)))
-  | (m + 1) =>
+    | (m + 1) =>
       (coneLinearMap R (m + 1) (m + 1) (deltaBarycenter (m + 1))).hom
         (chainGenerator R (TopCat.of (Delta (m + 1))) (m + 1) (stdSimplexIdSingularSimplex (m + 1))
           - (barycentricSubdivisionLinearMap R (TopCat.of (Delta (m + 1))) (m + 1)).hom
