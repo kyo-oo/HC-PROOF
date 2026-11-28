@@ -44,6 +44,7 @@ set_option maxHeartbeats 2000000 in
 lemma toMk₁_apply {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1)) :
     (toMk₁ i) j = if j.castSucc < i then 0 else 1 := rfl
 
+set_option maxHeartbeats 2000000 in
 lemma toMk₁_apply_eq_zero_iff {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1)) :
     (toMk₁ i) j = 0 ↔ j.castSucc < i := by
   grind +suggestions

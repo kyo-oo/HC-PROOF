@@ -75,7 +75,12 @@ noncomputable def barycentricSubdivisionIterChainMap
 theorem barycentricSubdivisionIterChainMap_succ
     (R : Type) [CommRing R] (X : TopCat.{0}) (N : ℕ) :
     barycentricSubdivisionIterChainMap R X (N+1)
-      = barycentricSubdivisionChainMap R X ≫ barycentricSubdivisionIterChainMap R X N := rfl
+      = barycentricSubdivisionChainMap R X ≫ barycentricSubdivisionIterChainMap R X N := by
+  -- STRIKE 33 (run 46200271128 receipt: the bare rfl refused to reduce the
+  -- equation-compiler's succ-case at the pin) — the green Formula receipt's
+  -- own route: the definitional rw then rfl.
+  rw [barycentricSubdivisionIterChainMap]
+  rfl
 
 /-- The degree-`n` component of `sd^N` as an `R`-linear map. -/
 noncomputable def barycentricSubdivisionIterLinearMap
@@ -103,7 +108,11 @@ theorem barycentricSubdivisionIterLinearMap_commutes_boundary
     (R : Type) [CommRing R] (X : TopCat.{0}) (N n : ℕ) (c : singularChainGroup R X (n+1)) :
     (singularBoundary R X n).hom (barycentricSubdivisionIterLinearMap R X N (n+1) c)
       = barycentricSubdivisionIterLinearMap R X N n ((singularBoundary R X n).hom c) := by
-  have h := (barycentricSubdivisionIterChainMap R X N).comm (n+1) n
+  have h : ((singularChainComplex R X).d (n + 1) n ≫
+      (barycentricSubdivisionIterChainMap R X N).f n =
+    (barycentricSubdivisionIterChainMap R X N).f (n + 1) ≫
+      (singularChainComplex R X).d (n + 1) n) :=
+    (barycentricSubdivisionIterChainMap R X N).comm (n + 1) n
   have h3 := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom h) c
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h3
   simpa [barycentricSubdivisionIterLinearMap, singularBoundary] using h3
