@@ -79,12 +79,15 @@ theorem singularChainMap_generator (R : Type) [CommRing R] {X Y : TopCat.{0}}
     -- the upstream's deprecated-alias spellings are hedged first, the green
     -- singularChainSimplicialModule normal form second (the Operator:231-232
     -- show receipt: the AFM/simplicial spelling is the pin's normal form).
+    -- STRIKE 27: `first` takes |-separated alternatives (the run 46196471517
+    -- receipt: the bullet form was a parse break — unexpected token ·,
+    -- expected |).
     first
-      · simp [singularChainComplexFunctor, SSet.singularChainComplexFunctor,
+      | simp [singularChainComplexFunctor, SSet.singularChainComplexFunctor,
           SimplicialObject.whiskering, Limits.sigmaConst]
-      · simp [singularChainSimplicialModule, SimplicialObject.whiskering,
+      | simp [singularChainSimplicialModule, SimplicialObject.whiskering,
           Limits.sigmaConst]
-      · rfl
+      | rfl
   -- STRIKE 26: the green twin's exact-step (SingularFaces:54-55) — no simpa:
   -- the composite-application defeq rides at default transparency (the
   -- upstream simpa's over-normalization was the 80:2 type mismatch).

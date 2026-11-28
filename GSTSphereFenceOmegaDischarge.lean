@@ -226,10 +226,17 @@ theorem exists_nonbounding_cycle
   -- element-level leg bridge `scChain_two_f_literal`.
   refine ⟨((singularChainsOf (TopCat.of unitSphereType)).XIsoOfEq
       downPrev_two.symm).hom w, Subtype.ext ?_⟩
-  show (sphereChainShortComplexTwo.f).hom
+  -- STRIKE 27 (FOD-4's designated repair, run 46196471516 receipt): the
+  -- show's pattern died on the codRestrict-projection defeq at default
+  -- transparency; the val-level goal is reached through the rfl-lemma
+  -- have instead of the show.
+  have hval : (sphereChainShortComplexTwo.moduleCatToCycles
       (((singularChainsOf (TopCat.of unitSphereType)).XIsoOfEq
-        downPrev_two.symm).hom w) = z
-  rw [scChain_two_f_literal]
+        downPrev_two.symm).hom w)).val
+      = (sphereChainShortComplexTwo.f).hom
+        (((singularChainsOf (TopCat.of unitSphereType)).XIsoOfEq
+          downPrev_two.symm).hom w) := rfl
+  rw [hval, scChain_two_f_literal]
   exact hw
 
 /-! ## §2 + §3 The extension and the wave-12 replay -/
