@@ -64,9 +64,10 @@ namespace AffineBarycentricSubdivision
 `sd^0 = 𝟙` and `sd^(N+1) = sd ≫ sd^N`. -/
 noncomputable def barycentricSubdivisionIterChainMap
     (R : Type) [CommRing R] (X : TopCat.{0}) :
-    ℕ → (singularChainComplex R X ⟶ singularChainComplex R X)
-  | 0 => 𝟙 _
-  | (N+1) => barycentricSubdivisionChainMap R X ≫ barycentricSubdivisionIterChainMap R X N
+    ℕ → (singularChainComplex R X ⟶ singularChainComplex R X) := fun N =>
+  match N with
+    | 0 => 𝟙 _
+    | (N+1) => barycentricSubdivisionChainMap R X ≫ barycentricSubdivisionIterChainMap R X N
 
 @[simp] theorem barycentricSubdivisionIterChainMap_zero
     (R : Type) [CommRing R] (X : TopCat.{0}) :
