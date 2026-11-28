@@ -78,7 +78,12 @@ theorem barycentricSubdivisionChainHomotopy_comm
     simp +decide [ dNext, prevD, barycentricSubdivisionChainMap, barycentricSubdivisionChainHomotopyHom ];
     ext c;
     have h := barycentricSubdivisionHomotopy_boundary_formula R X 0 c; simp_all +decide [ homotopyBoundaryTerm_zero ] ;
-    convert congr_arg ( fun x => -x + c ) h.symm using 1 ; first | rfl | abel1;
+    convert congr_arg ( fun x => -x + c ) h.symm using 1 ; all_goals
+      first
+        | rfl
+        | abel1
+        | (simp only [singularBoundary]; rfl)
+        | simp +decide [singularBoundary]
   · obtain ⟨ m, rfl ⟩ := Nat.exists_eq_succ_of_ne_zero hn;
     unfold dNext prevD;
     simp +decide [ singularChainComplex, barycentricSubdivisionChainHomotopyHom, barycentricSubdivisionChainMap ];
