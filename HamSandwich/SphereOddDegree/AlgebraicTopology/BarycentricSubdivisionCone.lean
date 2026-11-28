@@ -323,17 +323,24 @@ theorem coneTail_cofaceTop_succ {k : ℕ} (j : Fin (k + 1 + 1)) (y : Delta (k + 
       (fun m hm => Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
         rw [Fin.succ_succAbove_succ]
         exact congrArg Fin.succ (Finset.mem_filter.mp hm).2⟩)
-      (fun m₁ _ m₂ _ h => Fin.succ_injective h)
+      (fun m₁ _ m₂ _ h => Fin.val_injective (by
+        have h1 : (m₁.succ : Fin (k + 1 + 1)).val = (m₂.succ : Fin (k + 1 + 1)).val :=
+          congrArg Fin.val h
+        simp only [Fin.val_succ] at h1
+        omega))
       (fun b hb => by
         rw [Finset.mem_filter] at hb
         have hb0 : b ≠ 0 := by
           intro h
           rw [h, Fin.succ_succAbove_zero] at hb
-          exact (Fin.succ_ne_zero i hb.2).elim
-        rcases Fin.exists_eq_succ_of_ne_zero hb0 with ⟨m, rfl⟩
+          exact (Fin.succ_ne_zero i hb.2.symm).elim
+        rcases Fin.exists_succ_eq_of_ne_zero hb0 with ⟨m, rfl⟩
         exact ⟨m, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
           rw [Fin.succ_succAbove_succ] at hb
-          exact Fin.succ_injective hb.2⟩, rfl⟩)
+          exact Fin.val_injective (by
+            have h1 := congrArg Fin.val hb.2
+            simp only [Fin.val_succ] at h1
+            omega)⟩, rfl⟩)
       (fun m _ => rfl)).symm
   rw [coneTail_apply _ (by rw [h0]; exact hy), h0]
   have hL : (cofaceTop (k + 1) j.succ y : Fin (k + 1 + 1 + 1) → ℝ) i.succ

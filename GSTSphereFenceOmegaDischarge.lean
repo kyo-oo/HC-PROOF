@@ -93,6 +93,7 @@ abbrev sphereChainShortComplexTwo : ShortComplex (ModuleCat ℚ) :=
 (the pinned `ChainComplex.prev`). -/
 theorem downPrev_two : (ComplexShape.down ℕ).prev 2 = 3 := by
   rw [ChainComplex.prev ℕ 2]
+  norm_num
 
 /-- The `down ℕ` shape index at an interior degree: `next 2 = 1`
 (the pinned `ChainComplex.next_nat_succ`). -/
@@ -181,8 +182,8 @@ theorem exists_nonbounding_cycle
     fun hc => hne (hinj hc)
   -- hence one of them is nonzero
   obtain ⟨Q, hQ⟩ :
-      ∃ Q : ↥(LinearMap.ker (sphereChainShortComplexTwo.g).hom ⧸
-        LinearMap.range sphereChainShortComplexTwo.moduleCatToCycles), Q ≠ 0 := by
+      ∃ Q : ↥(LinearMap.ker (sphereChainShortComplexTwo.g).hom) ⧸
+        LinearMap.range sphereChainShortComplexTwo.moduleCatToCycles, Q ≠ 0 := by
     by_cases h1 :
         (sphereChainShortComplexTwo.moduleCatHomologyIso.hom).hom x₁ = 0
     · exact ⟨(sphereChainShortComplexTwo.moduleCatHomologyIso.hom).hom x₂,
