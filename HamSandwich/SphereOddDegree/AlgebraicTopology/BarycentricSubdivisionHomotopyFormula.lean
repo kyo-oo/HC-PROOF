@@ -277,8 +277,14 @@ theorem barycentricSubdivisionHomotopy_boundary_formula (R : Type) [CommRing R]
     have key : barycentricSubdivisionHomotopyLinearMap R X 0 ≫ singularBoundary R X 0
         = 𝟙 _ - barycentricSubdivisionLinearMap R X 0 := by
       apply Sigma.hom_ext; intro σ; ext
-      simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_sub, LinearMap.sub_apply]
-      exact gen X σ
+      -- STRIKE 30 (run 46198718605 receipt: the bare simp only made no
+      -- progress at the pin — the ext's goal is already application-normal):
+      -- the direct exact rides the defeq first, the normalized route second
+      -- (the green singularChainMap_boundary_apply receipt's own order).
+      first
+        | exact gen X σ
+        | (simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_sub,
+            LinearMap.sub_apply]; exact gen X σ)
     have h2 := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom key) c
     simpa [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_sub, LinearMap.sub_apply,
       ModuleCat.hom_id, LinearMap.id_apply] using h2
@@ -352,9 +358,11 @@ theorem barycentricSubdivisionHomotopy_boundary_formula (R : Type) [CommRing R]
         + singularBoundary R X m ≫ barycentricSubdivisionHomotopyLinearMap R X m
         = 𝟙 _ - barycentricSubdivisionLinearMap R X (m+1) := by
       apply Sigma.hom_ext; intro σ; ext
-      simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_add, LinearMap.add_apply,
-        ModuleCat.hom_sub, LinearMap.sub_apply]
-      exact gen X σ
+      -- STRIKE 30: the hedged route as at the zero-case key above.
+      first
+        | exact gen X σ
+        | (simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_add,
+            LinearMap.add_apply, ModuleCat.hom_sub, LinearMap.sub_apply]; exact gen X σ)
     have h2 := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom key) c
     simpa [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_add, LinearMap.add_apply,
       ModuleCat.hom_sub, LinearMap.sub_apply, ModuleCat.hom_id, LinearMap.id_apply] using h2
