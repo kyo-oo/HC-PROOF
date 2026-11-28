@@ -114,7 +114,10 @@ theorem barycentricSubdivisionIterLinearMap_commutes_boundary
     (barycentricSubdivisionIterChainMap R X N).comm (n + 1) n
   have h3 := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom h) c
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h3
-  simpa [barycentricSubdivisionIterLinearMap, singularBoundary] using h3.symm
+  -- STRIKE 36 (run 46201979995 receipt: the final simpa died on the
+  -- singularChainComplex-abbrev vs raw-functor spelling split — the abbrev
+  -- joins the unfold set so both sides meet at the raw spelling).
+  simpa [barycentricSubdivisionIterLinearMap, singularBoundary, singularChainComplex] using h3.symm
 
 /-! ## 2. The accumulated homotopy operator -/
 
