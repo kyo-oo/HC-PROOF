@@ -77,13 +77,15 @@ theorem coneTailFun_mem {k : ℕ} (x : Delta (k + 1))
     coneTailFun x ∈ stdSimplex ℝ (Fin (k + 1)) := by
   refine' ⟨ fun i => _, _ ⟩;
   · exact div_nonneg ( x.2.1 _ ) ( sub_nonneg.2 ( by
-      -- STRIKE 20 (run 46177377939 receipt): `rw … at` normalization leaves
-      -- beta-redex / coe-spelling mismatches that linarith's syntactic
-      -- atom-matching cannot bridge.  Every hypothesis is now built
-      -- beta-normal by an explicit `simpa` statement.
+      -- STRIKE 21 (run 46178159163 receipt): the `simpa` normalization split the
+      -- sum twice and re-spelled the coercion — the second bullet's own
+      -- proven-green pattern (`rw … at h; exact h` against a fully-ascribed
+      -- beta-normal statement) is copied verbatim here.
       have hsum : (x : Fin (k + 1 + 1) → ℝ) 0
           + ∑ i : Fin (k + 1), (x : Fin (k + 1 + 1) → ℝ) i.succ = 1 := by
-        simpa [Fin.sum_univ_succ] using x.2.2
+        have h := x.2.2
+        rw [Fin.sum_univ_succ] at h
+        exact h
       have hQ : (0 : ℝ) ≤ ∑ i : Fin (k + 1), (x : Fin (k + 1 + 1) → ℝ) i.succ :=
         Finset.sum_nonneg (fun i _ => x.2.1 i.succ)
       linarith ) );
@@ -302,28 +304,28 @@ theorem coneTail_cofaceTop_succ {k : ℕ} (j : Fin (k + 1 + 1)) (y : Delta (k + 
         (fun m : Fin (k + 1 + 1) => j.succ.succAbove m = i.succ), (y : Fin (k + 1 + 1) → ℝ) m
       = ∑ m ∈ Finset.univ.filter
         (fun m : Fin (k + 1) => j.succAbove m = i), (y : Fin (k + 1 + 1) → ℝ) m.succ := by
-    refine' (Finset.sum_bij
-      (fun (m : Fin (k + 1)) (_ : m ∈ Finset.univ.filter
-        (fun m : Fin (k + 1) => j.succAbove m = i)) => m.succ) ?_ ?_ ?_ ?_).symm
-    · intro m hm
-      rw [Finset.mem_filter] at hm ⊢
-      refine' ⟨Finset.mem_univ _, ?_⟩
-      rw [Fin.succ_succAbove_succ]
-      exact congrArg Fin.succ hm.2
-    · intro m hm
-      rfl
-    · intro m₁ _ m₂ _ h
-      exact Fin.succ_injective h
-    · intro b hb
-      rw [Finset.mem_filter] at hb
-      have hb0 : b ≠ 0 := by
-        intro h
-        rw [h, Fin.succ_succAbove_zero] at hb
-        exact (Fin.succ_ne_zero i hb.2).elim
-      rcases Fin.exists_eq_succ_of_ne_zero hb0 with ⟨m, rfl⟩
-      refine' ⟨m, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, rfl⟩
-      rw [Fin.succ_succAbove_succ] at hb
-      exact Fin.succ_injective hb.2
+    -- STRIKE 21 (run 46178159163 receipt): the pin's `Finset.sum_bij` orders its
+    -- proof arguments differently than the v4.28 elaboration assumed — the
+    -- positional-?_ bullets landed on the wrong goals (the `h`-bullet met the
+    -- `hinj`-goal).  All arguments are now given as NAMED terms; the
+    -- conclusion is consumed by a single `exact … .symm`.
+    exact (Finset.sum_bij
+      (i := fun (m : Fin (k + 1)) => m.succ)
+      (his := fun m hm => Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
+        rw [Fin.succ_succAbove_succ]
+        exact congrArg Fin.succ (Finset.mem_filter.mp hm).2⟩)
+      (h := fun m _ => rfl)
+      (hinj := fun m₁ _ m₂ _ h => Fin.succ_injective h)
+      (hsurj := fun b hb => by
+        rw [Finset.mem_filter] at hb
+        have hb0 : b ≠ 0 := by
+          intro h
+          rw [h, Fin.succ_succAbove_zero] at hb
+          exact (Fin.succ_ne_zero i hb.2).elim
+        rcases Fin.exists_eq_succ_of_ne_zero hb0 with ⟨m, rfl⟩
+        exact ⟨m, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
+          rw [Fin.succ_succAbove_succ] at hb
+          exact Fin.succ_injective hb.2⟩, rfl⟩)).symm
   rw [coneTail_apply _ (by rw [h0]; exact hy), h0]
   have hL : (cofaceTop (k + 1) j.succ y : Fin (k + 1 + 1 + 1) → ℝ) i.succ
       = ∑ m ∈ Finset.univ.filter
@@ -574,8 +576,8 @@ theorem singularBoundary_coneGenerator_succ (R : Type) [CommRing R] (n m : ℕ) 
   have hsign : ∀ i : Fin (m + 1 + 1),
       ((-1 : R) ^ (i.succ : ℕ)) • chainGenerator R (TopCat.of (Delta n)) (m + 1)
         (coneSimplex n m v (AlexanderWhitney.faceSimplex (TopCat.of (Delta n)) m i σ))
-      = -((-1 : R) ^ (i : ℕ)) • chainGenerator R (TopCat.of (Delta n)) (m + 1)
-        (coneSimplex n m v (AlexanderWhitney.faceSimplex (TopCat.of (Delta n)) m i σ)) := by
+      = -(((-1 : R) ^ (i : ℕ)) • chainGenerator R (TopCat.of (Delta n)) (m + 1)
+        (coneSimplex n m v (AlexanderWhitney.faceSimplex (TopCat.of (Delta n)) m i σ))) := by
     intro i
     simp only [Fin.val_succ, pow_succ', mul_smul, neg_one_smul]
   rw [sub_eq_add_neg, ← Finset.sum_neg_distrib, Finset.sum_congr rfl fun i _ => hsign i]
