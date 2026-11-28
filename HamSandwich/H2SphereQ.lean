@@ -59,6 +59,14 @@ noncomputable section
 open CategoryTheory AlgebraicTopology Limits
 open GSTSphereUnionComponents
 open GSTSingularCohomologyMaps
+-- STRIKE 24 (the never-elaborated surface audited before its first CI run):
+-- `singularChainComplex` is declared in the vendored tree inside
+-- `SphereOddDegree.AffineBarycentricSubdivision`
+-- (BarycentricSubdivisionChainMap.lean:35) — every vendored user either
+-- sits inside that namespace or opens it; this file used the bare name
+-- at :84/:99 with no resolution path.  The namespace is now open (no
+-- collision: no declaration in it matches any identifier used here).
+open SphereOddDegree.AffineBarycentricSubdivision
 
 namespace SphereOddDegree
 

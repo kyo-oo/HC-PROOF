@@ -51,6 +51,19 @@ open GSTSphereFundamentalCycle
 open GSTSphereFenceRealization
 open GSTSphereFenceOmegaDischarge
 open GSTFiniteLineFenceDischarge
+-- STRIKE 24: the eight-conjunct statement is byte-identical to the green
+-- exists-flip master's (GSTFiniteLineFenceDischarge.lean:103-168), but its
+-- identifiers resolve only under the full open set of that file — the seven
+-- declaring namespaces were missing here, so the statement could not
+-- elaborate.  Every identifier is declared exactly once corpus-wide; no
+-- ambiguity with the existing opens.
+open GSTGeometricRealizationStage2F
+open GSTGeometricRealizationStage2G
+open GSTFiniteLineOverBase
+open GSTFiniteLineHonestHodgeData
+open GSTFiniteLinePointsGateDischarge
+open GSTFiniteLinePrimitiveXSource
+open GSTHodgeSingleHypothesisConditional
 
 namespace GSTSphereFenceFinalAssembly
 

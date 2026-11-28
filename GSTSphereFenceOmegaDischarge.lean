@@ -72,6 +72,13 @@ open GSTSphereNonzeroClass
 open GSTSphereFundamentalCycle
 open GSTSphereFenceRealization
 open GSTFiniteLineFenceDischarge
+-- STRIKE 24: the package theorem's last conjunct names
+-- `NativeGSTSingleFoldOrbitLaw` (namespace GSTHodgeSingleHypothesisConditional)
+-- and `finiteLineWorld` (namespace GSTFiniteLineOverBase) — both declaring
+-- namespaces were missing from this file's open set (the green fence-
+-- discharge file opens both).
+open GSTHodgeSingleHypothesisConditional
+open GSTFiniteLineOverBase
 
 namespace GSTSphereFenceOmegaDischarge
 
@@ -93,19 +100,44 @@ theorem downNext_two : (ComplexShape.down ℕ).next 2 = 1 :=
   ChainComplex.next_nat_succ 1
 
 /-- AUDIT: the incoming leg of the degree-2 chain short complex, at the
-differential spelling (the wave-12 `sc_two_f` recipe, `down` shape). -/
+SHAPE-indexed differential spelling — the green wave-12 twin's recipe
+(`sc_two_f`): the pin's `ComplexShape.prev` is choice-derived and opaque
+to defeq (the literal-index statement cannot even be stated), so the
+bridge is stated at the `prev 2` index (`downPrev_two` fixes it at `3`
+propositionally).  STRIKE 24: restated from the literal `d 3 2`. -/
 theorem scChain_two_f :
     sphereChainShortComplexTwo.f =
-      (singularChainsOf (TopCat.of unitSphereType)).d 3 2 := by
+      (singularChainsOf (TopCat.of unitSphereType)).d
+        ((ComplexShape.down ℕ).prev 2) 2 := by
   unfold sphereChainShortComplexTwo HomologicalComplex.sc
     HomologicalComplex.shortComplexFunctor
     HomologicalComplex.shortComplexFunctor'
   rw [downPrev_two]
 
-/-- AUDIT: the outgoing leg at the differential spelling. -/
+/-- The literal-index reading of the incoming leg, at the element level:
+the pin's transport lemma `HomologicalComplex.XIsoOfEq_hom_comp_d`
+(HomologicalComplex.lean:131-132 at 51e6992e) carries the shape index to
+the literal `3`.  STRIKE 24: the consumer-side bridge the §1 extraction
+needs — the shape-index statement above cannot be rewritten at a
+literal-index goal directly. -/
+theorem scChain_two_f_literal (w : sphereChainsThree) :
+    (sphereChainShortComplexTwo.f).hom
+      (((singularChainsOf (TopCat.of unitSphereType)).XIsoOfEq
+        downPrev_two.symm).hom w) =
+      sphereBoundaryThree w := by
+  rw [scChain_two_f]
+  exact congrArg (fun f : (singularChainsOf (TopCat.of unitSphereType)).X 3 ⟶
+      (singularChainsOf (TopCat.of unitSphereType)).X 2 => ModuleCat.Hom.hom f w)
+    ((singularChainsOf (TopCat.of unitSphereType)).XIsoOfEq_hom_comp_d
+      downPrev_two.symm 2)
+
+/-- AUDIT: the outgoing leg at its own SHAPE-indexed spelling (the twin's
+`sc_two_g` recipe; `downNext_two` fixes the index at `1` propositionally).
+STRIKE 24: restated from the literal `d 2 1` — same choice-opacity. -/
 theorem scChain_two_g :
     sphereChainShortComplexTwo.g =
-      (singularChainsOf (TopCat.of unitSphereType)).d 2 1 := by
+      (singularChainsOf (TopCat.of unitSphereType)).d
+        2 ((ComplexShape.down ℕ).next 2) := by
   unfold sphereChainShortComplexTwo HomologicalComplex.sc
     HomologicalComplex.shortComplexFunctor
     HomologicalComplex.shortComplexFunctor'
@@ -133,14 +165,15 @@ theorem exists_nonbounding_cycle
         LinearMap.id :=
     congrArg ModuleCat.Hom.hom
       (sphereChainShortComplexTwo.moduleCatHomologyIso.hom_inv_id)
-  -- the forward map is injective (the roundtrip at the elements)
+  -- STRIKE 24: the injectivity through the iso's underlying linear
+  -- equivalence (the pin's `ModuleCat.Iso.toLinearEquiv`,
+  -- `toLinearEquiv_apply … := rfl` at 51e6992e) — the `rw [hab] at h1`
+  -- route died because `LinearMap.comp` is a non-reducible def and the
+  -- pattern `hom.hom a` is not a syntactic subterm of the comp application.
   have hinj : Function.Injective
       (sphereChainShortComplexTwo.moduleCatHomologyIso.hom).hom := by
     intro a b hab
-    have h1 := LinearMap.congr_fun hfun a
-    have h2 := LinearMap.congr_fun hfun b
-    rw [hab] at h1
-    exact h1.symm.trans h2
+    exact sphereChainShortComplexTwo.moduleCatHomologyIso.toLinearEquiv.injective hab
   -- the two quotient images differ
   have hQne :
       (sphereChainShortComplexTwo.moduleCatHomologyIso.hom).hom x₁ ≠
@@ -169,19 +202,31 @@ theorem exists_nonbounding_cycle
   have hzc0 : (sphereChainShortComplexTwo.g).hom z = 0 :=
     LinearMap.mem_ker.mp hzk
   have hzc : ModuleCat.Hom.hom
-      ((singularChainsOf (TopCat.of unitSphereType)).d 2 1) z = 0 := by
+      ((singularChainsOf (TopCat.of unitSphereType)).d 2
+        ((ComplexShape.down ℕ).next 2)) z = 0 := by
     rw [← scChain_two_g]
     exact hzc0
+  -- STRIKE 24: the shape index is fixed at the literal `1` by the pinned
+  -- index law (the rewrite cannot fire at a literal-index goal — the
+  -- leg bridge is shape-indexed).
+  rw [downNext_two] at hzc
   refine ⟨z, hzc, ?_⟩
   -- the boundary non-membership: if some w had d₃ w = z, the kernel
   -- element p would be the toCycles-image of w (the codRestrict
   -- presentation of moduleCatToCycles), contradicting hmem
   intro w hw
   apply hmem
-  refine ⟨w, Subtype.ext ?_⟩
-  show (sphereChainShortComplexTwo.f).hom w = z
-  rw [← scChain_two_f]
-  exact hw.symm
+  -- STRIKE 24: the witness must live at the short complex's `X₁`, whose
+  -- index is the shape term — the pin's `XIsoOfEq` transports the
+  -- literal-index `w` along `downPrev_two.symm`; the value law is the
+  -- element-level leg bridge `scChain_two_f_literal`.
+  refine ⟨((singularChainsOf (TopCat.of unitSphereType)).XIsoOfEq
+      downPrev_two.symm).hom w, Subtype.ext ?_⟩
+  show (sphereChainShortComplexTwo.f).hom
+      (((singularChainsOf (TopCat.of unitSphereType)).XIsoOfEq
+        downPrev_two.symm).hom w) = z
+  rw [scChain_two_f_literal]
+  exact hw
 
 /-! ## §2 + §3 The extension and the wave-12 replay -/
 
