@@ -41,6 +41,17 @@ rebuilds below follow the campaign's pin discipline: every name pin-verified
 coordinate style of the green sibling `BarycentricBoundaryCancellation.lean`,
 and the generator-level lifts in the green sibling's `Sigma.hom_ext` +
 `convert … using 1` + `rfl` shape (the strike-15 receipt, run 46159201696).
+
+STRIKE 19 (run 46175327032 receipt): five residual defects — the `(fun e => _)`
+refine-lambda no longer introduces its binder at the pin (rebuilt as named
+`have`s); the fiber `have`s referenced `i` before `ext i` (ext moved to the
+proof head); `Finset.sum_eq_single` leaves two side goals, not three (the stray
+`Fin.succ_succAbove_zero` bullet deleted); `Fin.sum_univ_two` requires `rw`
+(simp's reducible-transparency keyed matching refuses `Fin (0+2)` ≡ `Fin 2`);
+`LinearMap.map_sum` is gone at the pin (root `map_sum`, hedged); and the
+successor-degree boundary formula needed the `coneSimplex_face_succ`
+identification of the internal faces plus the `Fin.val_succ`-normalized sign
+flip.
 -/
 
 open scoped BigOperators
@@ -66,9 +77,13 @@ theorem coneTailFun_mem {k : ℕ} (x : Delta (k + 1))
     coneTailFun x ∈ stdSimplex ℝ (Fin (k + 1)) := by
   refine' ⟨ fun i => _, _ ⟩;
   · exact div_nonneg ( x.2.1 _ ) ( sub_nonneg.2 ( by
+      -- STRIKE 19 (run 46175327032 receipt): the sum atoms must be aligned
+      -- before `linarith` — rewrite the single_le_sum bound by
+      -- `Fin.sum_univ_succ` too, so both hypotheses speak of the same
+      -- `x 0 + ∑ i, x i.succ` decomposition.
       have hle := Finset.single_le_sum (fun a _ => x.2.1 a) (Finset.mem_univ (0 : Fin (k + 1 + 1)))
       have hsum : ∑ i : Fin (k + 1 + 1), (x : Fin (k + 1 + 1) → ℝ) i = 1 := x.2.2
-      rw [Fin.sum_univ_succ] at hsum
+      rw [Fin.sum_univ_succ] at hle hsum
       linarith ) );
   · have h_sum : ∑ i : Fin (k + 1), (x : Fin (k + 1 + 1) → ℝ) i.succ = 1 - (x : Fin (k + 1 + 1) → ℝ) 0 := by
       have hsum : (x : Fin (k + 1 + 1) → ℝ) 0 + ∑ i : Fin (k + 1), (x : Fin (k + 1 + 1) → ℝ) i.succ = 1 := by
@@ -179,19 +194,32 @@ theorem continuous_affineConeMap {n k : ℕ} (v : Delta n) (τ : C(Delta k, Delt
     intro x;
     by_cases hx : x 0 = 1;
     · refine' tendsto_iff_norm_sub_tendsto_zero.mpr _;
-      -- STRIKE 18: the ambiguous `|1 - e 0|` elaboration (SSet.toTop.obj vs
-      -- ℝ-abs) is eliminated by the named continuity `have` with fully-ascribed
-      -- subterms, and the `Continuous.tendsto'` metavars are supplied
-      -- explicitly (x and 0), so the apex-value proof is `rw [hx]; simp`.
+      -- STRIKE 19 (run 46175327032 receipt: the `(fun e => _)` refine-lambda
+      -- no longer introduces its binder as a goal hypothesis at the pin —
+      -- `e` became an unknown identifier and the squeeze's bound metavariable
+      -- stayed `sorry`-shaped).  All three squeeze ingredients are now named
+      -- `have`s with fully-ascribed statements; no lambda-hole remains.
       have h_abs : Continuous fun e : Delta (k + 1) =>
           |(1 : ℝ) - (e : Fin (k + 1 + 1) → ℝ) 0| :=
         Continuous.abs (continuous_const.sub
           ((continuous_apply 0).comp continuous_subtype_val))
-      refine' squeeze_zero (fun _ => norm_nonneg _) (fun e => _) ?_;
-      · exact mul_le_of_le_one_right ( abs_nonneg _ ) ( abs_le.mpr ⟨ by linarith [ stdSimplex.zero_le ( τ ( coneTail e ) ) j ], by linarith [ stdSimplex.le_one ( τ ( coneTail e ) ) j ] ⟩ );
-      · have hT := h_abs.tendsto x
-        rw [hx] at hT
-        simpa using hT
+      have hT : Filter.Tendsto (fun e : Delta (k + 1) =>
+          |(1 : ℝ) - (e : Fin (k + 1 + 1) → ℝ) 0|) (nhds x) (nhds 0) := by
+        have h2 := h_abs.tendsto x
+        rw [hx] at h2
+        simpa using h2
+      have hle : ∀ e : Delta (k + 1),
+          ‖(1 - (e : Fin (k + 1 + 1) → ℝ) 0) * ((τ (coneTail e)) j)
+            - (1 - (x : Fin (k + 1 + 1) → ℝ) 0) * ((τ (coneTail x)) j)‖
+            ≤ |(1 : ℝ) - (e : Fin (k + 1 + 1) → ℝ) 0| := by
+        intro e
+        have hx0 : (1 : ℝ) - (x : Fin (k + 1 + 1) → ℝ) 0 = 0 := by rw [hx]; ring
+        have hτe : |((τ (coneTail e) : Fin (n + 1) → ℝ)) j| ≤ 1 :=
+          abs_le.mpr ⟨ by linarith [ stdSimplex.zero_le ( τ ( coneTail e ) ) j ],
+            by linarith [ stdSimplex.le_one ( τ ( coneTail e ) ) j ] ⟩
+        rw [hx0, mul_zero, sub_zero, norm_mul]
+        exact (mul_le_mul_of_nonneg_left hτe (abs_nonneg _)).trans_eq (mul_one _)
+      exact squeeze_zero (fun _ => norm_nonneg _) hle hT
     · refine' ContinuousAt.mul _ _;
       · exact ContinuousAt.sub continuousAt_const ( continuousAt_subtype_val.comp continuousAt_id |> ContinuousAt.comp ( continuousAt_apply _ _ ) );
       · refine' ContinuousAt.comp ( continuous_apply j |> Continuous.continuousAt ) _;
@@ -242,11 +270,12 @@ normalized tail of `y`.
 theorem coneTail_cofaceTop_succ {k : ℕ} (j : Fin (k + 1 + 1)) (y : Delta (k + 1))
     (hy : (y : Fin (k + 1 + 1) → ℝ) 0 ≠ 1) :
     coneTail (cofaceTop (k + 1) j.succ y) = cofaceTop k j (coneTail y) := by
-  -- STRIKE 18: the whole coordinate computation is rebuilt in the green
-  -- sibling's fiber style (`stdSimplex.map_coe` +
-  -- `FunOnFinite.linearMap_apply_apply` + `Finset.sum_eq_single`), replacing
-  -- the v4.28 filter/setOf `rw` chain that no longer matches the pin's
-  -- `Finset.filter` elaboration.
+  -- STRIKE 19 (run 46175327032 receipt: the fiber haves referenced the
+  -- coordinate `i` before `ext i` introduced it — `i`/`i.succ` unknown
+  -- identifiers; and `Finset.sum_eq_single` leaves TWO side goals, not three —
+  -- the stray `Fin.succ_succAbove_zero` bullet is gone).  `ext i` now opens
+  -- the proof; every have is stated in the `i`-context.
+  ext i
   -- The `0`-coordinate of the `(j+1)`-coface of `y` is `y 0`: the fiber of
   -- `j.succ.succAbove` over `0` is exactly `{0}`.
   have h0 : (cofaceTop (k + 1) j.succ y : Fin (k + 1 + 1 + 1) → ℝ) 0
@@ -255,15 +284,14 @@ theorem coneTail_cofaceTop_succ {k : ℕ} (j : Fin (k + 1 + 1)) (y : Delta (k + 
       = (y : Fin (k + 1 + 1) → ℝ) 0
     rw [stdSimplex.map_coe, FunOnFinite.linearMap_apply_apply,
       Finset.sum_eq_single (0 : Fin (k + 1 + 1))]
-    · rw [Fin.succ_succAbove_zero j]
     · intro b hb hbt
       have hb2 : j.succ.succAbove b = 0 := (Finset.mem_filter.mp hb).2
       simp only [Fin.succAbove] at hb2
       split at hb2
       · exact (Fin.succ_ne_zero _ hb2).elim
-      · exact hbt (Fin.val_eq_zero.mp (by
+      · exact (hbt (Fin.val_injective (by
           have hb3 := congrArg Fin.val hb2
-          simpa using hb3))
+          simpa using hb3))).elim
     · intro h
       exact (h (Finset.mem_filter.mpr ⟨Finset.mem_univ _, Fin.succ_succAbove_zero j⟩)).elim
   -- The fiber of `j.succ.succAbove` over `i.succ` reindexes, through
@@ -294,7 +322,6 @@ theorem coneTail_cofaceTop_succ {k : ℕ} (j : Fin (k + 1 + 1)) (y : Delta (k + 
       refine' ⟨m, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, rfl⟩
       rw [Fin.succ_succAbove_succ] at hb
       exact Fin.succ_injective hb.2
-  ext i
   rw [coneTail_apply _ (by rw [h0]; exact hy), h0]
   have hL : (cofaceTop (k + 1) j.succ y : Fin (k + 1 + 1 + 1) → ℝ) i.succ
       = ∑ m ∈ Finset.univ.filter
@@ -482,7 +509,11 @@ theorem singularBoundary_coneGenerator_zero (R : Type) [CommRing R] (n : ℕ) (v
   have hL : coneGenerator R n 0 v σ
       = chainGenerator R (TopCat.of (Delta n)) (0 + 1) (coneSimplex n 0 v σ) := rfl
   rw [hL, singularBoundary_chainGenerator_formula R (TopCat.of (Delta n)) 0 (coneSimplex n 0 v σ)]
-  simp only [Fin.sum_univ_two]
+  -- STRIKE 19: `Fin.sum_univ_two` as `simp only` made no progress — simp's
+  -- keyed matching runs at reducible transparency and refuses to identify
+  -- `Fin (0 + 2)` with `Fin 2`; `rw` unifies at default transparency and
+  -- fires.
+  rw [Fin.sum_univ_two]
   rw [coneSimplex_face_zero, coneSimplex_face_one_zero]
   simp [Fin.val_zero, Fin.val_one, pow_zero, one_smul, pow_one, neg_one_smul, sub_eq_add_neg]
 
@@ -510,14 +541,32 @@ theorem singularBoundary_coneGenerator_succ (R : Type) [CommRing R] (n m : ℕ) 
   rw [Fin.sum_univ_succ]
   rw [coneSimplex_face_zero]
   simp only [Fin.val_zero, pow_zero, one_smul]
+  -- STRIKE 19 (run 46175327032 receipt): the internal faces of the split sum
+  -- MUST be identified by `coneSimplex_face_succ` — without it the
+  -- `(j+1)`-faces stay un-rewritten and the two sides never meet; and
+  -- `LinearMap.map_sum` no longer exists at the pin (root `map_sum` is the
+  -- modern name), with `map_smul` hedged the same way.
+  rw [coneSimplex_face_succ]
   rw [singularBoundary_chainGenerator_formula R (TopCat.of (Delta n)) m σ]
-  rw [LinearMap.map_sum]
-  simp only [LinearMap.map_smul, coneLinearMap_generator]
+  first
+  | rw [map_sum]
+  | simp only [map_sum]
+  first
+  | simp only [LinearMap.map_smul, coneLinearMap_generator]
+  | simp only [map_smul, coneLinearMap_generator]
   simp only [coneGenerator]
-  rw [← Finset.sum_neg_distrib]
-  refine' (Finset.sum_congr rfl fun i _ => ?_).trans ?_
-  · rw [pow_succ', mul_smul, neg_one_smul]
-  · rw [sub_eq_add_neg]
+  -- STRIKE 19: the sign flip `(-1)^(i+1) = -(-1)^i` as a named per-summand
+  -- `have` (simp normalizes `↑i.succ` to `↑i + 1` via `Fin.val_succ`, which
+  -- plain `rw [pow_succ']` cannot see), then the two sums are identified by
+  -- `Finset.sum_congr` as a rewrite.
+  have hsign : ∀ i : Fin (m + 1 + 1),
+      ((-1 : R) ^ (i.succ : ℕ)) • chainGenerator R (TopCat.of (Delta n)) (m + 1)
+        (coneSimplex n m v (AlexanderWhitney.faceSimplex (TopCat.of (Delta n)) m i σ))
+      = -((-1 : R) ^ (i : ℕ)) • chainGenerator R (TopCat.of (Delta n)) (m + 1)
+        (coneSimplex n m v (AlexanderWhitney.faceSimplex (TopCat.of (Delta n)) m i σ)) := by
+    intro i
+    simp only [Fin.val_succ, pow_succ', mul_smul, neg_one_smul]
+  rw [sub_eq_add_neg, ← Finset.sum_neg_distrib, Finset.sum_congr rfl fun i _ => hsign i]
 
 /-
 **The cone chain-homotopy identity (successor degree).**
