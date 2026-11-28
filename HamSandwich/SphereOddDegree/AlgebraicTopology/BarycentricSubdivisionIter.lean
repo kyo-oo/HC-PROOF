@@ -117,7 +117,10 @@ theorem barycentricSubdivisionIterLinearMap_commutes_boundary
   -- STRIKE 36 (run 46201979995 receipt: the final simpa died on the
   -- singularChainComplex-abbrev vs raw-functor spelling split — the abbrev
   -- joins the unfold set so both sides meet at the raw spelling).
-  simpa [barycentricSubdivisionIterLinearMap, singularBoundary, singularChainComplex] using h3.symm
+  -- STRIKE 37 (run 46202428712 receipt: at the raw spelling both sides are
+  -- identical and the congr_fun of the pin-direction comm ALREADY lands in
+  -- the goal's order — the strike-35 .symm was the wrong direction):
+  simpa [barycentricSubdivisionIterLinearMap, singularBoundary, singularChainComplex] using h3
 
 /-! ## 2. The accumulated homotopy operator -/
 
