@@ -304,19 +304,19 @@ theorem coneTail_cofaceTop_succ {k : ℕ} (j : Fin (k + 1 + 1)) (y : Delta (k + 
         (fun m : Fin (k + 1 + 1) => j.succ.succAbove m = i.succ), (y : Fin (k + 1 + 1) → ℝ) m
       = ∑ m ∈ Finset.univ.filter
         (fun m : Fin (k + 1) => j.succAbove m = i), (y : Fin (k + 1 + 1) → ℝ) m.succ := by
-    -- STRIKE 21 (run 46178159163 receipt): the pin's `Finset.sum_bij` orders its
-    -- proof arguments differently than the v4.28 elaboration assumed — the
-    -- positional-?_ bullets landed on the wrong goals (the `h`-bullet met the
-    -- `hinj`-goal).  All arguments are now given as NAMED terms; the
-    -- conclusion is consumed by a single `exact … .symm`.
+    -- STRIKE 22 (run 46178897957 receipt): the pin's `Finset.sum_bij` parameter
+    -- names differ from every guess (`his` is invalid; the name `i` belongs to
+    -- a proof argument) — named arguments are abandoned.  POSITIONAL
+    -- arguments in the classic order (membership / pointwise / injectivity /
+    -- surjectivity), the reindex function left implicit for unification from
+    -- the membership proof.
     exact (Finset.sum_bij
-      (i := fun (m : Fin (k + 1)) => m.succ)
-      (his := fun m hm => Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
+      (fun m hm => Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
         rw [Fin.succ_succAbove_succ]
         exact congrArg Fin.succ (Finset.mem_filter.mp hm).2⟩)
-      (h := fun m _ => rfl)
-      (hinj := fun m₁ _ m₂ _ h => Fin.succ_injective h)
-      (hsurj := fun b hb => by
+      (fun m _ => rfl)
+      (fun m₁ _ m₂ _ h => Fin.succ_injective h)
+      (fun b hb => by
         rw [Finset.mem_filter] at hb
         have hb0 : b ≠ 0 := by
           intro h
