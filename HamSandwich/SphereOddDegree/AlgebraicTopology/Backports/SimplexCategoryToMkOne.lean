@@ -40,6 +40,7 @@ def toMk₁ {n : ℕ} (i : Fin (n + 2)) : ⦋n⦌ ⟶ ⦋1⦌ :=
         · exact absurd (lt_of_le_of_lt (Fin.castSucc_le_castSucc_iff.mpr h) h2) h1
         · exact le_refl _ }
 
+set_option maxHeartbeats 2000000 in
 lemma toMk₁_apply {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1)) :
     (toMk₁ i) j = if j.castSucc < i then 0 else 1 := rfl
 

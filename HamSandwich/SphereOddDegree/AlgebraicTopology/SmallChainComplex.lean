@@ -74,6 +74,8 @@ theorem smallBoundary_comp_smallBoundary
     smallBoundary R X 𝒰 (n + 1) ≫ smallBoundary R X 𝒰 n = 0 := by
   ext c ; simp +decide [ smallBoundary ];
   convert congr_arg ( fun f => f c.val ) ( singularChainComplex R X |>.d_comp_d ( n + 2 ) ( n + 1 ) n ) using 1
+  · rfl
+  · simp
 
 /-! ## 2. The small-chain complex -/
 
@@ -94,7 +96,7 @@ noncomputable def smallChainComplex (R : Type) [CommRing R] (X : TopCat.{0})
 @[simp] theorem smallChainComplex_d
     {𝒰 : OpenCoverData X} (n : ℕ) :
     (smallChainComplex R X 𝒰).d (n + 1) n = smallBoundary R X 𝒰 n :=
-  ChainComplex.of_d _ _ _ n
+  ChainComplex.of_d _ _ n
 
 /-! ## 3. Small generators -/
 

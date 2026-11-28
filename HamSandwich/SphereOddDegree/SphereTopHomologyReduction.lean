@@ -84,8 +84,9 @@ def isoSucc (k : ℕ) : SphereTopHomologyIso (k + 1) :=
 
 /-- From a suspension tower, the top-homology identification `Hₙ(Sⁿ; ℤ) ≅ ℤ` for
 every `n ≥ 1`. -/
-def iso : ∀ n : ℕ, 1 ≤ n → SphereTopHomologyIso n
-  | (k + 1), _ => T.isoSucc k
+def iso : ∀ n : ℕ, 1 ≤ n → SphereTopHomologyIso n := fun n _ =>
+  match n with
+    | (k + 1) => T.isoSucc k
 
 @[simp]
 theorem isoSucc_zero : T.isoSucc 0 = T.base := rfl

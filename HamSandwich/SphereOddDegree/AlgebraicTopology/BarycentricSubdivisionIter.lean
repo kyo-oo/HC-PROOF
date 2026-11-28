@@ -115,11 +115,13 @@ theorem barycentricSubdivisionIterLinearMap_commutes_boundary
 `H^(N+1)_n = H^(N)_n + (sd^N)_{n+1} ∘ H_n`. -/
 noncomputable def barycentricSubdivisionIterHomotopyLinearMap
     (R : Type) [CommRing R] (X : TopCat.{0}) :
-    (N n : ℕ) → (singularChainGroup R X n →ₗ[R] singularChainGroup R X (n + 1))
-  | 0, _ => 0
-  | (N+1), n => barycentricSubdivisionIterHomotopyLinearMap R X N n
-      + (barycentricSubdivisionIterLinearMap R X N (n+1)) ∘ₗ
-          (barycentricSubdivisionHomotopyLinearMap R X n).hom
+    (N n : ℕ) → (singularChainGroup R X n →ₗ[R] singularChainGroup R X (n + 1)) :=
+  fun N n =>
+  match N, n with
+    | 0, _ => 0
+    | (N+1), n => barycentricSubdivisionIterHomotopyLinearMap R X N n
+        + (barycentricSubdivisionIterLinearMap R X N (n+1)) ∘ₗ
+            (barycentricSubdivisionHomotopyLinearMap R X n).hom
 
 @[simp] theorem barycentricSubdivisionIterHomotopyLinearMap_zero
     (R : Type) [CommRing R] (X : TopCat.{0}) (n : ℕ) (c : singularChainGroup R X n) :
@@ -138,10 +140,12 @@ index convention `∂ : C_{n+1} → C_n = singularBoundary R X n`, exactly as
 `homotopyBoundaryTerm` did for the one-step formula. -/
 noncomputable def barycentricSubdivisionIterHomotopyBoundaryTerm
     (R : Type) [CommRing R] (X : TopCat.{0}) (N : ℕ) :
-    (n : ℕ) → singularChainGroup R X n → singularChainGroup R X n
-  | 0, _ => 0
-  | (m+1), c => barycentricSubdivisionIterHomotopyLinearMap R X N m
-      ((singularBoundary R X m).hom c)
+    (n : ℕ) → singularChainGroup R X n → singularChainGroup R X n :=
+  fun n c =>
+  match n, c with
+    | 0, _ => 0
+    | (m+1), c => barycentricSubdivisionIterHomotopyLinearMap R X N m
+        ((singularBoundary R X m).hom c)
 
 theorem barycentricSubdivisionIterHomotopyBoundaryTerm_zero
     (R : Type) [CommRing R] (X : TopCat.{0}) (N : ℕ) (c : singularChainGroup R X 0) :

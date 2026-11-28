@@ -163,6 +163,8 @@ theorem subBoundary_comp_subBoundary
   simp +decide [subBoundary]
   convert congr_arg (fun f => f c.val)
     ((singularChainComplex R X).d_comp_d (n + 2) (n + 1) n) using 1
+  · rfl
+  · simp
 
 /-- **The subordinate-chain complex** `C_*^S(X; R)`. -/
 noncomputable def subChainComplex (R : Type) [CommRing R] (X : TopCat.{0})
@@ -179,7 +181,7 @@ noncomputable def subChainComplex (R : Type) [CommRing R] (X : TopCat.{0})
 @[simp] theorem subChainComplex_d
     {S : Set X} (n : ℕ) :
     (subChainComplex R X S).d (n + 1) n = subBoundary R X S n :=
-  ChainComplex.of_d _ _ _ n
+  ChainComplex.of_d _ _ n
 
 /-! ## 5. Inclusion chain maps -/
 

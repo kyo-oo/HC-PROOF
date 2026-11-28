@@ -206,10 +206,11 @@ theorem barycentricHomotopyUniversal_succ_eq (R : Type) [CommRing R] (m : ℕ) :
 `singularBoundary R X m c`.  This is exactly `H_{n-1}(∂_{n-1} c)` with the project's
 index convention. -/
 noncomputable def homotopyBoundaryTerm (R : Type) [CommRing R] (X : TopCat.{0}) :
-    (n : ℕ) → singularChainGroup R X n → singularChainGroup R X n
-  | 0, _ => 0
-  | (m+1), c => (barycentricSubdivisionHomotopyLinearMap R X m).hom
-      ((singularBoundary R X m).hom c)
+    (n : ℕ) → singularChainGroup R X n → singularChainGroup R X n := fun n c =>
+  match n, c with
+    | 0, _ => 0
+    | (m+1), c => (barycentricSubdivisionHomotopyLinearMap R X m).hom
+        ((singularBoundary R X m).hom c)
 
 /-- Value of `homotopyBoundaryTerm` in positive degree. -/
 theorem homotopyBoundaryTerm_succ (R : Type) [CommRing R] (X : TopCat.{0}) (m : ℕ)

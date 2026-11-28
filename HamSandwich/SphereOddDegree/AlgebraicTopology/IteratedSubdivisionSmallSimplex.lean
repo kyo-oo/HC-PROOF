@@ -112,11 +112,12 @@ permutation `ρs (last N)` is applied first (innermost), matching the recursion 
 `iterVertices`. -/
 noncomputable def affineCompLinear (n : ℕ) :
     (N : ℕ) → (Fin N → Equiv.Perm (Fin (n + 1))) →
-      ((Fin (n + 1) → ℝ) →ₗ[ℝ] (Fin (n + 1) → ℝ))
-  | 0, _ => LinearMap.id
-  | (N + 1), ρs =>
-      (affineCompLinear n N (fun i => ρs i.castSucc)).comp
-        (affineSubdivLinear n (ρs (Fin.last N)))
+      ((Fin (n + 1) → ℝ) →ₗ[ℝ] (Fin (n + 1) → ℝ)) := fun N ρs =>
+  match N, ρs with
+    | 0, _ => LinearMap.id
+    | (N + 1), ρs =>
+        (affineCompLinear n N (fun i => ρs i.castSucc)).comp
+          (affineSubdivLinear n (ρs (Fin.last N)))
 
 @[simp] theorem affineCompLinear_zero (n : ℕ) (ρs : Fin 0 → Equiv.Perm (Fin (n + 1))) :
     affineCompLinear n 0 ρs = LinearMap.id := rfl
@@ -144,11 +145,12 @@ theorem affineCompLinear_stdVerts (n N : ℕ) (ρs : Fin N → Equiv.Perm (Fin (
 
 /-- The `N`-fold affine subdivision composite as a continuous self-map of `Δⁿ`. -/
 noncomputable def affineCompMap (n : ℕ) :
-    (N : ℕ) → (Fin N → Equiv.Perm (Fin (n + 1))) → C(Delta n, Delta n)
-  | 0, _ => ContinuousMap.id _
-  | (N + 1), ρs =>
-      (affineCompMap n N (fun i => ρs i.castSucc)).comp
-        (affineSubdivContinuousMap n (ρs (Fin.last N)))
+    (N : ℕ) → (Fin N → Equiv.Perm (Fin (n + 1))) → C(Delta n, Delta n) := fun N ρs =>
+  match N, ρs with
+    | 0, _ => ContinuousMap.id _
+    | (N + 1), ρs =>
+        (affineCompMap n N (fun i => ρs i.castSucc)).comp
+          (affineSubdivContinuousMap n (ρs (Fin.last N)))
 
 @[simp] theorem affineCompMap_zero (n : ℕ) (ρs : Fin 0 → Equiv.Perm (Fin (n + 1))) :
     affineCompMap n 0 ρs = ContinuousMap.id _ := rfl

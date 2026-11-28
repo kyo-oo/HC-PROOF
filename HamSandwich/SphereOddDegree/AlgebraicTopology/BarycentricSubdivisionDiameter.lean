@@ -173,10 +173,11 @@ theorem stepVertices_diam_le (n : ℕ) (V : Fin (n + 1) → E)
 subdivisions, specified by a sequence of `N` permutations `πs`. -/
 noncomputable def iterVertices (n : ℕ) :
     (N : ℕ) → (Fin N → Equiv.Perm (Fin (n + 1))) → (Fin (n + 1) → E) →
-      (Fin (n + 1) → E)
-  | 0, _, V => V
-  | (N + 1), πs, V =>
-      stepVertices n (iterVertices n N (fun i => πs i.castSucc) V) (πs (Fin.last N))
+      (Fin (n + 1) → E) := fun N πs V =>
+  match N, πs, V with
+    | 0, _, V => V
+    | (N + 1), πs, V =>
+        stepVertices n (iterVertices n N (fun i => πs i.castSucc) V) (πs (Fin.last N))
 
 @[simp] theorem iterVertices_zero (n : ℕ)
     (πs : Fin 0 → Equiv.Perm (Fin (n + 1))) (V : Fin (n + 1) → E) :
