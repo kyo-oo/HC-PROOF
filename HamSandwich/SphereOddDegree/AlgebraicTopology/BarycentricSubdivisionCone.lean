@@ -304,17 +304,25 @@ theorem coneTail_cofaceTop_succ {k : ℕ} (j : Fin (k + 1 + 1)) (y : Delta (k + 
         (fun m : Fin (k + 1 + 1) => j.succ.succAbove m = i.succ), (y : Fin (k + 1 + 1) → ℝ) m
       = ∑ m ∈ Finset.univ.filter
         (fun m : Fin (k + 1) => j.succAbove m = i), (y : Fin (k + 1 + 1) → ℝ) m.succ := by
-    -- STRIKE 22 (run 46178897957 receipt): the pin's `Finset.sum_bij` parameter
-    -- names differ from every guess (`his` is invalid; the name `i` belongs to
-    -- a proof argument) — named arguments are abandoned.  POSITIONAL
-    -- arguments in the classic order (membership / pointwise / injectivity /
-    -- surjectivity), the reindex function left implicit for unification from
-    -- the membership proof.
+    -- STRIKE 23 (run 46179695864 receipt; the signature fetched from the
+    -- pin's own source — Mathlib @ 51e6992e,
+    -- Algebra/BigOperators/Group/Finset/Defs.lean:459-463, the `to_additive`
+    -- image of `prod_bij`): `Finset.sum_bij` takes FIVE EXPLICIT arguments —
+    -- the DEPENDENT reindex function comes FIRST, `(i : ∀ a ∈ s, κ)`, then
+    -- membership `hi`, injectivity `i_inj`, the surjection
+    -- `i_surj : ∀ b ∈ t, ∃ a ha, i a ha = b` (existence only, no value
+    -- conjunct), and the pointwise identity `h` LAST.  Strike 22's
+    -- four-argument positional call dropped the function entirely, so the
+    -- membership lambda landed in the `i` slot.  The function is supplied
+    -- explicitly as the successor map on the small fiber; every proof
+    -- bullet keeps its receipt-verified body; the pointwise `rfl` moves to
+    -- the fifth position.
     exact (Finset.sum_bij
+      (fun (m : Fin (k + 1)) (_ : m ∈ Finset.univ.filter
+        (fun m : Fin (k + 1) => j.succAbove m = i)) => m.succ)
       (fun m hm => Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
         rw [Fin.succ_succAbove_succ]
         exact congrArg Fin.succ (Finset.mem_filter.mp hm).2⟩)
-      (fun m _ => rfl)
       (fun m₁ _ m₂ _ h => Fin.succ_injective h)
       (fun b hb => by
         rw [Finset.mem_filter] at hb
@@ -325,7 +333,8 @@ theorem coneTail_cofaceTop_succ {k : ℕ} (j : Fin (k + 1 + 1)) (y : Delta (k + 
         rcases Fin.exists_eq_succ_of_ne_zero hb0 with ⟨m, rfl⟩
         exact ⟨m, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
           rw [Fin.succ_succAbove_succ] at hb
-          exact Fin.succ_injective hb.2⟩, rfl⟩)).symm
+          exact Fin.succ_injective hb.2⟩, rfl⟩)
+      (fun m _ => rfl)).symm
   rw [coneTail_apply _ (by rw [h0]; exact hy), h0]
   have hL : (cofaceTop (k + 1) j.succ y : Fin (k + 1 + 1 + 1) → ℝ) i.succ
       = ∑ m ∈ Finset.univ.filter
