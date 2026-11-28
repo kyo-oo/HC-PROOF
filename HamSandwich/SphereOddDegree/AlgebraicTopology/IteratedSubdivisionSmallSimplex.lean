@@ -141,7 +141,12 @@ theorem affineCompLinear_stdVerts (n N : ℕ) (ρs : Fin N → Equiv.Perm (Fin (
   · intro k
     rw [affineCompLinear_succ, iterVertices_succ];
     convert congr_arg ( fun x => ( affineCompLinear n N fun i => ρs i.castSucc ) x ) ( affineSubdivLinear_stdVerts n ( ρs ( Fin.last N ) ) k ) using 1;
-    unfold stepVertices; simp +decide [ ih, Finset.mul_sum _ _ _, mul_comm ] ;
+    -- STRIKE 38 (run 46202865329 receipt: the strike-29 def-rewrites changed
+    -- the residual's shape — the comp-application defeq closes by rfl; the
+    -- old unfold route stays as the fallback):
+    first
+      | rfl
+      | (unfold stepVertices; simp +decide [ ih, Finset.mul_sum _ _ _, mul_comm ]);
 
 /-- The `N`-fold affine subdivision composite as a continuous self-map of `Δⁿ`. -/
 noncomputable def affineCompMap (n : ℕ) :
@@ -200,6 +205,11 @@ theorem range_affineCompMap_val (n N : ℕ) (ρs : Fin N → Equiv.Perm (Fin (n 
       congr! 1;
       ext; simp [affineCompLinear_stdVerts];
     · convert convexHull_rangle_single_eq_stdSimplex ℝ ( Fin ( n + 1 ) ) |> Eq.symm using 1
+      -- STRIKE 38 (run 46202865329 receipt): the convexHull-range residual —
+      -- stdVerts n is definitionally fun k => Pi.single k 1 (Diameter:212).
+      first
+        | rfl
+        | simp [stdVerts]
 
 /-
 The range of the composite affine map has the same diameter as the
@@ -269,7 +279,12 @@ theorem barycentricSubdivisionIterLinearMap_succ' (R : Type) [CommRing R] (X : T
           (barycentricSubdivisionIterLinearMap R X N n c) := by
   induction' N with N ih generalizing c;
   · aesop;
-  · convert ih ( barycentricSubdivisionLinearMap R X n |> ModuleCat.Hom.hom |> fun f => f c ) using 1
+  · -- STRIKE 38 (run 46202865329 receipt: the convert's residuals are the
+    -- succ-formula at N+1 (the LHS side) and the succ-formula at N (the RHS
+    -- side, rewriting the inner sd^(N+1) — the rw's auto-rfl closes):
+    convert ih ( barycentricSubdivisionLinearMap R X n |> ModuleCat.Hom.hom |> fun f => f c ) using 1
+    · exact barycentricSubdivisionIterLinearMap_succ R X (N+1) n c
+    · rw [barycentricSubdivisionIterLinearMap_succ R X N n c]
 
 /-
 **Support / generator expansion.** `sdᴺ([σ])` lies in the `R`-span of the

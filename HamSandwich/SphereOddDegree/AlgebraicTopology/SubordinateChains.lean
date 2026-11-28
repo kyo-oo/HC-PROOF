@@ -181,7 +181,9 @@ noncomputable def subChainComplex (R : Type) [CommRing R] (X : TopCat.{0})
 @[simp] theorem subChainComplex_d
     {S : Set X} (n : ℕ) :
     (subChainComplex R X S).d (n + 1) n = subBoundary R X S n :=
-  ChainComplex.of_d _ _ n
+  -- STRIKE 38: the same explicit-X/d route as SmallChainComplex (run 46202865329).
+  ChainComplex.of_d (fun n => ModuleCat.of R (subChainSubmodule R X S n))
+    (fun n => subBoundary R X S n) n
 
 /-! ## 5. Inclusion chain maps -/
 

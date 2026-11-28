@@ -96,7 +96,11 @@ noncomputable def smallChainComplex (R : Type) [CommRing R] (X : TopCat.{0})
 @[simp] theorem smallChainComplex_d
     {𝒰 : OpenCoverData X} (n : ℕ) :
     (smallChainComplex R X 𝒰).d (n + 1) n = smallBoundary R X 𝒰 n :=
-  ChainComplex.of_d _ _ n
+  -- STRIKE 38 (run 46202865329 receipt: the unifier refused to unfold
+  -- smallChainComplex against ChainComplex.of ?X ?d ?hd at the keyed match —
+  -- the of's X/d supplied explicitly).
+  ChainComplex.of_d (fun n => ModuleCat.of R (smallChainSubmodule R X 𝒰 n))
+    (fun n => smallBoundary R X 𝒰 n) n
 
 /-! ## 3. Small generators -/
 
