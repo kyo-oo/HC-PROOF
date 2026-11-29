@@ -141,12 +141,14 @@ theorem affineCompLinear_stdVerts (n N : ℕ) (ρs : Fin N → Equiv.Perm (Fin (
   · intro k
     rw [affineCompLinear_succ, iterVertices_succ];
     convert congr_arg ( fun x => ( affineCompLinear n N fun i => ρs i.castSucc ) x ) ( affineSubdivLinear_stdVerts n ( ρs ( Fin.last N ) ) k ) using 1;
-    -- STRIKE 38 (run 46202865329 receipt: the strike-29 def-rewrites changed
-    -- the residual's shape — the comp-application defeq closes by rfl; the
-    -- old unfold route stays as the fallback):
-    first
-      | rfl
-      | (unfold stepVertices; simp +decide [ ih, Finset.mul_sum _ _ _, mul_comm ]);
+    -- STRIKE 39 (run 46203559379 receipt: the e'_3 residual — the step map is
+    -- a weighted sum over the vertex tuple; the weights ride the linear
+    -- composite (map_smul/map_sum) and each vertex component rides the
+    -- induction hypothesis at the permuted index):
+    unfold stepVertices
+    rw [LinearMap.map_smul, LinearMap.map_sum]
+    exact congrArg _ (Finset.sum_congr rfl fun j _ =>
+      (ih (fun i => ρs i.castSucc) (ρs (Fin.last N) j)).symm)
 
 /-- The `N`-fold affine subdivision composite as a continuous self-map of `Δⁿ`. -/
 noncomputable def affineCompMap (n : ℕ) :
