@@ -140,14 +140,9 @@ theorem chainGenerator_span_top (R : Type) [CommRing R] (n : ℕ) :
     | (rw [hc]; exact congrArg (fun f : singularChainGroup R X n ⟶ _ => f.hom c) hq_zero)
     | simp [hc]
     | exact hc ▸ rfl
-  convert congr_arg ( fun f : singularChainGroup R X n ⟶ _ => f.hom c ) hq_zero using 1;
-  -- STRIKE 43 (the third convert's e'_3 residual — the zero hom's
-  -- application IS zero, definitionally — hedged, all_goals vacuous):
-  all_goals first
-    | rfl
-    | simp
-    | exact (map_zero _).symm
-    | exact hc ▸ rfl
+  -- STRIKE 44 (run 46206700344 receipt: the second convert's rw+congrArg
+  -- route closes the entire proof — the third convert was left with no
+  -- goals; the dead tail removed)
 
 /-! ## 4. Main theorem -/
 
