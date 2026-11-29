@@ -248,7 +248,6 @@ theorem mvInclU_small_comp_routeU (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ
   -- (subChainToSmall_f_apply), the route is keepHom (restrictKeep_val), and
   -- keepHom fixes U-subordinate chains (keepHom_eq_self_of_mem).
   ext c
-  refine Subtype.ext ?_
   have hval : (((mvInclU_small R U V hUV).f k).hom c).val
       = (c : singularChainGroup R X k) :=
     subChainToSmall_f_apply (twoSetCover_memU U V hUV) k c
@@ -275,7 +274,6 @@ theorem mvInclU_small_comp_routeV (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ
   -- strike 52: the same element route — the V-not-U keep annihilates
   -- U-subordinate chains (keepHom_PV_eq_zero_of_mem_U).
   ext c
-  refine Subtype.ext ?_
   have hval : (((mvInclU_small R U V hUV).f k).hom c).val
       = (c : singularChainGroup R X k) :=
     subChainToSmall_f_apply (twoSetCover_memU U V hUV) k c
@@ -296,7 +294,6 @@ theorem mvInclV_small_comp_routeU (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ
   -- are keepHom on the carrier value; the element route with the three
   -- value-lemmas (subChainToSmall, restrictKeep, subChainInclusion).
   ext c
-  refine Subtype.ext ?_
   have hvalL : (((mvInclV_small R U V hUV).f k).hom c).val
       = (c : singularChainGroup R X k) :=
     subChainToSmall_f_apply (twoSetCover_memV U V hUV) k c
@@ -336,7 +333,6 @@ theorem mvInclUV_V_comp_projVtoUV (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ
   -- U∩V-subordinate carrier (via subChainSubmodule_mono inter_subset_left),
   -- and the inclusion carries the value through.
   ext c
-  refine Subtype.ext ?_
   have hmem : (c : singularChainGroup R X k) ∈ subChainSubmodule R X (U : Set X) k :=
     subChainSubmodule_mono Set.inter_subset_left k c.2
   have hkeeps : (keepHom R X (IsSubordinate (U : Set X))).hom (c : singularChainGroup R X k)
@@ -389,57 +385,66 @@ noncomputable def mvSplit_s (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) :
 -/
 theorem mvSplit_f_r (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) :
     (mvSplitSC R U V hUV k).f ≫ mvSplit_r R U V k = 𝟙 _ := by
-  -- strike 52: the rotate_left/exact-0 skeleton (the receipt's OfNat-ModuleCat
-  -- and Sort-metas) is retired — the morphism-level route: comp_neg factors the
-  -- retraction, lift_snd projects, the neg-chain cancels, and the component
-  -- identity closes it.
+  -- strike 53: the rw-on-the-goal mixed the mvSplitSC-projection type-spelling with
+  -- the unfolded terms and starved the pattern-elaboration at implicit
+  -- transparency (run 46236639288's :399 receipt) — the equation is proved as a
+  -- fully-unfolded key and transported by exact (default-transparency unification).
   have hr : mvSplit_r R U V k = -(biprod.snd ≫ projVtoUV R U V k) := rfl
   have hf : (mvSplitSC R U V hUV k).f
       = biprod.lift ((mvInclUV_U R U V).f k) (-(mvInclUV_V R U V).f k) := rfl
-  rw [hf, hr, Preadditive.comp_neg, ← Category.assoc, biprod.lift_snd,
-    Preadditive.neg_comp, Preadditive.neg_neg]
-  exact mvInclUV_V_comp_projVtoUV R U V hUV k
+  have key : biprod.lift ((mvInclUV_U R U V).f k) (-(mvInclUV_V R U V).f k)
+      ≫ -(biprod.snd ≫ projVtoUV R U V k)
+      = 𝟙 ((subChainComplex R X ((U : Set X) ∩ (V : Set X))).X k) := by
+    rw [Preadditive.comp_neg, ← Category.assoc, biprod.lift_snd,
+      Preadditive.neg_comp, Preadditive.neg_neg]
+    exact mvInclUV_V_comp_projVtoUV R U V hUV k
+  rw [hf, hr]
+  exact key
 
 /-
 `s` is a section of `g`.
 -/
 theorem mvSplit_s_g (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) :
     mvSplit_s R U V hUV k ≫ (mvSplitSC R U V hUV k).g = 𝟙 _ := by
-  -- strike 52: lift_desc first, then the element route — both routed components
-  -- are keepHom on the carrier values, and the splitting identity finishes.
+  -- strike 53: the same encapsulation as mvSplit_f_r (run 46236639288's :414
+  -- receipt — the on-goal lift_desc-rewrite starved on the mixed spelling).
   have hs : mvSplit_s R U V hUV k
       = biprod.lift (routeU R U V hUV k) (routeV R U V hUV k) := rfl
   have hg : (mvSplitSC R U V hUV k).g
       = biprod.desc ((mvInclU_small R U V hUV).f k) ((mvInclV_small R U V hUV).f k) := rfl
-  rw [hs, hg, biprod.lift_desc]
-  ext x
-  refine Subtype.ext ?_
-  have hsplit := keepHom_split_small R U V hUV k (x : singularChainGroup R X k) x.2
-  have hvalU : (((routeU R U V hUV k).hom x :
-      singularChainGroup R X k))
-      = (keepHom R X (IsSubordinate (U : Set X))).hom (x : singularChainGroup R X k) :=
-    restrictKeep_val R (IsSubordinate (U : Set X))
-      (smallChainSubmodule R X (twoSetCover U V hUV) k)
-      (subChainSubmodule R X (U : Set X) k) (keepHom_small_mem_U R U V hUV k) x
-  have hvalV : (((routeV R U V hUV k).hom x :
-      singularChainGroup R X k))
-      = (keepHom R X (IsSubVnotU U V)).hom (x : singularChainGroup R X k) :=
-    restrictKeep_val R (IsSubVnotU U V)
-      (smallChainSubmodule R X (twoSetCover U V hUV) k)
-      (subChainSubmodule R X (V : Set X) k) (keepHom_small_mem_V R U V hUV k) x
-  have hincU : (((mvInclU_small R U V hUV).f k).hom ((routeU R U V hUV k).hom x)).val
-      = ((routeU R U V hUV k).hom x : singularChainGroup R X k) :=
-    subChainToSmall_f_apply (twoSetCover_memU U V hUV) k ((routeU R U V hUV k).hom x)
-  have hincV : (((mvInclV_small R U V hUV).f k).hom ((routeV R U V hUV k).hom x)).val
-      = ((routeV R U V hUV k).hom x : singularChainGroup R X k) :=
-    subChainToSmall_f_apply (twoSetCover_memV U V hUV) k ((routeV R U V hUV k).hom x)
-  show ((((routeU R U V hUV k ≫ (mvInclU_small R U V hUV).f k)
-      + (routeV R U V hUV k ≫ (mvInclV_small R U V hUV).f k)).hom x :
-      singularChainGroup R X k)) = (x : singularChainGroup R X k)
-  simp only [ModuleCat.hom_add, ModuleCat.hom_comp, LinearMap.comp_apply,
-    LinearMap.add_apply, Submodule.coe_add]
-  rw [hincU, hvalU, hincV, hvalV]
-  exact hsplit
+  have key : biprod.lift (routeU R U V hUV k) (routeV R U V hUV k)
+      ≫ biprod.desc ((mvInclU_small R U V hUV).f k) ((mvInclV_small R U V hUV).f k)
+      = 𝟙 (ModuleCat.of R ↥(smallChainSubmodule R X (twoSetCover U V hUV) k)) := by
+    rw [biprod.lift_desc]
+    ext x
+    have hsplit := keepHom_split_small R U V hUV k (x : singularChainGroup R X k) x.2
+    have hvalU : (((routeU R U V hUV k).hom x :
+        singularChainGroup R X k))
+        = (keepHom R X (IsSubordinate (U : Set X))).hom (x : singularChainGroup R X k) :=
+      restrictKeep_val R (IsSubordinate (U : Set X))
+        (smallChainSubmodule R X (twoSetCover U V hUV) k)
+        (subChainSubmodule R X (U : Set X) k) (keepHom_small_mem_U R U V hUV k) x
+    have hvalV : (((routeV R U V hUV k).hom x :
+        singularChainGroup R X k))
+        = (keepHom R X (IsSubVnotU U V)).hom (x : singularChainGroup R X k) :=
+      restrictKeep_val R (IsSubVnotU U V)
+        (smallChainSubmodule R X (twoSetCover U V hUV) k)
+        (subChainSubmodule R X (V : Set X) k) (keepHom_small_mem_V R U V hUV k) x
+    have hincU : (((mvInclU_small R U V hUV).f k).hom ((routeU R U V hUV k).hom x)).val
+        = ((routeU R U V hUV k).hom x : singularChainGroup R X k) :=
+      subChainToSmall_f_apply (twoSetCover_memU U V hUV) k ((routeU R U V hUV k).hom x)
+    have hincV : (((mvInclV_small R U V hUV).f k).hom ((routeV R U V hUV k).hom x)).val
+        = ((routeV R U V hUV k).hom x : singularChainGroup R X k) :=
+      subChainToSmall_f_apply (twoSetCover_memV U V hUV) k ((routeV R U V hUV k).hom x)
+    show ((((routeU R U V hUV k ≫ (mvInclU_small R U V hUV).f k)
+        + (routeV R U V hUV k ≫ (mvInclV_small R U V hUV).f k)).hom x :
+        singularChainGroup R X k)) = (x : singularChainGroup R X k)
+    simp only [ModuleCat.hom_add, ModuleCat.hom_comp, LinearMap.comp_apply,
+      LinearMap.add_apply, Submodule.coe_add]
+    rw [hincU, hvalU, hincV, hvalV]
+    exact hsplit
+  rw [hs, hg]
+  exact key
 
 /-
 The element-level splitting identity on `V`-chains: the `U`-part (routed back
@@ -457,7 +462,6 @@ theorem projVtoUV_inclUV_V_add_inclV_routeV (U V : Opens X) (hUV : U ⊔ V = ⊤
   -- carrier values, the inclusions carry through, and the V-side splitting
   -- (keepHom_split_subV) closes the sum.
   ext c
-  refine Subtype.ext ?_
   have hsplit := keepHom_split_subV R U V hUV k (c : singularChainGroup R X k) c.2
   have hvalV : (((mvInclV_small R U V hUV).f k).hom c).val
       = (c : singularChainGroup R X k) :=
@@ -494,11 +498,9 @@ theorem mvSplit_id (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) :
       + ((mvSplitSC R U V hUV k).g ≫ mvSplit_s R U V hUV k :
         (mvSplitSC R U V hUV k).X₂ ⟶ (mvSplitSC R U V hUV k).X₂))
       = 𝟙 (mvSplitSC R U V hUV k).X₂ := by
-  -- strike 52: the mega-rw + simp-blast starved (the receipt's type-incorrect
-  -- note and all-unused linter warnings); the rfl-haves pin the four
-  -- components, the corners decompose by hom_ext'×hom_ext, and each corner
-  -- closes by the standard @[simp] biprod identities plus the (now green)
-  -- component lemmas.
+  -- strike 53: the on-goal rw+simp-blast starved on the mixed type-spelling
+  -- (run 46236639288's :496 receipt — all four corners untouched); the fully-
+  -- unfolded key is proved on clean corners and transported by exact.
   have hr : mvSplit_r R U V k = -(biprod.snd ≫ projVtoUV R U V k) := rfl
   have hs : mvSplit_s R U V hUV k
       = biprod.lift (routeU R U V hUV k) (routeV R U V hUV k) := rfl
@@ -506,10 +508,17 @@ theorem mvSplit_id (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) :
       = biprod.lift ((mvInclUV_U R U V).f k) (-(mvInclUV_V R U V).f k) := rfl
   have hg : (mvSplitSC R U V hUV k).g
       = biprod.desc ((mvInclU_small R U V hUV).f k) ((mvInclV_small R U V hUV).f k) := rfl
+  have key : ( ( -(biprod.snd ≫ projVtoUV R U V k) ) ≫
+          biprod.lift ((mvInclUV_U R U V).f k) (-(mvInclUV_V R U V).f k)
+        + biprod.desc ((mvInclU_small R U V hUV).f k) ((mvInclV_small R U V hUV).f k) ≫
+          biprod.lift (routeU R U V hUV k) (routeV R U V hUV k))
+      = 𝟙 ((subChainComplex R X (U : Set X)).X k
+          ⊞ (subChainComplex R X (V : Set X)).X k) := by
+    apply biprod.hom_ext' <;> apply biprod.hom_ext <;>
+      simp [mvInclU_small_comp_routeU, mvInclU_small_comp_routeV,
+        mvInclV_small_comp_routeU, projVtoUV_inclUV_V_add_inclV_routeV]
   rw [hr, hs, hf, hg]
-  apply biprod.hom_ext' <;> apply biprod.hom_ext <;>
-    simp [mvInclU_small_comp_routeU, mvInclU_small_comp_routeV,
-      mvInclV_small_comp_routeU, projVtoUV_inclUV_V_add_inclV_routeV]
+  exact key
 
 /-- The splitting of the degree-`k` split short complex. -/
 noncomputable def mvSplitting (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) :
@@ -571,7 +580,7 @@ noncomputable def mvEvalIso (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) :
           = (mvLeftChainMap R U V hUV).f k from rfl,
         show (mvSplitSC R U V hUV k).f
           = biprod.lift ((mvInclUV_U R U V).f k) (-(mvInclUV_V R U V).f k) from rfl,
-        Iso.refl_hom, CategoryTheory.id_comp]
+        Iso.refl_hom, Category.id_comp]
       simp only [mvLeftChainMap]
       exact biprodXIso_lift_f (mvInclUV_U R U V) (-(mvInclUV_V R U V)) k)
     (by
@@ -581,10 +590,10 @@ noncomputable def mvEvalIso (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) :
           = (mvRightChainMap R U V hUV).f k from rfl,
         show (mvSplitSC R U V hUV k).g
           = biprod.desc ((mvInclU_small R U V hUV).f k) ((mvInclV_small R U V hUV).f k) from rfl,
-        Iso.refl_hom, CategoryTheory.comp_id]
+        Iso.refl_hom, Category.comp_id]
       simp only [mvRightChainMap]
       rw [← HomologicalComplex.biprodXIso_desc_f, ← Category.assoc, Iso.hom_inv_id,
-        CategoryTheory.id_comp])
+        Category.id_comp])
 
 /-- **Degreewise short exactness** of the Mayer–Vietoris short complex. -/
 theorem mvShortComplex_degreewise_shortExact (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) :
