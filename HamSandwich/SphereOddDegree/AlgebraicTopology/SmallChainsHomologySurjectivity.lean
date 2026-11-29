@@ -82,15 +82,24 @@ theorem smallChainsInclusion_surjective_on_homology
     have hinj : Function.Injective
         ((smallChainsInclusion R X 𝒰).f ((ComplexShape.down ℕ).next n)).hom := by
       intro a b hab
-      apply Subtype.ext
-      rw [smallChainsInclusion_f_apply, smallChainsInclusion_f_apply] at hab
-      exact hab
+      -- STRIKE 45 (run 46206960195 receipt: the inclusion's f-application
+      -- IS the subtype val, definitionally — the Subtype.ext rides the
+      -- defeq directly; the keyed-match rw died on the instances-
+      -- transparency spelling):
+      first
+      | exact Subtype.ext hab
+      | (apply Subtype.ext; exact hab)
     apply hinj
     rw [map_zero]
     have hcomm := (smallChainsInclusion R X 𝒰).comm n ((ComplexShape.down ℕ).next n)
     have hcomm2 := congrArg (fun m => m.hom cS) hcomm
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hcomm2
-    rw [← hcomm2]
+    -- STRIKE 45 (run 46206960195 receipt: the original ← rewrite searched
+    -- for the composite spelling the goal never had; the forward direction
+    -- carries the goal's LHS to the singular side — hedged both ways):
+    first
+    | rw [hcomm2]
+    | rw [← hcomm2]
     have hiota : ((smallChainsInclusion R X 𝒰).f n).hom cS
         = barycentricSubdivisionIterLinearMap R X N n c := by
       rw [smallChainsInclusion_f_apply]
