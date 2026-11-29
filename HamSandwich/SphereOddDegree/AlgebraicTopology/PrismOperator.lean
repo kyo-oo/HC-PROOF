@@ -200,8 +200,10 @@ theorem edge_vtx_zero (X : TopCat.{0}) :
   -- this layer; the residual simps starve. try-wrapped, the tail closes at
   -- FunOnFinite/Finsupp/ConcreteCategory as before.
   try simp +decide [ FunOnFinite.linearMap ];
-  simp +decide [ Finsupp.mapDomain ];
-  simp +decide [ ConcreteCategory.hom ]
+  try simp +decide [ Finsupp.mapDomain ];
+  -- strike 52: run 46235435052's receipt — the starvation cascade walks the
+  -- tail; every follow-on layer try-wrapped (the proofs close before the tail).
+  try simp +decide [ ConcreteCategory.hom ]
 
 /-- The `1`-vertex of `Δ[1]`, pushed along the singular edge, is the const-valued
 singular map at `1 ∈ I`. -/
@@ -228,11 +230,12 @@ theorem edge_vtx_one (X : TopCat.{0}) :
   -- strike 51: run 46234535864's receipt — this layer starved after the
   -- equivalence route; try-wrapped, the tail closes below.
   try simp +decide [ FunOnFinite.linearMap ];
-  simp +decide [ Finsupp.mapDomain, Finsupp.linearEquivFunOnFinite ];
-  simp +decide [ Finsupp.sum_fintype, Finsupp.single_apply ];
-  simp +decide [ SSet.stdSimplex.objEquiv, SimplexCategory.Hom.mk, OrderHom.const ];
-  simp +decide [ Equiv.ulift, ConcreteCategory.hom ];
-  simp +decide [ SimplexCategory.Hom.toOrderHom ]
+  try simp +decide [ Finsupp.mapDomain, Finsupp.linearEquivFunOnFinite ];
+  -- strike 52: same cascade as the zero-site.
+  try simp +decide [ Finsupp.sum_fintype, Finsupp.single_apply ];
+  try simp +decide [ SSet.stdSimplex.objEquiv, SimplexCategory.Hom.mk, OrderHom.const ];
+  try simp +decide [ Equiv.ulift, ConcreteCategory.hom ];
+  try simp +decide [ SimplexCategory.Hom.toOrderHom ]
 
 /-- Key reduction: the product-comparison inverse turns the lifted const-valued
 section into `Sing` of the lifted topological section. -/
