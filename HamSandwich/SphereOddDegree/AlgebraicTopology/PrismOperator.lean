@@ -111,22 +111,39 @@ noncomputable def sect (X : TopCat.{0}) (j : Fin 2) :
 theorem homotopyMap_zero {X Y : TopCat.{0}} {f g : X ⟶ Y}
     (H : ContinuousMap.Homotopy f.hom g.hom) :
     Limits.prod.lift (𝟙 X) (constI X 0) ≫ homotopyMap H = f := by
-  convert TopCat.hom_ext ( ContinuousMap.ext ?_ ) using 1;
-  simp [prod.lift, constI];
-  convert H.map_zero_left using 1;
-  convert Iff.rfl;
-  convert rfl;
-  convert congr_arg ( fun x => H.toContinuousMap x ) _;
-  exact Prod.ext ( by exact congr_arg ( fun f => f ‹_› ) ( show ( limit.lift ( pair X unitI ) ( BinaryFan.mk ( 𝟙 X ) ( TopCat.ofHom ( ContinuousMap.const ( X : Type _ ) 0 ) ) ) ) ≫ prod.snd = TopCat.ofHom ( ContinuousMap.const ( X : Type _ ) 0 ) from by exact limit.lift_π _ _ ) ) ( by exact congr_arg ( fun f => f ‹_› ) ( show ( limit.lift ( pair X unitI ) ( BinaryFan.mk ( 𝟙 X ) ( TopCat.ofHom ( ContinuousMap.const ( X : Type _ ) 0 ) ) ) ) ≫ prod.fst = 𝟙 X from by exact limit.lift_π _ _ ) )
+  refine TopCat.ext fun x => ?_
+  rw [ TopCat.comp_app ]
+  -- The endpoint section's two components, pinned through the product projections:
+  have hfst : ( Limits.prod.fst ( X := X ) ( Y := unitI ) )
+      ( ( Limits.prod.lift ( 𝟙 X ) ( constI X 0 ) ) x ) = x := by
+    rw [ ← TopCat.comp_app ]
+    simp only [ Limits.prod.lift_fst, CategoryTheory.id_apply ]
+  have hsnd : ( Limits.prod.snd ( X := X ) ( Y := unitI ) )
+      ( ( Limits.prod.lift ( 𝟙 X ) ( constI X 0 ) ) x ) = ( 0 : unitInterval ) := by
+    rw [ ← TopCat.comp_app ]
+    simp only [ Limits.prod.lift_snd, constI, TopCat.ofHom_apply, ContinuousMap.const_apply ]
+  -- Unpack the repackaged homotopy and rewrite the pair's components:
+  simp only [ homotopyMap, TopCat.ofHom_apply ]
+  rw [ hsnd, hfst ]
+  exact H.map_zero_left x
 
 /-- At interval coordinate `1`, the repackaged homotopy recovers `g`. -/
 theorem homotopyMap_one {X Y : TopCat.{0}} {f g : X ⟶ Y}
     (H : ContinuousMap.Homotopy f.hom g.hom) :
     Limits.prod.lift (𝟙 X) (constI X 1) ≫ homotopyMap H = g := by
-  ext x;
-  convert H.map_one_left x using 1;
-  convert congr_arg ( fun x => H.toContinuousMap x ) _;
-  exact Prod.ext ( by exact congr_arg ( fun f => f x ) ( show ( limit.lift ( pair X unitI ) ( BinaryFan.mk ( 𝟙 X ) ( TopCat.ofHom ( ContinuousMap.const ( X : Type _ ) 1 ) ) ) ) ≫ prod.snd = TopCat.ofHom ( ContinuousMap.const ( X : Type _ ) 1 ) from by exact limit.lift_π _ _ ) ) ( by exact congr_arg ( fun f => f x ) ( show ( limit.lift ( pair X unitI ) ( BinaryFan.mk ( 𝟙 X ) ( TopCat.ofHom ( ContinuousMap.const ( X : Type _ ) 1 ) ) ) ) ≫ prod.fst = 𝟙 X from by exact limit.lift_π _ _ ) )
+  refine TopCat.ext fun x => ?_
+  rw [ TopCat.comp_app ]
+  have hfst : ( Limits.prod.fst ( X := X ) ( Y := unitI ) )
+      ( ( Limits.prod.lift ( 𝟙 X ) ( constI X 1 ) ) x ) = x := by
+    rw [ ← TopCat.comp_app ]
+    simp only [ Limits.prod.lift_fst, CategoryTheory.id_apply ]
+  have hsnd : ( Limits.prod.snd ( X := X ) ( Y := unitI ) )
+      ( ( Limits.prod.lift ( 𝟙 X ) ( constI X 1 ) ) x ) = ( 1 : unitInterval ) := by
+    rw [ ← TopCat.comp_app ]
+    simp only [ Limits.prod.lift_snd, constI, TopCat.ofHom_apply, ContinuousMap.const_apply ]
+  simp only [ homotopyMap, TopCat.ofHom_apply ]
+  rw [ hsnd, hfst ]
+  exact H.map_one_left x
 
 /-- The `0`-vertex of `Δ[1]`, pushed along the singular edge, is the const-valued
 singular map at `0 ∈ I`. -/

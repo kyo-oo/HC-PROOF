@@ -83,7 +83,9 @@ theorem exists_d_eq_iCycles_of_homologyπ_zero
       simp only [ CategoryTheory.comp_apply, ModuleCat.comp_apply, ModuleCat.hom_zero,
         LinearMap.zero_apply ];
       show ( Submodule.mkQ ( LinearMap.range ( K.toCycles ( n + 1 ) n ).hom ) ) _ = 0;
-      rw [ LinearMap.mem_ker, Submodule.ker_mkQ ];
+      -- strike 48: at this pin LinearMap.mem_ker's rewrite-LHS is the membership
+      -- side — the ← direction turns the vanishing into the kernel membership.
+      rw [ ← LinearMap.mem_ker, Submodule.ker_mkQ ];
       exact ⟨ z, rfl ⟩ ) );
     have := hd₁ Limits.WalkingParallelPair.one; simp_all +decide ;
     replace this := congr_arg ( fun f => f.hom W ) this; simp_all +decide ;

@@ -86,6 +86,9 @@ private lemma comm_succ (n : ℕ) :
     simp only [← H.h_castSucc_comp_δ_succ_of_lt x.2 x.1 hx,
       pow_add, pow_one, mul_neg, mul_one, neg_smul, neg_neg]
     rw [mul_comm]
+    -- strike 48: the sign-carry residual (-1)^(x.2+1) leaves an M = -(-M') shape;
+    -- the neg-chain collapses under the ordered mul-comm normalization.
+    simp only [mul_neg, neg_mul, mul_neg, neg_smul, neg_neg, mul_comm]
   rw [← Finset.sum_product .univ .univ α, ← Finset.sum_product .univ .univ β,
     Finset.univ_product_univ, Finset.univ_product_univ]
   let S : Finset (Fin (n + 1) × Fin (n + 2)) := { x | x.1.castSucc < x.2 }

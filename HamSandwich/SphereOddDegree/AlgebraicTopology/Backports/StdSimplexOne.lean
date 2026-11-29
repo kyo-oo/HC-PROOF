@@ -10,13 +10,19 @@ import HamSandwich.SphereOddDegree.AlgebraicTopology.Backports.SimplexCategoryTo
 # Simplices in `Δ[1]`
 
 **Local backport** of upstream Mathlib
-`Mathlib/AlgebraicTopology/SimplicialSet/StdSimplexOne.lean`
-(absent from the pinned Mathlib `v4.28.0`).
-The module-system syntax was removed and the `dsimp%` term-elaborator (absent
-here) was avoided.
+`Mathlib/AlgebraicTopology/SimplicialSet/StdSimplexOne.lean`,
+present VERBATIM at the pinned Mathlib `v4.33.0-rc2`
+(commit `51e6992efd06126df61a496bebf8f49482a4e129`; the vendoring predates the
+pin — the strike-48 receipt, run 46211984182, retired the hand-written
+`δ`/`σ` transport converts for the pin's own `ConcreteCategory.congr_hom`
+proofs).  Two deltas from the pin's own file: the `ToMkOne` import rides the
+corpus's verbatim backport module (identical declarations), and the corpus's
+`objEquiv_objMk₁` bridge is kept at the tail because the corpus's
+`PrismSimplicialHomotopy` consumes it.
 
-We define a bijection `SSet.stdSimplex.objMk₁` between `Fin (n + 2)` and
-`Δ[1] _⦋n⦌` for any `n : ℕ`, and describe the action of faces and degeneracies.
+We define a bijection `SSet.stdSimplex.objMk₁` between `Fin (n + 2)` and `Δ[1] _⦋n⦌`
+for any `n : ℕ`.
+
 -/
 
 universe u
@@ -34,40 +40,47 @@ def objMk₁ {n : ℕ} (i : Fin (n + 2)) : (Δ[1] _⦋n⦌ : Type u) :=
     { toFun j := if j.castSucc < i then 0 else 1
       monotone' j₁ j₂ h := by
         dsimp
-        split_ifs with h1 h2 h2
-        · exact le_refl _
-        · exact Fin.zero_le _
-        · exact absurd (lt_of_le_of_lt (Fin.castSucc_le_castSucc_iff.mpr h) h2) h1
-        · exact le_refl _ }
+        split_ifs <;> grind }
 
-lemma objEquiv_objMk₁ {n : ℕ} (i : Fin (n + 2)) :
-    stdSimplex.objEquiv (objMk₁.{u} i) = SimplexCategory.toMk₁ i := rfl
+lemma objMk₁_apply {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1)) :
+    dsimp% objMk₁ i j = if j.castSucc < i then 0 else 1 := rfl
+
+lemma objMk₁_apply_eq_zero_iff {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1)) :
+    dsimp% objMk₁.{u} i j = 0 ↔ j.castSucc < i :=
+  SimplexCategory.toMk₁_apply_eq_zero_iff ..
+
+lemma objMk₁_of_castSucc_lt {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1)) (h : j.castSucc < i) :
+    dsimp% objMk₁.{u} i j = 0 :=
+  SimplexCategory.toMk₁_of_castSucc_lt _ _ h
+
+lemma objMk₁_apply_eq_one_iff {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1)) :
+    dsimp% objMk₁.{u} i j = 1 ↔ i ≤ j.castSucc :=
+  SimplexCategory.toMk₁_apply_eq_one_iff ..
+
+lemma objMk₁_of_le_castSucc {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1)) (h : i ≤ j.castSucc) :
+    dsimp% objMk₁.{u} i j = 1 :=
+  SimplexCategory.toMk₁_of_le_castSucc _ _ h
 
 lemma δ_objMk₁_of_le {n : ℕ} (i : Fin (n + 3)) (j : Fin (n + 2)) (h : i ≤ j.castSucc) :
     Δ[1].δ j (objMk₁.{u} i) =
       objMk₁.{u} (i.castPred (Fin.ne_last_of_lt (lt_of_le_of_lt h j.castSucc_lt_succ))) := by
-  apply stdSimplex.objEquiv.injective;
-  convert SimplexCategory.δ_comp_toMk₁_of_le i j h using 1
+  ext k : 1
+  exact ConcreteCategory.congr_hom (SimplexCategory.δ_comp_toMk₁_of_le _ _ h) k
 
 lemma δ_objMk₁_of_lt {n : ℕ} (i : Fin (n + 3)) (j : Fin (n + 2)) (h : j.castSucc < i) :
     Δ[1].δ j (objMk₁.{u} i) = objMk₁.{u} (i.pred (Fin.ne_zero_of_lt h)) := by
-  convert SimplexCategory.δ_comp_toMk₁_of_lt i j h using 1;
-  convert Iff.rfl using 2;
-  constructor <;> intro h';
-  · convert congr_arg ( fun f => stdSimplex.objEquiv.symm f ) h' using 1;
-  · convert SimplexCategory.δ_comp_toMk₁_of_lt i j h using 1
+  ext k : 1
+  exact ConcreteCategory.congr_hom (SimplexCategory.δ_comp_toMk₁_of_lt _ _ h) k
 
 lemma σ_objMk₁_of_le {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1)) (h : i ≤ j.castSucc) :
     Δ[1].σ j (objMk₁.{u} i) = objMk₁ i.castSucc := by
-  convert SimplexCategory.σ_comp_toMk₁_of_le i j h using 1;
-  constructor <;> intro h';
-  · convert SimplexCategory.σ_comp_toMk₁_of_le i j h using 1;
-  · convert congr_arg ( fun f => stdSimplex.objEquiv.symm f ) h' using 1
+  ext k : 1
+  exact ConcreteCategory.congr_hom (SimplexCategory.σ_comp_toMk₁_of_le _ _ h) k
 
 lemma σ_objMk₁_of_lt {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1)) (h : j.castSucc < i) :
     Δ[1].σ j (objMk₁.{u} i) = objMk₁ i.succ := by
-  refine' stdSimplex.objEquiv.injective _;
-  convert SimplexCategory.σ_comp_toMk₁_of_lt i j h using 1
+  ext k : 1
+  exact ConcreteCategory.congr_hom (SimplexCategory.σ_comp_toMk₁_of_lt _ _ h) k
 
 lemma objMk₁_bijective {n : ℕ} : Function.Bijective (objMk₁.{u} (n := n)) :=
   ((SimplexCategory.toMk₁Equiv (n := n)).trans objEquiv.symm).bijective
@@ -77,6 +90,11 @@ lemma objMk₁_injective {n : ℕ} : Function.Injective (objMk₁.{u} (n := n)) 
 
 lemma objMk₁_surjective {n : ℕ} : Function.Surjective (objMk₁.{u} (n := n)) :=
   objMk₁_bijective.surjective
+
+/-- The corpus's bridge: the `objEquiv` image of `objMk₁ i` is the simplex-category
+morphism `toMk₁ i` (defeq at the pin's own definitions). -/
+lemma objEquiv_objMk₁ {n : ℕ} (i : Fin (n + 2)) :
+    objEquiv (objMk₁.{u} i) = SimplexCategory.toMk₁ i := rfl
 
 end stdSimplex
 
