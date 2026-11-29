@@ -124,13 +124,16 @@ theorem homotopyMap_zero {X Y : TopCat.{0}} {f g : X ⟶ Y}
   rw [ TopCat.comp_app, hmap ]
   have hfst : ( Limits.prod.fst ( X := X ) ( Y := unitI ) )
       ( ( Limits.prod.lift ( 𝟙 X ) ( constI X 0 ) ) x ) = x := by
-    have h0 := congrArg ( fun m => ConcreteCategory.hom m x )
+    -- strike 51: the binder ascription — run 46234535864's receipt left m at a
+    -- metavariable type (ConcreteCategory.hom m : ?m ?m ?m), killing the app;
+    -- prod.lift_fst's equation lives at X ⟶ X.
+    have h0 := congrArg ( fun ( m : X ⟶ X ) => ConcreteCategory.hom m x )
       ( Limits.prod.lift_fst ( 𝟙 X ) ( constI X 0 ) )
     simp only [ TopCat.comp_app, CategoryTheory.id_apply ] at h0
     exact h0
   have hsnd : ( Limits.prod.snd ( X := X ) ( Y := unitI ) )
       ( ( Limits.prod.lift ( 𝟙 X ) ( constI X 0 ) ) x ) = ( 0 : unitInterval ) := by
-    have h0 := congrArg ( fun m => ConcreteCategory.hom m x )
+    have h0 := congrArg ( fun ( m : X ⟶ unitI ) => ConcreteCategory.hom m x )
       ( Limits.prod.lift_snd ( 𝟙 X ) ( constI X 0 ) )
     simp only [ TopCat.comp_app, constI, TopCat.ofHom_apply, ContinuousMap.const_apply ] at h0
     exact h0
@@ -150,13 +153,14 @@ theorem homotopyMap_one {X Y : TopCat.{0}} {f g : X ⟶ Y}
   rw [ TopCat.comp_app, hmap ]
   have hfst : ( Limits.prod.fst ( X := X ) ( Y := unitI ) )
       ( ( Limits.prod.lift ( 𝟙 X ) ( constI X 1 ) ) x ) = x := by
-    have h0 := congrArg ( fun m => ConcreteCategory.hom m x )
+    -- strike 51: the same ascription fix (run 46234535864's :153 receipt).
+    have h0 := congrArg ( fun ( m : X ⟶ X ) => ConcreteCategory.hom m x )
       ( Limits.prod.lift_fst ( 𝟙 X ) ( constI X 1 ) )
     simp only [ TopCat.comp_app, CategoryTheory.id_apply ] at h0
     exact h0
   have hsnd : ( Limits.prod.snd ( X := X ) ( Y := unitI ) )
       ( ( Limits.prod.lift ( 𝟙 X ) ( constI X 1 ) ) x ) = ( 1 : unitInterval ) := by
-    have h0 := congrArg ( fun m => ConcreteCategory.hom m x )
+    have h0 := congrArg ( fun ( m : X ⟶ unitI ) => ConcreteCategory.hom m x )
       ( Limits.prod.lift_snd ( 𝟙 X ) ( constI X 1 ) )
     simp only [ TopCat.comp_app, constI, TopCat.ofHom_apply, ContinuousMap.const_apply ] at h0
     exact h0
@@ -191,8 +195,11 @@ theorem edge_vtx_zero (X : TopCat.{0}) :
     | ( ext; simp +decide [ stdSimplexHomeomorphUnitInterval ] )
   simp +decide [ TopCat.uliftFunctor, stdSimplexEquivIcc ];
   simp +decide [ Homeomorph.ulift ];
-  simp +decide [ ULift.map, stdSimplex.map ];
-  simp +decide [ FunOnFinite.linearMap ];
+  try simp +decide [ ULift.map, stdSimplex.map ];
+  -- strike 51: run 46234535864's receipt — the equivalence route already closed
+  -- this layer; the residual simps starve. try-wrapped, the tail closes at
+  -- FunOnFinite/Finsupp/ConcreteCategory as before.
+  try simp +decide [ FunOnFinite.linearMap ];
   simp +decide [ Finsupp.mapDomain ];
   simp +decide [ ConcreteCategory.hom ]
 
@@ -218,7 +225,9 @@ theorem edge_vtx_one (X : TopCat.{0}) :
         simp +decide [ TopCat.uliftFunctor, stdSimplexHomeomorphUnitInterval ] )
     | ( ext; simp +decide [ TopCat.uliftFunctor, stdSimplexHomeomorphUnitInterval ] )
   simp +decide [ Homeomorph.ulift, ULift.map, stdSimplex.map ];
-  simp +decide [ FunOnFinite.linearMap ];
+  -- strike 51: run 46234535864's receipt — this layer starved after the
+  -- equivalence route; try-wrapped, the tail closes below.
+  try simp +decide [ FunOnFinite.linearMap ];
   simp +decide [ Finsupp.mapDomain, Finsupp.linearEquivFunOnFinite ];
   simp +decide [ Finsupp.sum_fintype, Finsupp.single_apply ];
   simp +decide [ SSet.stdSimplex.objEquiv, SimplexCategory.Hom.mk, OrderHom.const ];
