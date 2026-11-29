@@ -89,8 +89,19 @@ theorem exists_d_eq_iCycles_of_homologyπ_zero
       exact ⟨ z, rfl ⟩ ) );
     have := hd₁ Limits.WalkingParallelPair.one; simp_all +decide ;
     replace this := congr_arg ( fun f => f.hom W ) this; simp_all +decide ;
-    rw [ eq_comm, Submodule.Quotient.mk_eq_zero ] at this;
-    exact this;
+    -- strike 49: simp_all leaves `this` at the Cofork.π projection spelling, which
+    -- blocks the mk_eq_zero rewrite — the defeq-hop haves normalize to the mkQ/
+    -- Quotient.mk spellings (batteries over the lemma's binder arities), and the
+    -- term-route rides the iff's defeq-tolerant unification directly.
+    first
+      | ( have h3 : ( Submodule.mkQ ( LinearMap.range ( K.toCycles ( n + 1 ) n ).hom ) ) W = 0 := this;
+          rw [ Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero ] at h3;
+          exact h3 )
+      | ( have h3 : ( Submodule.Quotient.mk ( LinearMap.range ( K.toCycles ( n + 1 ) n ).hom ) ) W = 0 := this;
+          rw [ Submodule.Quotient.mk_eq_zero ] at h3;
+          exact h3 )
+      | exact ( Submodule.Quotient.mk_eq_zero ( LinearMap.range ( K.toCycles ( n + 1 ) n ).hom ) ).mp this
+      | exact ( Submodule.Quotient.mk_eq_zero ( LinearMap.range ( K.toCycles ( n + 1 ) n ).hom ) W ).mp this;
   obtain ⟨ b, hb ⟩ := hW_im; use b;
   rw [ ← hb ];
   convert congr_arg ( fun f => f.hom b ) ( HomologicalComplex.toCycles_i K ( n + 1 ) n ) using 1;

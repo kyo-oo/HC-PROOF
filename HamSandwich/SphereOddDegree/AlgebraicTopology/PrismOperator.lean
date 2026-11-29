@@ -111,19 +111,26 @@ noncomputable def sect (X : TopCat.{0}) (j : Fin 2) :
 theorem homotopyMap_zero {X Y : TopCat.{0}} {f g : X ⟶ Y}
     (H : ContinuousMap.Homotopy f.hom g.hom) :
     Limits.prod.lift (𝟙 X) (constI X 0) ≫ homotopyMap H = f := by
+  -- strike 49: the rfl-bridge over the ofHom struct-application (the strike-48
+  -- simp-unfold left the target ill-typed at implicit transparency — the unitI/
+  -- unitInterval defeq hiccup — so the unpack rides a defeq-checked have instead).
+  have hmap : ∀ p : X × unitInterval, ConcreteCategory.hom ( homotopyMap H ) p
+      = H.toContinuousMap ( ( Limits.prod.snd ( X := X ) ( Y := unitI ) ) p,
+        ( Limits.prod.fst ( X := X ) ( Y := unitI ) ) p ) := fun p => rfl
   refine TopCat.ext fun x => ?_
-  rw [ TopCat.comp_app ]
-  -- The endpoint section's two components, pinned through the product projections:
+  rw [ TopCat.comp_app, hmap ]
   have hfst : ( Limits.prod.fst ( X := X ) ( Y := unitI ) )
       ( ( Limits.prod.lift ( 𝟙 X ) ( constI X 0 ) ) x ) = x := by
-    rw [ ← TopCat.comp_app ]
-    simp only [ Limits.prod.lift_fst, CategoryTheory.id_apply ]
+    have h0 := congrArg ( fun m => ConcreteCategory.hom m x )
+      ( Limits.prod.lift_fst ( 𝟙 X ) ( constI X 0 ) )
+    simp only [ TopCat.comp_app, CategoryTheory.id_apply ] at h0
+    exact h0
   have hsnd : ( Limits.prod.snd ( X := X ) ( Y := unitI ) )
       ( ( Limits.prod.lift ( 𝟙 X ) ( constI X 0 ) ) x ) = ( 0 : unitInterval ) := by
-    rw [ ← TopCat.comp_app ]
-    simp only [ Limits.prod.lift_snd, constI, TopCat.ofHom_apply, ContinuousMap.const_apply ]
-  -- Unpack the repackaged homotopy and rewrite the pair's components:
-  simp only [ homotopyMap, TopCat.ofHom_apply ]
+    have h0 := congrArg ( fun m => ConcreteCategory.hom m x )
+      ( Limits.prod.lift_snd ( 𝟙 X ) ( constI X 0 ) )
+    simp only [ TopCat.comp_app, constI, TopCat.ofHom_apply, ContinuousMap.const_apply ] at h0
+    exact h0
   rw [ hsnd, hfst ]
   exact H.map_zero_left x
 
@@ -131,17 +138,23 @@ theorem homotopyMap_zero {X Y : TopCat.{0}} {f g : X ⟶ Y}
 theorem homotopyMap_one {X Y : TopCat.{0}} {f g : X ⟶ Y}
     (H : ContinuousMap.Homotopy f.hom g.hom) :
     Limits.prod.lift (𝟙 X) (constI X 1) ≫ homotopyMap H = g := by
+  have hmap : ∀ p : X × unitInterval, ConcreteCategory.hom ( homotopyMap H ) p
+      = H.toContinuousMap ( ( Limits.prod.snd ( X := X ) ( Y := unitI ) ) p,
+        ( Limits.prod.fst ( X := X ) ( Y := unitI ) ) p ) := fun p => rfl
   refine TopCat.ext fun x => ?_
-  rw [ TopCat.comp_app ]
+  rw [ TopCat.comp_app, hmap ]
   have hfst : ( Limits.prod.fst ( X := X ) ( Y := unitI ) )
       ( ( Limits.prod.lift ( 𝟙 X ) ( constI X 1 ) ) x ) = x := by
-    rw [ ← TopCat.comp_app ]
-    simp only [ Limits.prod.lift_fst, CategoryTheory.id_apply ]
+    have h0 := congrArg ( fun m => ConcreteCategory.hom m x )
+      ( Limits.prod.lift_fst ( 𝟙 X ) ( constI X 1 ) )
+    simp only [ TopCat.comp_app, CategoryTheory.id_apply ] at h0
+    exact h0
   have hsnd : ( Limits.prod.snd ( X := X ) ( Y := unitI ) )
       ( ( Limits.prod.lift ( 𝟙 X ) ( constI X 1 ) ) x ) = ( 1 : unitInterval ) := by
-    rw [ ← TopCat.comp_app ]
-    simp only [ Limits.prod.lift_snd, constI, TopCat.ofHom_apply, ContinuousMap.const_apply ]
-  simp only [ homotopyMap, TopCat.ofHom_apply ]
+    have h0 := congrArg ( fun m => ConcreteCategory.hom m x )
+      ( Limits.prod.lift_snd ( 𝟙 X ) ( constI X 1 ) )
+    simp only [ TopCat.comp_app, constI, TopCat.ofHom_apply, ContinuousMap.const_apply ] at h0
+    exact h0
   rw [ hsnd, hfst ]
   exact H.map_one_left x
 

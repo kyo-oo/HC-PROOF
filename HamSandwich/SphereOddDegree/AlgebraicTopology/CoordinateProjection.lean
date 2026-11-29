@@ -48,7 +48,13 @@ theorem keepHom_generator {n : ℕ} (P : singularSimplices X n → Prop) [Decida
   refine h2.trans ?_
   by_cases hP : P σ
   · rw [if_pos hP, if_pos hP]; rfl
-  · rw [if_neg hP, if_neg hP]; simp
+  · rw [if_neg hP, if_neg hP]
+    -- strike 49: the zero-morphism application residual carries the Sigma-vs-
+    -- singularChainGroup defeq spelling, ill-typed at implicit transparency for
+    -- the simp matcher — the rfl route rides the default-transparency defeq.
+    first
+      | rfl
+      | simp [ModuleCat.hom_zero, LinearMap.zero_apply]
 
 /-- **Support of a kept chain.** If `c` is subordinate to `T` and we keep the
 simplices subordinate to `S`, the result is subordinate to `S ∩ T`. -/
