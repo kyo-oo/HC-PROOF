@@ -123,9 +123,31 @@ theorem chainGenerator_span_top (R : Type) [CommRing R] (n : ℕ) :
     apply Limits.colimit.hom_ext;
     intro j; ext; simp [chainGenerator];
     convert Submodule.Quotient.mk_eq_zero _ |>.2 <| Submodule.subset_span <| Set.mem_range_self j.as;
+    -- STRIKE 43 (run 46206275993 receipt: the convert's e'_2 residual — the
+    -- generator's own definitional chain: ofHom.hom = mkQ, the colimit
+    -- injection at the scalar 1 IS the chain generator, mkQ's application IS
+    -- the Quotient.mk — all definitional unfoldings; all_goals is vacuous
+    -- when the convert auto-closes):
+    all_goals first
+      | rfl
+      | simp [chainGenerator]
   convert Submodule.Quotient.mk_eq_zero _ |>.1 _;
+  -- STRIKE 43 (the second convert's residual — the quotient of x is zero:
+  -- x IS c and the quotient map IS the zero map — hedged, all_goals vacuous
+  -- if the convert unifies clean):
+  all_goals first
+    | rfl
+    | (rw [hc]; exact congrArg (fun f : singularChainGroup R X n ⟶ _ => f.hom c) hq_zero)
+    | simp [hc]
+    | exact hc ▸ rfl
   convert congr_arg ( fun f : singularChainGroup R X n ⟶ _ => f.hom c ) hq_zero using 1;
-  exact hc ▸ rfl
+  -- STRIKE 43 (the third convert's e'_3 residual — the zero hom's
+  -- application IS zero, definitionally — hedged, all_goals vacuous):
+  all_goals first
+    | rfl
+    | simp
+    | exact (map_zero _).symm
+    | exact hc ▸ rfl
 
 /-! ## 4. Main theorem -/
 
