@@ -150,7 +150,7 @@ theorem affineCompLinear_stdVerts (n N : ℕ) (ρs : Fin N → Equiv.Perm (Fin (
     unfold stepVertices
     rw [LinearMap.map_smul, map_sum]
     exact congrArg _ (Finset.sum_congr rfl fun j _ =>
-      (ih (fun i => ρs i.castSucc) (ρs (Fin.last N) j)).symm)
+      (ih (fun i => ρs i.castSucc) (ρs (Fin.last N) j)))
 
 /-- The `N`-fold affine subdivision composite as a continuous self-map of `Δⁿ`. -/
 noncomputable def affineCompMap (n : ℕ) :
