@@ -139,12 +139,14 @@ theorem affineCompLinear_stdVerts (n N : ℕ) (ρs : Fin N → Equiv.Perm (Fin (
   induction' N with N ih;
   · aesop;
   · intro k
-    rw [affineCompLinear_succ, iterVertices_succ];
-    convert congr_arg ( fun x => ( affineCompLinear n N fun i => ρs i.castSucc ) x ) ( affineSubdivLinear_stdVerts n ( ρs ( Fin.last N ) ) k ) using 1;
-    -- STRIKE 39 (run 46203559379 receipt: the e'_3 residual — the step map is
-    -- a weighted sum over the vertex tuple; the weights ride the linear
-    -- composite (map_smul/map_sum) and each vertex component rides the
-    -- induction hypothesis at the permuted index):
+    rw [affineCompLinear_succ, iterVertices_succ, LinearMap.comp_apply,
+      affineSubdivLinear_stdVerts n ( ρs ( Fin.last N ) ) k];
+    -- STRIKE 40 (run 46204750090 receipt: the convert's residual roulette
+    -- retired — the direct route: comp_apply + the file's own green
+    -- affineSubdivLinear_stdVerts lands EXACTLY at the step-affinity
+    -- equation; the step map is a weighted sum over the vertex tuple, the
+    -- weights ride the linear composite (map_smul/map_sum) and each vertex
+    -- component rides the induction hypothesis at the permuted index):
     unfold stepVertices
     rw [LinearMap.map_smul, LinearMap.map_sum]
     exact congrArg _ (Finset.sum_congr rfl fun j _ =>
