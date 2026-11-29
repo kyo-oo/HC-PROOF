@@ -148,7 +148,7 @@ theorem affineCompLinear_stdVerts (n N : ℕ) (ρs : Fin N → Equiv.Perm (Fin (
     -- weights ride the linear composite (map_smul/map_sum) and each vertex
     -- component rides the induction hypothesis at the permuted index):
     unfold stepVertices
-    rw [LinearMap.map_smul, LinearMap.map_sum]
+    rw [LinearMap.map_smul, map_sum]
     exact congrArg _ (Finset.sum_congr rfl fun j _ =>
       (ih (fun i => ρs i.castSucc) (ρs (Fin.last N) j)).symm)
 
