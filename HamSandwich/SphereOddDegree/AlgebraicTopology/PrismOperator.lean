@@ -204,6 +204,20 @@ theorem edge_vtx_zero (X : TopCat.{0}) :
   -- strike 52: run 46235435052's receipt — the starvation cascade walks the
   -- tail; every follow-on layer try-wrapped (the proofs close before the tail).
   try simp +decide [ ConcreteCategory.hom ]
+  -- strike 54: run 46238022954's :173:75 receipt — the residual is the vertex
+  -- precomposition vs the const postcomposition.  The design record's
+  -- `StdSimplex.homeomorphI` lead does NOT exist at this pin (default-branch
+  -- only); the pin's own closing lemmas are the rfl-vertex lemmas
+  -- stdSimplexHomeomorphUnitInterval_zero/one (Analysis/Convex/StdSimplex.lean
+  -- :234/:238) plus the const-map calculus (SSet.const_comp/comp_const) and the
+  -- objMk/OrderHom.const pointwise spines.
+  try simp +decide [ stdSimplexHomeomorphUnitInterval_zero,
+    stdSimplexHomeomorphUnitInterval_one ]
+  try simp +decide [ SSet.const_comp, SSet.comp_const, SSet.const ]
+  try simp +decide [ SSet.stdSimplex.objMk, SSet.stdSimplex.objEquiv ]
+  try simp +decide [ SimplexCategory.Hom.toOrderHom, OrderHom.const ]
+  try simp +decide [ stdSimplexEquivIcc, Pi.single_apply ]
+  try simp +decide [ Function.const_apply ]
 
 /-- The `1`-vertex of `Δ[1]`, pushed along the singular edge, is the const-valued
 singular map at `1 ∈ I`. -/
@@ -235,7 +249,16 @@ theorem edge_vtx_one (X : TopCat.{0}) :
   try simp +decide [ Finsupp.sum_fintype, Finsupp.single_apply ];
   try simp +decide [ SSet.stdSimplex.objEquiv, SimplexCategory.Hom.mk, OrderHom.const ];
   try simp +decide [ Equiv.ulift, ConcreteCategory.hom ];
-  try simp +decide [ SimplexCategory.Hom.toOrderHom ]
+  try simp +decide [ SimplexCategory.Hom.toOrderHom ];
+  -- strike 54: the :211:75 residual's twin hedge — the pin's own vertex/const
+  -- pointwise lemmas (stdSimplexHomeomorphUnitInterval_zero/one, the const-map
+  -- calculus, the objMk spine).
+  try simp +decide [ stdSimplexHomeomorphUnitInterval_zero,
+    stdSimplexHomeomorphUnitInterval_one ]
+  try simp +decide [ SSet.const_comp, SSet.comp_const, SSet.const ]
+  try simp +decide [ SSet.stdSimplex.objMk ]
+  try simp +decide [ stdSimplexEquivIcc, Pi.single_apply ]
+  try simp +decide [ Function.const_apply ]
 
 /-- Key reduction: the product-comparison inverse turns the lifted const-valued
 section into `Sing` of the lifted topological section. -/
