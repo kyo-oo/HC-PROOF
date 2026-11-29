@@ -92,17 +92,26 @@ theorem smallChainsInclusion_surjective_on_homology
     apply hinj
     rw [map_zero]
     have hcomm := (smallChainsInclusion R X 𝒰).comm n ((ComplexShape.down ℕ).next n)
-    have hcomm2 := congrArg (fun m => m.hom cS) hcomm
-    simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hcomm2
-    -- STRIKE 45 (run 46206960195 receipt: the original ← rewrite searched
-    -- for the composite spelling the goal never had; the forward direction
-    -- carries the goal's LHS to the singular side — hedged both ways):
-    first
-    | rw [hcomm2]
-    | rw [← hcomm2]
+    -- STRIKE 46 (run 46207363259 receipt: both rw directions died — the
+    -- comm's sides are composite-spelled, the goal nested; the equation
+    -- RESTATED at the element level in the nested spelling — the exact
+    -- congrArg rides the ModuleCat comp defeq — hedged for direction):
+    have hcomm2 : ((smallChainsInclusion R X 𝒰).f ((ComplexShape.down ℕ).next n)).hom
+        (((smallChainComplex R X 𝒰).d n ((ComplexShape.down ℕ).next n)).hom cS)
+        = ((singularChainComplex R X).d n ((ComplexShape.down ℕ).next n)).hom
+          (((smallChainsInclusion R X 𝒰).f n).hom cS) := by
+      first
+      | exact congrArg (fun m => m.hom cS) hcomm
+      | exact (congrArg (fun m => m.hom cS) hcomm).symm
+    rw [hcomm2]
     have hiota : ((smallChainsInclusion R X 𝒰).f n).hom cS
         = barycentricSubdivisionIterLinearMap R X N n c := by
-      rw [smallChainsInclusion_f_apply]
+      -- STRIKE 46 (the same keyed-match disease pre-empted: the
+      -- inclusion's application IS the val, and the witness's val IS the
+      -- iterated subdivision — the rfl rides; the lemma route hedged):
+      first
+      | rfl
+      | (rw [smallChainsInclusion_f_apply]; rfl)
     rw [hiota]
     -- `(∂ ∘ sdᴺ) c = (sdᴺ ∘ ∂) c = sdᴺ 0 = 0`.
     have hsdc : barycentricSubdivisionIterLinearMap R X N n c
