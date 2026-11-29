@@ -120,6 +120,11 @@ private lemma comm_succ (n : ℕ) :
     simp only [← H.h_castSucc_comp_δ_succ_of_lt x.2 x.1 (by simpa [S] using hx),
       pow_add, pow_one, mul_neg, mul_one, neg_smul, neg_neg]
     rw [mul_comm]
+    -- strike 50: run 46215161477's receipt — after the commutation both sides share
+    -- the (-1)^x.2 * (-1)^x.1 carry and the residual is the sign-carry double
+    -- negation c • M = -((-c) • M); the battery folds it (eq₃ consumed the twin
+    -- pre-commutation; here the spellings align only after the commutation).
+    simp only [neg_smul, neg_neg]
   have eq₅ : ∑ x, β (γ₄ x) = - ∑ x, β (γ₃ x) := by
     rw [← Finset.sum_neg_distrib]
     exact Finset.sum_congr rfl (fun x hx ↦ by simp [h_succ_comp_δ_castSucc_succ, β, γ₃, γ₄])

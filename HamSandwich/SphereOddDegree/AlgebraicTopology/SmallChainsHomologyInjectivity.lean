@@ -87,21 +87,29 @@ theorem exists_d_eq_iCycles_of_homologyπ_zero
       -- side — the ← direction turns the vanishing into the kernel membership.
       rw [ ← LinearMap.mem_ker, Submodule.ker_mkQ ];
       exact ⟨ z, rfl ⟩ ) );
-    have := hd₁ Limits.WalkingParallelPair.one; simp_all +decide ;
-    replace this := congr_arg ( fun f => f.hom W ) this; simp_all +decide ;
-    -- strike 49: simp_all leaves `this` at the Cofork.π projection spelling, which
-    -- blocks the mk_eq_zero rewrite — the defeq-hop haves normalize to the mkQ/
-    -- Quotient.mk spellings (batteries over the lemma's binder arities), and the
-    -- term-route rides the iff's defeq-tolerant unification directly.
-    first
-      | ( have h3 : ( Submodule.mkQ ( LinearMap.range ( K.toCycles ( n + 1 ) n ).hom ) ) W = 0 := this;
-          rw [ Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero ] at h3;
-          exact h3 )
-      | ( have h3 : ( Submodule.Quotient.mk ( LinearMap.range ( K.toCycles ( n + 1 ) n ).hom ) ) W = 0 := this;
-          rw [ Submodule.Quotient.mk_eq_zero ] at h3;
-          exact h3 )
-      | exact ( Submodule.Quotient.mk_eq_zero ( LinearMap.range ( K.toCycles ( n + 1 ) n ).hom ) ).mp this
-      | exact ( Submodule.Quotient.mk_eq_zero ( LinearMap.range ( K.toCycles ( n + 1 ) n ).hom ) W ).mp this;
+    -- strike 50: the simp_all black box is retired — strikes 48 and 49 both died
+    -- chasing its output spelling. The leg-one equation is ascribed directly
+    -- (Cofork.ι.app one reduces to π through the rfl-lemmas app_one_eq_π/π_ofπ
+    -- at default transparency), the hom-comp distribution and the h-rewrite run
+    -- on the ascribed equation, and the range witness rides
+    -- mem_ker/ker_mkQ/mem_range (the strike-48 green recipe, now
+    -- spelling-controlled end to end).
+    have hkey : ( K.homologyπ n ) ≫ d =
+        ModuleCat.ofHom ( Submodule.mkQ ( LinearMap.range ( K.toCycles ( n + 1 ) n ).hom ) ) :=
+      hd₁ Limits.WalkingParallelPair.one;
+    have h1 := congrArg ( fun φ => φ.hom W ) hkey;
+    simp only [ ModuleCat.hom_comp, LinearMap.comp_apply ] at h1;
+    rw [ h ] at h1;
+    simp only [ map_zero ] at h1;
+    have h2 : ( Submodule.mkQ ( LinearMap.range ( K.toCycles ( n + 1 ) n ).hom ) ) W = 0 :=
+      h1.symm;
+    have h3 : W ∈ LinearMap.ker
+        ( Submodule.mkQ ( LinearMap.range ( K.toCycles ( n + 1 ) n ).hom ) ) := by
+      rw [ LinearMap.mem_ker ];
+      exact h2;
+    rw [ Submodule.ker_mkQ ] at h3;
+    obtain ⟨ b, hb ⟩ := LinearMap.mem_range.mp h3;
+    exact ⟨ b, hb ⟩;
   obtain ⟨ b, hb ⟩ := hW_im; use b;
   rw [ ← hb ];
   convert congr_arg ( fun f => f.hom b ) ( HomologicalComplex.toCycles_i K ( n + 1 ) n ) using 1;

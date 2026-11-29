@@ -114,7 +114,10 @@ theorem homotopyMap_zero {X Y : TopCat.{0}} {f g : X ⟶ Y}
   -- strike 49: the rfl-bridge over the ofHom struct-application (the strike-48
   -- simp-unfold left the target ill-typed at implicit transparency — the unitI/
   -- unitInterval defeq hiccup — so the unpack rides a defeq-checked have instead).
-  have hmap : ∀ p : X × unitInterval, ConcreteCategory.hom ( homotopyMap H ) p
+  -- strike 50: the binder must be the product CARRIER — the raw `X × unitInterval`
+  -- spelling put `p` at the elaborator-incompatible sort-product, killing all six
+  -- applications (run 46215161477's receipt: ↑X × ↑unitInterval vs ↑(X ⨯ unitI)).
+  have hmap : ∀ p : ↥( X ⨯ unitI ), ConcreteCategory.hom ( homotopyMap H ) p
       = H.toContinuousMap ( ( Limits.prod.snd ( X := X ) ( Y := unitI ) ) p,
         ( Limits.prod.fst ( X := X ) ( Y := unitI ) ) p ) := fun p => rfl
   refine TopCat.ext fun x => ?_
@@ -138,7 +141,9 @@ theorem homotopyMap_zero {X Y : TopCat.{0}} {f g : X ⟶ Y}
 theorem homotopyMap_one {X Y : TopCat.{0}} {f g : X ⟶ Y}
     (H : ContinuousMap.Homotopy f.hom g.hom) :
     Limits.prod.lift (𝟙 X) (constI X 1) ≫ homotopyMap H = g := by
-  have hmap : ∀ p : X × unitInterval, ConcreteCategory.hom ( homotopyMap H ) p
+  -- strike 50: the same carrier-binder fix as homotopyMap_zero (run 46215161477's
+  -- :141-143 receipt — the six application mismatches all die with the binder).
+  have hmap : ∀ p : ↥( X ⨯ unitI ), ConcreteCategory.hom ( homotopyMap H ) p
       = H.toContinuousMap ( ( Limits.prod.snd ( X := X ) ( Y := unitI ) ) p,
         ( Limits.prod.fst ( X := X ) ( Y := unitI ) ) p ) := fun p => rfl
   refine TopCat.ext fun x => ?_
@@ -169,7 +174,21 @@ theorem edge_vtx_zero (X : TopCat.{0}) :
   simp +decide [ TopCat.toSSetObjEquiv, SSet.stdSimplex.objMk ];
   simp +decide [ TopCat.toSSet, SSet.stdSimplex.objEquiv, Equiv.ulift, ConcreteCategory.homEquiv ];
   congr! 1;
-  ext; simp +decide [ stdSimplexHomeomorphUnitInterval ];
+  -- strike 50: the bare `ext` starved on the opaque restrictedULiftYoneda type
+  -- (run 46215161477's receipt). The pin's own `toSSetObjEquiv` peels the
+  -- yoneda-object to `C(stdSimplex, unitI)` where `ContinuousMap.ext` lives;
+  -- the literal/congr-deeper routes hedged behind it.
+  first
+    | ( refine ( TopCat.toSSetObjEquiv unitI m ).injective ?_;
+        ext;
+        simp +decide [ TopCat.toSSetObjEquiv, stdSimplexHomeomorphUnitInterval ] )
+    | ( simp only [ ULift.up.injEq ];
+        ext;
+        simp +decide [ stdSimplexHomeomorphUnitInterval ] )
+    | ( congr! 1;
+        ext;
+        simp +decide [ stdSimplexHomeomorphUnitInterval ] )
+    | ( ext; simp +decide [ stdSimplexHomeomorphUnitInterval ] )
   simp +decide [ TopCat.uliftFunctor, stdSimplexEquivIcc ];
   simp +decide [ Homeomorph.ulift ];
   simp +decide [ ULift.map, stdSimplex.map ];
@@ -185,7 +204,19 @@ theorem edge_vtx_one (X : TopCat.{0}) :
   simp +decide [ SSet.yonedaEquiv, SSet.stdSimplex.const, unitI, constI, edgeCM ];
   simp +decide [ uliftYonedaEquiv, SSet.stdSimplex.objMk, TopCat.toSSet, TopCat.toSSetObjEquiv, Equiv.ulift, ConcreteCategory.homEquiv ];
   congr! 1;
-  ext; simp +decide [ TopCat.uliftFunctor, stdSimplexHomeomorphUnitInterval ];
+  -- strike 50: the twin of the zero-site — the equivalence route first, the
+  -- literal/deeper hedges behind.
+  first
+    | ( refine ( TopCat.toSSetObjEquiv unitI m ).injective ?_;
+        ext;
+        simp +decide [ TopCat.toSSetObjEquiv, TopCat.uliftFunctor, stdSimplexHomeomorphUnitInterval ] )
+    | ( simp only [ ULift.up.injEq ];
+        ext;
+        simp +decide [ TopCat.uliftFunctor, stdSimplexHomeomorphUnitInterval ] )
+    | ( congr! 1;
+        ext;
+        simp +decide [ TopCat.uliftFunctor, stdSimplexHomeomorphUnitInterval ] )
+    | ( ext; simp +decide [ TopCat.uliftFunctor, stdSimplexHomeomorphUnitInterval ] )
   simp +decide [ Homeomorph.ulift, ULift.map, stdSimplex.map ];
   simp +decide [ FunOnFinite.linearMap ];
   simp +decide [ Finsupp.mapDomain, Finsupp.linearEquivFunOnFinite ];
