@@ -196,6 +196,10 @@ noncomputable def subChainInclusion (S T : Set X) (h : S ⊆ T) :
     ext c
     apply Subtype.ext
     simp +decide [subChainComplex, subBoundary, Submodule.inclusion]
+    -- strike 47: the codRestrict/subtype composite-application residual is the
+    -- pointwise defeq (both sides Subtype.mk (d c.val, _) with Prop-parts riding
+    -- proof irrelevance) — the rfl hedge closes it when the simp leaves it.
+    rfl
 
 @[simp] theorem subChainInclusion_f_apply
     {S T : Set X} (h : S ⊆ T) (n : ℕ) (c : subChainSubmodule R X S n) :
@@ -213,6 +217,9 @@ noncomputable def subChainToSmall (𝒰 : OpenCoverData X) (S : Set X) (hS : S �
     apply Subtype.ext
     simp +decide [subChainComplex, smallChainComplex, subBoundary, smallBoundary,
       Submodule.inclusion]
+    -- strike 47: the same codRestrict/subtype composite-application residual as
+    -- subChainInclusion — the pointwise defeq closed by the rfl hedge.
+    rfl
 
 @[simp] theorem subChainToSmall_f_apply
     {𝒰 : OpenCoverData X} {S : Set X} (hS : S ∈ 𝒰.sets) (n : ℕ)

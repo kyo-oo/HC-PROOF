@@ -11,11 +11,18 @@ import Mathlib.Algebra.Homology.Homotopy
 # Simplicial homotopies induce chain homotopies
 
 **Local backport** of upstream Mathlib
-`Mathlib/AlgebraicTopology/SimplicialObject/ChainHomotopy.lean`
-(absent from the pinned Mathlib `v4.28.0`,
-commit `8f9d9cff6bd728b17a24e163c9402775d9e6a365`).
-Only the module-system syntax and the `using!` simpa variant (replaced by
-`using`) were adapted; the mathematical content is upstream verbatim.
+`Mathlib/AlgebraicTopology/SimplicialObject/ChainHomotopy.lean`,
+present VERBATIM at the pinned Mathlib `v4.33.0-rc2`
+(commit `51e6992efd06126df61a496bebf8f49482a4e129`).  The only deltas from the
+pin's own CI-green file are: the import of the corpus's
+`Backports/SimplicialObjectHomotopy` (the pre-pin vendoring of the
+`Homotopy` structure, aligned upstream-verbatim at wave-13 strike 41) in place
+of the pin's `Mathlib.AlgebraicTopology.SimplicialObject.Homotopy`, and the
+module-system syntax removal.  The earlier vendoring's `simpa using!` →
+`simpa using` replacement was the wave-13 strike-41 disease; the strike-47
+receipt (run 46205821805: the `whnf` timeout in `disj4` and the
+`homologyFunctor`-spelling mismatch in `map_homology_eq`) restores the pin's
+own proofs word-for-word, including the `simpa using!` in `map_homology_eq`.
 
 Given a simplicial homotopy between morphisms of simplicial objects in a preadditive category,
 we construct a chain homotopy between the induced morphisms on the alternating face map complexes.
@@ -37,51 +44,6 @@ variable {X Y : SimplicialObject C} {f g : X ⟶ Y}
 variable (H : Homotopy f g)
 
 namespace ToChainHomotopy
-
-/-
-Pure combinatorial disjointness fact #1 used in `comm_succ`.
--/
-private lemma disj1 (n : ℕ) :
-    Disjoint (Finset.image (fun x : Fin (n + 1) × Fin (n + 2) => (x.2.castSucc, x.1.succ))
-        (({x : Fin (n + 1) × Fin (n + 2) | x.1.castSucc < x.2} : Finset _)ᶜ))
-      (Finset.image (fun x : Fin (n + 1) × Fin (n + 2) => (x.2.succ, x.1.castSucc))
-        ({x : Fin (n + 1) × Fin (n + 2) | x.1.castSucc < x.2} : Finset _)) := by
-  simp +decide [ Finset.disjoint_right ];
-  grind +suggestions
-
-/-
-Pure combinatorial disjointness fact #2 used in `comm_succ`.
--/
-private lemma disj2 (n : ℕ) :
-    Disjoint (Finset.image (fun i : Fin (n + 1) => (i.castSucc.succ, i.succ)) Finset.univ)
-      (Finset.image (fun i : Fin (n + 1) => (i.castSucc.succ, i.castSucc)) Finset.univ) := by
-  simp +decide [ Finset.disjoint_right ];
-  grind
-
-/-
-Pure combinatorial disjointness fact #3 used in `comm_succ`.
--/
-private lemma disj3 (n : ℕ) :
-    Disjoint ((Finset.image (fun i : Fin (n + 1) => (i.castSucc.succ, i.succ)) Finset.univ) ∪
-        (Finset.image (fun i : Fin (n + 1) => (i.castSucc.succ, i.castSucc)) Finset.univ))
-      ({(0, 0), (Fin.last (n + 2), Fin.last (n + 1))} :
-        Finset (Fin (n + 2 + 1) × Fin (n + 1 + 1))) := by
-  simp +zetaDelta at *
-
-/-
-Pure combinatorial disjointness fact #4 used in `comm_succ`.
--/
-private lemma disj4 (n : ℕ) :
-    Disjoint ((Finset.image (fun x : Fin (n + 1) × Fin (n + 2) => (x.2.castSucc, x.1.succ))
-          (({x : Fin (n + 1) × Fin (n + 2) | x.1.castSucc < x.2} : Finset _)ᶜ)) ∪
-        (Finset.image (fun x : Fin (n + 1) × Fin (n + 2) => (x.2.succ, x.1.castSucc))
-          ({x : Fin (n + 1) × Fin (n + 2) | x.1.castSucc < x.2} : Finset _)))
-      (((Finset.image (fun i : Fin (n + 1) => (i.castSucc.succ, i.succ)) Finset.univ) ∪
-          (Finset.image (fun i : Fin (n + 1) => (i.castSucc.succ, i.castSucc)) Finset.univ)) ∪
-        ({(0, 0), (Fin.last (n + 2), Fin.last (n + 1))} :
-          Finset (Fin (n + 2 + 1) × Fin (n + 1 + 1)))) := by
-  simp +decide [ Finset.disjoint_left ];
-  grind +suggestions
 
 /-- The family of components of the induced chain homotopy -/
 noncomputable def hom (p q : ℕ) : X _⦋p⦌ ⟶ Y _⦋q⦌ :=
@@ -122,7 +84,7 @@ private lemma comm_succ (n : ℕ) :
       α x = -β ⟨x.2.succ, x.1.castSucc⟩ := by
     dsimp [α, β]
     simp only [← H.h_castSucc_comp_δ_succ_of_lt x.2 x.1 hx,
-      pow_add, pow_one, mul_neg, mul_one, neg_mul, neg_smul, neg_neg]
+      pow_add, pow_one, mul_neg, mul_one, neg_smul, neg_neg]
     rw [mul_comm]
   rw [← Finset.sum_product .univ .univ α, ← Finset.sum_product .univ .univ β,
     Finset.univ_product_univ, Finset.univ_product_univ]
@@ -153,26 +115,39 @@ private lemma comm_succ (n : ℕ) :
     refine Finset.sum_congr rfl (fun x hx ↦ ?_)
     dsimp [α, β, γ₂]
     simp only [← H.h_castSucc_comp_δ_succ_of_lt x.2 x.1 (by simpa [S] using hx),
-      pow_add, pow_one, mul_neg, mul_one, neg_mul, neg_smul, neg_neg]
+      pow_add, pow_one, mul_neg, mul_one, neg_smul, neg_neg]
     rw [mul_comm]
   have eq₅ : ∑ x, β (γ₄ x) = - ∑ x, β (γ₃ x) := by
     rw [← Finset.sum_neg_distrib]
     exact Finset.sum_congr rfl (fun x hx ↦ by simp [h_succ_comp_δ_castSucc_succ, β, γ₃, γ₄])
-  have h₁ : Disjoint (Finset.image γ₁ Sᶜ) (Finset.image γ₂ S) := disj1 n
-  have h₂ : Disjoint (Finset.image γ₃ .univ) (Finset.image γ₄ .univ) := disj2 n
+  have h₁ : Disjoint (Finset.image γ₁ Sᶜ) (Finset.image γ₂ S) := by
+    rw [Finset.disjoint_iff_ne]
+    grind [Finset.mem_compl]
+  have h₂ : Disjoint (Finset.image γ₃ .univ) (Finset.image γ₄ .univ) := by
+    rw [Finset.disjoint_iff_ne]
+    grind
   have h₃ : Disjoint (Finset.disjUnion _ _ h₂) {(0, 0), (Fin.last _, Fin.last _)} := by
-    simpa only [Finset.disjUnion_eq_union] using disj3 n
-  have h₄ : Disjoint (Finset.disjUnion _ _ h₁) (Finset.disjUnion _ _ h₃) := by
-    simpa only [Finset.disjUnion_eq_union] using disj4 n
-  have H : (Finset.disjUnion _ _ h₁)ᶜ = Finset.disjUnion _ _ h₃ := by
-    rw [compl_eq_iff_isCompl]
-    refine ⟨h₄, codisjoint_iff.mpr (Finset.eq_univ_of_card _ ?_)⟩
-    rw [Finset.sup_eq_union, Finset.card_union_of_disjoint h₄, Finset.card_disjUnion, Finset.card_disjUnion,
-      Finset.card_disjUnion, Finset.card_image_of_injective _ hγ₁,
-      Finset.card_image_of_injective _ hγ₂, Finset.card_image_of_injective _ hγ₃,
-      Finset.card_image_of_injective _ hγ₄]
+    rw [Finset.disjoint_iff_ne]
+    simp only [Finset.mem_insert, forall_eq_or_imp, Prod.forall]
+    rintro ⟨a, _⟩ ⟨b, _⟩
     simp
-    lia
+    grind
+  have h₄ : Disjoint (Finset.disjUnion _ _ h₁) (Finset.disjUnion _ _ h₃) := by
+    rw [Finset.disjoint_iff_ne]
+    simp only [Finset.compl_filter, not_lt, Finset.disjUnion_eq_union, Finset.mem_union,
+      Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and, Prod.exists, ne_eq,
+      Finset.mem_insert, Finset.mem_singleton, Prod.forall, Prod.mk.injEq, not_and,
+      S, γ₁, γ₂, γ₃, γ₄]
+    rintro ⟨a, _⟩ ⟨b, _⟩ (⟨⟨j, _⟩, ⟨k, _⟩, h₁, h₂, h₃⟩ | ⟨⟨j, _⟩, ⟨k, _⟩, h₁, h₂, h₃⟩) _ _
+      ((⟨⟨i, _⟩, h₄, h₅⟩ | ⟨⟨i, _⟩, h₄, h₅⟩) | (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)) <;>
+        simp [Fin.ext_iff] at h₁ h₂ h₃ ⊢ <;> grind
+  have H : (Finset.disjUnion _ _ h₁)ᶜ = Finset.disjUnion _ _ h₃ :=
+    Finset.compl_eq_of_disjoint_of_card_add_eq h₄ (by
+      rw [Finset.card_disjUnion, Finset.card_disjUnion, Finset.card_disjUnion,
+        Finset.card_image_of_injective _ hγ₁, Finset.card_image_of_injective _ hγ₂,
+        Finset.card_image_of_injective _ hγ₃, Finset.card_image_of_injective _ hγ₄]
+      simp
+      lia)
   rw [eq₁, eq₂, ← S.sum_add_sum_compl, eq₃, eq₄,
     neg_add_rev, neg_neg, neg_neg, ← Finset.sum_disjUnion h₁,
     ← (Finset.disjUnion _ _ h₁).sum_add_sum_compl, neg_add,
@@ -185,6 +160,7 @@ private lemma comm_succ (n : ℕ) :
 
 end ToChainHomotopy
 
+set_option backward.isDefEq.respectTransparency false in
 /-- A simplicial homotopy between `f` and `g` induces a chain homotopy
 between the induced morphisms on the alternating face map complexes. -/
 noncomputable def toChainHomotopy (H : Homotopy f g) :
@@ -205,6 +181,6 @@ noncomputable def toChainHomotopy (H : Homotopy f g) :
 theorem map_homology_eq [CategoryWithHomology C] (H : Homotopy f g) (n : ℕ) :
     (HomologicalComplex.homologyFunctor C _ n).map ((alternatingFaceMapComplex C).map f) =
     (HomologicalComplex.homologyFunctor C _ n).map ((alternatingFaceMapComplex C).map g) := by
-  simpa using (H.toChainHomotopy).homologyMap_eq n
+  simpa using! (H.toChainHomotopy).homologyMap_eq n
 
 end CategoryTheory.SimplicialObject.Homotopy

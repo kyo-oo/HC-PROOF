@@ -76,9 +76,8 @@ noncomputable def edge : Δ[1] ⟶ TopCat.toSSet.obj unitI :=
     ((unitI.toSSetObjEquiv (Opposite.op (SimplexCategory.mk 1))).symm edgeCM)
 
 /-- The const-valued simplicial map onto the `j`-th vertex of `Δ[1]`. -/
-noncomputable def vtx (Z : SSet.{0}) (j : Fin 2) : Z ⟶ Δ[1] where
-  app m := fun _ => SSet.stdSimplex.const 1 j m
-  naturality := by intro a b φ; funext x; rfl
+noncomputable def vtx (Z : SSet.{0}) (j : Fin 2) : Z ⟶ Δ[1] :=
+  SSet.const (SSet.stdSimplex.obj₀Equiv.symm j)
 
 /-- A `ContinuousMap.Homotopy` between `f.hom` and `g.hom`, repackaged as a
 single morphism out of the categorical product `X ⨯ I`. On a point `p` it is

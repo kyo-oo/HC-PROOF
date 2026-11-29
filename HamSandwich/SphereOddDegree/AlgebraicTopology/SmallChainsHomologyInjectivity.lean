@@ -78,7 +78,13 @@ theorem exists_d_eq_iCycles_of_homologyπ_zero
   have hW_im : ∃ b : K.X (n + 1), (K.toCycles (n + 1) n).hom b = W := by
     have := HomologicalComplex.homologyIsCokernel K ( n + 1 ) n ( by simp +decide [ ComplexShape.prev ] );
     replace := this.existsUnique;
-    obtain ⟨ d, hd₁, hd₂ ⟩ := this ( Limits.CokernelCofork.ofπ ( ModuleCat.ofHom ( Submodule.mkQ ( LinearMap.range ( K.toCycles ( n + 1 ) n ).hom ) ) ) ( by aesop ) );
+    obtain ⟨ d, hd₁, hd₂ ⟩ := this ( Limits.CokernelCofork.ofπ ( ModuleCat.ofHom ( Submodule.mkQ ( LinearMap.range ( K.toCycles ( n + 1 ) n ).hom ) ) ) ( by
+      refine ConcreteCategory.hom_ext _ _ ( fun z => ?_ );
+      simp only [ CategoryTheory.comp_apply, ModuleCat.comp_apply, ModuleCat.hom_zero,
+        LinearMap.zero_apply ];
+      show ( Submodule.mkQ ( LinearMap.range ( K.toCycles ( n + 1 ) n ).hom ) ) _ = 0;
+      rw [ LinearMap.mem_ker, Submodule.ker_mkQ ];
+      exact ⟨ z, rfl ⟩ ) );
     have := hd₁ Limits.WalkingParallelPair.one; simp_all +decide ;
     replace this := congr_arg ( fun f => f.hom W ) this; simp_all +decide ;
     rw [ eq_comm, Submodule.Quotient.mk_eq_zero ] at this;
@@ -195,16 +201,24 @@ theorem smallChainsInclusion_injective_on_homology
   -- By naturality of the homology map, we have $(F.homologyπ n).hom ((S.cyclesMap ι n).hom w) = 0$.
   have hWfull : (singularChainComplex R X).homologyπ n ((smallChainComplex R X 𝒰).cyclesMap (smallChainsInclusion R X 𝒰) n w) = 0 := by
     have hWfull : (singularChainComplex R X).homologyπ n ((smallChainComplex R X 𝒰).cyclesMap (smallChainsInclusion R X 𝒰) n w) = (HomologicalComplex.homologyMap (smallChainsInclusion R X 𝒰) n).hom ((smallChainComplex R X 𝒰).homologyπ n w) := by
-      convert congr_arg ( fun m => m w ) ( HomologicalComplex.homologyπ_naturality ( smallChainsInclusion R X 𝒰 ) n ) using 1;
-      · simp +decide [ HomologicalComplex.homologyπ_naturality ];
-      · convert congr_arg ( fun m => m w ) ( HomologicalComplex.homologyπ_naturality ( smallChainsInclusion R X 𝒰 ) n ) using 1;
+      -- The green SmallChainsHomologySurjectivity receipt (strike 45): naturality
+      -- applied at the cycle, the composite applications distributed by the
+      -- ModuleCat hom_comp/comp_apply pair, direction symm'd into the goal.
+      have hnat := HomologicalComplex.homologyπ_naturality ( smallChainsInclusion R X 𝒰 ) n;
+      have hn := congrArg ( fun m => m.hom w ) hnat;
+      simp only [ ModuleCat.hom_comp, LinearMap.comp_apply ] at hn;
+      exact hn.symm;
     simp_all +decide [ homologyMapInDegree ];
   -- By `exists_d_eq_iCycles_of_homologyπ_zero`, there exists `b : F.X (n+1)` such that `(F.d (n+1) n).hom b = (F.iCycles n).hom ((S.cyclesMap ι n).hom w)`.
   obtain ⟨b, hb⟩ : ∃ b : singularChainGroup R X (n + 1), (singularBoundary R X n).hom b = (smallChainsInclusion R X 𝒰).f n ((smallChainComplex R X 𝒰).iCycles n w) := by
-    convert exists_d_eq_iCycles_of_homologyπ_zero ( singularChainComplex R X ) n _ hWfull using 1;
-    ext; simp +decide ;
-    convert Iff.rfl;
-    convert congr_arg ( fun f => f w ) ( HomologicalComplex.cyclesMap_i ( smallChainsInclusion R X 𝒰 ) n ) using 1;
+    obtain ⟨ b, hb ⟩ := exists_d_eq_iCycles_of_homologyπ_zero ( singularChainComplex R X ) n _ hWfull;
+    refine ⟨ b, ?_ ⟩;
+    -- The green SmallChainsHomologySurjectivity receipt (strike 45): the
+    -- cyclesMap naturality, applied at `w` and distributed, chains onto the
+    -- cokernel-presentation witness (the singularBoundary defeq rides the exact).
+    have hn := congrArg ( fun m => m.hom w ) ( HomologicalComplex.cyclesMap_i ( smallChainsInclusion R X 𝒰 ) n );
+    simp only [ ModuleCat.hom_comp, LinearMap.comp_apply ] at hn;
+    exact hb.trans hn;
   -- By `exists_small_boundary_witness`, there exists `bChain : singularChainGroup R X (n+1)` such that `bChain ∈ smallChainSubmodule R X 𝒰 (n+1)` and `(singularBoundary R X n).hom bChain = (singularBoundary R X n).hom b`.
   obtain ⟨bChain, hbChain_mem, hbChain_eq⟩ : ∃ bChain : singularChainGroup R X (n + 1), bChain ∈ smallChainSubmodule R X 𝒰 (n + 1) ∧ (singularBoundary R X n).hom bChain = (singularBoundary R X n).hom b := by
     apply exists_small_boundary_witness

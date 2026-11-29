@@ -9,15 +9,18 @@ import Mathlib.AlgebraicTopology.SimplexCategory.Basic
 # Morphisms to `⦋1⦌`
 
 **Local backport** of upstream Mathlib
-`Mathlib/AlgebraicTopology/SimplexCategory/ToMkOne.lean`
-(absent from the pinned Mathlib `v4.28.0`,
-commit `8f9d9cff6bd728b17a24e163c9402775d9e6a365`).
-The module-system syntax was removed, the `dsimp%` term-elaborator (absent here)
-was replaced by the equivalent direct coercion `(toMk₁ i) j`, and a few `grind`
-finishers that depend on a newer `grind` canonicalizer were replaced by
-elementary `Fin`/`omega` arguments.
+`Mathlib/AlgebraicTopology/SimplexCategory/ToMkOne.lean`,
+present VERBATIM at the pinned Mathlib `v4.33.0-rc2`
+(commit `51e6992efd06126df61a496bebf8f49482a4e129`).  The earlier vendoring
+(struck for the pre-pin Mathlib `v4.28`) removed the module-system syntax, the
+`dsimp%` term-elaborator and the `@[local grind =]` attribute because those
+predate `v4.28`, and its hand-replaced `grind` finishers broke against the
+v4.33 `grind` canonicalizer change (wave-13 strike-47 receipt: the
+`toMk₁_apply_eq_zero_iff` `grind` failure, run 46205821805).  The repair is
+the pin's own CI-green file word-for-word (module-system lines dropped; the
+toolchain is the same `v4.33.0-rc2`), so every proof is upstream ground truth.
 
-We define a bijective map `SimplexCategory.toMk₁ : Fin (n + 2) → (⦋n⦌ ⟶ ⦋1⦌)`.
+We define a bijective map `SimplexCategory.toMk₁ : Fin (n + 2) → `⦋n⦌ ⟶ ⦋1⦌`.
 -/
 
 universe u
@@ -34,91 +37,134 @@ def toMk₁ {n : ℕ} (i : Fin (n + 2)) : ⦋n⦌ ⟶ ⦋1⦌ :=
     { toFun j := if j.castSucc < i then 0 else 1
       monotone' j₁ j₂ h := by
         dsimp
-        split_ifs with h1 h2 h2
-        · exact le_refl _
-        · exact Fin.zero_le _
-        · exact absurd (lt_of_le_of_lt (Fin.castSucc_le_castSucc_iff.mpr h) h2) h1
-        · exact le_refl _ }
+        split_ifs <;> grind }
 
-set_option maxHeartbeats 2000000 in
+@[local grind =]
 lemma toMk₁_apply {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1)) :
-    (toMk₁ i) j = if j.castSucc < i then 0 else 1 := rfl
+  dsimp% toMk₁ i j = if j.castSucc < i then 0 else 1 := rfl
 
-set_option maxHeartbeats 2000000 in
+#adaptation_note /-- Before https://github.com/leanprover/lean4/pull/13166
+(replacing grind's canonicalizer with a type-directed normalizer), `grind` closed the goals in
+the four lemmas below. It is not yet clear whether this is due to defeq abuse in Mathlib or a
+problem in the new canonicalizer; a minimization would help. The original proof was: `grind` -/
+
 lemma toMk₁_apply_eq_zero_iff {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1)) :
-    (toMk₁ i) j = 0 ↔ j.castSucc < i := by
-  grind +suggestions
+    dsimp% toMk₁ i j = 0 ↔ j.castSucc < i := by
+  simp [toMk₁_apply]
 
 lemma toMk₁_of_castSucc_lt {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1)) (h : j.castSucc < i) :
-    (toMk₁ i) j = 0 := by
-  -- By definition of `toMk₁`, we know that `(toMk₁ i) j = 0` if and only if `j.castSucc < i`.
-  apply (toMk₁_apply_eq_zero_iff i j).mpr h
+    dsimp% toMk₁ i j = 0 := by
+  simpa [toMk₁_apply]
 
 lemma toMk₁_apply_eq_one_iff {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1)) :
-    (toMk₁ i) j = 1 ↔ i ≤ j.castSucc := by
-  constructor;
-  · -- By definition of `toMk₁`, we know that `(toMk₁ i) j = 0` if and only if `j.castSucc < i`. Therefore, if `(toMk₁ i) j = 1`, then `j.castSucc ≥ i`.
-    intro h
-    by_contra h_contra
-    push_neg at h_contra;
-    exact absurd h ( by erw [ toMk₁_of_castSucc_lt _ _ h_contra ] ; decide );
-  · exact fun h => if_neg ( not_lt_of_ge h )
+    dsimp% toMk₁ i j = 1 ↔ i ≤ j.castSucc := by
+  simp [toMk₁_apply]
 
 lemma toMk₁_of_le_castSucc {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1)) (h : i ≤ j.castSucc) :
-    (toMk₁ i) j = 1 := by
-  -- By definition of `toMk₁`, we know that `(toMk₁ i) j = 1` if and only if `i ≤ j.castSucc`.
-  apply (toMk₁_apply_eq_one_iff i j).mpr h
+    dsimp% toMk₁ i j = 1 := by
+  simpa [toMk₁_apply]
 
 lemma δ_comp_toMk₁_of_le {n : ℕ} (i : Fin (n + 3)) (j : Fin (n + 2)) (h : i ≤ j.castSucc) :
     δ j ≫ toMk₁ i =
       toMk₁ (i.castPred (Fin.ne_last_of_lt (lt_of_le_of_lt h j.castSucc_lt_succ))) := by
-  ext k;
-  by_cases hk : k.val < i.val <;> simp_all +decide [ SimplexCategory.δ ];
-  · simp +decide [ SimplexCategory.toMk₁, Fin.succAbove ];
-    grind +suggestions;
-  · simp +decide [ SimplexCategory.toMk₁, Fin.succAbove ];
-    grind +suggestions
+  obtain ⟨i, rfl⟩ := Fin.eq_castSucc_of_ne_last
+    (Fin.ne_last_of_lt (lt_of_le_of_lt h j.castSucc_lt_succ))
+  simp only [Fin.castSucc_le_castSucc_iff] at h
+  rw [Fin.castPred_castSucc]
+  refine ConcreteCategory.hom_ext _ _ (fun k ↦ ?_)
+  change toMk₁ i.castSucc (j.succAbove k) = _
+  dsimp
+  rw [Fin.eq_iff_eq_zero_iff, toMk₁_apply_eq_zero_iff, toMk₁_apply_eq_zero_iff]
+  grind [Fin.succAbove]
 
 lemma δ_comp_toMk₁_of_lt {n : ℕ} (i : Fin (n + 3)) (j : Fin (n + 2)) (h : j.castSucc < i) :
     δ j ≫ toMk₁ i = toMk₁ (i.pred (Fin.ne_zero_of_lt h)) := by
-  obtain ⟨ i, rfl ⟩ := Fin.exists_succ_eq_of_ne_zero ( Fin.ne_zero_of_lt h );
-  simp_all +decide [ SimplexCategory.toMk₁, SimplexCategory.δ ];
-  ext k; simp [Fin.succAbove];
-  grind +suggestions
+  obtain ⟨i, rfl⟩ := Fin.eq_succ_of_ne_zero (Fin.ne_zero_of_lt h)
+  rw [Fin.pred_succ]
+  refine ConcreteCategory.hom_ext _ _ (fun k ↦ ?_)
+  change toMk₁ i.succ (j.succAbove k) = _
+  dsimp
+  rw [Fin.eq_iff_eq_zero_iff, toMk₁_apply_eq_zero_iff, toMk₁_apply_eq_zero_iff]
+  grind [Fin.succAbove]
 
 lemma σ_comp_toMk₁_of_le {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1)) (h : i ≤ j.castSucc) :
     σ j ≫ toMk₁ i = toMk₁ i.castSucc := by
-  -- By definition of σ j, we have σ j ≫ toMk₁ i = toMk₁ i.castSucc.
-  ext k; simp [SimplexCategory.σ, SimplexCategory.toMk₁];
-  split_ifs <;> simp_all +decide [ Fin.predAbove ]; all_goals grind +suggestions
+  refine ConcreteCategory.hom_ext _ _ (fun k ↦ ?_)
+  change toMk₁ i (j.predAbove k) = _
+  by_cases! hk : k < i
+  · #adaptation_note /-- Before https://github.com/leanprover/lean4/pull/13166
+    (replacing grind's canonicalizer with a type-directed normalizer), `grind` closed this goal.
+    It is not yet clear whether this is due to defeq abuse in Mathlib or a problem in the new
+    canonicalizer; a minimization would help. The original proof was:
+    `grind [Fin.castPred, Fin.predAbove_of_le_castSucc, toMk₁_of_castSucc_lt]` -/
+    simp; grind [Fin.castPred, Fin.predAbove_of_le_castSucc, toMk₁_of_castSucc_lt]
+  · dsimp
+    rw [toMk₁_of_le_castSucc, toMk₁_of_le_castSucc _ _ (by simpa)]
+    by_cases hk' : k ≤ j.castSucc
+    · rwa [Fin.predAbove_of_le_castSucc _ _ hk', Fin.castSucc_castPred]
+    · grind [Fin.predAbove]
 
 lemma σ_comp_toMk₁_of_lt {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1)) (h : j.castSucc < i) :
     σ j ≫ toMk₁ i = toMk₁ i.succ := by
-  ext k; exact (by
-  simp +decide [ SimplexCategory.σ, SimplexCategory.toMk₁, Fin.predAbove ];
-  grind +suggestions)
+  refine ConcreteCategory.hom_ext _ _ (fun k ↦ ?_)
+  change toMk₁ i (j.predAbove k) = _
+  by_cases! hk : i < k
+  · #adaptation_note /-- Before https://github.com/leanprover/lean4/pull/13166
+    (replacing grind's canonicalizer with a type-directed normalizer), `grind` closed this goal.
+    It is not yet clear whether this is due to defeq abuse in Mathlib or a problem in the new
+    canonicalizer; a minimization would help. The original proof was:
+    `grind [Fin.predAbove_of_castSucc_lt, toMk₁_of_le_castSucc]` -/
+    simp; grind [Fin.predAbove_of_castSucc_lt, toMk₁_of_le_castSucc]
+  · dsimp
+    rw [toMk₁_of_castSucc_lt i.succ k (by simpa), toMk₁_of_castSucc_lt]
+    by_cases hk' : j.castSucc < k
+    · rwa [Fin.predAbove_of_castSucc_lt _ _ hk', Fin.castSucc_pred_lt_iff]
+    · simp only [not_lt] at hk'
+      rw [Fin.predAbove_of_le_castSucc _ _ hk']
+      exact lt_of_le_of_lt (by simpa) h
 
 lemma toMk₁_injective {n : ℕ} : Function.Injective (toMk₁ (n := n)) := by
-  intro i j hij;
-  -- By choosing k = Fin.castSucc i, we can derive the inequality from the function equality.
-  have h_ineq : ∀ k : Fin (n + 1), (toMk₁ i) k = (toMk₁ j) k → (k.castSucc < i ↔ k.castSucc < j) := by
-    grind +suggestions;
-  contrapose! h_ineq;
-  cases lt_or_gt_of_ne h_ineq <;> [ refine' ⟨ ⟨ i, by omega ⟩, _, _ ⟩ ; refine' ⟨ ⟨ j, by omega ⟩, _, _ ⟩ ] <;> aesop
+  intro i j h
+  wlog hij : i < j generalizing i j
+  · grind
+  have := ConcreteCategory.congr_hom h ⟨i.1, lt_of_lt_of_le hij (by dsimp; lia)⟩
+  simp [toMk₁_apply, if_pos hij] at this
 
 lemma toMk₁_surjective {n : ℕ} : Function.Surjective (toMk₁ (n := n)) := by
-  -- To prove surjectivity, take any monotone function `f : ⦋n⦌ ⟶ ⦋1⦌` and find an `i : Fin (n + 2)` such that `toMk₁ i = f`.
   intro f
-  obtain ⟨i, hi⟩ : ∃ i : Fin (n + 2), ∀ j : Fin (n + 1), f j = if j.castSucc < i then 0 else 1 := by
-    by_cases h : ∃ j : Fin (n + 1), f j = 1;
-    · obtain ⟨j, hj⟩ : ∃ j : Fin (n + 1), f j = 1 ∧ ∀ k : Fin (n + 1), k < j → f k = 0 := by
-        exact ⟨ Finset.min' ( Finset.univ.filter fun j => f j = 1 ) ⟨ h.choose, Finset.mem_filter.mpr ⟨ Finset.mem_univ _, h.choose_spec ⟩ ⟩, Finset.mem_filter.mp ( Finset.min'_mem ( Finset.univ.filter fun j => f j = 1 ) ⟨ h.choose, Finset.mem_filter.mpr ⟨ Finset.mem_univ _, h.choose_spec ⟩ ⟩ ) |>.2, fun k hk => Or.resolve_right ( Fin.exists_fin_two.mp <| by aesop ) fun hk' => hk.not_ge <| Finset.min'_le _ _ <| by aesop ⟩;
-      use Fin.castSucc j;
-      intro k; split_ifs <;> simp_all +decide ;
-      exact le_antisymm ( Fin.le_last _ ) ( hj.1 ▸ f.toOrderHom.monotone ‹_› );
-    · use Fin.last _;
-      intro j; specialize h; rcases Fin.exists_fin_two.mp ⟨ f j, rfl ⟩ with ha | ha <;> aesop;
-  exact ⟨ i, by ext j; exact hi j ▸ rfl ⟩
+  let S : Finset (Fin (n + 1)) := { i | f i = 1}
+  by_cases hS : S.Nonempty
+  · refine ⟨(S.min' hS).castSucc, ConcreteCategory.hom_ext _ _ (fun i ↦ ?_)⟩
+    dsimp [toMk₁_apply]
+    split_ifs with h
+    · have hi : i ∉ S := fun hi ↦ by have := S.min'_le _ hi; grind
+      #adaptation_note /-- Before https://github.com/leanprover/lean4/pull/13166
+      (replacing grind's canonicalizer with a type-directed normalizer), `grind` closed this
+      goal. It is not yet clear whether this is due to defeq abuse in Mathlib or a problem in
+      the new canonicalizer; a minimization would help. The original proof was: `grind` -/
+      simp [S] at hi; grind
+    · simp only [Fin.castSucc_lt_castSucc_iff, Finset.lt_min'_iff, not_forall,
+        not_lt] at h
+      obtain ⟨j, hj, hij⟩ := h
+      have := f.toOrderHom.monotone hij
+      #adaptation_note /-- Before https://github.com/leanprover/lean4/pull/13166
+      (replacing grind's canonicalizer with a type-directed normalizer), `grind` closed this
+      goal. It is not yet clear whether this is due to defeq abuse in Mathlib or a problem in
+      the new canonicalizer; a minimization would help. The original proof was:
+      `grind [show f j ≤ f i from f.toOrderHom.monotone hij]` -/
+      simp_all [ConcreteCategory.hom, S]
+      grind
+  · refine ⟨Fin.last _, ConcreteCategory.hom_ext _ _ (fun i ↦ ?_)⟩
+    dsimp [toMk₁_apply]
+    rw [if_pos (by simp)]
+    obtain ⟨j, hj⟩ : ∃ (j : Fin 2), f i = j := ⟨_, rfl⟩
+    fin_cases j
+    · #adaptation_note /-- Before https://github.com/leanprover/lean4/pull/13166
+      (replacing grind's canonicalizer with a type-directed normalizer), `grind` closed this
+      goal. It is not yet clear whether this is due to defeq abuse in Mathlib or a problem in
+      the new canonicalizer; a minimization would help. The original proof was: `grind` -/
+      simp_all
+    · exact (hS ⟨i, by simpa [S]⟩).elim
 
 lemma toMk₁_bijective {n : ℕ} : Function.Bijective (toMk₁ (n := n)) :=
   ⟨toMk₁_injective, toMk₁_surjective⟩
