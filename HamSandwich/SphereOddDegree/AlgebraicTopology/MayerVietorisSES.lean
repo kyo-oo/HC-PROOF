@@ -251,7 +251,12 @@ theorem mvInclU_small_comp_routeU (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ
   -- distribution and the route value ride rfl-bridges stated in the goal's own
   -- terms and the closure rides the pin's own lemmas at default transparency.
   ext c
-  apply Subtype.ext
+  -- strike 55: run 46288891756's :254 receipt — the goal after `ext c` is
+  -- ALREADY base-level (the receipt's own `↑(hom φ) c = ↑(hom ψ) c` display):
+  -- the manual Subtype.ext re-roll died (strike 53 had already dropped it for
+  -- exactly this reason).  The rfl-bridges apply directly; the residual
+  -- `c.val = ↑((𝟙).hom c)` closes by the rfl-spelled `hid` (default
+  -- transparency), so the final rw lands on a syntactic identity.
   have hkeeps : (keepHom R X (IsSubordinate (U : Set X))).hom c.val = c.val :=
     keepHom_eq_self_of_mem c.2
   have e1 : (((mvInclU_small R U V hUV).f k ≫ routeU R U V hUV k).hom c).val
@@ -263,7 +268,9 @@ theorem mvInclU_small_comp_routeU (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ
       (smallChainSubmodule R X (twoSetCover U V hUV) k)
       (subChainSubmodule R X (U : Set X) k) (keepHom_small_mem_U R U V hUV k)
       (((mvInclU_small R U V hUV).f k).hom c)
-  rw [e2, hkeeps]
+  have hid : ((ModuleCat.Hom.hom (𝟙 ((subChainComplex R X (U : Set X)).X k)) c).val)
+      = c.val := rfl
+  rw [e2, hkeeps, hid]
 
 /-
 Component identity `i_U ≫ routeV = 0`.
@@ -274,7 +281,7 @@ theorem mvInclU_small_comp_routeV (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ
   -- :278/:280/:285 receipts) — the composite-distribution rfl-bridge, the
   -- restrictKeep_val bridge, then the V-not-U annihilation.
   ext c
-  apply Subtype.ext
+  -- strike 55: the same val-level receipt (:277) — Subtype.ext dropped.
   have hzero : (keepHom R X (IsSubVnotU U V)).hom c.val = 0 :=
     keepHom_PV_eq_zero_of_mem_U R U V k _ c.2
   have e1 : (((mvInclU_small R U V hUV).f k ≫ routeV R U V hUV k).hom c).val
@@ -287,7 +294,7 @@ theorem mvInclU_small_comp_routeV (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ
       (subChainSubmodule R X (V : Set X) k) (keepHom_small_mem_V R U V hUV k)
       (((mvInclU_small R U V hUV).f k).hom c)
   rw [e2, hzero]
-  simp [ModuleCat.hom_zero, LinearMap.zero_apply]
+  simp [ModuleCat.hom_zero, LinearMap.zero_apply, Submodule.coe_zero]
 
 /-
 Component identity `i_V ≫ routeU = projVtoUV ≫ i_{U∩V→U}`.
@@ -299,7 +306,8 @@ theorem mvInclV_small_comp_routeU (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ
   -- distributes by rfl through the route, the right side through the U∩V
   -- inclusion; both values are keepHom on c.val (restrictKeep_val) and meet.
   ext c
-  apply Subtype.ext
+  -- strike 55: the same val-level receipt (:302) — Subtype.ext dropped; the
+  -- two sides meet at the keepHom value by the rfl/lemma bridges.
   have e1 : (((mvInclV_small R U V hUV).f k ≫ routeU R U V hUV k).hom c).val
       = ((routeU R U V hUV k).hom (((mvInclV_small R U V hUV).f k).hom c)).val := rfl
   have e2 : ((routeU R U V hUV k).hom (((mvInclV_small R U V hUV).f k).hom c)).val
@@ -339,7 +347,8 @@ theorem mvInclUV_V_comp_projVtoUV (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ
   -- the carrier value, the projection is keepHom, and keepHom fixes the
   -- U∩V-subordinate chain via subChainSubmodule_mono.
   ext c
-  apply Subtype.ext
+  -- strike 55: the same val-level receipt (:342) — Subtype.ext dropped, the
+  -- residual id-closer rides the rfl-spelled `hid`.
   have hmem : c.val ∈ subChainSubmodule R X (U : Set X) k :=
     subChainSubmodule_mono Set.inter_subset_left k c.2
   have hkeeps : (keepHom R X (IsSubordinate (U : Set X))).hom c.val = c.val :=
@@ -353,7 +362,9 @@ theorem mvInclUV_V_comp_projVtoUV (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ
       (subChainSubmodule R X (V : Set X) k)
       (subChainSubmodule R X ((U : Set X) ∩ (V : Set X)) k) (keepHom_V_mem_UV R U V k)
       (((mvInclUV_V R U V).f k).hom c)
-  rw [e2, hkeeps]
+  have hid : ((ModuleCat.Hom.hom (𝟙 ((subChainComplex R X ((U : Set X) ∩ (V : Set X))).X k)) c).val)
+      = c.val := rfl
+  rw [e2, hkeeps, hid]
 
 /-- The degree-`k` "split" short complex with the genuine `ModuleCat` biproduct
 in the middle. -/
@@ -395,12 +406,32 @@ theorem mvSplit_f_r (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) :
   have hr : mvSplit_r R U V k = -(biprod.snd ≫ projVtoUV R U V k) := rfl
   have hf : (mvSplitSC R U V hUV k).f
       = biprod.lift ((mvInclUV_U R U V).f k) (-(mvInclUV_V R U V).f k) := rfl
+  -- strike 55: run 46288891756's :401 receipt — the rw chain starved at
+  -- implicit transparency on the mixed `.X k` vs `ModuleCat.of ↥` spellings
+  -- (the receipt's own "not type-correct under the implicit transparency
+  -- level" note).  The key now rides have-stated algebra steps: each
+  -- comp_neg/neg_comp instantiation elaborates at default transparency in its
+  -- own uniformly-spelled equation, the assoc/lift_snd step is its own clean
+  -- sub-goal, and the component lemma closes at its own spelling.
   have key : biprod.lift ((mvInclUV_U R U V).f k) (-(mvInclUV_V R U V).f k)
       ≫ (-(biprod.snd ≫ projVtoUV R U V k))
-      = 𝟙 ((subChainComplex R X ((U : Set X) ∩ (V : Set X))).X k) := by
-    rw [Preadditive.comp_neg, ← Category.assoc, biprod.lift_snd,
-      Preadditive.neg_comp, Preadditive.neg_neg]
-    exact mvInclUV_V_comp_projVtoUV R U V hUV k
+      = 𝟙 (ModuleCat.of R ↥(subChainSubmodule R X ((U : Set X) ∩ (V : Set X)) k)) := by
+    have h1 : biprod.lift ((mvInclUV_U R U V).f k) (-(mvInclUV_V R U V).f k)
+        ≫ (-(biprod.snd ≫ projVtoUV R U V k))
+        = -(biprod.lift ((mvInclUV_U R U V).f k) (-(mvInclUV_V R U V).f k)
+            ≫ (biprod.snd ≫ projVtoUV R U V k)) :=
+      Preadditive.comp_neg _ _
+    have h2 : biprod.lift ((mvInclUV_U R U V).f k) (-(mvInclUV_V R U V).f k)
+        ≫ (biprod.snd ≫ projVtoUV R U V k)
+        = (-(mvInclUV_V R U V).f k) ≫ projVtoUV R U V k := by
+      rw [← Category.assoc, biprod.lift_snd]
+    have h3 : (-(mvInclUV_V R U V).f k) ≫ projVtoUV R U V k
+        = -(((mvInclUV_V R U V).f k) ≫ projVtoUV R U V k) :=
+      Preadditive.neg_comp _ _
+    have h4 : ((mvInclUV_V R U V).f k) ≫ projVtoUV R U V k
+        = 𝟙 (ModuleCat.of R ↥(subChainSubmodule R X ((U : Set X) ∩ (V : Set X)) k)) :=
+      mvInclUV_V_comp_projVtoUV R U V hUV k
+    rw [h1, h2, h3, Preadditive.neg_neg, h4]
   rw [hf, hr]
   exact key
 
@@ -409,45 +440,49 @@ theorem mvSplit_f_r (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) :
 -/
 theorem mvSplit_s_g (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) :
     mvSplit_s R U V hUV k ≫ (mvSplitSC R U V hUV k).g = 𝟙 _ := by
-  -- strike 54: the alias-respelling (the :418/:475/:478/:486 receipts — the
-  -- desc/lift args' `.X`-vs-`ModuleCat.of ↥` spelling war starved the
-  -- lift_desc instantiation at implicit transparency).  The aliases carry
-  -- uniform `ModuleCat.of ↥`-spelled types, the show converts the goal, and
-  -- the element route on the small-carrier rides the pin's own rfl-lemmas
-  -- (subChainToSmall_f_apply, restrictKeep_val) and the carrier split.
-  have rU' : ModuleCat.of R ↥(smallChainSubmodule R X (twoSetCover U V hUV) k)
+  -- strike 55: run 46288891756's :428 receipt — `have` aliases are value-less
+  -- in the local context, so the `show`'s defeq check could not zeta-unfold
+  -- them (the recorded "not definitionally equal").  The aliases are `let`s
+  -- now (values present — zeta at default transparency), the goal is
+  -- transported by a bare `exact`, and the manual Subtype.ext is dropped
+  -- (the ext already delivers base-level coerced goals — the :254/:277/
+  -- :302/:342/:469 receipts' own displays).
+  let rU' : ModuleCat.of R ↥(smallChainSubmodule R X (twoSetCover U V hUV) k)
       ⟶ ModuleCat.of R ↥(subChainSubmodule R X (U : Set X) k) := routeU R U V hUV k
-  have rV' : ModuleCat.of R ↥(smallChainSubmodule R X (twoSetCover U V hUV) k)
+  let rV' : ModuleCat.of R ↥(smallChainSubmodule R X (twoSetCover U V hUV) k)
       ⟶ ModuleCat.of R ↥(subChainSubmodule R X (V : Set X) k) := routeV R U V hUV k
-  have iU' : ModuleCat.of R ↥(subChainSubmodule R X (U : Set X) k)
+  let iU' : ModuleCat.of R ↥(subChainSubmodule R X (U : Set X) k)
       ⟶ ModuleCat.of R ↥(smallChainSubmodule R X (twoSetCover U V hUV) k) :=
     (mvInclU_small R U V hUV).f k
-  have iV' : ModuleCat.of R ↥(subChainSubmodule R X (V : Set X) k)
+  let iV' : ModuleCat.of R ↥(subChainSubmodule R X (V : Set X) k)
       ⟶ ModuleCat.of R ↥(smallChainSubmodule R X (twoSetCover U V hUV) k) :=
     (mvInclV_small R U V hUV).f k
-  show biprod.lift rU' rV' ≫ biprod.desc iU' iV'
-      = 𝟙 (ModuleCat.of R ↥(smallChainSubmodule R X (twoSetCover U V hUV) k))
-  rw [biprod.lift_desc]
-  ext x
-  apply Subtype.ext
-  have hsplit := keepHom_split_small R U V hUV k x.val x.2
-  have e1 : (((rU' ≫ iU' + rV' ≫ iV').hom x)).val
-      = ((rU' ≫ iU').hom x).val + ((rV' ≫ iV').hom x).val := rfl
-  have e2 : ((rU' ≫ iU').hom x).val = ((iU').hom ((rU').hom x)).val := rfl
-  have e3 : ((rV' ≫ iV').hom x).val = ((iV').hom ((rV').hom x)).val := rfl
-  have e4 : ((iU').hom ((rU').hom x)).val = ((rU').hom x).val :=
-    subChainToSmall_f_apply (twoSetCover_memU U V hUV) k ((rU').hom x)
-  have e5 : ((iV').hom ((rV').hom x)).val = ((rV').hom x).val :=
-    subChainToSmall_f_apply (twoSetCover_memV U V hUV) k ((rV').hom x)
-  have e6 : ((rU').hom x).val = (keepHom R X (IsSubordinate (U : Set X))).hom x.val :=
-    restrictKeep_val R (IsSubordinate (U : Set X))
+  have key : biprod.lift rU' rV' ≫ biprod.desc iU' iV'
+      = 𝟙 (ModuleCat.of R ↥(smallChainSubmodule R X (twoSetCover U V hUV) k)) := by
+    rw [biprod.lift_desc]
+    ext x
+    have hsplit := keepHom_split_small R U V hUV k x.val x.2
+    have e1 : (((rU' ≫ iU' + rV' ≫ iV').hom x)).val
+        = ((rU' ≫ iU').hom x).val + ((rV' ≫ iV').hom x).val := rfl
+    have e2 : ((rU' ≫ iU').hom x).val = ((iU').hom ((rU').hom x)).val := rfl
+    have e3 : ((rV' ≫ iV').hom x).val = ((iV').hom ((rV').hom x)).val := rfl
+    have e4 : ((iU').hom ((rU').hom x)).val = ((rU').hom x).val :=
+      subChainToSmall_f_apply (twoSetCover_memU U V hUV) k ((rU').hom x)
+    have e5 : ((iV').hom ((rV').hom x)).val = ((rV').hom x).val :=
+      subChainToSmall_f_apply (twoSetCover_memV U V hUV) k ((rV').hom x)
+    have e6 : ((rU').hom x).val = (keepHom R X (IsSubordinate (U : Set X))).hom x.val :=
+      restrictKeep_val R (IsSubordinate (U : Set X))
       (smallChainSubmodule R X (twoSetCover U V hUV) k)
       (subChainSubmodule R X (U : Set X) k) (keepHom_small_mem_U R U V hUV k) x
-  have e7 : ((rV').hom x).val = (keepHom R X (IsSubVnotU U V)).hom x.val :=
-    restrictKeep_val R (IsSubVnotU U V)
+    have e7 : ((rV').hom x).val = (keepHom R X (IsSubVnotU U V)).hom x.val :=
+      restrictKeep_val R (IsSubVnotU U V)
       (smallChainSubmodule R X (twoSetCover U V hUV) k)
       (subChainSubmodule R X (V : Set X) k) (keepHom_small_mem_V R U V hUV k) x
-  rw [e1, e2, e3, e4, e5, e6, e7, hsplit]
+    have hid : ((ModuleCat.Hom.hom
+        (𝟙 (ModuleCat.of R ↥(smallChainSubmodule R X (twoSetCover U V hUV) k))) x).val)
+        = x.val := rfl
+    rw [e1, e2, e3, e4, e5, e6, e7, hsplit, hid]
+  exact key
 
 /-
 The element-level splitting identity on `V`-chains: the `U`-part (routed back
@@ -466,7 +501,7 @@ theorem projVtoUV_inclUV_V_add_inclV_routeV (U V : Opens X) (hUV : U ⊔ V = ⊤
   -- the sum distributes by rfl, each summand's value through the inclusion
   -- and the keepHom route, and the V-side splitting closes.
   ext c
-  apply Subtype.ext
+  -- strike 55: the same val-level receipt (:469) — Subtype.ext dropped.
   have e1 : ((((projVtoUV R U V k ≫ (mvInclUV_V R U V).f k)
         + ((mvInclV_small R U V hUV).f k ≫ routeV R U V hUV k)).hom c)).val
       = ((projVtoUV R U V k ≫ (mvInclUV_V R U V).f k).hom c).val
@@ -495,8 +530,9 @@ theorem projVtoUV_inclUV_V_add_inclV_routeV (U V : Opens X) (hUV : U ⊔ V = ⊤
         (subChainSubmodule R X (V : Set X) k) (keepHom_small_mem_V R U V hUV k)
         (((mvInclV_small R U V hUV).f k).hom c)
     exact e3a.trans e3b
-  rw [e1, e2, e3]
-  rw [keepHom_split_subV R U V hUV k c.val c.2]
+  have hid : ((ModuleCat.Hom.hom (𝟙 (ModuleCat.of R ↥(subChainSubmodule R X (V : Set X) k))) c).val)
+      = c.val := rfl
+  rw [e1, e2, e3, keepHom_split_subV R U V hUV k c.val c.2, hid]
 
 /-- The splitting identity `r ≫ f + g ≫ s = 𝟙`. -/
 theorem mvSplit_id (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) :
@@ -505,42 +541,41 @@ theorem mvSplit_id (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) :
       + ((mvSplitSC R U V hUV k).g ≫ mvSplit_s R U V hUV k :
         (mvSplitSC R U V hUV k).X₂ ⟶ (mvSplitSC R U V hUV k).X₂))
       = 𝟙 (mvSplitSC R U V hUV k).X₂ := by
-  -- strike 54: the alias-respelling for the four corners (the :516 receipt —
-  -- every corner's simp starved on the mixed spellings).  The aliases carry
-  -- uniform `ModuleCat.of ↥`-spelled types so the corner composites are
-  -- type-correct at implicit transparency; the show converts the goal and the
-  -- exact rides the alias-zetaDelta at default transparency.
-  have rU' : ModuleCat.of R ↥(smallChainSubmodule R X (twoSetCover U V hUV) k)
+  -- strike 55: run 46288891756's :535 receipt — `have` aliases are value-less
+  -- in the local context: simp rejected them as arguments ("not a proposition
+  -- or let-declaration") and the :540 `show` could not zeta-unfold them (the
+  -- recorded "not definitionally equal").  The aliases are `let`s now and the
+  -- four corners close by `exact`/rw at default transparency, where the
+  -- let-values unfold; the goal is transported by a bare `exact`.
+  let rU' : ModuleCat.of R ↥(smallChainSubmodule R X (twoSetCover U V hUV) k)
       ⟶ ModuleCat.of R ↥(subChainSubmodule R X (U : Set X) k) := routeU R U V hUV k
-  have rV' : ModuleCat.of R ↥(smallChainSubmodule R X (twoSetCover U V hUV) k)
+  let rV' : ModuleCat.of R ↥(smallChainSubmodule R X (twoSetCover U V hUV) k)
       ⟶ ModuleCat.of R ↥(subChainSubmodule R X (V : Set X) k) := routeV R U V hUV k
-  have iU' : ModuleCat.of R ↥(subChainSubmodule R X (U : Set X) k)
+  let iU' : ModuleCat.of R ↥(subChainSubmodule R X (U : Set X) k)
       ⟶ ModuleCat.of R ↥(smallChainSubmodule R X (twoSetCover U V hUV) k) :=
     (mvInclU_small R U V hUV).f k
-  have iV' : ModuleCat.of R ↥(subChainSubmodule R X (V : Set X) k)
+  let iV' : ModuleCat.of R ↥(subChainSubmodule R X (V : Set X) k)
       ⟶ ModuleCat.of R ↥(smallChainSubmodule R X (twoSetCover U V hUV) k) :=
     (mvInclV_small R U V hUV).f k
-  have iUVU' : ModuleCat.of R ↥(subChainSubmodule R X ((U : Set X) ∩ (V : Set X)) k)
+  let iUVU' : ModuleCat.of R ↥(subChainSubmodule R X ((U : Set X) ∩ (V : Set X)) k)
       ⟶ ModuleCat.of R ↥(subChainSubmodule R X (U : Set X) k) := (mvInclUV_U R U V).f k
-  have iUVV' : ModuleCat.of R ↥(subChainSubmodule R X ((U : Set X) ∩ (V : Set X)) k)
+  let iUVV' : ModuleCat.of R ↥(subChainSubmodule R X ((U : Set X) ∩ (V : Set X)) k)
       ⟶ ModuleCat.of R ↥(subChainSubmodule R X (V : Set X) k) := (mvInclUV_V R U V).f k
-  have pUV' : ModuleCat.of R ↥(subChainSubmodule R X (V : Set X) k)
+  let pUV' : ModuleCat.of R ↥(subChainSubmodule R X (V : Set X) k)
       ⟶ ModuleCat.of R ↥(subChainSubmodule R X ((U : Set X) ∩ (V : Set X)) k) :=
     projVtoUV R U V k
   have key : ((-(biprod.snd ≫ pUV')) ≫ biprod.lift iUVU' (-iUVV')
       + biprod.desc iU' iV' ≫ biprod.lift rU' rV')
       = 𝟙 (ModuleCat.of R ↥(subChainSubmodule R X (U : Set X) k)
         ⊞ ModuleCat.of R ↥(subChainSubmodule R X (V : Set X) k)) := by
-    apply biprod.hom_ext' <;> apply biprod.hom_ext <;>
-      simp [rU', rV', iU', iV', iUVU', iUVV', pUV',
-        mvInclU_small_comp_routeU, mvInclU_small_comp_routeV,
-        mvInclV_small_comp_routeU, projVtoUV_inclUV_V_add_inclV_routeV,
-        biprod.inl_fst, biprod.inl_snd, biprod.inr_fst, biprod.inr_snd,
-        Preadditive.comp_add, Preadditive.add_comp]
-  show ((-(biprod.snd ≫ pUV') ≫ biprod.lift iUVU' (-iUVV')
-      + biprod.desc iU' iV' ≫ biprod.lift rU' rV') :
-      (mvSplitSC R U V hUV k).X₂ ⟶ (mvSplitSC R U V hUV k).X₂)
-    = 𝟙 (mvSplitSC R U V hUV k).X₂
+    apply biprod.hom_ext' <;> apply biprod.hom_ext
+    · exact mvInclU_small_comp_routeU R U V hUV k
+    · exact mvInclU_small_comp_routeV R U V hUV k
+    · rw [Preadditive.neg_comp]
+      have h := mvInclV_small_comp_routeU R U V hUV k
+      rw [show iV' ≫ rU' = projVtoUV R U V k ≫ (mvInclUV_U R U V).f k from h]
+      exact neg_add_cancel _
+    · exact projVtoUV_inclUV_V_add_inclV_routeV R U V hUV k
   exact key
 
 /-- The splitting of the degree-`k` split short complex. -/
@@ -596,30 +631,40 @@ noncomputable def mvEvalIso (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) :
   ShortComplex.isoMk (Iso.refl _)
     (HomologicalComplex.biprodXIso _ _ k) (Iso.refl _)
     (by
-      -- strike 54: the eval-object's X₁-spelling vs the mvSplitSC's starved the
-      -- id_comp instantiation at implicit transparency (:583 receipt); the
-      -- composite is re-stated uniformly and closed by the pin's own
-      -- biprodXIso_lift_f.
-      have hcomp : 𝟙 ((subChainComplex R X ((U : Set X) ∩ (V : Set X))).X k)
-          ≫ biprod.lift ((mvInclUV_U R U V).f k) (-(mvInclUV_V R U V).f k)
-        = biprod.lift ((mvInclUV_U R U V).f k) (-(mvInclUV_V R U V).f k) := rfl
-      have hmv : (mvSplitSC R U V hUV k).f
-          = biprod.lift ((mvInclUV_U R U V).f k) (-(mvInclUV_V R U V).f k) := rfl
-      rw [hmv, hcomp]
-      simp only [mvLeftChainMap]
-      exact (biprodXIso_lift_f (mvInclUV_U R U V) (-(mvInclUV_V R U V)) k).symm)
+      -- strike 55: run 46288891756's :608 receipt — rw [hmv] lands, then the
+      -- hcomp rewrite starves: the goal's left factor is `(Iso.refl _).hom`,
+      -- not `𝟙` (kabstract does not unfold Iso.refl).  The face closes by a
+      -- calc: id_comp at default transparency eats the refl, and the right
+      -- side is the degree-k component of mvLeftChainMap by rfl.
+      have eS : ((HomologicalComplex.eval (ModuleCat R) (ComplexShape.down ℕ) k).mapShortComplex.obj
+          (mvShortComplex R U V hUV)).f
+          = (biprod.lift (mvInclUV_U R U V) (-(mvInclUV_V R U V))).f k := rfl
+      rw [eS]
+      calc (Iso.refl _).hom ≫ biprod.lift ((mvInclUV_U R U V).f k) (-(mvInclUV_V R U V).f k)
+          = biprod.lift ((mvInclUV_U R U V).f k) (-(mvInclUV_V R U V).f k) :=
+            Category.id_comp _
+        _ = (biprod.lift (mvInclUV_U R U V) (-(mvInclUV_V R U V))).f k ≫
+            (HomologicalComplex.biprodXIso (subChainComplex R X ↑U) (subChainComplex R X ↑V) k).hom :=
+          (biprodXIso_lift_f (mvInclUV_U R U V) (-(mvInclUV_V R U V)) k).symm)
     (by
-      -- strike 54: the same war on the g-face (:593 receipt) — the comp_id
-      -- instantiation starved on the mixed X₃ spellings; the composite is
-      -- re-stated uniformly and closed by the pin's own biprodXIso_desc_f.
+      -- strike 55: run 46288891756's :620 receipt — the same hcomp starvation
+      -- plus the mixed `.X k`-vs-`ModuleCat.of ↥` iso arguments in the full
+      -- error display.  The refl is eaten by comp_id (spelled in the goal's
+      -- own X₃ terms), the S-side is the degree-k component of
+      -- mvRightChainMap by rfl, and the pin's own biprodXIso_desc_f reversed
+      -- rides hom_inv_id.
       have hmv : (mvSplitSC R U V hUV k).g
           = biprod.desc ((mvInclU_small R U V hUV).f k) ((mvInclV_small R U V hUV).f k) := rfl
-      have hcomp : biprod.desc ((mvInclU_small R U V hUV).f k) ((mvInclV_small R U V hUV).f k)
-          ≫ 𝟙 ((twoOpenCoverSmallChains R U V hUV).X k)
-        = biprod.desc ((mvInclU_small R U V hUV).f k) ((mvInclV_small R U V hUV).f k) := rfl
-      rw [hmv, hcomp, ← HomologicalComplex.biprodXIso_desc_f, ← Category.assoc,
-        Iso.hom_inv_id, Category.id_comp]
-      simp only [mvRightChainMap])
+      have eS : ((HomologicalComplex.eval (ModuleCat R) (ComplexShape.down ℕ) k).mapShortComplex.obj
+          (mvShortComplex R U V hUV)).g
+          = (biprod.desc (mvInclU_small R U V hUV) (mvInclV_small R U V hUV)).f k := rfl
+      have e1 : (biprod.desc (mvInclU_small R U V hUV) (mvInclV_small R U V hUV)).f k
+          ≫ (Iso.refl ((HomologicalComplex.eval (ModuleCat R) (ComplexShape.down ℕ) k).mapShortComplex.obj
+              (mvShortComplex R U V hUV)).X₃).hom
+          = (biprod.desc (mvInclU_small R U V hUV) (mvInclV_small R U V hUV)).f k :=
+        Category.comp_id _
+      rw [hmv, eS, e1, ← HomologicalComplex.biprodXIso_desc_f, ← Category.assoc,
+        Iso.hom_inv_id, Category.id_comp])
 
 /-- **Degreewise short exactness** of the Mayer–Vietoris short complex. -/
 theorem mvShortComplex_degreewise_shortExact (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) :

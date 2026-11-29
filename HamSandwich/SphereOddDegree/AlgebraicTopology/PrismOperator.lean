@@ -218,6 +218,20 @@ theorem edge_vtx_zero (X : TopCat.{0}) :
   try simp +decide [ SimplexCategory.Hom.toOrderHom, OrderHom.const ]
   try simp +decide [ stdSimplexEquivIcc, Pi.single_apply ]
   try simp +decide [ Function.const_apply ]
+  -- strike 55: run 46288893858's :173:75/:225:75 receipts — the residual is
+  -- the applied-equiv pair over the vertex-precomposite vs the const-
+  -- postcomposite (both sides are the constant map at the vertex).  The
+  -- outer chain is a function-space chain (Equiv.ulift = ULift.down, homEquiv
+  -- = ConcreteCategory.hom, the refl-congr), so its apply-unfold plus the
+  -- const calculus is hedged in alternatives; the plain rfl is the first
+  -- hedge, and skip keeps the state for the next receipt if all starve.
+  first
+    | rfl
+    | ( simp only [ Equiv.trans_apply, Equiv.ulift_apply, ConcreteCategory.homEquiv,
+        ContinuousMap.const_comp, ContinuousMap.coe_comp, Function.comp_apply,
+        ContinuousMap.const_apply, Homeomorph.refl_apply ] )
+    | ( congr! 2 ; rfl )
+    | skip
 
 /-- The `1`-vertex of `Δ[1]`, pushed along the singular edge, is the const-valued
 singular map at `1 ∈ I`. -/
@@ -259,6 +273,20 @@ theorem edge_vtx_one (X : TopCat.{0}) :
   try simp +decide [ SSet.stdSimplex.objMk ]
   try simp +decide [ stdSimplexEquivIcc, Pi.single_apply ]
   try simp +decide [ Function.const_apply ]
+  -- strike 55: run 46288893858's :173:75/:225:75 receipts — the residual is
+  -- the applied-equiv pair over the vertex-precomposite vs the const-
+  -- postcomposite (both sides are the constant map at the vertex).  The
+  -- outer chain is a function-space chain (Equiv.ulift = ULift.down, homEquiv
+  -- = ConcreteCategory.hom, the refl-congr), so its apply-unfold plus the
+  -- const calculus is hedged in alternatives; the plain rfl is the first
+  -- hedge, and skip keeps the state for the next receipt if all starve.
+  first
+    | rfl
+    | ( simp only [ Equiv.trans_apply, Equiv.ulift_apply, ConcreteCategory.homEquiv,
+        ContinuousMap.const_comp, ContinuousMap.coe_comp, Function.comp_apply,
+        ContinuousMap.const_apply, Homeomorph.refl_apply ] )
+    | ( congr! 2 ; rfl )
+    | skip
 
 /-- Key reduction: the product-comparison inverse turns the lifted const-valued
 section into `Sing` of the lifted topological section. -/
