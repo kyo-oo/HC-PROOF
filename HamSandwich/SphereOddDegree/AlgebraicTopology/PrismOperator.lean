@@ -218,19 +218,37 @@ theorem edge_vtx_zero (X : TopCat.{0}) :
   try simp +decide [ SimplexCategory.Hom.toOrderHom, OrderHom.const ]
   try simp +decide [ stdSimplexEquivIcc, Pi.single_apply ]
   try simp +decide [ Function.const_apply ]
-  -- strike 55: run 46288893858's :173:75/:225:75 receipts — the residual is
-  -- the applied-equiv pair over the vertex-precomposite vs the const-
-  -- postcomposite (both sides are the constant map at the vertex).  The
-  -- outer chain is a function-space chain (Equiv.ulift = ULift.down, homEquiv
-  -- = ConcreteCategory.hom, the refl-congr), so its apply-unfold plus the
-  -- const calculus is hedged in alternatives; the plain rfl is the first
-  -- hedge, and skip keeps the state for the next receipt if all starve.
+  -- strike 56: run 46308160744's :173:75 receipt — the residual is the pointwise
+  -- pair under the shared `toSSetObjEquiv` chain, which the pin spells
+  -- `Equiv.ulift.trans (ConcreteCategory.homEquiv.trans
+  -- (Homeomorph.ulift.continuousMapCongr (Homeomorph.refl _)))`
+  -- (SingularSet.lean :60).  The strike-55 hedge died on its own second
+  -- branch: `ConcreteCategory.homEquiv` has no apply-lemma, so that
+  -- `simp only` errored and every later branch of the `first` never ran.
+  -- The peel-set is rebuilt from verified apply-lemmas:
+  -- `Homeomorph.continuousMapCongr_apply` (the def's own @[simps] lemma — the
+  -- C-layer), `Equiv.trans_apply`/`Equiv.ulift_apply` (the transport layers),
+  -- `ConcreteCategory.homEquiv` as a plain def-unfold plus the pin's @[simp]
+  -- `hom_ofHom`/`ofHom_hom` (the hom-layer), then the vertex lemmas
+  -- `stdSimplexHomeomorphUnitInterval_zero/one` at the function level.
   first
     | rfl
-    | ( simp only [ Equiv.trans_apply, Equiv.ulift_apply, ConcreteCategory.homEquiv,
-        ContinuousMap.const_comp, ContinuousMap.coe_comp, Function.comp_apply,
-        ContinuousMap.const_apply, Homeomorph.refl_apply ] )
-    | ( congr! 2 ; rfl )
+    | ( simp only [ Equiv.trans_apply, Equiv.ulift_apply,
+        Homeomorph.continuousMapCongr_apply, ConcreteCategory.homEquiv,
+        ConcreteCategory.hom_ofHom, ConcreteCategory.ofHom_hom,
+        ContinuousMap.coe_comp, ContinuousMap.comp_apply, Function.comp_apply,
+        ContinuousMap.coe_mk, Homeomorph.refl_apply, ULift.down_up ] )
+    | ( simp only [ Equiv.trans_apply, Equiv.ulift_apply,
+        Homeomorph.continuousMapCongr_apply, ContinuousMap.coe_comp,
+        ContinuousMap.comp_apply, Function.comp_apply, Homeomorph.refl_apply,
+        ULift.down_up, stdSimplexHomeomorphUnitInterval_zero,
+        stdSimplexHomeomorphUnitInterval_one, ContinuousMap.const_apply,
+        ConcreteCategory.hom_ofHom, ConcreteCategory.ofHom_hom ] )
+    | ( congr! 3;
+        try rfl;
+        try simp +decide [ stdSimplexHomeomorphUnitInterval_zero,
+          stdSimplexHomeomorphUnitInterval_one, Function.const_apply,
+          ContinuousMap.comp_apply, ContinuousMap.const_apply ] )
     | skip
 
 /-- The `1`-vertex of `Δ[1]`, pushed along the singular edge, is the const-valued
@@ -273,19 +291,29 @@ theorem edge_vtx_one (X : TopCat.{0}) :
   try simp +decide [ SSet.stdSimplex.objMk ]
   try simp +decide [ stdSimplexEquivIcc, Pi.single_apply ]
   try simp +decide [ Function.const_apply ]
-  -- strike 55: run 46288893858's :173:75/:225:75 receipts — the residual is
-  -- the applied-equiv pair over the vertex-precomposite vs the const-
-  -- postcomposite (both sides are the constant map at the vertex).  The
-  -- outer chain is a function-space chain (Equiv.ulift = ULift.down, homEquiv
-  -- = ConcreteCategory.hom, the refl-congr), so its apply-unfold plus the
-  -- const calculus is hedged in alternatives; the plain rfl is the first
-  -- hedge, and skip keeps the state for the next receipt if all starve.
+  -- strike 56: run 46308160744's :239:75 receipt — the twin of the zero-site:
+  -- the shared toSSetObjEquiv-chain pair, now with the verified peel-set
+  -- (continuousMapCongr_apply from the def's @[simps], the homEquiv
+  -- def-unfold + hom_ofHom/ofHom_hom, the vertex lemmas
+  -- stdSimplexHomeomorphUnitInterval_zero/one at the function level).
   first
     | rfl
-    | ( simp only [ Equiv.trans_apply, Equiv.ulift_apply, ConcreteCategory.homEquiv,
-        ContinuousMap.const_comp, ContinuousMap.coe_comp, Function.comp_apply,
-        ContinuousMap.const_apply, Homeomorph.refl_apply ] )
-    | ( congr! 2 ; rfl )
+    | ( simp only [ Equiv.trans_apply, Equiv.ulift_apply,
+        Homeomorph.continuousMapCongr_apply, ConcreteCategory.homEquiv,
+        ConcreteCategory.hom_ofHom, ConcreteCategory.ofHom_hom,
+        ContinuousMap.coe_comp, ContinuousMap.comp_apply, Function.comp_apply,
+        ContinuousMap.coe_mk, Homeomorph.refl_apply, ULift.down_up ] )
+    | ( simp only [ Equiv.trans_apply, Equiv.ulift_apply,
+        Homeomorph.continuousMapCongr_apply, ContinuousMap.coe_comp,
+        ContinuousMap.comp_apply, Function.comp_apply, Homeomorph.refl_apply,
+        ULift.down_up, stdSimplexHomeomorphUnitInterval_zero,
+        stdSimplexHomeomorphUnitInterval_one, ContinuousMap.const_apply,
+        ConcreteCategory.hom_ofHom, ConcreteCategory.ofHom_hom ] )
+    | ( congr! 3;
+        try rfl;
+        try simp +decide [ stdSimplexHomeomorphUnitInterval_zero,
+          stdSimplexHomeomorphUnitInterval_one, Function.const_apply,
+          ContinuousMap.comp_apply, ContinuousMap.const_apply ] )
     | skip
 
 /-- Key reduction: the product-comparison inverse turns the lifted const-valued
