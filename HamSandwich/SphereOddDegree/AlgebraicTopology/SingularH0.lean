@@ -97,16 +97,22 @@ The boundary of the path `1`-simplex is the difference of its endpoint
 theorem boundary_pathSimplex {a b : X} (p : Path a b) :
     (singularBoundary ℤ X 0).hom (chainGenerator ℤ X 1 (pathSimplex p))
       = chainGenerator ℤ X 0 (pointSimplex X b) - chainGenerator ℤ X 0 (pointSimplex X a) := by
-  -- STRIKE 92: the strike-19 receipt (BarycentricSubdivisionCone:524-537, green)
-  -- transplanted: `rw` unifies `Fin (0+2)` with `Fin 2` at default transparency
-  -- where simp's keyed matching refused; `neg_one_smul` kills the (-1)-smul the
-  -- old one_smul-only tail could never reach; abel1 removed (kernel poison:
-  -- Abel.subst_into_addg, run 46489303720).
   rw [singularBoundary_chainGenerator_formula ℤ X 0 (pathSimplex p)]
   rw [Fin.sum_univ_two]
   rw [faceSimplex_zero_pathSimplex, faceSimplex_one_pathSimplex]
-  simp [Fin.val_zero, Fin.val_one, pow_zero, one_smul, pow_one, neg_one_smul,
-    sub_eq_add_neg]
+  -- STRIKE 93 (run 46509387459 receipt): the goal lands at
+  -- `1 • B + -(1 • A) = B + -A` with the smul-instance inherited from the
+  -- formula lemma's generic-R elaboration; every keyed smul rewrite refuses
+  -- it (one_smul/neg_one_smul reported "unused"). Term-mode kill at default
+  -- transparency (the BarycentricSubdivisionOperator:248 doctrine: "refine
+  -- unifies at default transparency, the defeq rides, and congrArg"):
+  rw [sub_eq_add_neg]
+  have hB : (1 : ℤ) • chainGenerator ℤ X 0 (pointSimplex X b)
+      = chainGenerator ℤ X 0 (pointSimplex X b) := one_smul ℤ _
+  have hA : (1 : ℤ) • chainGenerator ℤ X 0 (pointSimplex X a)
+      = chainGenerator ℤ X 0 (pointSimplex X a) := one_smul ℤ _
+  exact (congrArg (· + -((1 : ℤ) • chainGenerator ℤ X 0 (pointSimplex X a))) hB).trans
+    (congrArg (chainGenerator ℤ X 0 (pointSimplex X b) + ·) (congrArg Neg.neg hA))
 
 /-- For points joined by a path, the difference of the corresponding `0`-simplex
 generators is a boundary. -/

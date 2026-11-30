@@ -50,14 +50,19 @@ variable {X : TopCat.{0}}
 theorem boundary_pathSimplexQ {a b : X} (p : Path a b) :
     (singularBoundary ℚ X 0).hom (chainGenerator ℚ X 1 (pathSimplex p))
       = chainGenerator ℚ X 0 (pointSimplex X b) - chainGenerator ℚ X 0 (pointSimplex X a) := by
-  -- STRIKE 92: the strike-19 receipt (BarycentricSubdivisionCone:524-537, green)
-  -- transplanted to the ℚ-twin: rw-based sum/faces split at default transparency,
-  -- `neg_one_smul` arithmetic close, abel1 removed (kernel poison).
   rw [singularBoundary_chainGenerator_formula ℚ X 0 (pathSimplex p)]
   rw [Fin.sum_univ_two]
   rw [faceSimplex_zero_pathSimplex, faceSimplex_one_pathSimplex]
-  simp [Fin.val_zero, Fin.val_one, pow_zero, one_smul, pow_one, neg_one_smul,
-    sub_eq_add_neg]
+  -- STRIKE 93 (run 46509387459 receipt): ℚ-twin of the ℤ kill — the smul-instance
+  -- inherited from the formula lemma's generic-R elaboration refuses all keyed
+  -- rewrites; term-mode congrArg/trans at default transparency instead.
+  rw [sub_eq_add_neg]
+  have hB : (1 : ℚ) • chainGenerator ℚ X 0 (pointSimplex X b)
+      = chainGenerator ℚ X 0 (pointSimplex X b) := one_smul ℚ _
+  have hA : (1 : ℚ) • chainGenerator ℚ X 0 (pointSimplex X a)
+      = chainGenerator ℚ X 0 (pointSimplex X a) := one_smul ℚ _
+  exact (congrArg (· + -((1 : ℚ) • chainGenerator ℚ X 0 (pointSimplex X a))) hB).trans
+    (congrArg (chainGenerator ℚ X 0 (pointSimplex X b) + ·) (congrArg Neg.neg hA))
 
 /-- For points joined by a path, the difference of the corresponding `0`-simplex
 generators is a boundary, at rational coefficients. -/
