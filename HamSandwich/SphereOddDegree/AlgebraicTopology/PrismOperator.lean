@@ -269,7 +269,7 @@ theorem edge_vtx_zero (X : TopCat.{0}) :
       x = edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2)))).hom (((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SimplexCategory.const m.unop (⦋0⦌ : SimplexCategory) (0 : Fin ((⦋0⦌ : SimplexCategory).len + 1)))))) x)) := rfl
     _ = edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2)))) stdSimplex.vertex (0 : Fin 1)) :=
         congrArg (fun p => edgeCM (TopCat.Hom.hom (SimplexCategory.toTop₀.map SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2)))) p) (AffineBarycentricSubdivision.delta0_subsingleton _ _)
-    _ = edgeCM stdSimplex.vertex (1 : Fin 2) := congrArg edgeCM hV
+    _ = edgeCM stdSimplex.vertex (0 : Fin 2) := congrArg edgeCM hV
     _ = (0 : unitInterval) := hE
     _ = ((ConcreteCategory.hom (constI X 0)).comp ((X.toSSetObjEquiv m) σ)) x := by
         first
