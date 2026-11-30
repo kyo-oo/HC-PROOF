@@ -239,17 +239,16 @@ theorem edge_vtx_zero (X : TopCat.{0}) :
   -- uses (the strike-49-62 poison), so no simp/rw family can touch it as displayed.
   apply ContinuousMap.ext
   intro x
-  have hV : (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))))) stdSimplex.vertex (0 : Fin 1) = stdSimplex.vertex (0 : Fin 2) := by
-    calc (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))))) stdSimplex.vertex (0 : Fin 1)
+  have hV : (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))))) (stdSimplex.vertex (0 : Fin 1)) = stdSimplex.vertex (0 : Fin 2) := by
+    calc (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))))) (stdSimplex.vertex (0 : Fin 1))
         = stdSimplex.map
           (⇑(SimplexCategory.Hom.toOrderHom
             (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2)))))
-          stdSimplex.vertex (0 : Fin 1) := rfl
-      _ = stdSimplex.vertex (⇑(SimplexCategory.Hom.toOrderHom
-          (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2)))))
-          (0 : Fin 1) := stdSimplex.map_vertex _ _
+          (stdSimplex.vertex (0 : Fin 1)) := rfl
+      _ = stdSimplex.vertex ((⇑(SimplexCategory.Hom.toOrderHom
+          (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))))) (0 : Fin 1)) := stdSimplex.map_vertex _ _
       _ = stdSimplex.vertex (0 : Fin 2) := rfl
-  have hE : edgeCM stdSimplex.vertex (0 : Fin 2) = (0 : unitInterval) := by
+  have hE : edgeCM (stdSimplex.vertex (0 : Fin 2)) = (0 : unitInterval) := by
     first
     | exact stdSimplexHomeomorphUnitInterval_zero
     | ( show (⇑(stdSimplexHomeomorphUnitInterval)) ((⟨_, single_mem_stdSimplex ℝ 0⟩ :
@@ -257,10 +256,10 @@ theorem edge_vtx_zero (X : TopCat.{0}) :
         rw [stdSimplexHomeomorphUnitInterval_zero] )
   calc ((edgeCM.comp (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2)))))).comp (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SimplexCategory.const m.unop (⦋0⦌ : SimplexCategory) (0 : Fin ((⦋0⦌ : SimplexCategory).len + 1))))))
       x = edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))))) ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SimplexCategory.const m.unop (⦋0⦌ : SimplexCategory) (0 : Fin ((⦋0⦌ : SimplexCategory).len + 1))))) x)) := rfl
-    _ = edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))))) stdSimplex.vertex (0 : Fin 1)) :=
+    _ = edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))))) (stdSimplex.vertex (0 : Fin 1))) :=
         congrArg (fun p => edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))))) p))
           (AffineBarycentricSubdivision.delta0_subsingleton _ _)
-    _ = edgeCM stdSimplex.vertex (0 : Fin 2) := congrArg edgeCM hV
+    _ = edgeCM (stdSimplex.vertex (0 : Fin 2)) := congrArg edgeCM hV
     _ = (0 : unitInterval) := hE
     _ = ((ConcreteCategory.hom (constI X 0)).comp ((X.toSSetObjEquiv m) σ)) x := by
         first
@@ -333,17 +332,16 @@ theorem edge_vtx_one (X : TopCat.{0}) :
   -- uses (the strike-49-62 poison), so no simp/rw family can touch it as displayed.
   apply ContinuousMap.ext
   intro x
-  have hV : (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))))) stdSimplex.vertex (0 : Fin 1) = stdSimplex.vertex (1 : Fin 2) := by
-    calc (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))))) stdSimplex.vertex (0 : Fin 1)
+  have hV : (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))))) (stdSimplex.vertex (0 : Fin 1)) = stdSimplex.vertex (1 : Fin 2) := by
+    calc (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))))) (stdSimplex.vertex (0 : Fin 1))
         = stdSimplex.map
           (⇑(SimplexCategory.Hom.toOrderHom
             (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2)))))
-          stdSimplex.vertex (0 : Fin 1) := rfl
-      _ = stdSimplex.vertex (⇑(SimplexCategory.Hom.toOrderHom
-          (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2)))))
-          (0 : Fin 1) := stdSimplex.map_vertex _ _
+          (stdSimplex.vertex (0 : Fin 1)) := rfl
+      _ = stdSimplex.vertex ((⇑(SimplexCategory.Hom.toOrderHom
+          (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))))) (0 : Fin 1)) := stdSimplex.map_vertex _ _
       _ = stdSimplex.vertex (1 : Fin 2) := rfl
-  have hE : edgeCM stdSimplex.vertex (1 : Fin 2) = (1 : unitInterval) := by
+  have hE : edgeCM (stdSimplex.vertex (1 : Fin 2)) = (1 : unitInterval) := by
     first
     | exact stdSimplexHomeomorphUnitInterval_one
     | ( show (⇑(stdSimplexHomeomorphUnitInterval)) ((⟨_, single_mem_stdSimplex ℝ 1⟩ :
@@ -351,10 +349,10 @@ theorem edge_vtx_one (X : TopCat.{0}) :
         rw [stdSimplexHomeomorphUnitInterval_one] )
   calc ((edgeCM.comp (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2)))))).comp (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SimplexCategory.const m.unop (⦋0⦌ : SimplexCategory) (0 : Fin ((⦋0⦌ : SimplexCategory).len + 1))))))
       x = edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))))) ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SimplexCategory.const m.unop (⦋0⦌ : SimplexCategory) (0 : Fin ((⦋0⦌ : SimplexCategory).len + 1))))) x)) := rfl
-    _ = edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))))) stdSimplex.vertex (0 : Fin 1)) :=
+    _ = edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))))) (stdSimplex.vertex (0 : Fin 1))) :=
         congrArg (fun p => edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))))) p))
           (AffineBarycentricSubdivision.delta0_subsingleton _ _)
-    _ = edgeCM stdSimplex.vertex (1 : Fin 2) := congrArg edgeCM hV
+    _ = edgeCM (stdSimplex.vertex (1 : Fin 2)) := congrArg edgeCM hV
     _ = (1 : unitInterval) := hE
     _ = ((ConcreteCategory.hom (constI X 1)).comp ((X.toSSetObjEquiv m) σ)) x := by
         first
