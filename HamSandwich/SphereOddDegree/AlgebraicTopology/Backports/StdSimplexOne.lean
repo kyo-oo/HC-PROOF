@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
 -/
 import Mathlib.AlgebraicTopology.SimplicialSet.StdSimplex
-import HamSandwich.SphereOddDegree.AlgebraicTopology.Backports.SimplexCategoryToMkOne
+import Mathlib.AlgebraicTopology.SimplexCategory.ToMkOne
 
 /-!
 # Simplices in `Δ[1]`
@@ -15,8 +15,16 @@ present VERBATIM at the pinned Mathlib `v4.33.0-rc2`
 (commit `51e6992efd06126df61a496bebf8f49482a4e129`; the vendoring predates the
 pin — the strike-48 receipt, run 46211984182, retired the hand-written
 `δ`/`σ` transport converts for the pin's own `ConcreteCategory.congr_hom`
-proofs).  Two deltas from the pin's own file: the `ToMkOne` import rides the
-corpus's verbatim backport module (identical declarations), and the corpus's
+proofs).  One delta from the pin's own file: as of wave-13 strike 81 the
+`ToMkOne` import rides the pin's own
+`Mathlib.AlgebraicTopology.SimplexCategory.ToMkOne` directly — declaration-
+identical to the former local backport, verified word-for-word (including
+`toMk₁Equiv`; the module-system `@[expose] public section` covers every
+declaration this file consumes) — retiring
+`Backports.SimplexCategoryToMkOne` from the import graph and dissolving the
+ToMkOne duplicate-declaration diamond that broke `SingularHomologyQ` and
+`SubChainSubspaceBridge` at the Q-tower's first CI exposure (run
+46442347132).  The corpus's
 `objEquiv_objMk₁` bridge is kept at the tail because the corpus's
 `PrismSimplicialHomotopy` consumes it.
 
