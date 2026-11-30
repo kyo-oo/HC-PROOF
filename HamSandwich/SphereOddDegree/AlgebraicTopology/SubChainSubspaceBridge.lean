@@ -132,15 +132,20 @@ noncomputable def reindexChainMap (R : Type) [CommRing R] {Y : TopCat.{0}} (n : 
 @[simp] theorem reindexChainMap_generator {Y : TopCat.{0}} (n : ℕ)
     (g : singularSimplices Y n → singularSimplices X n) (σ : singularSimplices Y n) :
     (reindexChainMap R n g).hom (chainGenerator R Y n σ) = chainGenerator R X n (g σ) := by
-      convert DFunLike.congr_fun (congrArg ModuleCat.Hom.hom
-        (show (Limits.Sigma.ι (fun _ : singularSimplices Y n => ModuleCat.of R R) σ
-            ≫ Limits.Sigma.desc (fun s => Limits.Sigma.ι (fun _ : singularSimplices X n => ModuleCat.of R R) (g s))
-            : ModuleCat.of R R ⟶ singularChainGroup R X n)
-          = Limits.Sigma.ι (fun _ : singularSimplices X n => ModuleCat.of R R) (g σ) from ?_)) 1 using 1;
-      first
-        | simp +decide [CategoryTheory.Limits.colimit.ι_desc]
-        | exact CategoryTheory.Limits.colimit.ι_desc _ _
-        | rfl
+      -- the green sibling's structure (singularChainMap_generator,
+      -- BarycentricSubdivisionHomotopyOperator:66-90): unfold to the coproduct
+      -- spellings, prove the Sigma.ι-desc key under a hedged simp, consume by
+      -- DFunLike.congr_fun through the concrete-comp defeq — no convert, no
+      -- ascription, no instance drift.
+      unfold reindexChainMap chainGenerator
+      have key : (Limits.Sigma.ι (fun _ : singularSimplices Y n => ModuleCat.of R R) σ)
+          ≫ Limits.Sigma.desc (fun s => Limits.Sigma.ι (fun _ : singularSimplices X n => ModuleCat.of R R) (g s))
+          = Limits.Sigma.ι (fun _ : singularSimplices X n => ModuleCat.of R R) (g σ) := by
+        first
+          | simp +decide [CategoryTheory.Limits.colimit.ι_desc]
+          | exact CategoryTheory.Limits.colimit.ι_desc _ _
+          | rfl
+      exact DFunLike.congr_fun (congrArg ModuleCat.Hom.hom key) (1 : R)
 
 /-
 If `g` is a set-level left inverse of `pushSimplex f n`, then `reindexChainMap R n g`
