@@ -199,15 +199,19 @@ lemma prism_id_succ_δ_castSucc_of_lt (H : ContinuousMap.Homotopy f.hom g.hom)
   refine congr_arg ((cylinder H).app _) (congr_arg SSet.yonedaEquiv ?_)
   refine congr_arg₂ Limits.prod.lift ?_ ?_
   · rw [← yonedaEquiv_symm_natural, ← Category.assoc, ← Category.assoc,
-      stdSimplex_map_comp, stdSimplex_map_comp, SimplexCategory.δ_comp_σ_self' hij]
+      stdSimplex_map_comp, stdSimplex_map_comp, SimplexCategory.δ_comp_σ_of_le hij]
   · rw [yonedaEquiv_symm_natural]
     refine congr_arg SSet.yonedaEquiv.symm ?_
     rw [show (Δ[1] : SSet).map (SimplexCategory.δ i.castSucc).op
           (SSet.stdSimplex.objMk₁ j.succ.succ.castSucc)
         = (Δ[1] : SSet).δ i.castSucc (SSet.stdSimplex.objMk₁ j.succ.succ.castSucc) from rfl,
       SSet.stdSimplex.δ_objMk₁_of_lt _ _
-        (Fin.castSucc_lt_castSucc_iff.mpr (Fin.succ_lt_succ_iff.mpr hij)),
-      Fin.castPred_castSucc]
+        (Fin.castSucc_lt_castSucc_iff.mpr
+          (Fin.lt_def.mpr (by
+            have h1 := Fin.le_def.mp hij
+            simp only [Fin.val_castSucc] at h1
+            simp only [Fin.val_castSucc, Fin.val_succ]
+            omega)))]
     exact congr_arg SSet.stdSimplex.objMk₁ (by apply Fin.ext; simp)
 
 lemma prism_id_succ_δ_castSucc_succ (H : ContinuousMap.Homotopy f.hom g.hom)
