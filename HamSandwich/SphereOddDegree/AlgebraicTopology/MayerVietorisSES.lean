@@ -775,25 +775,16 @@ noncomputable def mvEvalIso (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) :
         -- the have's RHS verbatim, so the rw self-closes.
         rw [biprodXIso_desc_f]
       rw [hmv, eS]
-      calc (HomologicalComplex.biprodXIso (subChainComplex R X ↑U) (subChainComplex R X ↑V) k).hom
+      -- strike 59: run 46344407864's :794 receipt — the strike-58 four-step
+      -- calc failed to chain (the Trans-synthesis at the final step).  The
+      -- whole face is now one have + one exact: the biprodXIso_desc_f symm
+      -- rides via rw over the goal's own spelling, the hom/inv cancellation is
+      -- the two-lemma rw, and the refl-side rides e1.symm directly.
+      have h2 : (HomologicalComplex.biprodXIso (subChainComplex R X ↑U) (subChainComplex R X ↑V) k).hom
           ≫ biprod.desc ((mvInclU_small R U V hUV).f k) ((mvInclV_small R U V hUV).f k)
-          = (HomologicalComplex.biprodXIso (subChainComplex R X ↑U) (subChainComplex R X ↑V) k).hom
-              ≫ ((HomologicalComplex.biprodXIso (subChainComplex R X ↑U)
-                  (subChainComplex R X ↑V) k).inv
-                ≫ (biprod.desc (mvInclU_small R U V hUV) (mvInclV_small R U V hUV)).f k) :=
-            congrArg (fun Y => (HomologicalComplex.biprodXIso (subChainComplex R X ↑U)
-              (subChainComplex R X ↑V) k).hom ≫ Y) hdf.symm
-        _ = ((HomologicalComplex.biprodXIso (subChainComplex R X ↑U)
-              (subChainComplex R X ↑V) k).hom
-            ≫ (HomologicalComplex.biprodXIso (subChainComplex R X ↑U)
-                (subChainComplex R X ↑V) k).inv)
-            ≫ (biprod.desc (mvInclU_small R U V hUV) (mvInclV_small R U V hUV)).f k :=
-            (Category.assoc _ _ _).symm
-        _ = (biprod.desc (mvInclU_small R U V hUV) (mvInclV_small R U V hUV)).f k := by
-            rw [Iso.hom_inv_id, Category.id_comp]
-        _ = (biprod.desc (mvInclU_small R U V hUV) (mvInclV_small R U V hUV)).f k
-              ≫ (Iso.refl ((HomologicalComplex.eval (ModuleCat R) (ComplexShape.down ℕ) k).mapShortComplex.obj
-                  (mvShortComplex R U V hUV)).X₃).hom := e1.symm)
+          = (biprod.desc (mvInclU_small R U V hUV) (mvInclV_small R U V hUV)).f k := by
+        rw [← hdf, ← Category.assoc, Iso.hom_inv_id, Category.id_comp]
+      exact h2.trans e1.symm)
 
 /-- **Degreewise short exactness** of the Mayer–Vietoris short complex. -/
 theorem mvShortComplex_degreewise_shortExact (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) :
