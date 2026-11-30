@@ -299,12 +299,11 @@ theorem mvInclU_small_comp_routeV (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ
       (smallChainSubmodule R X (twoSetCover U V hUV) k)
       (subChainSubmodule R X (V : Set X) k) (keepHom_small_mem_V R U V hUV k)
       (((mvInclU_small R U V hUV).f k).hom c)
-  -- strike 56: run 46308158269's :279 receipt — the terminal simp left
-  -- `0 = ↑((0 : Hom).hom c)` unsolved (its three args all "unused": the
-  -- elaborated coercion spelling starved the simp-set).  At the pin the
-  -- `Zero (M ⟶ N)` instance is literally `⟨0⟩` and `ModuleCat.hom_zero` /
-  -- `LinearMap.zero_apply` / `Submodule.coe_zero` are all `rfl`-lemmas, so the
-  -- whole residual is definitional — a bare `rfl` closes it.
+  -- strike 57: run 46341787645's :308 receipt — the strike-56 edit accidentally
+  -- dropped the `rw [e2, hzero]` line, so the rfl faced the undistributed
+  -- goal.  Restored: after e2/hzero the goal is literally `0 = ↑((0 : Hom).hom c)`
+  -- and the pin's `Zero (M ⟶ N)` := ⟨0⟩ makes it definitional.
+  rw [e2, hzero]
   rfl
 
 /-
@@ -444,14 +443,12 @@ theorem mvSplit_f_r (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) :
     have h2 : biprod.lift ((mvInclUV_U R U V).f k) (-(mvInclUV_V R U V).f k)
         ≫ (biprod.snd ≫ projVtoUV R U V k)
         = (-(mvInclUV_V R U V).f k) ≫ projVtoUV R U V k :=
-      -- strike 56: run 46308158269's :427 receipt — `rw [← Category.assoc,
-      -- biprod.lift_snd]` starved: the ← assoc pattern elaborates at implicit
-      -- transparency where `biprod.snd ≫ projVtoUV` is not type-correct (the
-      -- `.X k` vs `ModuleCat.of ↥` spelling junction), so kabstract rejected
-      -- every instantiation.  The equation is now a pure term: forward `assoc`
-      -- (default-transparency unification) plus `congrArg` of the pin's own
-      -- `biprod.lift_snd` — no kabstract at all.
-      (Category.assoc _ _ _).trans
+      -- strike 57: run 46341787645's :454 receipt — the pin's `Category.assoc`
+      -- is stated LEFT-to-RIGHT (`(f ≫ g) ≫ h = f ≫ g ≫ h`), so the strike-56
+      -- forward-assoc term had the equation backwards; the unifier reported
+      -- the trans-chain as `(?m ≫ ?m) ≫ ?m = ?m`.  The `.symm` rides the
+      -- right-to-left direction the equation actually needs.
+      (Category.assoc _ _ _).symm.trans
         (congrArg (fun h => h ≫ projVtoUV R U V k) (biprod.lift_snd _ _))
     have h3 : (-(mvInclUV_V R U V).f k) ≫ projVtoUV R U V k
         = -(((mvInclUV_V R U V).f k) ≫ projVtoUV R U V k) :=
@@ -538,12 +535,12 @@ theorem projVtoUV_inclUV_V_add_inclV_routeV (U V : Opens X) (hUV : U ⊔ V = ⊤
   -- replicated inside the have, and the terminal chain is closed by an
   -- `Eq.trans`-term (the :535 `rw [hid]` would re-face the same
   -- coercion-instance starvation that killed :273/:329/:367).
-  have e1 : ((((projVtoUV R U V k ≫ (mvInclUV_V R U V).f k :
-      ModuleCat.of R (subChainSubmodule R X (V : Set X) k)
-        ⟶ ModuleCat.of R (subChainSubmodule R X (V : Set X) k))
+  have e1 : (((projVtoUV R U V k ≫ (mvInclUV_V R U V).f k :
+      ModuleCat.of R ↥(subChainSubmodule R X (V : Set X) k)
+        ⟶ ModuleCat.of R ↥(subChainSubmodule R X (V : Set X) k))
     + ((mvInclV_small R U V hUV).f k ≫ routeV R U V hUV k :
-      ModuleCat.of R (subChainSubmodule R X (V : Set X) k)
-        ⟶ ModuleCat.of R (subChainSubmodule R X (V : Set X) k))).hom c).val
+      ModuleCat.of R ↥(subChainSubmodule R X (V : Set X) k)
+        ⟶ ModuleCat.of R ↥(subChainSubmodule R X (V : Set X) k))).hom c).val
       = ((projVtoUV R U V k ≫ (mvInclUV_V R U V).f k).hom c).val
         + (((mvInclV_small R U V hUV).f k ≫ routeV R U V hUV k).hom c).val := rfl
   have e2 : ((projVtoUV R U V k ≫ (mvInclUV_V R U V).f k).hom c).val
@@ -621,30 +618,38 @@ theorem mvSplit_id (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) :
     -- reduce `inl/inr ≫ G` by `inl_desc`/`inr_desc` + `lift_fst`/`lift_snd`,
     -- and only then hand the residual to the component lemma (via the
     -- zeta-tolerant `exact`/`rw [h']`-bridge over the let-aliases).
-    · rw [Preadditive.comp_add, Preadditive.add_comp, Category.assoc,
-          Preadditive.comp_neg, Category.assoc, biprod.inl_snd, zero_comp,
-          neg_zero, zero_comp, zero_comp, Category.assoc, biprod.inl_desc,
-          ← Category.assoc, biprod.lift_fst, Category.comp_id, biprod.inl_fst,
+    -- strike 57: run 46341787645's :625/:631/:637/:645 receipts — the
+    -- strike-56 corner chains died on `Preadditive.comp_neg` because the
+    -- pin's `Category.assoc` runs LEFT-to-RIGHT (`(f ≫ g) ≫ h = f ≫ g ≫ h`):
+    -- the strike-56 forward-assoc folded `fst` INTO the summand instead of
+    -- peeling `inl` off F, so the `inl ≫ (-X)` shape that comp_neg needs was
+    -- never exposed (the receipt's own `?f ≫ (-?g)` pattern-miss displays).
+    -- The peeling steps are now `← Category.assoc` (right-to-left), the
+    -- final reparenthesization before lift_fst/lift_snd is forward.
+    · rw [Preadditive.comp_add, Preadditive.add_comp, ← Category.assoc,
+          Preadditive.comp_neg, ← Category.assoc, biprod.inl_snd, zero_comp,
+          neg_zero, zero_comp, zero_comp, ← Category.assoc, biprod.inl_desc,
+          Category.assoc, biprod.lift_fst, Category.comp_id, biprod.inl_fst,
           zero_add]
       exact mvInclU_small_comp_routeU R U V hUV k
-    · rw [Preadditive.comp_add, Preadditive.add_comp, Category.assoc,
-          Preadditive.comp_neg, Category.assoc, biprod.inl_snd, zero_comp,
-          neg_zero, zero_comp, zero_comp, Category.assoc, biprod.inl_desc,
-          ← Category.assoc, biprod.lift_snd, Category.comp_id, biprod.inl_snd,
+    · rw [Preadditive.comp_add, Preadditive.add_comp, ← Category.assoc,
+          Preadditive.comp_neg, ← Category.assoc, biprod.inl_snd, zero_comp,
+          neg_zero, zero_comp, zero_comp, ← Category.assoc, biprod.inl_desc,
+          Category.assoc, biprod.lift_snd, Category.comp_id, biprod.inl_snd,
           zero_add]
       exact mvInclU_small_comp_routeV R U V hUV k
-    · rw [Preadditive.comp_add, Preadditive.add_comp, Category.assoc,
-          Preadditive.comp_neg, Category.assoc, biprod.inr_snd, Category.id_comp,
-          ← Category.assoc, biprod.lift_fst, Preadditive.neg_comp, Category.assoc,
-          biprod.inr_desc, ← Category.assoc, biprod.lift_fst, Category.comp_id,
+    · rw [Preadditive.comp_add, Preadditive.add_comp, ← Category.assoc,
+          Preadditive.comp_neg, ← Category.assoc, biprod.inr_snd, Category.id_comp,
+          Category.assoc, biprod.lift_fst, Preadditive.neg_comp, ← Category.assoc,
+          biprod.inr_desc, Category.assoc, biprod.lift_fst, Category.comp_id,
           biprod.inr_fst]
       have h' : iV' ≫ rU' = pUV' ≫ iUVU' := mvInclV_small_comp_routeU R U V hUV k
       rw [h']
       exact neg_add_cancel _
-    · rw [Preadditive.comp_add, Preadditive.add_comp, Category.assoc,
-          Preadditive.comp_neg, Category.assoc, biprod.inr_snd, Category.id_comp,
-          ← Category.assoc, biprod.lift_snd, Preadditive.neg_comp_neg,
-          Category.assoc, biprod.inr_desc, ← Category.assoc, biprod.lift_snd,
+    · rw [Preadditive.comp_add, Preadditive.add_comp, ← Category.assoc,
+          Preadditive.comp_neg, ← Category.assoc, biprod.inr_snd, Category.id_comp,
+          Category.assoc, biprod.lift_snd, Preadditive.neg_comp_neg,
+          ← Category.assoc, biprod.inr_desc, Category.assoc, biprod.lift_snd,
           Category.comp_id, biprod.inr_snd]
       exact projVtoUV_inclUV_V_add_inclV_routeV R U V hUV k
   exact key
@@ -716,15 +721,16 @@ noncomputable def mvEvalIso (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) :
             Category.id_comp _
         _ = (biprod.lift (mvInclUV_U R U V) (-(mvInclUV_V R U V))).f k ≫
             (HomologicalComplex.biprodXIso (subChainComplex R X ↑U) (subChainComplex R X ↑V) k).hom := by
-          -- strike 56: run 46308158269's :648 receipt — the bare `.symm`-term
-          -- elaborated under the calc's expected-type propagation assigned the
-          -- chain-map argument into the lemma's implicit `K` slot (the receipt's
-          -- "expected to have type Type of sort Type 1" display).  Elaborating
-          -- the application FIRST, inside a value-less-expected `have`, and
-          -- handing `h.symm` to `exact` afterwards keeps the implicit slots to
-          -- the unifier at default transparency.
-          have h := biprodXIso_lift_f (mvInclUV_U R U V) (-(mvInclUV_V R U V)) k
-          exact h.symm)
+          -- strike 57: run 46341787645's :726 receipt — the strike-56 have-wrap
+          -- did not cure the pathology: passing the chain maps as EXPLICIT
+          -- arguments to the local biprodXIso_lift_f lands `mvInclUV_U R U V`
+          -- in the implicit `K` slot (the elaborator's postponed-unification
+          -- order, reproduced identically with and without the expected type).
+          -- The lemma is now applied by `rw` with no arguments at all — the
+          -- pattern `(biprod.lift ?a ?b).f ?k ≫ (biprodXIso ?L ?M ?k).hom`
+          -- instantiates purely from the goal's own spelling, and the step
+          -- closes on the produced `biprod.lift (a.f k) (b.f k)` by rfl.
+          rw [biprodXIso_lift_f]
     (by
       -- strike 55: run 46288891756's :620 receipt — the same hcomp starvation
       -- plus the mixed `.X k`-vs-`ModuleCat.of ↥` iso arguments in the full
@@ -753,8 +759,14 @@ noncomputable def mvEvalIso (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) :
       -- refl-side rides `e1.symm` at default-transparency unification.
       have hdf : (HomologicalComplex.biprodXIso (subChainComplex R X ↑U) (subChainComplex R X ↑V) k).inv
           ≫ (biprod.desc (mvInclU_small R U V hUV) (mvInclV_small R U V hUV)).f k
-          = biprod.desc ((mvInclU_small R U V hUV).f k) ((mvInclV_small R U V hUV).f k) :=
-        biprodXIso_desc_f _ _ _
+          = biprod.desc ((mvInclU_small R U V hUV).f k) ((mvInclV_small R U V hUV).f k) := by
+        -- strike 57: run 46341787645's :757 receipt — the strike-56 explicit
+        -- `_ _ _` application left the lemma's `k` binder unconsumed (the
+        -- receipt's own `∀ (k : ℕ)` display) and the metavars unassigned.  The
+        -- no-argument `rw` instantiates the lemma from the have's own
+        -- ascription instead: the LHS pattern matches and the produced RHS is
+        -- the have's RHS verbatim, so the rw self-closes.
+        rw [biprodXIso_desc_f]
       rw [hmv, eS]
       calc (HomologicalComplex.biprodXIso (subChainComplex R X ↑U) (subChainComplex R X ↑V) k).hom
           ≫ biprod.desc ((mvInclU_small R U V hUV).f k) ((mvInclV_small R U V hUV).f k)
@@ -769,7 +781,7 @@ noncomputable def mvEvalIso (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) :
             ≫ (HomologicalComplex.biprodXIso (subChainComplex R X ↑U)
                 (subChainComplex R X ↑V) k).inv)
             ≫ (biprod.desc (mvInclU_small R U V hUV) (mvInclV_small R U V hUV)).f k :=
-            Category.assoc _ _ _
+            (Category.assoc _ _ _).symm
         _ = (biprod.desc (mvInclU_small R U V hUV) (mvInclV_small R U V hUV)).f k := by
             rw [Iso.hom_inv_id, Category.id_comp]
         _ = (biprod.desc (mvInclU_small R U V hUV) (mvInclV_small R U V hUV)).f k
