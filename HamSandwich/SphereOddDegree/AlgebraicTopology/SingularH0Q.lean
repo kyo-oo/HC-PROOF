@@ -59,7 +59,7 @@ theorem boundary_pathSimplexQ {a b : X} (p : Path a b) :
           have ha : (1 : ℚ) • chainGenerator ℚ X 0 (pointSimplex X a)
             = chainGenerator ℚ X 0 (pointSimplex X a) := one_smul ℚ _;
           rw [hb, ha] )
-  | ( simp only [sub_eq_add_neg, one_smul]
+  | ( simp only [sub_eq_add_neg, one_smul];
           have hb : (1 : ℚ) • chainGenerator ℚ X 0 (pointSimplex X b)
             = chainGenerator ℚ X 0 (pointSimplex X b) := one_smul ℚ _;
           have ha : (1 : ℚ) • chainGenerator ℚ X 0 (pointSimplex X a)
