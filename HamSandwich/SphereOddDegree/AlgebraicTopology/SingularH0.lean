@@ -100,19 +100,20 @@ theorem boundary_pathSimplex {a b : X} (p : Path a b) :
   rw [singularBoundary_chainGenerator_formula ℤ X 0 (pathSimplex p)]
   rw [Fin.sum_univ_two]
   rw [faceSimplex_zero_pathSimplex, faceSimplex_one_pathSimplex]
-  -- STRIKE 93 (run 46509387459 receipt): the goal lands at
-  -- `1 • B + -(1 • A) = B + -A` with the smul-instance inherited from the
-  -- formula lemma's generic-R elaboration; every keyed smul rewrite refuses
-  -- it (one_smul/neg_one_smul reported "unused"). Term-mode kill at default
-  -- transparency (the BarycentricSubdivisionOperator:248 doctrine: "refine
-  -- unifies at default transparency, the defeq rides, and congrArg"):
+  -- STRIKE 94 (run 46512152283 receipt): the goal carries the Module-path
+  -- smul-instance (DistribMulAction.toDistribSMul.toSMul) with pow
+  -- coefficients; ZSMul-path lemmas (one_smul's synthesized instance =
+  -- ZSMul.toSMul) do not unify with it. Bridge first — the green
+  -- Operator:312 move (Int.cast_smul_eq_zsmul, NatInt:173: `(n : R) • b =
+  -- n • b`, LHS = Module-path, RHS = zsmul) — then close on the zsmul side
+  -- (one_zsmul / neg_one_zsmul, Group/Defs:1126ff, @[simp] at pin):
   rw [sub_eq_add_neg]
-  have hB : (1 : ℤ) • chainGenerator ℤ X 0 (pointSimplex X b)
-      = chainGenerator ℤ X 0 (pointSimplex X b) := one_smul ℤ _
-  have hA : (1 : ℤ) • chainGenerator ℤ X 0 (pointSimplex X a)
-      = chainGenerator ℤ X 0 (pointSimplex X a) := one_smul ℤ _
-  exact (congrArg (· + -((1 : ℤ) • chainGenerator ℤ X 0 (pointSimplex X a))) hB).trans
-    (congrArg (chainGenerator ℤ X 0 (pointSimplex X b) + ·) (congrArg Neg.neg hA))
+  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one]
+  rw [Int.cast_smul_eq_zsmul (R := ℤ) (1 : ℤ)
+      (chainGenerator ℤ X 0 (pointSimplex X b))]
+  rw [Int.cast_smul_eq_zsmul (R := ℤ) (-1 : ℤ)
+      (chainGenerator ℤ X 0 (pointSimplex X a))]
+  rw [one_zsmul, neg_one_zsmul]
 
 /-- For points joined by a path, the difference of the corresponding `0`-simplex
 generators is a boundary. -/
