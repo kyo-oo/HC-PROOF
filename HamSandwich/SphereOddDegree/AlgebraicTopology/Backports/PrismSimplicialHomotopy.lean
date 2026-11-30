@@ -37,12 +37,12 @@ pattern cannot see through the `CosimplicialObject SSet` abbreviation that
 `SSet.stdSimplex.map` carries (not type-correct at the instance transparency
 that rewrite traversal uses — the strike-77 :120-family receipts). -/
 private lemma stdSimplex_map_comp {a b c : SimplexCategory} (f : a ⟶ b) (g : b ⟶ c) :
-    SSet.stdSimplex.map f ≫ SSet.stdSimplex.map g = SSet.stdSimplex.map (f ≫ g) := by
-  first
-  | exact (Functor.map_comp f g).symm
-  | exact (Functor.map_comp g f).symm
-  | exact Functor.map_comp f g
-  | exact Functor.map_comp g f
+    SSet.stdSimplex.map f ≫ SSet.stdSimplex.map g = SSet.stdSimplex.map (f ≫ g) :=
+  (SSet.stdSimplex.map_comp f g).symm
+
+private lemma stdSimplex_map_id (a : SimplexCategory) :
+    SSet.stdSimplex.map (𝟙 a) = 𝟙 (SSet.stdSimplex.obj a) :=
+  SSet.stdSimplex.map_id a
 
 /-- SSet naturality of `SSet.yonedaEquiv`: applying a simplicial operator to a
 simplex classified by `ψ` reclassifies it by precomposition. -/
@@ -62,7 +62,16 @@ lemma prismH_apply (H : ContinuousMap.Homotopy f.hom g.hom) {n : ℕ} (i : Fin (
       (SSet.yonedaEquiv (Limits.prod.lift
         (SSet.stdSimplex.map (SimplexCategory.σ i) ≫ SSet.yonedaEquiv.symm x)
         (SSet.yonedaEquiv.symm (SSet.stdSimplex.objMk₁ i.succ.castSucc)))) := by
-  rw [prismH, SSet.yonedaEquiv_comp]
+  -- strike 79: the rw [prismH] leaves the ofHom-lambda unbeta-reduced; the
+  -- yonedaEquiv_comp rewrite cannot traverse the Hom-structure application.
+  show SSet.yonedaEquiv (Limits.prod.lift
+        (SSet.stdSimplex.map (SimplexCategory.σ i) ≫ SSet.yonedaEquiv.symm x)
+        (SSet.yonedaEquiv.symm (stdSimplex.objMk₁ i.succ.castSucc)) ≫ cylinder H)
+    = (cylinder H).app (Opposite.op ⦋n + 1⦌)
+      (SSet.yonedaEquiv (Limits.prod.lift
+        (SSet.stdSimplex.map (SimplexCategory.σ i) ≫ SSet.yonedaEquiv.symm x)
+        (SSet.yonedaEquiv.symm (SSet.stdSimplex.objMk₁ i.succ.castSucc))))
+  rw [SSet.yonedaEquiv_comp]
 
 /-- The classifying pair simplex of `prismH H i x`, mapped by a simplicial
 operator `θ`, is the pair simplex with components precomposed by `θ`. -/
@@ -132,7 +141,7 @@ lemma prism_id_zero (H : ContinuousMap.Homotopy f.hom g.hom) (n : ℕ) :
   refine congr_arg₂ Limits.prod.lift ?_ ?_
   · rw [← Category.assoc, stdSimplex_map_comp,
       SimplexCategory.δ_comp_σ_self' (by apply Fin.ext; simp),
-      CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id]
+      stdSimplex_map_id, Category.id_comp, Category.comp_id]
   · rw [yonedaEquiv_symm_natural,
       show (Δ[1] : SSet).map (SimplexCategory.δ (0 : Fin (n + 2))).op
           (SSet.stdSimplex.objMk₁ ((0 : Fin (n + 1)).succ.castSucc))
@@ -164,7 +173,7 @@ lemma prism_id_last (H : ContinuousMap.Homotopy f.hom g.hom) (n : ℕ) :
   refine congr_arg₂ Limits.prod.lift ?_ ?_
   · rw [← Category.assoc, stdSimplex_map_comp,
       SimplexCategory.δ_comp_σ_succ' (by apply Fin.ext; simp),
-      CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id]
+      stdSimplex_map_id, Category.id_comp, Category.comp_id]
   · rw [yonedaEquiv_symm_natural,
       show (Δ[1] : SSet).map (SimplexCategory.δ (Fin.last (n + 1))).op
           (SSet.stdSimplex.objMk₁ ((Fin.last n).succ.castSucc))
