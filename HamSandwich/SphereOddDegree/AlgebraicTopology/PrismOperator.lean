@@ -234,19 +234,22 @@ theorem edge_vtx_zero (X : TopCat.{0}) :
   first
     | rfl
     | ( simp only [ Equiv.trans_apply, Equiv.ulift_apply,
-        Homeomorph.continuousMapCongr_apply, ConcreteCategory.homEquiv,
+        Homeomorph.continuousMapCongr_apply, SSet.yonedaEquiv_symm_app,
+        SSet.yonedaEquiv_symm_comp, SSet.yonedaEquiv_symm_zero,
         ConcreteCategory.hom_ofHom, ConcreteCategory.ofHom_hom,
         ContinuousMap.coe_comp, ContinuousMap.comp_apply, Function.comp_apply,
-        ContinuousMap.coe_mk, Homeomorph.refl_apply, ULift.down_up ] )
-    | ( simp only [ Equiv.trans_apply, Equiv.ulift_apply,
-        Homeomorph.continuousMapCongr_apply, ContinuousMap.coe_comp,
-        ContinuousMap.comp_apply, Function.comp_apply, Homeomorph.refl_apply,
-        ULift.down_up, stdSimplexHomeomorphUnitInterval_zero,
-        stdSimplexHomeomorphUnitInterval_one, ContinuousMap.const_apply,
-        ConcreteCategory.hom_ofHom, ConcreteCategory.ofHom_hom ] )
-    | ( congr! 3;
+        ContinuousMap.coe_mk, Homeomorph.refl_apply, ULift.down_up,
+        ContinuousMap.const_apply, stdSimplexHomeomorphUnitInterval_zero,
+        stdSimplexHomeomorphUnitInterval_one ] )
+    | ( simp +decide [ SSet.yonedaEquiv_symm_app, SSet.yonedaEquiv_symm_comp,
+        SSet.yonedaEquiv_symm_zero, stdSimplexHomeomorphUnitInterval_zero,
+        stdSimplexHomeomorphUnitInterval_one, Function.const_apply,
+        ContinuousMap.comp_apply, ContinuousMap.const_apply,
+        Homeomorph.continuousMapCongr_apply ] )
+    | ( congr! 4;
         try rfl;
-        try simp +decide [ stdSimplexHomeomorphUnitInterval_zero,
+        try simp +decide [ SSet.yonedaEquiv_symm_app,
+          stdSimplexHomeomorphUnitInterval_zero,
           stdSimplexHomeomorphUnitInterval_one, Function.const_apply,
           ContinuousMap.comp_apply, ContinuousMap.const_apply ] )
     | skip
@@ -299,19 +302,22 @@ theorem edge_vtx_one (X : TopCat.{0}) :
   first
     | rfl
     | ( simp only [ Equiv.trans_apply, Equiv.ulift_apply,
-        Homeomorph.continuousMapCongr_apply, ConcreteCategory.homEquiv,
+        Homeomorph.continuousMapCongr_apply, SSet.yonedaEquiv_symm_app,
+        SSet.yonedaEquiv_symm_comp, SSet.yonedaEquiv_symm_zero,
         ConcreteCategory.hom_ofHom, ConcreteCategory.ofHom_hom,
         ContinuousMap.coe_comp, ContinuousMap.comp_apply, Function.comp_apply,
-        ContinuousMap.coe_mk, Homeomorph.refl_apply, ULift.down_up ] )
-    | ( simp only [ Equiv.trans_apply, Equiv.ulift_apply,
-        Homeomorph.continuousMapCongr_apply, ContinuousMap.coe_comp,
-        ContinuousMap.comp_apply, Function.comp_apply, Homeomorph.refl_apply,
-        ULift.down_up, stdSimplexHomeomorphUnitInterval_zero,
-        stdSimplexHomeomorphUnitInterval_one, ContinuousMap.const_apply,
-        ConcreteCategory.hom_ofHom, ConcreteCategory.ofHom_hom ] )
-    | ( congr! 3;
+        ContinuousMap.coe_mk, Homeomorph.refl_apply, ULift.down_up,
+        ContinuousMap.const_apply, stdSimplexHomeomorphUnitInterval_zero,
+        stdSimplexHomeomorphUnitInterval_one ] )
+    | ( simp +decide [ SSet.yonedaEquiv_symm_app, SSet.yonedaEquiv_symm_comp,
+        SSet.yonedaEquiv_symm_zero, stdSimplexHomeomorphUnitInterval_zero,
+        stdSimplexHomeomorphUnitInterval_one, Function.const_apply,
+        ContinuousMap.comp_apply, ContinuousMap.const_apply,
+        Homeomorph.continuousMapCongr_apply ] )
+    | ( congr! 4;
         try rfl;
-        try simp +decide [ stdSimplexHomeomorphUnitInterval_zero,
+        try simp +decide [ SSet.yonedaEquiv_symm_app,
+          stdSimplexHomeomorphUnitInterval_zero,
           stdSimplexHomeomorphUnitInterval_one, Function.const_apply,
           ContinuousMap.comp_apply, ContinuousMap.const_apply ] )
     | skip
