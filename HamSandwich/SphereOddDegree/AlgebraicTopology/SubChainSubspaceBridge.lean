@@ -76,8 +76,14 @@ theorem exists_pushSimplex_of_subordinate (S : Set X) (n : ℕ)
       obtain ⟨g, hg⟩ : ∃ g : C(Delta n, S), (ConcreteCategory.hom (sInclusion S)).comp g = singularSimplexAsContinuousMap X n σ := by
         exact ⟨ ContinuousMap.mk fun x => ⟨ singularSimplexAsContinuousMap X n σ x, h_range <| Set.mem_range_self x ⟩, by ext; rfl ⟩;
       use continuousMapAsSingularSimplex (TopCat.of S) n g;
-      apply_fun singularSimplexAsContinuousMap X n at *;
-      convert hg using 1
+      apply_fun singularSimplexAsContinuousMap X n
+      rw [pushSimplex_continuousMap]
+      have hrt : singularSimplexAsContinuousMap (TopCat.of S) n
+          (continuousMapAsSingularSimplex (TopCat.of S) n g) = g := by
+        simp only [singularSimplexAsContinuousMap, continuousMapAsSingularSimplex]
+        exact Equiv.apply_symm_apply _ _
+      rw [hrt]
+      exact hg
 
 /-
 The chain map induced by the inclusion sends any chain of the subspace into
@@ -126,8 +132,11 @@ noncomputable def reindexChainMap (R : Type) [CommRing R] {Y : TopCat.{0}} (n : 
 @[simp] theorem reindexChainMap_generator {Y : TopCat.{0}} (n : ℕ)
     (g : singularSimplices Y n → singularSimplices X n) (σ : singularSimplices Y n) :
     (reindexChainMap R n g).hom (chainGenerator R Y n σ) = chainGenerator R X n (g σ) := by
-      convert DFunLike.congr_fun ( congrArg ModuleCat.Hom.hom ( show ( Limits.Sigma.ι ( fun _ : singularSimplices Y n => ModuleCat.of R R ) σ ) ≫ ( Limits.Sigma.desc ( fun s => Limits.Sigma.ι ( fun _ : singularSimplices X n => ModuleCat.of R R ) ( g s ) ) ) = Limits.Sigma.ι ( fun _ : singularSimplices X n => ModuleCat.of R R ) ( g σ ) from ?_ ) ) 1 using 1;
-      aesop
+      convert DFunLike.congr_fun (congrArg ModuleCat.Hom.hom
+        (show (Limits.Sigma.ι (fun _ : singularSimplices Y n => ModuleCat.of R R) σ
+            ≫ Limits.Sigma.desc (fun s => Limits.Sigma.ι (fun _ : singularSimplices X n => ModuleCat.of R R) (g s)))
+          = Limits.Sigma.ι (fun _ : singularSimplices X n => ModuleCat.of R R) (g σ) from
+            simp +decide [CategoryTheory.Limits.colimit.ι_desc])) 1 using 1
 
 /-
 If `g` is a set-level left inverse of `pushSimplex f n`, then `reindexChainMap R n g`
@@ -179,20 +188,36 @@ theorem subChainCorestrict_bijective (S : Set X) (n : ℕ) :
     Function.Bijective ((subChainCorestrict R X S).f n).hom := by
       constructor;
       · intro x y hxy;
-        apply_fun (singularChainMap R (sInclusion S) n).hom at * ; simp_all +decide [ subChainCorestrict ];
-        · convert congr_arg Subtype.val hxy using 1;
-        · grind +suggestions;
+        -- the wrapped map's subtype-equality forces the raw-map equality (the
+        -- codRestrict coe is defeq: Subtype.val ∘ wrapped = raw), and the raw
+        -- inclusion map is injective (pushSimplex_sInclusion_injective).
+        have hval : (singularChainMap R (sInclusion S) n).hom x
+            = (singularChainMap R (sInclusion S) n).hom y :=
+          Subtype.ext_iff.mp hxy
+        exact singularChainMap_injective_of_pushSimplex_injective (sInclusion S) n
+          (pushSimplex_sInclusion_injective S n) hval
       · intro x;
         rcases x with ⟨ x, hx ⟩;
         induction hx using Submodule.span_induction;
         · obtain ⟨ σ, hσ, rfl ⟩ := ‹_›;
           obtain ⟨ τ, hτ ⟩ := exists_pushSimplex_of_subordinate S n hσ;
           use chainGenerator R (TopCat.of S) n τ;
-          exact Subtype.ext ( by simpa [ hτ ] using singularChainMap_generator R ( sInclusion S ) n τ );
-        · exact ⟨ 0, by aesop ⟩;
+          -- the wrapped application at a generator is the raw application at
+          -- the generator (the codRestrict coe is rfl), whose value is the
+          -- generator at the pushed simplex (singularChainMap_generator).
+          exact Subtype.ext (by rw [← hτ];
+            exact singularChainMap_generator R (sInclusion S) n τ);
+        · exact ⟨ 0, Subtype.ext (map_zero _) ⟩;
         · rename_i hx hy;
-          exact ⟨ hx.choose + hy.choose, by simpa using congr_arg₂ ( · + · ) hx.choose_spec hy.choose_spec ⟩;
-        · obtain ⟨ a, ha ⟩ := ‹_›; use ‹R› • a; aesop;
+          obtain ⟨ c₁, hc₁ ⟩ := hx; obtain ⟨ c₂, hc₂ ⟩ := hy;
+          refine ⟨ c₁ + c₂, Subtype.ext ?_ ⟩;
+          rw [map_add]
+          exact congr_arg Subtype.val (congr_arg₂ ( · + · ) hc₁ hc₂);
+        · rename_i a _;
+          obtain ⟨ c, hc ⟩ := ‹_›;
+          refine ⟨ a • c, Subtype.ext ?_ ⟩;
+          rw [map_smul]
+          exact congr_arg Subtype.val (congr_arg ( fun z => a • z ) hc);
 
 instance subChainCorestrict_component_isIso (S : Set X) (n : ℕ) :
     IsIso ((subChainCorestrict R X S).f n) :=

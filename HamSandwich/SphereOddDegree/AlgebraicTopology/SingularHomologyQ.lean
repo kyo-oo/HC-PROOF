@@ -39,7 +39,7 @@ integral files hardwire:
 Everything is Type-0 (`TopCat.{0}`, `ModuleCat.{0}`), as in the vendored files.
 -/
 
-open CategoryTheory AlgebraicTopology
+open CategoryTheory AlgebraicTopology Limits
 
 noncomputable section
 
@@ -92,8 +92,7 @@ theorem singularHomologyQ_map_eq_of_singularChainHomotopy
     (n : ℕ) :
     (singularHomologyQ n).map f = (singularHomologyQ n).map g := by
   have h := H.homologyMap_eq n
-  simpa [singularHomologyQ, singularHomologyFunctor,
-    HomologicalComplex.homologyFunctor_map] using h
+  exact h
 
 /-! ## Homotopy invariance at ℚ (unconditional) -/
 
