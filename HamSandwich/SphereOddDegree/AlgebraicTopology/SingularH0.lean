@@ -102,15 +102,15 @@ theorem boundary_pathSimplex {a b : X} (p : Path a b) :
   rw [sub_eq_add_neg]
   first
   | ( have hb : (1 : ℤ) • chainGenerator ℤ X 0 (pointSimplex X b)
-            = chainGenerator ℤ X 0 (pointSimplex X b) := one_smul ℤ _
+            = chainGenerator ℤ X 0 (pointSimplex X b) := one_smul ℤ _;
           have ha : (1 : ℤ) • chainGenerator ℤ X 0 (pointSimplex X a)
-            = chainGenerator ℤ X 0 (pointSimplex X a) := one_smul ℤ _
+            = chainGenerator ℤ X 0 (pointSimplex X a) := one_smul ℤ _;
           rw [hb, ha] )
   | ( simp only [sub_eq_add_neg, one_smul]
           have hb : (1 : ℤ) • chainGenerator ℤ X 0 (pointSimplex X b)
-            = chainGenerator ℤ X 0 (pointSimplex X b) := one_smul ℤ _
+            = chainGenerator ℤ X 0 (pointSimplex X b) := one_smul ℤ _;
           have ha : (1 : ℤ) • chainGenerator ℤ X 0 (pointSimplex X a)
-            = chainGenerator ℤ X 0 (pointSimplex X a) := one_smul ℤ _
+            = chainGenerator ℤ X 0 (pointSimplex X a) := one_smul ℤ _;
           rw [hb, ha] )
   | ( congr 1; simp [one_smul] )
   | abel1
