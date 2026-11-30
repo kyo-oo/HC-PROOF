@@ -135,7 +135,7 @@ noncomputable def reindexChainMap (R : Type) [CommRing R] {Y : TopCat.{0}} (n : 
       convert DFunLike.congr_fun (congrArg ModuleCat.Hom.hom
         (show (Limits.Sigma.ι (fun _ : singularSimplices Y n => ModuleCat.of R R) σ
             ≫ Limits.Sigma.desc (fun s => Limits.Sigma.ι (fun _ : singularSimplices X n => ModuleCat.of R R) (g s))
-            : singularChainGroup R Y n ⟶ singularChainGroup R X n)
+            : ModuleCat.of R R ⟶ singularChainGroup R X n)
           = Limits.Sigma.ι (fun _ : singularSimplices X n => ModuleCat.of R R) (g σ) from ?_)) 1 using 1;
       first
         | simp +decide [CategoryTheory.Limits.colimit.ι_desc]
@@ -202,29 +202,20 @@ theorem subChainCorestrict_bijective (S : Set X) (n : ℕ) :
           (pushSimplex_sInclusion_injective S n) hval
       · intro x;
         rcases x with ⟨ x, hx ⟩;
-        induction hx using Submodule.span_induction with
-        | @mem x hx =>
-          obtain ⟨ σ, hσ, rfl ⟩ := hx;
+        -- The image of the raw inclusion map is a linear subspace containing
+        -- every subordinate generator, hence their span — the whole
+        -- subordinate submodule (subChainSubmodule IS that span, by its
+        -- definition).  No span_induction needed.
+        have himg : Submodule.span R
+            {c | ∃ σ : singularSimplices X n, IsSubordinate S σ ∧ chainGenerator R X n σ = c}
+            ≤ LinearMap.range (singularChainMap R (sInclusion S) n).hom := by
+          apply Submodule.span_le.mpr
+          rintro c ⟨ σ, hσ, rfl ⟩;
           obtain ⟨ τ, hτ ⟩ := exists_pushSimplex_of_subordinate S n hσ;
-          use chainGenerator R (TopCat.of S) n τ;
-          -- the wrapped application at a generator is the raw application at
-          -- the generator (the codRestrict coe is rfl), whose value is the
-          -- generator at the pushed simplex (singularChainMap_generator,
-          -- transported along hτ to the goal's own σ-spelling).
-          refine Subtype.ext ?_
-          exact hτ ▸ singularChainMap_generator R (sInclusion S) n τ;
-        | zero =>
-          exact ⟨ 0, Subtype.ext (map_zero _) ⟩;
-        | @add x y hx hy =>
-          obtain ⟨ c₁, hc₁ ⟩ := hx; obtain ⟨ c₂, hc₂ ⟩ := hy;
-          refine ⟨ c₁ + c₂, Subtype.ext ?_ ⟩;
-          rw [map_add]
-          exact congr_arg Subtype.val (congr_arg₂ ( · + · ) hc₁ hc₂);
-        | @smul r x hx =>
-          obtain ⟨ c, hc ⟩ := hx;
-          refine ⟨ r • c, Subtype.ext ?_ ⟩;
-          rw [map_smul]
-          exact congr_arg Subtype.val (congr_arg ( fun z => r • z ) hc);
+          exact ⟨ chainGenerator R (TopCat.of S) n τ,
+            hτ ▸ singularChainMap_generator R (sInclusion S) n τ ⟩;
+        obtain ⟨ c, hc ⟩ := LinearMap.mem_range.mp (himg hx);
+        exact ⟨ c, Subtype.ext hc ⟩;
 
 instance subChainCorestrict_component_isIso (S : Set X) (n : ℕ) :
     IsIso ((subChainCorestrict R X S).f n) :=
