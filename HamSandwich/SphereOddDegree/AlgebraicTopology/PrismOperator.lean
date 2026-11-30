@@ -186,7 +186,7 @@ theorem edge_vtx_zero (X : TopCat.{0}) :
   --     restated here at arbitrary simplicial levels;
   --   * the Δ⁰ subsingleton (delta0_subsingleton) + stdSimplex.map_vertex +
   --     stdSimplexHomeomorphUnitInterval_zero for the pointwise vertex kill.
-  have hA : ∀ (ma : SimplexCategoryᵓᵖ) {b : SimplexCategory} (g : ma.unop ⟶ b)
+  have hA : ∀ (ma : SimplexCategoryᵒᵖ) {b : SimplexCategory} (g : ma.unop ⟶ b)
       (τ : (TopCat.toSSet.obj unitI).obj (Opposite.op b)),
       (unitI.toSSetObjEquiv ma) ((TopCat.toSSet.obj unitI).map g.op τ)
         = ((unitI.toSSetObjEquiv (Opposite.op b)) τ).comp
@@ -283,7 +283,7 @@ singular map at `1 ∈ I`. -/
 theorem edge_vtx_one (X : TopCat.{0}) :
     vtx (TopCat.toSSet.obj X) 1 ≫ edge = TopCat.toSSet.map (constI X 1) := by
   -- STRIKE 63: the twin of edge_vtx_zero — same SSet-level machinery, vertex 1.
-  have hA : ∀ (ma : SimplexCategoryᵓᵖ) {b : SimplexCategory} (g : ma.unop ⟶ b)
+  have hA : ∀ (ma : SimplexCategoryᵒᵖ) {b : SimplexCategory} (g : ma.unop ⟶ b)
       (τ : (TopCat.toSSet.obj unitI).obj (Opposite.op b)),
       (unitI.toSSetObjEquiv ma) ((TopCat.toSSet.obj unitI).map g.op τ)
         = ((unitI.toSSetObjEquiv (Opposite.op b)) τ).comp
