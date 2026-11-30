@@ -53,16 +53,17 @@ theorem H0aug_natural {Y Z : TopCat.{0}} (f : Y ⟶ Z) :
     ext c
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
     have hc : c ∈ Submodule.span ℤ
-        (Set.range (fun τ : singularSimplices Y 0 => chainGenerator ℤ Y 0 τ)) := by
+        (Set.range (chainGenerator ℤ Y 0)) := by
       rw [chainGenerator_span_top]
       exact Submodule.mem_top
     induction hc using Submodule.span_induction with
     | mem y hy =>
         obtain ⟨τ, rfl⟩ := hy
-        rw [singularChainMap_generator, aug_generator, aug_generator]
+        rw [show ((singularChainℤ.map f).f 0) = singularChainMap ℤ f 0 from rfl,
+            singularChainMap_generator, aug_generator, aug_generator]
     | zero => simp
     | add x y _ _ hx hy => rw [map_add, map_add, map_add, hx, hy]
-    | smul r x _ hx => simp +contextual [map_smul]
+    | smul r x _ hx => simp only [map_smul]; rw [hx]
   simp +decide [ ← h_comm, ← CategoryTheory.Category.assoc, HomologicalComplex.homologyι, HomologicalComplex.descOpcycles ];
   simp +decide [ HomologicalComplex.sc, HomologicalComplex.homologyι ];
   erw [ CategoryTheory.ShortComplex.homologyι_naturality_assoc ];
@@ -114,7 +115,8 @@ theorem isIso_descOpcycles_aug (Y : TopCat.{0}) [Nonempty Y] [PathConnectedSpace
       have hp' := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom hp)
         (n • chainGenerator ℤ Y 0 (pointSimplex Y b))
       simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hp'
-      rw [hp', map_smul, aug_generator, smul_eq_mul, mul_one]
+      rw [hp']
+      simp only [map_smul, aug_generator, smul_eq_mul, mul_one]
   convert ( ConcreteCategory.isIso_iff_bijective _ ).mpr h_bijective
 
 /-- **The augmentation is an isomorphism on `H₀` of a nonempty path-connected
@@ -140,10 +142,12 @@ theorem surjective_H0aug (Y : TopCat.{0}) [Nonempty Y] :
     have hp' := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom hp)
       (n • chainGenerator ℤ Y 0 (pointSimplex Y b))
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hp'
-    rw [hp', map_smul, aug_generator, smul_eq_mul, mul_one]
-  -- STRIKE 97: the iso-surjectivity route (isIso_homologyι_zero is an
-  -- instance at :57); H0aug is by definition homologyι ≫ descOpcycles.
-  unfold H0aug
+    rw [hp']
+    simp only [map_smul, aug_generator, smul_eq_mul, mul_one]
+  -- STRIKE 98: simp-only unfolds H0aug ONE level (the raw `unfold` also
+  -- unwrapped homologyι into its rightHomologyIso internals, killing the
+  -- isIso_homologyι_zero instance search — run 46521306642 receipt).
+  simp only [H0aug]
   exact h_surjective.comp
     ((ConcreteCategory.isIso_iff_bijective _).1 inferInstance).2
 
@@ -167,7 +171,10 @@ theorem isIso_subH0aug (X : TopCat.{0}) (S : Set X) [Nonempty ↥S] [PathConnect
   letI : Nonempty ↥(TopCat.of ↥S) := ‹Nonempty ↥S›
   letI : PathConnectedSpace ↥(TopCat.of ↥S) := ‹PathConnectedSpace ↥S›
   unfold subH0aug
-  infer_instance
+  -- STRIKE 98 (run 46521306642 receipt): infer_instance can't find a comp_isIso
+  -- instance for the unfolded composition; the apply form unifies f/g and
+  -- synthesizes both IsIso side conditions from the letI hypotheses.
+  apply CategoryTheory.IsIso.comp_isIso
 
 /-- The inclusion `S ⊆ T` of subspaces as a morphism of topological spaces. -/
 def setInclusionTopCat (X : TopCat.{0}) (S T : Set X) (h : S ⊆ T) :
