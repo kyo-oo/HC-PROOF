@@ -70,7 +70,12 @@ theorem H0aug_natural {Y Z : TopCat.{0}} (f : Y ⟶ Z) :
         -- (the `simp only [map_smul]` half-mode fired nothing: the
         -- instance-split goals are invisible to rw-mode smul lemmas).
         rw [show ((singularChainℤ.map f).f 0) = singularChainMap ℤ f 0 from rfl] at hx ⊢
+        -- STRIKE 101 (run 46534054439 receipt): the full simp fires map_smul but
+        -- degenerates the goal into the `hx-statement ∨ r = 0` disjunction
+        -- (disease (iii), the recorded Int-smul split). The left disjunct IS
+        -- the bridged induction hypothesis — close it directly.
         simp +contextual [map_smul]
+        exact Or.inl hx
   -- STRIKE 100: the tail at the HomologicalComplex level. The functor-map
   -- spelling is bridged by rfl onto `homologyMap`; `homologyι_naturality`
   -- re-associates the left side; the remaining descent square
@@ -81,14 +86,17 @@ theorem H0aug_natural {Y Z : TopCat.{0}} (f : Y ⟶ Z) :
   rw [show (singularHomologyℤ 0).map f
       = HomologicalComplex.homologyMap (singularChainℤ.map f) 0 from rfl]
   unfold H0aug
-  rw [← CategoryTheory.Category.assoc, HomologicalComplex.homologyι_naturality,
-      CategoryTheory.Category.assoc]
+  -- STRIKE 101 (run 46534054439 receipt): the reassoc variant fires on the
+  -- right-associated shape directly (the bare `rw [← Category.assoc]` could
+  -- not see the `?f ≫ ?g ≫ ?h` pattern); the inner descent square closes by
+  -- Mathlib's own simp set for `opcyclesMap_comp_descOpcycles`
+  -- (RightHomology.lean:1367), then h_comm.
+  rw [HomologicalComplex.homologyι_naturality_assoc]
   refine congrArg (fun G =>
       (singularChainComplex ℤ Y).homologyι 0 ≫ G) ?_
-  rw [← CategoryTheory.cancel_epi ((singularChainComplex ℤ Y).pOpcycles 0),
-      ← CategoryTheory.Category.assoc, HomologicalComplex.p_opcyclesMap,
-      CategoryTheory.Category.assoc, HomologicalComplex.p_descOpcycles, h_comm,
-      HomologicalComplex.p_descOpcycles]
+  simp only [← CategoryTheory.cancel_epi ((singularChainComplex ℤ Y).pOpcycles 0),
+    HomologicalComplex.p_opcyclesMap_assoc, HomologicalComplex.p_descOpcycles]
+  rw [h_comm]
 
 /-- `homologyι` at degree `0` of a chain complex is an isomorphism (no outgoing
 differential at the bottom). -/
@@ -224,8 +232,11 @@ theorem isIso_subH0aug (X : TopCat.{0}) (S : Set X) [Nonempty ↥S] [PathConnect
   -- unnamed haveI.
   haveI : IsIso (H0aug (TopCat.of ↥S)) := isIso_H0aug (TopCat.of ↥S)
   unfold subH0aug
-  exact CategoryTheory.IsIso.comp_isIso (f := (subspaceHomologyIsoℤ X S 0).hom)
-    (g := H0aug (TopCat.of ↥S))
+  -- STRIKE 101 (run 46534054439 receipt): `IsIso.comp_isIso` is an INSTANCE
+  -- (Iso.lean:313) and `Iso.isIso_hom` is a declared instance for the bridge
+  -- iso's hom side — the haveI carries the H0aug side, and the composite
+  -- resolves by pure instance search.
+  infer_instance
 
 /-- The inclusion `S ⊆ T` of subspaces as a morphism of topological spaces. -/
 def setInclusionTopCat (X : TopCat.{0}) (S T : Set X) (h : S ⊆ T) :
@@ -253,7 +264,12 @@ theorem subChainCorestrict_inclusion_square (X : TopCat.{0}) (S T : Set X) (h : 
     | (ext x; rfl)
     | (refine ContinuousMap.ext fun x => ?_; rfl)
   ext n
-  ext x
+  -- STRIKE 101 (run 46534054439 receipt): the bare `ext x` recursed past the
+  -- element level into the subtype carrier and errored; the levels are driven
+  -- manually (ModuleCat.hom_ext is `f.hom = g.hom`, LinearMap.ext the element
+  -- level), stopping exactly at the Subtype.ext boundary (the green
+  -- subChainInclusion.comm' pattern).
+  refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
   apply Subtype.ext
   have h_eq : (singularChainMap ℤ (sInclusion S) n).hom x
       = (singularChainMap ℤ (setInclusionTopCat X S T h) n
@@ -293,11 +309,18 @@ theorem subH0aug_natural_inclusion (X : TopCat.{0}) (S T : Set X) (h : S ⊆ T) 
       ≫ (HomologicalComplex.homologyMap (inv (subChainCorestrict ℤ X T)) 0
         ≫ H0aug (TopCat.of T)) = H0aug (TopCat.of T) := by
     rw [← CategoryTheory.Category.assoc, ← HomologicalComplex.homologyMap_comp,
-      CategoryTheory.Iso.hom_inv_id, HomologicalComplex.homologyMap_id,
+      CategoryTheory.IsIso.hom_inv_id, HomologicalComplex.homologyMap_id,
       CategoryTheory.Category.id_comp]
-  rw [h_mid,
-      show HomologicalComplex.homologyMap (singularChainℤ.map (setInclusionTopCat X S T h)) 0
-        = (singularHomologyℤ 0).map (setInclusionTopCat X S T h) from rfl,
-      H0aug_natural (setInclusionTopCat X S T h)]
+  rw [h_mid]
+  -- STRIKE 101 (run 46534054439 receipt): the direct rw of H0aug_natural failed
+  -- on the comp's hidden object argument (the goal's is the homology-DEF
+  -- spelling, the lemma pattern's the functor-obj spelling). Restating the
+  -- equation at the homology-DEF spelling first (the have typechecks against
+  -- the lemma by defeq) makes the rewrite pattern match exactly.
+  have h_natural : HomologicalComplex.homologyMap
+        (singularChainℤ.map (setInclusionTopCat X S T h)) 0
+        ≫ H0aug (TopCat.of T) = H0aug (TopCat.of S) :=
+    H0aug_natural (setInclusionTopCat X S T h)
+  rw [h_natural]
 
 end SphereOddDegree
