@@ -186,12 +186,12 @@ theorem edge_vtx_zero (X : TopCat.{0}) :
   --     restated here at arbitrary simplicial levels;
   --   * the Δ⁰ subsingleton (delta0_subsingleton) + stdSimplex.map_vertex +
   --     stdSimplexHomeomorphUnitInterval_zero for the pointwise vertex kill.
-  have hA : ∀ {a b : SimplexCategory} (g : a ⟶ b)
+  have hA : ∀ (ma : SimplexCategoryᵓᵖ) {b : SimplexCategory} (g : ma.unop ⟶ b)
       (τ : (TopCat.toSSet.obj unitI).obj (Opposite.op b)),
-      (unitI.toSSetObjEquiv (Opposite.op a)) ((TopCat.toSSet.obj unitI).map g.op τ)
+      (unitI.toSSetObjEquiv ma) ((TopCat.toSSet.obj unitI).map g.op τ)
         = ((unitI.toSSetObjEquiv (Opposite.op b)) τ).comp
           (SimplexCategory.toTop₀.map g).hom := by
-    intro a b g τ
+    intro ma b g τ
     apply ContinuousMap.ext
     intro x
     simp only [TopCat.toSSetObjEquiv, TopCat.toSSet, Equiv.trans_apply,
@@ -215,6 +215,15 @@ theorem edge_vtx_zero (X : TopCat.{0}) :
     rw [SSet.const_comp]
   rw [hL]
   ext m σ
+  -- strike 64: the funext-elaborated goal carries the Type-Hom application in
+  -- the raw `.toFun`-projection spelling while the bridges below elaborate to
+  -- the `DFunLike.coe` spelling (defeq at default, invisible to kabstract);
+  -- retype once, so every later rewrite matches syntactically.
+  first
+  | show (SSet.const (edge.app (Opposite.op (⦋0⦌ : SimplexCategory))
+        (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2)))).app m σ
+      = (TopCat.toSSet.map (constI X 0)).app m σ
+  | skip
   refine (unitI.toSSetObjEquiv m).injective ?_
   rw [hB]
   -- Phase 2 (LHS under the equiv): degeneration, then the yoneda edge evaluation.
@@ -274,12 +283,12 @@ singular map at `1 ∈ I`. -/
 theorem edge_vtx_one (X : TopCat.{0}) :
     vtx (TopCat.toSSet.obj X) 1 ≫ edge = TopCat.toSSet.map (constI X 1) := by
   -- STRIKE 63: the twin of edge_vtx_zero — same SSet-level machinery, vertex 1.
-  have hA : ∀ {a b : SimplexCategory} (g : a ⟶ b)
+  have hA : ∀ (ma : SimplexCategoryᵓᵖ) {b : SimplexCategory} (g : ma.unop ⟶ b)
       (τ : (TopCat.toSSet.obj unitI).obj (Opposite.op b)),
-      (unitI.toSSetObjEquiv (Opposite.op a)) ((TopCat.toSSet.obj unitI).map g.op τ)
+      (unitI.toSSetObjEquiv ma) ((TopCat.toSSet.obj unitI).map g.op τ)
         = ((unitI.toSSetObjEquiv (Opposite.op b)) τ).comp
           (SimplexCategory.toTop₀.map g).hom := by
-    intro a b g τ
+    intro ma b g τ
     apply ContinuousMap.ext
     intro x
     simp only [TopCat.toSSetObjEquiv, TopCat.toSSet, Equiv.trans_apply,
@@ -302,6 +311,12 @@ theorem edge_vtx_one (X : TopCat.{0}) :
     rw [SSet.const_comp]
   rw [hL]
   ext m σ
+  -- strike 64: the same .toFun-retype hedge as edge_vtx_zero.
+  first
+  | show (SSet.const (edge.app (Opposite.op (⦋0⦌ : SimplexCategory))
+        (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2)))).app m σ
+      = (TopCat.toSSet.map (constI X 1)).app m σ
+  | skip
   refine (unitI.toSSetObjEquiv m).injective ?_
   rw [hB]
   have h1 : (SSet.const (edge.app (Opposite.op (⦋0⦌ : SimplexCategory))
@@ -351,6 +366,19 @@ theorem edge_vtx_one (X : TopCat.{0}) :
         rw [stdSimplexHomeomorphUnitInterval_one] )
   rw [e3]
   simp only [constI, TopCat.hom_ofHom, ContinuousMap.const_apply]
+
+/-- Key reduction: the product-comparison inverse turns the lifted const-valued
+section into `Sing` of the lifted topological section. -/
+theorem lift_const_comp_iso_inv (X : TopCat.{0}) (j : unitInterval) :
+    Limits.prod.lift (𝟙 (TopCat.toSSet.obj X)) (TopCat.toSSet.map (constI X j)) ≫
+        (PreservesLimitPair.iso TopCat.toSSet X unitI).inv
+      = TopCat.toSSet.map (Limits.prod.lift (𝟙 X) (constI X j)) := by
+  rw [Iso.comp_inv_eq, PreservesLimitPair.iso_hom]
+  apply Limits.prod.hom_ext
+  · simp only [Category.assoc, prodComparison_fst, ← Functor.map_comp,
+      Limits.prod.lift_fst, CategoryTheory.Functor.map_id]
+  · simp only [Category.assoc, prodComparison_snd, ← Functor.map_comp,
+      Limits.prod.lift_snd]
 
 /-- **Endpoint identity (start).** The singular cylinder restricts to `Sing f`
 along the start inclusion. -/
