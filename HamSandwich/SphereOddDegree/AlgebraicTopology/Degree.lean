@@ -114,7 +114,11 @@ def inducedOnTopHomology {n : ℕ} (f : C(Sphere n, Sphere n)) :
 @[simp]
 theorem inducedOnTopHomology_id (n : ℕ) :
     inducedOnTopHomology (ContinuousMap.id (Sphere n)) = 𝟙 _ := by
+  -- strike 77: the convert left the End-def unfold and the ofHom-id defeq as
+  -- residuals that its auto-rfl (at reduced transparency) could not close.
   convert singularHomologyℤ_map_id (TopCat.sphere.{0} n) n using 1
+  · rfl
+  · rfl
 
 /-- Functoriality of the induced endomorphism, in categorical composition form. -/
 theorem inducedOnTopHomology_comp {n : ℕ} (f g : C(Sphere n, Sphere n)) :
@@ -127,7 +131,10 @@ Note that in `End X` the product `a * b` is `b ≫ a`, so the order reverses. -/
 theorem inducedOnTopHomology_comp_mul {n : ℕ} (f g : C(Sphere n, Sphere n)) :
     inducedOnTopHomology (g.comp f)
       = inducedOnTopHomology g * inducedOnTopHomology f := by
+  -- strike 77: same — the End-monoid product reversal (a * b = b ≫ a) needs an
+  -- explicit default-transparency rfl after the convert.
   convert inducedOnTopHomology_comp f g using 1
+  rfl
 
 /-! ## The ℤ-endomorphism scalar API -/
 
