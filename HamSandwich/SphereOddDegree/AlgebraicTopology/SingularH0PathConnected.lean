@@ -84,13 +84,19 @@ theorem H0aug_natural {Y Z : TopCat.{0}} (f : Y ⟶ Z) :
   -- `ShortComplex.opcyclesMap_comp_descOpcycles` (RightHomology.lean:1367),
   -- executed at the K level where every instance is already green.
   rw [show (singularHomologyℤ 0).map f
-      = HomologicalComplex.homologyMap (singularChainℤ.map f) 0 from rfl]
+      = HomologicalComplex.homologyMap
+        (show (singularChainComplex ℤ Y) ⟶ (singularChainComplex ℤ Z) from singularChainℤ.map f) 0
+      from rfl]
   unfold H0aug
   -- STRIKE 101 (run 46534054439 receipt): the reassoc variant fires on the
   -- right-associated shape directly (the bare `rw [← Category.assoc]` could
   -- not see the `?f ≫ ?g ≫ ?h` pattern); the inner descent square closes by
   -- Mathlib's own simp set for `opcyclesMap_comp_descOpcycles`
   -- (RightHomology.lean:1367), then h_comm.
+  -- STRIKE 102 (run 46536785536 receipt): the ascription retypes the chain
+  -- map at the singularChainComplex spelling so the lemma's implicit L (the
+  -- ?m.306 metavar that refused to unify Functor.obj Z with
+  -- singularChainComplex ℤ Z) now matches the homologyι argument exactly.
   rw [HomologicalComplex.homologyι_naturality_assoc]
   refine congrArg (fun G =>
       (singularChainComplex ℤ Y).homologyι 0 ≫ G) ?_
@@ -231,12 +237,12 @@ theorem isIso_subH0aug (X : TopCat.{0}) (S : Set X) [Nonempty ↥S] [PathConnect
   -- search sees fully elaborated terms; the H0aug side rides the plain
   -- unnamed haveI.
   haveI : IsIso (H0aug (TopCat.of ↥S)) := isIso_H0aug (TopCat.of ↥S)
-  unfold subH0aug
-  -- STRIKE 101 (run 46534054439 receipt): `IsIso.comp_isIso` is an INSTANCE
-  -- (Iso.lean:313) and `Iso.isIso_hom` is a declared instance for the bridge
-  -- iso's hom side — the haveI carries the H0aug side, and the composite
-  -- resolves by pure instance search.
-  infer_instance
+  -- STRIKE 102 (run 46536785536 receipt): the composite instance search fails
+  -- even with both sides provided (the :239 synthesis failure); the iso is
+  -- instead BUILT — Iso.trans composes the bridge with asIso H0aug, whose
+  -- .hom is definitionally the goal's composite, and Iso.isIso_hom is
+  -- applied as an explicit term (no search).
+  exact Iso.isIso_hom (subspaceHomologyIsoℤ X S 0 ≪≫ asIso (H0aug (TopCat.of ↥S)))
 
 /-- The inclusion `S ⊆ T` of subspaces as a morphism of topological spaces. -/
 def setInclusionTopCat (X : TopCat.{0}) (S T : Set X) (h : S ⊆ T) :
@@ -264,12 +270,13 @@ theorem subChainCorestrict_inclusion_square (X : TopCat.{0}) (S T : Set X) (h : 
     | (ext x; rfl)
     | (refine ContinuousMap.ext fun x => ?_; rfl)
   ext n
-  -- STRIKE 101 (run 46534054439 receipt): the bare `ext x` recursed past the
-  -- element level into the subtype carrier and errored; the levels are driven
-  -- manually (ModuleCat.hom_ext is `f.hom = g.hom`, LinearMap.ext the element
-  -- level), stopping exactly at the Subtype.ext boundary (the green
-  -- subChainInclusion.comm' pattern).
-  refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
+  -- STRIKE 102 (run 46536785536 receipt): the refine-term form left the
+  -- LinearMap.ext instance args stuck on an unresolved carrier metavar
+  -- (AddCommMonoid ↑?m); the apply chain defers every implicit to the goal
+  -- unification, in order.
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro x
   apply Subtype.ext
   have h_eq : (singularChainMap ℤ (sInclusion S) n).hom x
       = (singularChainMap ℤ (setInclusionTopCat X S T h) n
