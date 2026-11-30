@@ -100,20 +100,20 @@ theorem boundary_pathSimplex {a b : X} (p : Path a b) :
   rw [singularBoundary_chainGenerator_formula ℤ X 0 (pathSimplex p)]
   rw [Fin.sum_univ_two]
   rw [faceSimplex_zero_pathSimplex, faceSimplex_one_pathSimplex]
-  -- STRIKE 94 (run 46512152283 receipt): the goal carries the Module-path
-  -- smul-instance (DistribMulAction.toDistribSMul.toSMul) with pow
-  -- coefficients; ZSMul-path lemmas (one_smul's synthesized instance =
-  -- ZSMul.toSMul) do not unify with it. Bridge first — the green
-  -- Operator:312 move (Int.cast_smul_eq_zsmul, NatInt:173: `(n : R) • b =
-  -- n • b`, LHS = Module-path, RHS = zsmul) — then close on the zsmul side
-  -- (one_zsmul / neg_one_zsmul, Group/Defs:1126ff, @[simp] at pin):
+  -- STRIKE 95 (run 46514672235 receipt): coefficients now reduce clean
+  -- (`1 • B + -1 • A = B + -A`, Module-path smul). The bridge rw missed on
+  -- the cast spelling (↑1 vs 1). Retest the strike-93 term-mode exact on
+  -- the CLEAN goal: if the instance pair (one_smul/neg_one_zsmul synthesis
+  -- vs the formula-inherited Module path) is default-defeq it closes; if
+  -- not, the error now isolates the instances with zero coefficient noise.
   rw [sub_eq_add_neg]
   simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-  rw [Int.cast_smul_eq_zsmul (R := ℤ) (1 : ℤ)
-      (chainGenerator ℤ X 0 (pointSimplex X b))]
-  rw [Int.cast_smul_eq_zsmul (R := ℤ) (-1 : ℤ)
-      (chainGenerator ℤ X 0 (pointSimplex X a))]
-  rw [one_zsmul, neg_one_zsmul]
+  have hB : (1 : ℤ) • chainGenerator ℤ X 0 (pointSimplex X b)
+      = chainGenerator ℤ X 0 (pointSimplex X b) := one_smul ℤ _
+  have hA : (-1 : ℤ) • chainGenerator ℤ X 0 (pointSimplex X a)
+      = -chainGenerator ℤ X 0 (pointSimplex X a) := neg_one_zsmul _
+  exact (congrArg (· + (-1 : ℤ) • chainGenerator ℤ X 0 (pointSimplex X a)) hB).trans
+    (congrArg (chainGenerator ℤ X 0 (pointSimplex X b) + ·) hA)
 
 /-- For points joined by a path, the difference of the corresponding `0`-simplex
 generators is a boundary. -/
