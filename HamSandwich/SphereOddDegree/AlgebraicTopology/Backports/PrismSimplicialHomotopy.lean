@@ -24,12 +24,25 @@ obtained from the singular cylinder of a topological homotopy. -/
 noncomputable def prismH (H : ContinuousMap.Homotopy f.hom g.hom) {n : ℕ}
     (i : Fin (n + 1)) :
     (TopCat.toSSet.obj X) _⦋n⦌ ⟶ (TopCat.toSSet.obj Y) _⦋n + 1⦌ :=
-  ⇾fun x =>
+  ↾fun x =>
     SSet.yonedaEquiv
       (prod.lift
         (SSet.stdSimplex.map (SimplexCategory.σ i) ≫ SSet.yonedaEquiv.symm x)
         (SSet.yonedaEquiv.symm (stdSimplex.objMk₁ i.succ.castSucc))
         ≫ cylinder H)
+
+/-- Fusion of two `stdSimplex` maps.  Private restatement of `Functor.map_comp`
+in the `SSet.stdSimplex` notation: the generic lemma's `Functor.map ?self ?f`
+pattern cannot see through the `CosimplicialObject SSet` abbreviation that
+`SSet.stdSimplex.map` carries (not type-correct at the instance transparency
+that rewrite traversal uses — the strike-77 :120-family receipts). -/
+private lemma stdSimplex_map_comp {a b c : SimplexCategory} (f : a ⟶ b) (g : b ⟶ c) :
+    SSet.stdSimplex.map f ≫ SSet.stdSimplex.map g = SSet.stdSimplex.map (f ≫ g) := by
+  first
+  | exact (Functor.map_comp f g).symm
+  | exact (Functor.map_comp g f).symm
+  | exact Functor.map_comp f g
+  | exact Functor.map_comp g f
 
 /-- SSet naturality of `SSet.yonedaEquiv`: applying a simplicial operator to a
 simplex classified by `ψ` reclassifies it by precomposition. -/
@@ -117,7 +130,7 @@ lemma prism_id_zero (H : ContinuousMap.Homotopy f.hom g.hom) (n : ℕ) :
   unfold sect
   rw [Limits.prod.comp_lift]
   refine congr_arg₂ Limits.prod.lift ?_ ?_
-  · rw [← Category.assoc, ← Functor.map_comp,
+  · rw [← Category.assoc, stdSimplex_map_comp,
       SimplexCategory.δ_comp_σ_self' (by apply Fin.ext; simp),
       CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id]
   · rw [yonedaEquiv_symm_natural,
@@ -149,7 +162,7 @@ lemma prism_id_last (H : ContinuousMap.Homotopy f.hom g.hom) (n : ℕ) :
   unfold sect
   rw [Limits.prod.comp_lift]
   refine congr_arg₂ Limits.prod.lift ?_ ?_
-  · rw [← Category.assoc, ← Functor.map_comp,
+  · rw [← Category.assoc, stdSimplex_map_comp,
       SimplexCategory.δ_comp_σ_succ' (by apply Fin.ext; simp),
       CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id]
   · rw [yonedaEquiv_symm_natural,
@@ -177,7 +190,7 @@ lemma prism_id_succ_δ_castSucc_of_lt (H : ContinuousMap.Homotopy f.hom g.hom)
   refine congr_arg ((cylinder H).app _) (congr_arg SSet.yonedaEquiv ?_)
   refine congr_arg₂ Limits.prod.lift ?_ ?_
   · rw [← yonedaEquiv_symm_natural, ← Category.assoc, ← Category.assoc,
-      ← Functor.map_comp, ← Functor.map_comp, SimplexCategory.δ_comp_σ_self' hij]
+      stdSimplex_map_comp, stdSimplex_map_comp, SimplexCategory.δ_comp_σ_self' hij]
   · rw [yonedaEquiv_symm_natural]
     refine congr_arg SSet.yonedaEquiv.symm ?_
     rw [show (Δ[1] : SSet).map (SimplexCategory.δ i.castSucc).op
@@ -202,7 +215,7 @@ lemma prism_id_succ_δ_castSucc_succ (H : ContinuousMap.Homotopy f.hom g.hom)
     prod_lift_map, prod_lift_map]
   refine congr_arg ((cylinder H).app _) (congr_arg SSet.yonedaEquiv ?_)
   refine congr_arg₂ Limits.prod.lift ?_ ?_
-  · rw [← Category.assoc, ← Category.assoc, ← Functor.map_comp, ← Functor.map_comp,
+  · rw [← Category.assoc, ← Category.assoc, stdSimplex_map_comp, stdSimplex_map_comp,
       SimplexCategory.δ_comp_σ_self' (by apply Fin.ext; simp),
       SimplexCategory.δ_comp_σ_succ' rfl]
   · rw [yonedaEquiv_symm_natural, yonedaEquiv_symm_natural]
@@ -231,7 +244,7 @@ lemma prism_id_castSucc_δ_succ_of_lt (H : ContinuousMap.Homotopy f.hom g.hom)
   refine congr_arg ((cylinder H).app _) (congr_arg SSet.yonedaEquiv ?_)
   refine congr_arg₂ Limits.prod.lift ?_ ?_
   · rw [← yonedaEquiv_symm_natural, ← Category.assoc, ← Category.assoc,
-      ← Functor.map_comp, ← Functor.map_comp, SimplexCategory.δ_comp_σ_of_gt hji]
+      stdSimplex_map_comp, stdSimplex_map_comp, SimplexCategory.δ_comp_σ_of_gt hji]
   · rw [yonedaEquiv_symm_natural]
     refine congr_arg SSet.yonedaEquiv.symm ?_
     rw [show (Δ[1] : SSet).map (SimplexCategory.δ i.succ).op
@@ -255,7 +268,7 @@ lemma prism_id_comp_σ_castSucc_of_le (H : ContinuousMap.Homotopy f.hom g.hom)
   refine congr_arg ((cylinder H).app _) (congr_arg SSet.yonedaEquiv ?_)
   refine congr_arg₂ Limits.prod.lift ?_ ?_
   · rw [← yonedaEquiv_symm_natural, ← Category.assoc, ← Category.assoc,
-      ← Functor.map_comp, ← Functor.map_comp, SimplexCategory.σ_comp_σ hij]
+      stdSimplex_map_comp, stdSimplex_map_comp, SimplexCategory.σ_comp_σ hij]
   · rw [yonedaEquiv_symm_natural]
     refine congr_arg SSet.yonedaEquiv.symm ?_
     rw [show (Δ[1] : SSet).map (SimplexCategory.σ i.castSucc).op
@@ -278,7 +291,7 @@ lemma prism_id_comp_σ_succ_of_lt (H : ContinuousMap.Homotopy f.hom g.hom)
   refine congr_arg ((cylinder H).app _) (congr_arg SSet.yonedaEquiv ?_)
   refine congr_arg₂ Limits.prod.lift ?_ ?_
   · rw [← yonedaEquiv_symm_natural, ← Category.assoc, ← Category.assoc,
-      ← Functor.map_comp, ← Functor.map_comp, SimplexCategory.σ_comp_σ hji]
+      stdSimplex_map_comp, stdSimplex_map_comp, SimplexCategory.σ_comp_σ hji]
   · rw [yonedaEquiv_symm_natural]
     refine congr_arg SSet.yonedaEquiv.symm ?_
     rw [show (Δ[1] : SSet).map (SimplexCategory.σ i.succ).op
