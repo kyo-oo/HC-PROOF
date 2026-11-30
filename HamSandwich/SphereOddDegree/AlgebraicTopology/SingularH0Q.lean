@@ -52,10 +52,20 @@ theorem boundary_pathSimplexQ {a b : X} (p : Path a b) :
       = chainGenerator ℚ X 0 (pointSimplex X b) - chainGenerator ℚ X 0 (pointSimplex X a) := by
   simp +decide [ singularBoundary_chainGenerator_formula,
     faceSimplex_zero_pathSimplex, faceSimplex_one_pathSimplex ]
+  rw [sub_eq_add_neg]
   first
-  | rfl
-  | (rw [sub_eq_add_neg, one_smul, one_smul])
-  | (simp only [sub_eq_add_neg, one_smul])
+  | ( have hb : (1 : ℚ) • chainGenerator ℚ X 0 (pointSimplex X b)
+            = chainGenerator ℚ X 0 (pointSimplex X b) := one_smul ℚ _
+          have ha : (1 : ℚ) • chainGenerator ℚ X 0 (pointSimplex X a)
+            = chainGenerator ℚ X 0 (pointSimplex X a) := one_smul ℚ _
+          rw [hb, ha] )
+  | ( simp only [sub_eq_add_neg, one_smul]
+          have hb : (1 : ℚ) • chainGenerator ℚ X 0 (pointSimplex X b)
+            = chainGenerator ℚ X 0 (pointSimplex X b) := one_smul ℚ _
+          have ha : (1 : ℚ) • chainGenerator ℚ X 0 (pointSimplex X a)
+            = chainGenerator ℚ X 0 (pointSimplex X a) := one_smul ℚ _
+          rw [hb, ha] )
+  | ( congr 1; simp [one_smul] )
   | abel1
 
 /-- For points joined by a path, the difference of the corresponding `0`-simplex

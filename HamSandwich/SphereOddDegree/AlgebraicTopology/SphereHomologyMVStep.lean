@@ -76,7 +76,7 @@ def sphereBand : Set (Sphere (n + 1)) := upperPunctured n ∩ lowerPunctured n
 instance contractible_upperPunctured : ContractibleSpace (upperPunctured n) := by
   haveI htgt : ContractibleSpace ↥( (stereographic (norm_northVec n)).target ) := by
     rw [stereographic_target]
-    exact Homeomorph.contractibleSpace ( Homeomorph.Set.univ _ ).symm
+    exact Homeomorph.contractibleSpace ( Homeomorph.Set.univ _ )
   exact Homeomorph.contractibleSpace
     ( (stereographic (norm_northVec n)).toHomeomorphSourceTarget )
 
@@ -84,7 +84,7 @@ instance contractible_lowerPunctured : ContractibleSpace (lowerPunctured n) := b
   have hnorm : ‖-northVec n‖ = 1 := by simp [norm_northVec]
   haveI htgt : ContractibleSpace ↥( (stereographic hnorm).target ) := by
     rw [stereographic_target]
-    exact Homeomorph.contractibleSpace ( Homeomorph.Set.univ _ ).symm
+    exact Homeomorph.contractibleSpace ( Homeomorph.Set.univ _ )
   exact Homeomorph.contractibleSpace ( (stereographic hnorm).toHomeomorphSourceTarget )
 
 /-! ## The equatorial band is homotopy equivalent to `Sⁿ` -/
@@ -247,12 +247,14 @@ theorem continuous_bandHomotopy :
         bandHomotopy_mem_band n p⟩ : ↥(sphereBand n))) := by
   have hf : Continuous ( fun p : unitInterval × ↥(sphereBand n) => bandHomotopyFun n p ) := by
     unfold bandHomotopyFun
-    refine Continuous.add ( Continuous.smul ?_ ?_ ) ( Continuous.smul ?_ ?_ )
-    · exact continuous_const.sub ( continuous_subtype_val.comp continuous_fst )
-    · exact continuous_subtype_val.comp ( continuous_subtype_val.comp
-        ( ( ( sphereToBand n ).comp ( bandToSphere n ) ).continuous.comp continuous_snd ) )
-    · exact continuous_subtype_val.comp continuous_fst
-    · exact continuous_subtype_val.comp ( continuous_subtype_val.comp continuous_snd )
+    refine Continuous.add
+      (f := fun p : unitInterval × ↥(sphereBand n) => (1 - (p.1 : ℝ)) • (sphereToBand n (bandToSphere n p.2)).val.val)
+      (g := fun p : unitInterval × ↥(sphereBand n) => (p.1 : ℝ) • p.2.val.val) ?_ ?_
+    · exact Continuous.smul ( continuous_const.sub ( continuous_subtype_val.comp continuous_fst ) )
+        ( continuous_subtype_val.comp ( continuous_subtype_val.comp
+          ( ( ( sphereToBand n ).comp ( bandToSphere n ) ).continuous.comp continuous_snd ) ) )
+    · exact Continuous.smul ( continuous_subtype_val.comp continuous_fst )
+        ( continuous_subtype_val.comp ( continuous_subtype_val.comp continuous_snd ) )
   refine Continuous.subtype_mk ( Continuous.subtype_mk
     ( Continuous.smul ( Continuous.inv₀ ( Continuous.norm hf )
       ( fun p => norm_ne_zero_iff.mpr ( bandHomotopyFun_ne_zero n p ) ) ) hf )
