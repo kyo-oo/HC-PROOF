@@ -1,5 +1,6 @@
-import HamSandwich.SphereOddDegree.AlgebraicTopology.Backports.StdSimplexOne
-import HamSandwich.SphereOddDegree.AlgebraicTopology.Backports.SimplicialObjectChainHomotopy
+import Mathlib.AlgebraicTopology.SimplicialSet.StdSimplexOne
+import HamSandwich.SphereOddDegree.AlgebraicTopology.Backports.StdSimplexOneBridge
+import Mathlib.AlgebraicTopology.SimplicialObject.ChainHomotopy
 import HamSandwich.SphereOddDegree.AlgebraicTopology.PrismOperator
 
 /-!
