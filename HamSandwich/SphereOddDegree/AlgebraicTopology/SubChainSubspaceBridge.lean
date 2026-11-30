@@ -135,8 +135,8 @@ noncomputable def reindexChainMap (R : Type) [CommRing R] {Y : TopCat.{0}} (n : 
       convert DFunLike.congr_fun (congrArg ModuleCat.Hom.hom
         (show (Limits.Sigma.ι (fun _ : singularSimplices Y n => ModuleCat.of R R) σ
             ≫ Limits.Sigma.desc (fun s => Limits.Sigma.ι (fun _ : singularSimplices X n => ModuleCat.of R R) (g s)))
-          = Limits.Sigma.ι (fun _ : singularSimplices X n => ModuleCat.of R R) (g σ) from
-            simp +decide [CategoryTheory.Limits.colimit.ι_desc])) 1 using 1
+          = Limits.Sigma.ι (fun _ : singularSimplices X n => ModuleCat.of R R) (g σ) from ?_)) 1 using 1;
+      simp +decide [CategoryTheory.Limits.colimit.ι_desc]
 
 /-
 If `g` is a set-level left inverse of `pushSimplex f n`, then `reindexChainMap R n g`
@@ -204,9 +204,10 @@ theorem subChainCorestrict_bijective (S : Set X) (n : ℕ) :
           use chainGenerator R (TopCat.of S) n τ;
           -- the wrapped application at a generator is the raw application at
           -- the generator (the codRestrict coe is rfl), whose value is the
-          -- generator at the pushed simplex (singularChainMap_generator).
-          exact Subtype.ext (by rw [← hτ];
-            exact singularChainMap_generator R (sInclusion S) n τ);
+          -- generator at the pushed simplex (singularChainMap_generator,
+          -- transported along hτ to the goal's own σ-spelling).
+          refine Subtype.ext ?_
+          exact hτ ▸ singularChainMap_generator R (sInclusion S) n τ;
         · exact ⟨ 0, Subtype.ext (map_zero _) ⟩;
         · rename_i hx hy;
           obtain ⟨ c₁, hc₁ ⟩ := hx; obtain ⟨ c₂, hc₂ ⟩ := hy;
