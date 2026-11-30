@@ -63,7 +63,10 @@ theorem H0aug_natural {Y Z : TopCat.{0}} (f : Y ⟶ Z) :
             singularChainMap_generator, aug_generator, aug_generator]
     | zero => simp
     | add x y _ _ hx hy => rw [map_add, map_add, map_add, hx, hy]
-    | smul r x _ hx => simp only [map_smul]; rw [hx]
+    | smul r x _ hx =>
+        rw [show ((singularChainℤ.map f).f 0) = singularChainMap ℤ f 0 from rfl]
+        simp only [map_smul]
+        rw [hx]
   simp +decide [ ← h_comm, ← CategoryTheory.Category.assoc, HomologicalComplex.homologyι, HomologicalComplex.descOpcycles ];
   simp +decide [ HomologicalComplex.sc, HomologicalComplex.homologyι ];
   erw [ CategoryTheory.ShortComplex.homologyι_naturality_assoc ];
@@ -108,15 +111,27 @@ theorem isIso_descOpcycles_aug (Y : TopCat.{0}) [Nonempty Y] [PathConnectedSpace
     · intro n
       obtain ⟨b⟩ : ∃ b : Y, True := by
         exact ⟨ Classical.arbitrary _, trivial ⟩
+      -- STRIKE 99 (run 46523300675 receipt): the smul-instance disease (aug's
+      -- functor-frozen Module vs every witness spelling) bypassed entirely —
+      -- the witness is the coproduct ι-component itself (the aug_generator
+      -- pattern, SingularH0:153-159), and aug on ι-components is ι_desc.
+      have hcoe : ∀ (m : ℤ), (aug Y).hom ((Sigma.ι (fun _ : singularSimplices Y 0 => ModuleCat.of ℤ ℤ) (pointSimplex Y b)).hom m)
+          = m := by
+        intro m
+        have key : (Sigma.ι (fun _ : singularSimplices Y 0 => ModuleCat.of ℤ ℤ) (pointSimplex Y b)
+            ≫ Limits.Sigma.desc (fun _ => 𝟙 (ModuleCat.of ℤ ℤ))) = 𝟙 (ModuleCat.of ℤ ℤ) :=
+          Sigma.ι_desc _ _
+        have h2 := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom key) m
+        simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h2
+        exact h2
       refine ⟨(singularChainComplex ℤ Y).pOpcycles 0
-        (n • chainGenerator ℤ Y 0 (pointSimplex Y b)), ?_⟩
+        ((Sigma.ι (fun _ : singularSimplices Y 0 => ModuleCat.of ℤ ℤ) (pointSimplex Y b)).hom (n : ℤ)), ?_⟩
       have hp := HomologicalComplex.p_descOpcycles (singularChainComplex ℤ Y)
         (aug Y) 1 prev_zero (aug_comp_boundary_eq_zero Y)
       have hp' := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom hp)
-        (n • chainGenerator ℤ Y 0 (pointSimplex Y b))
+        ((Sigma.ι (fun _ : singularSimplices Y 0 => ModuleCat.of ℤ ℤ) (pointSimplex Y b)).hom (n : ℤ))
       simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hp'
-      rw [hp']
-      simp only [map_smul, aug_generator, smul_eq_mul, mul_one]
+      rw [hp', hcoe]
   convert ( ConcreteCategory.isIso_iff_bijective _ ).mpr h_bijective
 
 /-- **The augmentation is an isomorphism on `H₀` of a nonempty path-connected
@@ -135,19 +150,27 @@ theorem surjective_H0aug (Y : TopCat.{0}) [Nonempty Y] :
   have h_surjective : Function.Surjective (⇑(ModuleCat.Hom.hom ((singularChainComplex ℤ Y).descOpcycles (aug Y) 1 prev_zero (aug_comp_boundary_eq_zero Y)))) := by
     intro n
     obtain ⟨b⟩ := ‹Nonempty Y›
+    -- STRIKE 99: ℤ-twin of the ι-component witness (see isIso_descOpcycles_aug).
+    have hcoe : ∀ (m : ℤ), (aug Y).hom ((Sigma.ι (fun _ : singularSimplices Y 0 => ModuleCat.of ℤ ℤ) (pointSimplex Y b)).hom m)
+        = m := by
+      intro m
+      have key : (Sigma.ι (fun _ : singularSimplices Y 0 => ModuleCat.of ℤ ℤ) (pointSimplex Y b)
+          ≫ Limits.Sigma.desc (fun _ => 𝟙 (ModuleCat.of ℤ ℤ))) = 𝟙 (ModuleCat.of ℤ ℤ) :=
+        Sigma.ι_desc _ _
+      have h2 := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom key) m
+      simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h2
+      exact h2
     refine ⟨(singularChainComplex ℤ Y).pOpcycles 0
-      (n • chainGenerator ℤ Y 0 (pointSimplex Y b)), ?_⟩
+      ((Sigma.ι (fun _ : singularSimplices Y 0 => ModuleCat.of ℤ ℤ) (pointSimplex Y b)).hom (n : ℤ)), ?_⟩
     have hp := HomologicalComplex.p_descOpcycles (singularChainComplex ℤ Y)
       (aug Y) 1 prev_zero (aug_comp_boundary_eq_zero Y)
     have hp' := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom hp)
-      (n • chainGenerator ℤ Y 0 (pointSimplex Y b))
+      ((Sigma.ι (fun _ : singularSimplices Y 0 => ModuleCat.of ℤ ℤ) (pointSimplex Y b)).hom (n : ℤ))
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hp'
-    rw [hp']
-    simp only [map_smul, aug_generator, smul_eq_mul, mul_one]
-  -- STRIKE 98: simp-only unfolds H0aug ONE level (the raw `unfold` also
-  -- unwrapped homologyι into its rightHomologyIso internals, killing the
-  -- isIso_homologyι_zero instance search — run 46521306642 receipt).
-  simp only [H0aug]
+    rw [hp', hcoe]
+  -- STRIKE 99 (run 46523300675 receipt): NO unfold at all — H0aug is
+  -- definitionally homologyι ≫ descOpcycles, the exact rides pure defeq,
+  -- and the inferInstance sees the NICE homologyι spelling.
   exact h_surjective.comp
     ((ConcreteCategory.isIso_iff_bijective _).1 inferInstance).2
 
@@ -170,10 +193,11 @@ theorem isIso_subH0aug (X : TopCat.{0}) (S : Set X) [Nonempty ↥S] [PathConnect
   -- translations ride at default transparency via letI.
   letI : Nonempty ↥(TopCat.of ↥S) := ‹Nonempty ↥S›
   letI : PathConnectedSpace ↥(TopCat.of ↥S) := ‹PathConnectedSpace ↥S›
+  -- STRIKE 99 (run 46523300675 receipt): the IsIso H0aug side provided as a
+  -- local instance directly (synthesis could not combine the letI
+  -- translations with the apply-form instance goals).
+  letI h2 : IsIso (H0aug (TopCat.of ↥S)) := isIso_H0aug (TopCat.of ↥S)
   unfold subH0aug
-  -- STRIKE 98 (run 46521306642 receipt): infer_instance can't find a comp_isIso
-  -- instance for the unfolded composition; the apply form unifies f/g and
-  -- synthesizes both IsIso side conditions from the letI hypotheses.
   apply CategoryTheory.IsIso.comp_isIso
 
 /-- The inclusion `S ⊆ T` of subspaces as a morphism of topological spaces. -/
