@@ -50,23 +50,14 @@ variable {X : TopCat.{0}}
 theorem boundary_pathSimplexQ {a b : X} (p : Path a b) :
     (singularBoundary ℚ X 0).hom (chainGenerator ℚ X 1 (pathSimplex p))
       = chainGenerator ℚ X 0 (pointSimplex X b) - chainGenerator ℚ X 0 (pointSimplex X a) := by
-  simp +decide [ singularBoundary_chainGenerator_formula,
-    faceSimplex_zero_pathSimplex, faceSimplex_one_pathSimplex ]
-  rw [sub_eq_add_neg]
-  first
-  | ( have hb : (1 : ℚ) • chainGenerator ℚ X 0 (pointSimplex X b)
-            = chainGenerator ℚ X 0 (pointSimplex X b) := one_smul ℚ _;
-          have ha : (1 : ℚ) • chainGenerator ℚ X 0 (pointSimplex X a)
-            = chainGenerator ℚ X 0 (pointSimplex X a) := one_smul ℚ _;
-          rw [hb, ha] )
-  | ( simp only [sub_eq_add_neg, one_smul];
-          have hb : (1 : ℚ) • chainGenerator ℚ X 0 (pointSimplex X b)
-            = chainGenerator ℚ X 0 (pointSimplex X b) := one_smul ℚ _;
-          have ha : (1 : ℚ) • chainGenerator ℚ X 0 (pointSimplex X a)
-            = chainGenerator ℚ X 0 (pointSimplex X a) := one_smul ℚ _;
-          rw [hb, ha] )
-  | ( congr 1; simp [one_smul] )
-  | abel1
+  -- STRIKE 92: the strike-19 receipt (BarycentricSubdivisionCone:524-537, green)
+  -- transplanted to the ℚ-twin: rw-based sum/faces split at default transparency,
+  -- `neg_one_smul` arithmetic close, abel1 removed (kernel poison).
+  rw [singularBoundary_chainGenerator_formula ℚ X 0 (pathSimplex p)]
+  rw [Fin.sum_univ_two]
+  rw [faceSimplex_zero_pathSimplex, faceSimplex_one_pathSimplex]
+  simp [Fin.val_zero, Fin.val_one, pow_zero, one_smul, pow_one, neg_one_smul,
+    sub_eq_add_neg]
 
 /-- For points joined by a path, the difference of the corresponding `0`-simplex
 generators is a boundary, at rational coefficients. -/
