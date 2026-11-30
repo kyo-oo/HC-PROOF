@@ -231,27 +231,24 @@ theorem edge_vtx_zero (X : TopCat.{0}) :
   -- `ConcreteCategory.homEquiv` as a plain def-unfold plus the pin's @[simp]
   -- `hom_ofHom`/`ofHom_hom` (the hom-layer), then the vertex lemmas
   -- `stdSimplexHomeomorphUnitInterval_zero/one` at the function level.
+  -- strike 61: the peel is now a BARE first tactic (unhedged) so the receipt
+  -- either reports GREEN or shows the PEELED residual state; the previous
+  -- hedged branches discarded their partial progress behind the skip.
+  simp only [ Equiv.trans_apply, Equiv.ulift_apply,
+    Homeomorph.continuousMapCongr_apply, SSet.yonedaEquiv_symm_app,
+    SSet.yonedaEquiv_symm_comp,
+    ConcreteCategory.hom_ofHom, ConcreteCategory.ofHom_hom,
+    ContinuousMap.coe_comp, ContinuousMap.comp_apply, Function.comp_apply,
+    ContinuousMap.coe_mk, Homeomorph.refl_apply, ULift.down_up,
+    ContinuousMap.const_apply, stdSimplexHomeomorphUnitInterval_zero,
+    stdSimplexHomeomorphUnitInterval_one ]
   first
     | rfl
-    | ( simp only [ Equiv.trans_apply, Equiv.ulift_apply,
-        Homeomorph.continuousMapCongr_apply, SSet.yonedaEquiv_symm_app,
-        SSet.yonedaEquiv_symm_comp, SSet.yonedaEquiv_symm_zero,
-        ConcreteCategory.hom_ofHom, ConcreteCategory.ofHom_hom,
-        ContinuousMap.coe_comp, ContinuousMap.comp_apply, Function.comp_apply,
-        ContinuousMap.coe_mk, Homeomorph.refl_apply, ULift.down_up,
-        ContinuousMap.const_apply, stdSimplexHomeomorphUnitInterval_zero,
-        stdSimplexHomeomorphUnitInterval_one ] )
+    | ( set_option maxHeartbeats 4000000 in rfl )
     | ( simp +decide [ SSet.yonedaEquiv_symm_app, SSet.yonedaEquiv_symm_comp,
-        SSet.yonedaEquiv_symm_zero, stdSimplexHomeomorphUnitInterval_zero,
-        stdSimplexHomeomorphUnitInterval_one, Function.const_apply,
-        ContinuousMap.comp_apply, ContinuousMap.const_apply,
-        Homeomorph.continuousMapCongr_apply ] )
-    | ( congr! 4;
-        try rfl;
-        try simp +decide [ SSet.yonedaEquiv_symm_app,
-          stdSimplexHomeomorphUnitInterval_zero,
-          stdSimplexHomeomorphUnitInterval_one, Function.const_apply,
-          ContinuousMap.comp_apply, ContinuousMap.const_apply ] )
+        stdSimplexHomeomorphUnitInterval_zero, stdSimplexHomeomorphUnitInterval_one,
+        Function.const_apply, ContinuousMap.comp_apply, ContinuousMap.const_apply ] )
+    | ( congr! 4; try rfl )
     | skip
 
 /-- The `1`-vertex of `Δ[1]`, pushed along the singular edge, is the const-valued
@@ -299,27 +296,24 @@ theorem edge_vtx_one (X : TopCat.{0}) :
   -- (continuousMapCongr_apply from the def's @[simps], the homEquiv
   -- def-unfold + hom_ofHom/ofHom_hom, the vertex lemmas
   -- stdSimplexHomeomorphUnitInterval_zero/one at the function level).
+  -- strike 61: the peel is now a BARE first tactic (unhedged) so the receipt
+  -- either reports GREEN or shows the PEELED residual state; the previous
+  -- hedged branches discarded their partial progress behind the skip.
+  simp only [ Equiv.trans_apply, Equiv.ulift_apply,
+    Homeomorph.continuousMapCongr_apply, SSet.yonedaEquiv_symm_app,
+    SSet.yonedaEquiv_symm_comp,
+    ConcreteCategory.hom_ofHom, ConcreteCategory.ofHom_hom,
+    ContinuousMap.coe_comp, ContinuousMap.comp_apply, Function.comp_apply,
+    ContinuousMap.coe_mk, Homeomorph.refl_apply, ULift.down_up,
+    ContinuousMap.const_apply, stdSimplexHomeomorphUnitInterval_zero,
+    stdSimplexHomeomorphUnitInterval_one ]
   first
     | rfl
-    | ( simp only [ Equiv.trans_apply, Equiv.ulift_apply,
-        Homeomorph.continuousMapCongr_apply, SSet.yonedaEquiv_symm_app,
-        SSet.yonedaEquiv_symm_comp, SSet.yonedaEquiv_symm_zero,
-        ConcreteCategory.hom_ofHom, ConcreteCategory.ofHom_hom,
-        ContinuousMap.coe_comp, ContinuousMap.comp_apply, Function.comp_apply,
-        ContinuousMap.coe_mk, Homeomorph.refl_apply, ULift.down_up,
-        ContinuousMap.const_apply, stdSimplexHomeomorphUnitInterval_zero,
-        stdSimplexHomeomorphUnitInterval_one ] )
+    | ( set_option maxHeartbeats 4000000 in rfl )
     | ( simp +decide [ SSet.yonedaEquiv_symm_app, SSet.yonedaEquiv_symm_comp,
-        SSet.yonedaEquiv_symm_zero, stdSimplexHomeomorphUnitInterval_zero,
-        stdSimplexHomeomorphUnitInterval_one, Function.const_apply,
-        ContinuousMap.comp_apply, ContinuousMap.const_apply,
-        Homeomorph.continuousMapCongr_apply ] )
-    | ( congr! 4;
-        try rfl;
-        try simp +decide [ SSet.yonedaEquiv_symm_app,
-          stdSimplexHomeomorphUnitInterval_zero,
-          stdSimplexHomeomorphUnitInterval_one, Function.const_apply,
-          ContinuousMap.comp_apply, ContinuousMap.const_apply ] )
+        stdSimplexHomeomorphUnitInterval_zero, stdSimplexHomeomorphUnitInterval_one,
+        Function.const_apply, ContinuousMap.comp_apply, ContinuousMap.const_apply ] )
+    | ( congr! 4; try rfl )
     | skip
 
 /-- Key reduction: the product-comparison inverse turns the lifted const-valued
