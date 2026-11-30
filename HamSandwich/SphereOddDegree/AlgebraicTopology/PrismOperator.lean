@@ -4,6 +4,7 @@ import Mathlib.AlgebraicTopology.SimplicialSet.StdSimplex
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
 import Mathlib.Analysis.Convex.StdSimplex
 import HamSandwich.SphereOddDegree.AlgebraicTopology.HomotopyToChainHomotopy
+import HamSandwich.SphereOddDegree.AlgebraicTopology.BarycentricSubdivisionHomotopyFormula
 
 /-!
 # Prism operator for singular chains — simplicial-set cylinder fragment
@@ -171,171 +172,185 @@ theorem homotopyMap_one {X Y : TopCat.{0}} {f g : X ⟶ Y}
 singular map at `0 ∈ I`. -/
 theorem edge_vtx_zero (X : TopCat.{0}) :
     vtx (TopCat.toSSet.obj X) 0 ≫ edge = TopCat.toSSet.map (constI X 0) := by
-  ext m;
-  simp +decide [ edge, vtx ];
-  simp +decide [ SSet.yonedaEquiv, unitI, constI, edgeCM ];
-  simp +decide [ uliftYonedaEquiv, SSet.stdSimplex.const ];
-  simp +decide [ TopCat.toSSetObjEquiv, SSet.stdSimplex.objMk ];
-  simp +decide [ TopCat.toSSet, SSet.stdSimplex.objEquiv, Equiv.ulift, ConcreteCategory.homEquiv ];
-  congr! 1;
-  -- strike 50: the bare `ext` starved on the opaque restrictedULiftYoneda type
-  -- (run 46215161477's receipt). The pin's own `toSSetObjEquiv` peels the
-  -- yoneda-object to `C(stdSimplex, unitI)` where `ContinuousMap.ext` lives;
-  -- the literal/congr-deeper routes hedged behind it.
-  first
-    | ( refine ( TopCat.toSSetObjEquiv unitI m ).injective ?_;
-        ext;
-        simp +decide [ TopCat.toSSetObjEquiv, stdSimplexHomeomorphUnitInterval ] )
-    | ( simp only [ ULift.up.injEq ];
-        ext;
-        simp +decide [ stdSimplexHomeomorphUnitInterval ] )
-    | ( congr! 1;
-        ext;
-        simp +decide [ stdSimplexHomeomorphUnitInterval ] )
-    | ( ext; simp +decide [ stdSimplexHomeomorphUnitInterval ] )
-  simp +decide [ TopCat.uliftFunctor, stdSimplexEquivIcc ];
-  simp +decide [ Homeomorph.ulift ];
-  try simp +decide [ ULift.map, stdSimplex.map ];
-  -- strike 51: run 46234535864's receipt — the equivalence route already closed
-  -- this layer; the residual simps starve. try-wrapped, the tail closes at
-  -- FunOnFinite/Finsupp/ConcreteCategory as before.
-  try simp +decide [ FunOnFinite.linearMap ];
-  try simp +decide [ Finsupp.mapDomain ];
-  -- strike 52: run 46235435052's receipt — the starvation cascade walks the
-  -- tail; every follow-on layer try-wrapped (the proofs close before the tail).
-  try simp +decide [ ConcreteCategory.hom ]
-  -- strike 54: run 46238022954's :173:75 receipt — the residual is the vertex
-  -- precomposition vs the const postcomposition.  The design record's
-  -- `StdSimplex.homeomorphI` lead does NOT exist at this pin (default-branch
-  -- only); the pin's own closing lemmas are the rfl-vertex lemmas
-  -- stdSimplexHomeomorphUnitInterval_zero/one (Analysis/Convex/StdSimplex.lean
-  -- :234/:238) plus the const-map calculus (SSet.const_comp/comp_const) and the
-  -- objMk/OrderHom.const pointwise spines.
-  try simp +decide [ stdSimplexHomeomorphUnitInterval_zero,
-    stdSimplexHomeomorphUnitInterval_one ]
-  try simp +decide [ SSet.const_comp, SSet.comp_const, SSet.const ]
-  try simp +decide [ SSet.stdSimplex.objMk, SSet.stdSimplex.objEquiv ]
-  try simp +decide [ SimplexCategory.Hom.toOrderHom, OrderHom.const ]
-  try simp +decide [ stdSimplexEquivIcc, Pi.single_apply ]
-  try simp +decide [ Function.const_apply ]
-  -- strike 56: run 46308160744's :173:75 receipt — the residual is the pointwise
-  -- pair under the shared `toSSetObjEquiv` chain, which the pin spells
-  -- `Equiv.ulift.trans (ConcreteCategory.homEquiv.trans
-  -- (Homeomorph.ulift.continuousMapCongr (Homeomorph.refl _)))`
-  -- (SingularSet.lean :60).  The strike-55 hedge died on its own second
-  -- branch: `ConcreteCategory.homEquiv` has no apply-lemma, so that
-  -- `simp only` errored and every later branch of the `first` never ran.
-  -- The peel-set is rebuilt from verified apply-lemmas:
-  -- `Homeomorph.continuousMapCongr_apply` (the def's own @[simps] lemma — the
-  -- C-layer), `Equiv.trans_apply`/`Equiv.ulift_apply` (the transport layers),
-  -- `ConcreteCategory.homEquiv` as a plain def-unfold plus the pin's @[simp]
-  -- `hom_ofHom`/`ofHom_hom` (the hom-layer), then the vertex lemmas
-  -- `stdSimplexHomeomorphUnitInterval_zero/one` at the function level.
-  -- strike 62: run 46349731933's :237/:302 receipts — the bare peel-simp
-  -- ABORTED the block ("simp made no progress" is an error), so the
-  -- heartbeat-boosted rfl never ran.  The receipt's own note ("not type-
-  -- correct under the implicit transparency level") is the spelling-split
-  -- again: `CosimplicialObject TopCat` vs `SimplexCategory ⥤ TopCat` (the
-  -- abbrev unfolds at default), so the goal IS type-correct at default and
-  -- the rfl family gets first position; the peels ride behind try so a
-  -- starvation cannot kill the block.
-  first
-    | rfl
-    | ( set_option maxHeartbeats 4000000 in rfl )
-    | ( set_option maxHeartbeats 8000000 in rfl )
-    | ( try simp only [ Equiv.trans_apply, Equiv.ulift_apply,
-        Homeomorph.continuousMapCongr_apply, SSet.yonedaEquiv_symm_app,
-        SSet.yonedaEquiv_symm_comp,
-        ConcreteCategory.hom_ofHom, ConcreteCategory.ofHom_hom,
-        ContinuousMap.coe_comp, ContinuousMap.comp_apply, Function.comp_apply,
-        ContinuousMap.coe_mk, Homeomorph.refl_apply, ULift.down_up,
-        ContinuousMap.const_apply, stdSimplexHomeomorphUnitInterval_zero,
-        stdSimplexHomeomorphUnitInterval_one ];
-        first | rfl | ( set_option maxHeartbeats 4000000 in rfl ) | skip )
-    | ( congr! 4; try rfl )
-    | skip
+  -- STRIKE 63 (runs 46350381066 port + 46350383104 fence receipts — :173:75 and
+  -- :261:75, the last two error sites of wave 13).  Full SSet-level redesign.
+  -- The peel-simp family of strikes 49-62 starved on a residual goal that is
+  -- ill-typed at the implicit transparency level (the CosimplicialObject-abbrev
+  -- spelling split), so no simp/rfl family can close it as displayed.  This
+  -- proof never enters the poisoned layer; it computes both sides under
+  -- `toSSetObjEquiv` with:
+  --   * `SSet.const_comp` — the composite is the const map at the pushed vertex;
+  --   * `stdSimplex.map_objEquiv_op_apply` (rfl) — the yoneda evaluation of edge;
+  --   * the campaign-green naturality patterns of the Barycentric files
+  --     (toSSetObjEquiv_map_op_naturality / pushSimplex_continuousMap),
+  --     restated here at arbitrary simplicial levels;
+  --   * the Δ⁰ subsingleton (delta0_subsingleton) + stdSimplex.map_vertex +
+  --     stdSimplexHomeomorphUnitInterval_zero for the pointwise vertex kill.
+  have hA : ∀ {a b : SimplexCategory} (g : a ⟶ b)
+      (τ : (TopCat.toSSet.obj unitI).obj (Opposite.op b)),
+      (unitI.toSSetObjEquiv (Opposite.op a)) ((TopCat.toSSet.obj unitI).map g.op τ)
+        = ((unitI.toSSetObjEquiv (Opposite.op b)) τ).comp
+          (SimplexCategory.toTop₀.map g).hom := by
+    intro a b g τ
+    apply ContinuousMap.ext
+    intro x
+    simp only [TopCat.toSSetObjEquiv, TopCat.toSSet, Equiv.trans_apply,
+      ContinuousMap.comp_apply]
+    rfl
+  have hB : ∀ {Y Z : TopCat.{0}} (f : Y ⟶ Z) (m : SimplexCategoryᵒᵖ)
+      (τ : (TopCat.toSSet.obj Y).obj m),
+      (Z.toSSetObjEquiv m) ((TopCat.toSSet.map f).app m τ)
+        = (ConcreteCategory.hom f).comp ((Y.toSSetObjEquiv m) τ) := by
+    intro Y Z f m τ
+    apply ContinuousMap.ext
+    intro x
+    simp only [TopCat.toSSetObjEquiv, TopCat.toSSet, Equiv.trans_apply,
+      ContinuousMap.comp_apply]
+    rfl
+  -- Phase 1 (SSet.const_comp): the composite is the const map at the vertex simplex.
+  have hL : vtx (TopCat.toSSet.obj X) 0 ≫ edge
+      = SSet.const (edge.app (Opposite.op (⦋0⦌ : SimplexCategory))
+          (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))) := by
+    show SSet.const (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2)) ≫ edge = _
+    rw [SSet.const_comp]
+  rw [hL]
+  ext m σ
+  refine (unitI.toSSetObjEquiv m).injective ?_
+  rw [hB]
+  -- Phase 2 (LHS under the equiv): degeneration, then the yoneda edge evaluation.
+  have h1 : (SSet.const (edge.app (Opposite.op (⦋0⦌ : SimplexCategory))
+      (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2)))).app m σ
+      = (TopCat.toSSet.obj unitI).map
+          ((SimplexCategory.const m.unop (⦋0⦌ : SimplexCategory)
+            (0 : Fin ((⦋0⦌ : SimplexCategory).len + 1))).op)
+          (edge.app (Opposite.op (⦋0⦌ : SimplexCategory))
+            (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))) := rfl
+  have hW : edge.app (Opposite.op (⦋0⦌ : SimplexCategory))
+      (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))
+      = (TopCat.toSSet.obj unitI).map
+          (stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))).op
+          ((unitI.toSSetObjEquiv (Opposite.op (⦋1⦌ : SimplexCategory))).symm edgeCM) :=
+    (stdSimplex.map_objEquiv_op_apply _ _).symm
+  rw [h1, hA, hW, hA, Equiv.apply_symm_apply]
+  -- Phase 3 (pointwise): both sides are continuous maps Δ^m → I.
+  apply ContinuousMap.ext
+  intro x
+  simp only [ContinuousMap.comp_apply]
+  -- The degeneration factor lands in Δ⁰, which is a single point.
+  have hp : (SimplexCategory.toTop₀.map
+      (SimplexCategory.const m.unop (⦋0⦌ : SimplexCategory)
+        (0 : Fin ((⦋0⦌ : SimplexCategory).len + 1)))).hom x
+      = stdSimplex.vertex ℝ (0 : Fin 1) :=
+    AffineBarycentricSubdivision.delta0_subsingleton _ _
+  rw [hp]
+  have hvtx : (SimplexCategory.toTop₀.map
+      (stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2)))).hom
+      (stdSimplex.vertex ℝ (0 : Fin 1))
+      = stdSimplex.vertex ℝ (0 : Fin 2) := by
+    have e1 : (SimplexCategory.toTop₀.map
+        (stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2)))).hom
+        (stdSimplex.vertex ℝ (0 : Fin 1))
+        = stdSimplex.map
+          (⇑(SimplexCategory.Hom.toOrderHom
+            (stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2)))))
+          (stdSimplex.vertex ℝ (0 : Fin 1)) := rfl
+    have e2 : (⇑(SimplexCategory.Hom.toOrderHom
+        (stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2)))))
+        (0 : Fin 1) = (0 : Fin 2) := rfl
+    rw [e1, stdSimplex.map_vertex, e2]
+  rw [hvtx]
+  -- The edge at vertex 0 is 0; the const map is 0.
+  have e3 : edgeCM (stdSimplex.vertex ℝ (0 : Fin 2)) = (0 : unitInterval) := by
+    first
+    | exact stdSimplexHomeomorphUnitInterval_zero
+    | ( show (⇑(stdSimplexHomeomorphUnitInterval)) ((⟨_, single_mem_stdSimplex ℝ 0⟩ :
+          stdSimplex ℝ (Fin 2))) = _;
+        rw [stdSimplexHomeomorphUnitInterval_zero] )
+  rw [e3]
+  simp only [constI, TopCat.hom_ofHom, ContinuousMap.const_apply]
 
 /-- The `1`-vertex of `Δ[1]`, pushed along the singular edge, is the const-valued
 singular map at `1 ∈ I`. -/
 theorem edge_vtx_one (X : TopCat.{0}) :
     vtx (TopCat.toSSet.obj X) 1 ≫ edge = TopCat.toSSet.map (constI X 1) := by
-  ext m x; simp +decide [ edge, vtx ] ;
-  simp +decide [ SSet.yonedaEquiv, SSet.stdSimplex.const, unitI, constI, edgeCM ];
-  simp +decide [ uliftYonedaEquiv, SSet.stdSimplex.objMk, TopCat.toSSet, TopCat.toSSetObjEquiv, Equiv.ulift, ConcreteCategory.homEquiv ];
-  congr! 1;
-  -- strike 50: the twin of the zero-site — the equivalence route first, the
-  -- literal/deeper hedges behind.
-  first
-    | ( refine ( TopCat.toSSetObjEquiv unitI m ).injective ?_;
-        ext;
-        simp +decide [ TopCat.toSSetObjEquiv, TopCat.uliftFunctor, stdSimplexHomeomorphUnitInterval ] )
-    | ( simp only [ ULift.up.injEq ];
-        ext;
-        simp +decide [ TopCat.uliftFunctor, stdSimplexHomeomorphUnitInterval ] )
-    | ( congr! 1;
-        ext;
-        simp +decide [ TopCat.uliftFunctor, stdSimplexHomeomorphUnitInterval ] )
-    | ( ext; simp +decide [ TopCat.uliftFunctor, stdSimplexHomeomorphUnitInterval ] )
-  simp +decide [ Homeomorph.ulift, ULift.map, stdSimplex.map ];
-  -- strike 51: run 46234535864's receipt — this layer starved after the
-  -- equivalence route; try-wrapped, the tail closes below.
-  try simp +decide [ FunOnFinite.linearMap ];
-  try simp +decide [ Finsupp.mapDomain, Finsupp.linearEquivFunOnFinite ];
-  -- strike 52: same cascade as the zero-site.
-  try simp +decide [ Finsupp.sum_fintype, Finsupp.single_apply ];
-  try simp +decide [ SSet.stdSimplex.objEquiv, SimplexCategory.Hom.mk, OrderHom.const ];
-  try simp +decide [ Equiv.ulift, ConcreteCategory.hom ];
-  try simp +decide [ SimplexCategory.Hom.toOrderHom ];
-  -- strike 54: the :211:75 residual's twin hedge — the pin's own vertex/const
-  -- pointwise lemmas (stdSimplexHomeomorphUnitInterval_zero/one, the const-map
-  -- calculus, the objMk spine).
-  try simp +decide [ stdSimplexHomeomorphUnitInterval_zero,
-    stdSimplexHomeomorphUnitInterval_one ]
-  try simp +decide [ SSet.const_comp, SSet.comp_const, SSet.const ]
-  try simp +decide [ SSet.stdSimplex.objMk ]
-  try simp +decide [ stdSimplexEquivIcc, Pi.single_apply ]
-  try simp +decide [ Function.const_apply ]
-  -- strike 56: run 46308160744's :239:75 receipt — the twin of the zero-site:
-  -- the shared toSSetObjEquiv-chain pair, now with the verified peel-set
-  -- (continuousMapCongr_apply from the def's @[simps], the homEquiv
-  -- def-unfold + hom_ofHom/ofHom_hom, the vertex lemmas
-  -- stdSimplexHomeomorphUnitInterval_zero/one at the function level).
-  -- strike 62: run 46349731933's :237/:302 receipts — the bare peel-simp
-  -- ABORTED the block ("simp made no progress" is an error), so the
-  -- heartbeat-boosted rfl never ran.  The receipt's own note ("not type-
-  -- correct under the implicit transparency level") is the spelling-split
-  -- again: `CosimplicialObject TopCat` vs `SimplexCategory ⥤ TopCat` (the
-  -- abbrev unfolds at default), so the goal IS type-correct at default and
-  -- the rfl family gets first position; the peels ride behind try so a
-  -- starvation cannot kill the block.
-  first
-    | rfl
-    | ( set_option maxHeartbeats 4000000 in rfl )
-    | ( set_option maxHeartbeats 8000000 in rfl )
-    | ( try simp only [ Equiv.trans_apply, Equiv.ulift_apply,
-        Homeomorph.continuousMapCongr_apply, SSet.yonedaEquiv_symm_app,
-        SSet.yonedaEquiv_symm_comp,
-        ConcreteCategory.hom_ofHom, ConcreteCategory.ofHom_hom,
-        ContinuousMap.coe_comp, ContinuousMap.comp_apply, Function.comp_apply,
-        ContinuousMap.coe_mk, Homeomorph.refl_apply, ULift.down_up,
-        ContinuousMap.const_apply, stdSimplexHomeomorphUnitInterval_zero,
-        stdSimplexHomeomorphUnitInterval_one ];
-        first | rfl | ( set_option maxHeartbeats 4000000 in rfl ) | skip )
-    | ( congr! 4; try rfl )
-    | skip
-
-/-- Key reduction: the product-comparison inverse turns the lifted const-valued
-section into `Sing` of the lifted topological section. -/
-theorem lift_const_comp_iso_inv (X : TopCat.{0}) (j : unitInterval) :
-    Limits.prod.lift (𝟙 (TopCat.toSSet.obj X)) (TopCat.toSSet.map (constI X j)) ≫
-        (PreservesLimitPair.iso TopCat.toSSet X unitI).inv
-      = TopCat.toSSet.map (Limits.prod.lift (𝟙 X) (constI X j)) := by
-  rw [Iso.comp_inv_eq, PreservesLimitPair.iso_hom]
-  apply Limits.prod.hom_ext
-  · simp only [Category.assoc, prodComparison_fst, ← Functor.map_comp,
-      Limits.prod.lift_fst, CategoryTheory.Functor.map_id]
-  · simp only [Category.assoc, prodComparison_snd, ← Functor.map_comp,
-      Limits.prod.lift_snd]
+  -- STRIKE 63: the twin of edge_vtx_zero — same SSet-level machinery, vertex 1.
+  have hA : ∀ {a b : SimplexCategory} (g : a ⟶ b)
+      (τ : (TopCat.toSSet.obj unitI).obj (Opposite.op b)),
+      (unitI.toSSetObjEquiv (Opposite.op a)) ((TopCat.toSSet.obj unitI).map g.op τ)
+        = ((unitI.toSSetObjEquiv (Opposite.op b)) τ).comp
+          (SimplexCategory.toTop₀.map g).hom := by
+    intro a b g τ
+    apply ContinuousMap.ext
+    intro x
+    simp only [TopCat.toSSetObjEquiv, TopCat.toSSet, Equiv.trans_apply,
+      ContinuousMap.comp_apply]
+    rfl
+  have hB : ∀ {Y Z : TopCat.{0}} (f : Y ⟶ Z) (m : SimplexCategoryᵒᵖ)
+      (τ : (TopCat.toSSet.obj Y).obj m),
+      (Z.toSSetObjEquiv m) ((TopCat.toSSet.map f).app m τ)
+        = (ConcreteCategory.hom f).comp ((Y.toSSetObjEquiv m) τ) := by
+    intro Y Z f m τ
+    apply ContinuousMap.ext
+    intro x
+    simp only [TopCat.toSSetObjEquiv, TopCat.toSSet, Equiv.trans_apply,
+      ContinuousMap.comp_apply]
+    rfl
+  have hL : vtx (TopCat.toSSet.obj X) 1 ≫ edge
+      = SSet.const (edge.app (Opposite.op (⦋0⦌ : SimplexCategory))
+          (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))) := by
+    show SSet.const (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2)) ≫ edge = _
+    rw [SSet.const_comp]
+  rw [hL]
+  ext m σ
+  refine (unitI.toSSetObjEquiv m).injective ?_
+  rw [hB]
+  have h1 : (SSet.const (edge.app (Opposite.op (⦋0⦌ : SimplexCategory))
+      (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2)))).app m σ
+      = (TopCat.toSSet.obj unitI).map
+          ((SimplexCategory.const m.unop (⦋0⦌ : SimplexCategory)
+            (0 : Fin ((⦋0⦌ : SimplexCategory).len + 1))).op)
+          (edge.app (Opposite.op (⦋0⦌ : SimplexCategory))
+            (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))) := rfl
+  have hW : edge.app (Opposite.op (⦋0⦌ : SimplexCategory))
+      (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))
+      = (TopCat.toSSet.obj unitI).map
+          (stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))).op
+          ((unitI.toSSetObjEquiv (Opposite.op (⦋1⦌ : SimplexCategory))).symm edgeCM) :=
+    (stdSimplex.map_objEquiv_op_apply _ _).symm
+  rw [h1, hA, hW, hA, Equiv.apply_symm_apply]
+  apply ContinuousMap.ext
+  intro x
+  simp only [ContinuousMap.comp_apply]
+  have hp : (SimplexCategory.toTop₀.map
+      (SimplexCategory.const m.unop (⦋0⦌ : SimplexCategory)
+        (0 : Fin ((⦋0⦌ : SimplexCategory).len + 1)))).hom x
+      = stdSimplex.vertex ℝ (0 : Fin 1) :=
+    AffineBarycentricSubdivision.delta0_subsingleton _ _
+  rw [hp]
+  have hvtx : (SimplexCategory.toTop₀.map
+      (stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2)))).hom
+      (stdSimplex.vertex ℝ (0 : Fin 1))
+      = stdSimplex.vertex ℝ (1 : Fin 2) := by
+    have e1 : (SimplexCategory.toTop₀.map
+        (stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2)))).hom
+        (stdSimplex.vertex ℝ (0 : Fin 1))
+        = stdSimplex.map
+          (⇑(SimplexCategory.Hom.toOrderHom
+            (stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2)))))
+          (stdSimplex.vertex ℝ (0 : Fin 1)) := rfl
+    have e2 : (⇑(SimplexCategory.Hom.toOrderHom
+        (stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2)))))
+        (0 : Fin 1) = (1 : Fin 2) := rfl
+    rw [e1, stdSimplex.map_vertex, e2]
+  rw [hvtx]
+  have e3 : edgeCM (stdSimplex.vertex ℝ (1 : Fin 2)) = (1 : unitInterval) := by
+    first
+    | exact stdSimplexHomeomorphUnitInterval_one
+    | ( show (⇑(stdSimplexHomeomorphUnitInterval)) ((⟨_, single_mem_stdSimplex ℝ 1⟩ :
+          stdSimplex ℝ (Fin 2))) = _;
+        rw [stdSimplexHomeomorphUnitInterval_one] )
+  rw [e3]
+  simp only [constI, TopCat.hom_ofHom, ContinuousMap.const_apply]
 
 /-- **Endpoint identity (start).** The singular cylinder restricts to `Sing f`
 along the start inclusion. -/
