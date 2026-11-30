@@ -172,7 +172,7 @@ noncomputable def mvConnectingIso (U V : Opens X) (hUV : U ⊔ V = ⊤)
       (isZero_mvX₂_homology R U V hUV i hUi hVi)
       (isZero_mvX₂_homology R U V hUV j hUj hVj)
   { hom := hδ
-    inv := @IsIso.inv _ _ _ _ hδ hδiso
+    inv := @CategoryTheory.inv _ _ _ _ hδ hδiso
     hom_inv_id := @IsIso.hom_inv_id _ _ _ _ hδ hδiso
     inv_hom_id := @IsIso.inv_hom_id _ _ _ _ hδ hδiso }
 
