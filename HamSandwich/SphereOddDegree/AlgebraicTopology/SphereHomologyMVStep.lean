@@ -74,14 +74,18 @@ def sphereBand : Set (Sphere (n + 1)) := upperPunctured n ∩ lowerPunctured n
 /-! ## Contractibility of the punctured spheres -/
 
 instance contractible_upperPunctured : ContractibleSpace (upperPunctured n) := by
-  convert Homeomorph.contractibleSpace ( ( stereographic ( norm_northVec n ) ).toHomeomorphSourceTarget ) using 1;
-  convert Homeomorph.contractibleSpace ( Homeomorph.Set.univ _ ) using 1;
-  infer_instance
+  haveI htgt : ContractibleSpace ↥( (stereographic (norm_northVec n)).target ) := by
+    rw [stereographic_target]
+    exact Homeomorph.contractibleSpace ( Homeomorph.Set.univ _ ).symm
+  exact Homeomorph.contractibleSpace
+    ( (stereographic (norm_northVec n)).toHomeomorphSourceTarget )
 
 instance contractible_lowerPunctured : ContractibleSpace (lowerPunctured n) := by
-  convert Homeomorph.contractibleSpace ( ( stereographic ( by simp [ norm_northVec ] : ‖-northVec n‖ = 1 ) ).toHomeomorphSourceTarget ) using 1;
-  convert Homeomorph.contractibleSpace ( Homeomorph.Set.univ _ ) using 1;
-  infer_instance
+  have hnorm : ‖-northVec n‖ = 1 := by simp [norm_northVec]
+  haveI htgt : ContractibleSpace ↥( (stereographic hnorm).target ) := by
+    rw [stereographic_target]
+    exact Homeomorph.contractibleSpace ( Homeomorph.Set.univ _ ).symm
+  exact Homeomorph.contractibleSpace ( (stereographic hnorm).toHomeomorphSourceTarget )
 
 /-! ## The equatorial band is homotopy equivalent to `Sⁿ` -/
 
@@ -113,7 +117,12 @@ theorem eqNormSq_pos {x : Sphere (n + 1)} (hx : x ∈ sphereBand n) : 0 < eqNorm
         linarith [ show 0 ≤ eqNormSq n x from Finset.sum_nonneg fun _ _ => sq_nonneg _ ];
       exact sq_eq_one_iff.mp h_eq;
     exact Or.imp ( fun h => by ext i; induction i using Fin.inductionOn <;> aesop ) ( fun h => by ext i; induction i using Fin.inductionOn <;> aesop ) h_eq;
-  grind +locals
+  intro hmem
+  rw [sphereBand, Set.mem_inter_iff, upperPunctured, lowerPunctured,
+    Set.mem_compl_singleton_iff] at hmem
+  rcases h_eq with h | h
+  · exact hmem.1 (Subtype.ext h)
+  · exact hmem.2 (Subtype.ext h)
 
 /-- The equatorial-projection map underlying `band → Sⁿ`: drop coordinate `0` and
 normalize. -/
@@ -219,7 +228,14 @@ theorem bandHomotopy_mem_band (p : unitInterval × ↥(sphereBand n)) :
           · by_cases h : p.1.val = 0 <;> simp_all +decide [ div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm ];
             · exact ne_of_gt <| Real.sqrt_pos.mpr <| eqNormSq_pos n p.2.2;
             · exact ne_of_gt ( add_pos_of_nonneg_of_pos ( mul_nonneg ( sub_nonneg.2 <| p.1.2.2 ) <| inv_nonneg.2 <| Real.sqrt_nonneg _ ) <| lt_of_le_of_ne ( p.1.2.1 ) <| Ne.symm <| by aesop );
-          · convert bandHomotopyFun_ne_zero n p using 1;
+          · first
+            | ( intro heq;
+                refine bandHomotopyFun_ne_zero n p ?_;
+                simp only [ bandHomotopyFun, sphereToBand, bandToSphere, fFun, gFun ];
+                exact heq )
+            | ( simpa only [ bandHomotopyFun, sphereToBand, bandToSphere, fFun, gFun ] using
+                bandHomotopyFun_ne_zero n p )
+            | exact bandHomotopyFun_ne_zero n p
         constructor <;> intro h <;> simp_all +decide [ sphereBand ];
         · injection h with h ; replace h := congr_arg ( fun z => z i.succ ) h ;
           simp_all +decide [ northVec ];
@@ -229,21 +245,18 @@ theorem continuous_bandHomotopy :
     Continuous (fun p : unitInterval × ↥(sphereBand n) =>
       (⟨⟨‖bandHomotopyFun n p‖⁻¹ • bandHomotopyFun n p, bandHomotopy_mem_sphere n p⟩,
         bandHomotopy_mem_band n p⟩ : ↥(sphereBand n))) := by
-          refine' Continuous.subtype_mk ( Continuous.subtype_mk _ _ ) _;
-          refine' Continuous.smul _ _;
-          · refine' Continuous.inv₀ _ _;
-            · refine' Continuous.norm _;
-              refine' Continuous.add _ _;
-              · refine' Continuous.smul _ _;
-                · exact continuous_const.sub ( continuous_subtype_val.comp continuous_fst );
-                · exact Continuous.comp ( by continuity ) ( by exact Continuous.comp ( by continuity ) ( by continuity ) );
-              · fun_prop;
-            · exact fun x => norm_ne_zero_iff.mpr ( bandHomotopyFun_ne_zero n x );
-          · apply_rules [ Continuous.add, Continuous.smul, continuous_const, continuous_subtype_val ];
-            · fun_prop;
-            · exact Continuous.comp ( continuous_subtype_val ) ( Continuous.comp ( continuous_subtype_val ) ( sphereToBand n |> ContinuousMap.continuous |> Continuous.comp <| bandToSphere n |> ContinuousMap.continuous |> Continuous.comp <| continuous_snd ) );
-            · exact continuous_subtype_val.comp continuous_fst;
-            · fun_prop
+  have hf : Continuous ( fun p : unitInterval × ↥(sphereBand n) => bandHomotopyFun n p ) := by
+    unfold bandHomotopyFun
+    refine Continuous.add ( Continuous.smul ?_ ?_ ) ( Continuous.smul ?_ ?_ )
+    · exact continuous_const.sub ( continuous_subtype_val.comp continuous_fst )
+    · exact continuous_subtype_val.comp ( continuous_subtype_val.comp
+        ( ( ( sphereToBand n ).comp ( bandToSphere n ) ).continuous.comp continuous_snd ) )
+    · exact continuous_subtype_val.comp continuous_fst
+    · exact continuous_subtype_val.comp ( continuous_subtype_val.comp continuous_snd )
+  refine Continuous.subtype_mk ( Continuous.subtype_mk
+    ( Continuous.smul ( Continuous.inv₀ ( Continuous.norm hf )
+      ( fun p => norm_ne_zero_iff.mpr ( bandHomotopyFun_ne_zero n p ) ) ) hf )
+    ( fun p => bandHomotopy_mem_sphere n p ) ) ( fun p => bandHomotopy_mem_band n p )
 
 theorem bandHomotopy_zero (x : ↥(sphereBand n)) :
     (⟨⟨‖bandHomotopyFun n (0, x)‖⁻¹ • bandHomotopyFun n (0, x), bandHomotopy_mem_sphere n (0, x)⟩,

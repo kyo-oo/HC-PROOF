@@ -50,29 +50,13 @@ variable {X : TopCat.{0}}
 theorem boundary_pathSimplexQ {a b : X} (p : Path a b) :
     (singularBoundary ℚ X 0).hom (chainGenerator ℚ X 1 (pathSimplex p))
       = chainGenerator ℚ X 0 (pointSimplex X b) - chainGenerator ℚ X 0 (pointSimplex X a) := by
-  simp +decide [ singularBoundary_chainGenerator_formula ];
-  rw [ show AlexanderWhitney.faceSimplex X 0 0 ( pathSimplex p ) = pointSimplex X b from ?_, show AlexanderWhitney.faceSimplex X 0 1 ( pathSimplex p ) = pointSimplex X a from ?_ ] ; abel1;
-  · apply singularSimplices_ext;
-    ext x;
-    convert congr_arg ( fun x => ( p.toContinuousMap.comp ( stdSimplexHomeomorphUnitInterval ) ) x ) ( show ( cofaceTop 0 1 x ) = ( ⟨ _, single_mem_stdSimplex ℝ 0 ⟩ : Delta 1 ) from ?_ ) using 1;
-    · convert p.source.symm using 1;
-    · convert delta0_subsingleton x ( stdSimplex.vertex 0 );
-      constructor <;> intro h <;> simp_all +decide [ cofaceTop ];
-      convert delta0_subsingleton x ( stdSimplex.vertex 0 );
-  · apply singularSimplices_ext;
-    ext x;
-    convert congr_arg p ( stdSimplexHomeomorphUnitInterval_one ) using 1;
-    · convert congr_arg p ( show stdSimplexHomeomorphUnitInterval ( cofaceTop 0 0 x ) = 1 from ?_ ) using 1;
-      convert stdSimplexHomeomorphUnitInterval_one using 1;
-      congr;
-      ext i; fin_cases i ; simp +decide [ cofaceTop ] ;
-      · simp +decide [ FunOnFinite.linearMap ];
-        simp +decide [ Finsupp.mapDomain ];
-      · simp +decide [ cofaceTop ];
-        simp +decide [ FunOnFinite.linearMap ];
-        simp +decide [ Finsupp.mapDomain, Finsupp.linearEquivFunOnFinite ];
-        simp +decide [ Finsupp.sum_fintype, Finsupp.single_apply ];
-    · convert p.target.symm using 1
+  simp +decide [ singularBoundary_chainGenerator_formula,
+    faceSimplex_zero_pathSimplex, faceSimplex_one_pathSimplex ]
+  first
+  | rfl
+  | (rw [sub_eq_add_neg, one_smul, one_smul])
+  | (simp only [sub_eq_add_neg, one_smul])
+  | abel1
 
 /-- For points joined by a path, the difference of the corresponding `0`-simplex
 generators is a boundary, at rational coefficients. -/
@@ -92,7 +76,8 @@ theorem chainGenerator_sub_mem_rangeQ [PathConnectedSpace X] (σ τ : singularSi
           exact ( singularSimplexAsContinuousMap X 0 τ ) ( stdSimplex.vertex 0 );
           · apply singularSimplices_ext;
             ext x;
-            convert congr_arg ( fun y => ( singularSimplexAsContinuousMap X 0 σ ) y ) ( delta0_subsingleton x ( stdSimplex.vertex 0 ) ) using 1;
+            rw [ show x = stdSimplex.vertex 0 from delta0_subsingleton x ( stdSimplex.vertex 0 ) ];
+            rfl;
           · apply singularSimplices_ext;
             exact ContinuousMap.ext fun x => by rw [ show x = stdSimplex.vertex 0 from delta0_subsingleton _ _ ] ; rfl;
         obtain ⟨ a, b, rfl, rfl ⟩ := h_simplices;
@@ -108,8 +93,16 @@ noncomputable def augQ (X : TopCat.{0}) : singularChainGroup ℚ X 0 ⟶ ModuleC
 /-- The rational augmentation reads `1` on each `0`-simplex generator. -/
 @[simp] theorem augQ_generator (σ : singularSimplices X 0) :
     (augQ X).hom (chainGenerator ℚ X 0 σ) = 1 := by
-      convert congr_arg ( fun f : ModuleCat.of ℚ ℚ ⟶ ModuleCat.of ℚ ℚ => ( ModuleCat.Hom.hom f ) 1 ) ( show ( Limits.Sigma.ι ( fun _ => ModuleCat.of ℚ ℚ ) σ ≫ Limits.Sigma.desc ( fun _ => 𝟙 ( ModuleCat.of ℚ ℚ ) ) : ModuleCat.of ℚ ℚ ⟶ ModuleCat.of ℚ ℚ ) = 𝟙 ( ModuleCat.of ℚ ℚ ) from ?_ ) using 1;
-      simp +decide [ CategoryTheory.Limits.colimit.ι_desc ]
+      have key : ( Sigma.ι ( fun _ : singularSimplices X 0 => ModuleCat.of ℚ ℚ ) σ
+          ≫ Sigma.desc ( fun _ => 𝟙 ( ModuleCat.of ℚ ℚ ) ) )
+          = 𝟙 ( ModuleCat.of ℚ ℚ ) := Sigma.ι_desc _ _
+      first
+      | ( have hval : ( augQ X ).hom ( chainGenerator ℚ X 0 σ )
+            = ( ModuleCat.Hom.hom ( Sigma.ι ( fun _ : singularSimplices X 0 => ModuleCat.of ℚ ℚ ) σ
+            ≫ Sigma.desc ( fun _ => 𝟙 ( ModuleCat.of ℚ ℚ ) ) ) ) ( 1 : ℚ ) := rfl
+          rw [ hval, key ]
+          simp )
+      | exact DFunLike.congr_fun ( congrArg ModuleCat.Hom.hom key ) ( 1 : ℚ )
 
 /-- The rational augmentation vanishes on boundaries. -/
 theorem augQ_boundary (c : singularChainGroup ℚ X 1) :

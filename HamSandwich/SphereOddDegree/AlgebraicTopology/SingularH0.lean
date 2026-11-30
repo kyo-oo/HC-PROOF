@@ -30,6 +30,66 @@ noncomputable def pathSimplex {a b : X} (p : Path a b) : singularSimplices X 1 :
       (⟨stdSimplexHomeomorphUnitInterval, stdSimplexHomeomorphUnitInterval.continuous⟩ :
         C(Delta 1, unitInterval)))
 
+/-- The `0`-indexed topological coface of `Δ⁰` lands on the vertex `1` of `Δ¹`
+(the `b`-end of a path reparametrised through the homeomorphism). -/
+theorem cofaceTop_zero_apply {y : Delta 0} :
+    (cofaceTop 0 0) y = (⟨Pi.single 1 1, single_mem_stdSimplex ℝ 1⟩ : Delta 1) := by
+  have hy : y = stdSimplex.vertex (S := ℝ) (0 : Fin 1) := delta0_subsingleton y _
+  rw [hy]
+  have t1 : (cofaceTop 0 0) (stdSimplex.vertex (S := ℝ) (0 : Fin 1))
+      = stdSimplex.map (S := ℝ) (Fin.succAbove 0) (stdSimplex.vertex (S := ℝ) (0 : Fin 1)) := rfl
+  have t2 : stdSimplex.map (S := ℝ) (Fin.succAbove 0) (stdSimplex.vertex (S := ℝ) (0 : Fin 1))
+      = stdSimplex.vertex (S := ℝ) ((Fin.succAbove 0) (0 : Fin 1)) := stdSimplex.map_vertex _ _
+  have t3 : stdSimplex.vertex (S := ℝ) ((Fin.succAbove 0) (0 : Fin 1))
+      = (⟨Pi.single 1 1, single_mem_stdSimplex ℝ 1⟩ : Delta 1) := rfl
+  rw [t1, t2, t3]
+
+/-- The `1`-indexed topological coface of `Δ⁰` lands on the vertex `0` of `Δ¹`
+(the `a`-end of a path reparametrised through the homeomorphism). -/
+theorem cofaceTop_one_apply {y : Delta 0} :
+    (cofaceTop 0 1) y = (⟨Pi.single 0 1, single_mem_stdSimplex ℝ 0⟩ : Delta 1) := by
+  have hy : y = stdSimplex.vertex (S := ℝ) (0 : Fin 1) := delta0_subsingleton y _
+  rw [hy]
+  have t1 : (cofaceTop 0 1) (stdSimplex.vertex (S := ℝ) (0 : Fin 1))
+      = stdSimplex.map (S := ℝ) (Fin.succAbove 1) (stdSimplex.vertex (S := ℝ) (0 : Fin 1)) := rfl
+  have t2 : stdSimplex.map (S := ℝ) (Fin.succAbove 1) (stdSimplex.vertex (S := ℝ) (0 : Fin 1))
+      = stdSimplex.vertex (S := ℝ) ((Fin.succAbove 1) (0 : Fin 1)) := stdSimplex.map_vertex _ _
+  have t3 : stdSimplex.vertex (S := ℝ) ((Fin.succAbove 1) (0 : Fin 1))
+      = (⟨Pi.single 0 1, single_mem_stdSimplex ℝ 0⟩ : Delta 1) := rfl
+  rw [t1, t2, t3]
+
+/-- Face `0` of the path simplex is the `b`-endpoint simplex. -/
+theorem faceSimplex_zero_pathSimplex {a b : X} (p : Path a b) :
+    AlexanderWhitney.faceSimplex X 0 0 (pathSimplex p) = pointSimplex X b := by
+  apply singularSimplices_ext
+  rw [faceSimplex_continuousMap, pathSimplex, pointSimplex,
+    singularSimplexAsContinuousMap, continuousMapAsSingularSimplex,
+    Equiv.apply_symm_apply]
+  ext y
+  simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk,
+    ContinuousMap.const_apply]
+  have h1 : (stdSimplexHomeomorphUnitInterval) ((cofaceTop 0 0) y) = 1 := by
+    rw [cofaceTop_zero_apply]
+    exact stdSimplexHomeomorphUnitInterval_one
+  rw [h1]
+  exact p.target
+
+/-- Face `1` of the path simplex is the `a`-endpoint simplex. -/
+theorem faceSimplex_one_pathSimplex {a b : X} (p : Path a b) :
+    AlexanderWhitney.faceSimplex X 0 1 (pathSimplex p) = pointSimplex X a := by
+  apply singularSimplices_ext
+  rw [faceSimplex_continuousMap, pathSimplex, pointSimplex,
+    singularSimplexAsContinuousMap, continuousMapAsSingularSimplex,
+    Equiv.apply_symm_apply]
+  ext y
+  simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk,
+    ContinuousMap.const_apply]
+  have h0 : (stdSimplexHomeomorphUnitInterval) ((cofaceTop 0 1) y) = 0 := by
+    rw [cofaceTop_one_apply]
+    exact stdSimplexHomeomorphUnitInterval_zero
+  rw [h0]
+  exact p.source
+
 /-
 The boundary of the path `1`-simplex is the difference of its endpoint
 `0`-simplices.
@@ -37,29 +97,13 @@ The boundary of the path `1`-simplex is the difference of its endpoint
 theorem boundary_pathSimplex {a b : X} (p : Path a b) :
     (singularBoundary ℤ X 0).hom (chainGenerator ℤ X 1 (pathSimplex p))
       = chainGenerator ℤ X 0 (pointSimplex X b) - chainGenerator ℤ X 0 (pointSimplex X a) := by
-  simp +decide [ singularBoundary_chainGenerator_formula ];
-  rw [ show AlexanderWhitney.faceSimplex X 0 0 ( pathSimplex p ) = pointSimplex X b from ?_, show AlexanderWhitney.faceSimplex X 0 1 ( pathSimplex p ) = pointSimplex X a from ?_ ] ; abel1;
-  · apply singularSimplices_ext;
-    ext x;
-    convert congr_arg ( fun x => ( p.toContinuousMap.comp ( stdSimplexHomeomorphUnitInterval ) ) x ) ( show ( cofaceTop 0 1 x ) = ( ⟨ _, single_mem_stdSimplex ℝ 0 ⟩ : Delta 1 ) from ?_ ) using 1;
-    · convert p.source.symm using 1;
-    · convert delta0_subsingleton x ( stdSimplex.vertex 0 );
-      constructor <;> intro h <;> simp_all +decide [ cofaceTop ];
-      convert delta0_subsingleton x ( stdSimplex.vertex 0 );
-  · apply singularSimplices_ext;
-    ext x;
-    convert congr_arg p ( stdSimplexHomeomorphUnitInterval_one ) using 1;
-    · convert congr_arg p ( show stdSimplexHomeomorphUnitInterval ( cofaceTop 0 0 x ) = 1 from ?_ ) using 1;
-      convert stdSimplexHomeomorphUnitInterval_one using 1;
-      congr;
-      ext i; fin_cases i ; simp +decide [ cofaceTop ] ;
-      · simp +decide [ FunOnFinite.linearMap ];
-        simp +decide [ Finsupp.mapDomain ];
-      · simp +decide [ cofaceTop ];
-        simp +decide [ FunOnFinite.linearMap ];
-        simp +decide [ Finsupp.mapDomain, Finsupp.linearEquivFunOnFinite ];
-        simp +decide [ Finsupp.sum_fintype, Finsupp.single_apply ];
-    · convert p.target.symm using 1
+  simp +decide [ singularBoundary_chainGenerator_formula,
+    faceSimplex_zero_pathSimplex, faceSimplex_one_pathSimplex ]
+  first
+  | rfl
+  | (rw [sub_eq_add_neg, one_smul, one_smul])
+  | (simp only [sub_eq_add_neg, one_smul])
+  | abel1
 
 /-- For points joined by a path, the difference of the corresponding `0`-simplex
 generators is a boundary. -/
@@ -81,7 +125,8 @@ theorem chainGenerator_sub_mem_range [PathConnectedSpace X] (σ τ : singularSim
           exact ( singularSimplexAsContinuousMap X 0 τ ) ( stdSimplex.vertex 0 );
           · apply singularSimplices_ext;
             ext x;
-            convert congr_arg ( fun y => ( singularSimplexAsContinuousMap X 0 σ ) y ) ( delta0_subsingleton x ( stdSimplex.vertex 0 ) ) using 1;
+            rw [ show x = stdSimplex.vertex 0 from delta0_subsingleton x ( stdSimplex.vertex 0 ) ];
+            rfl;
           · apply singularSimplices_ext;
             exact ContinuousMap.ext fun x => by rw [ show x = stdSimplex.vertex 0 from delta0_subsingleton _ _ ] ; rfl;
         obtain ⟨ a, b, rfl, rfl ⟩ := h_simplices;
@@ -96,8 +141,16 @@ noncomputable def aug (X : TopCat.{0}) : singularChainGroup ℤ X 0 ⟶ ModuleCa
 
 @[simp] theorem aug_generator (σ : singularSimplices X 0) :
     (aug X).hom (chainGenerator ℤ X 0 σ) = 1 := by
-      convert congr_arg ( fun f : ModuleCat.of ℤ ℤ ⟶ ModuleCat.of ℤ ℤ => ( ModuleCat.Hom.hom f ) 1 ) ( show ( Limits.Sigma.ι ( fun _ => ModuleCat.of ℤ ℤ ) σ ≫ Limits.Sigma.desc ( fun _ => 𝟙 ( ModuleCat.of ℤ ℤ ) ) : ModuleCat.of ℤ ℤ ⟶ ModuleCat.of ℤ ℤ ) = 𝟙 ( ModuleCat.of ℤ ℤ ) from ?_ ) using 1;
-      simp +decide [ CategoryTheory.Limits.colimit.ι_desc ]
+      have key : ( Limits.Sigma.ι ( fun _ : singularSimplices X 0 => ModuleCat.of ℤ ℤ ) σ
+          ≫ Limits.Sigma.desc ( fun _ => 𝟙 ( ModuleCat.of ℤ ℤ ) ) )
+          = 𝟙 ( ModuleCat.of ℤ ℤ ) := Sigma.ι_desc _ _
+      first
+      | ( have hval : ( aug X ).hom ( chainGenerator ℤ X 0 σ )
+            = ( ModuleCat.Hom.hom ( Limits.Sigma.ι ( fun _ : singularSimplices X 0 => ModuleCat.of ℤ ℤ ) σ
+            ≫ Limits.Sigma.desc ( fun _ => 𝟙 ( ModuleCat.of ℤ ℤ ) ) ) ) ( 1 : ℤ ) := rfl
+          rw [ hval, key ]
+          simp )
+      | exact DFunLike.congr_fun ( congrArg ModuleCat.Hom.hom key ) ( 1 : ℤ )
 
 theorem aug_boundary (c : singularChainGroup ℤ X 1) :
     (aug X).hom ((singularBoundary ℤ X 0).hom c) = 0 := by
