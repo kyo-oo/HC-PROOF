@@ -234,38 +234,41 @@ theorem edge_vtx_zero (X : TopCat.{0}) :
     (SSet.stdSimplex.map_objEquiv_op_apply _ _).symm
   rw [h1, hA, hW, hA, Equiv.apply_symm_apply]
   -- Phase 3 (pointwise): every step runs at default transparency
-  -- (calc/exact/congrArg) — the goal carries the toTop₀ CosimplicialObject-abbrev,
-  -- not type-correct under the implicit transparency that simp/rewrite traversal
-  -- uses (the strike-49-62 poison), so no simp/rw family can touch it as displayed.
+  -- (have/exact/congrArg/Eq.trans) — the goal carries the toTop₀
+  -- CosimplicialObject-abbrev, not type-correct under the implicit transparency
+  -- that simp/rewrite traversal uses (the strike-49-62 poison), so no simp/rw
+  -- family can touch it as displayed; calc is avoided too (its whitespace/
+  -- omitted-antecedent inference is brittle here, strike-71 receipts).
   apply ContinuousMap.ext
   intro x
   have hV : (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))))) (stdSimplex.vertex (0 : Fin 1)) = stdSimplex.vertex (0 : Fin 2) := by
-    calc (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))))) (stdSimplex.vertex (0 : Fin 1))
-        = stdSimplex.map
-          (⇑(SimplexCategory.Hom.toOrderHom
-            (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2)))))
-          (stdSimplex.vertex (0 : Fin 1)) := rfl
-      _ = stdSimplex.vertex ((⇑(SimplexCategory.Hom.toOrderHom
-          (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))))) (0 : Fin 1)) := stdSimplex.map_vertex _ _
-      _ = stdSimplex.vertex (0 : Fin 2) := rfl
+    have t1 : (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))))) (stdSimplex.vertex (0 : Fin 1))
+        = stdSimplex.map (⇑(SimplexCategory.Hom.toOrderHom (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))))) (stdSimplex.vertex (0 : Fin 1)) := rfl
+    have t2 : stdSimplex.map (⇑(SimplexCategory.Hom.toOrderHom (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))))) (stdSimplex.vertex (0 : Fin 1))
+        = stdSimplex.vertex ((⇑(SimplexCategory.Hom.toOrderHom (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))))) (0 : Fin 1)) :=
+      stdSimplex.map_vertex _ _
+    have t3 : stdSimplex.vertex ((⇑(SimplexCategory.Hom.toOrderHom (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))))) (0 : Fin 1)) = stdSimplex.vertex (0 : Fin 2) := rfl
+    exact t1.trans (t2.trans t3)
   have hE : edgeCM (stdSimplex.vertex (0 : Fin 2)) = (0 : unitInterval) := by
     first
     | exact stdSimplexHomeomorphUnitInterval_zero
     | ( show (⇑(stdSimplexHomeomorphUnitInterval)) ((⟨_, single_mem_stdSimplex ℝ 0⟩ :
           stdSimplex ℝ (Fin 2))) = _;
         rw [stdSimplexHomeomorphUnitInterval_zero] )
-  calc ((edgeCM.comp (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2)))))).comp (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SimplexCategory.const m.unop (⦋0⦌ : SimplexCategory) (0 : Fin ((⦋0⦌ : SimplexCategory).len + 1))))))
-      x = edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))))) ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SimplexCategory.const m.unop (⦋0⦌ : SimplexCategory) (0 : Fin ((⦋0⦌ : SimplexCategory).len + 1))))) x)) := rfl
-    _ = edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))))) (stdSimplex.vertex (0 : Fin 1))) :=
-        congrArg (fun p => edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))))) p))
-          (AffineBarycentricSubdivision.delta0_subsingleton _ _)
-    _ = edgeCM (stdSimplex.vertex (0 : Fin 2)) := congrArg edgeCM hV
-    _ = (0 : unitInterval) := hE
-    _ = ((ConcreteCategory.hom (constI X 0)).comp ((X.toSSetObjEquiv m) σ)) x := by
-        first
-        | rfl
-        | simp only [constI, TopCat.hom_ofHom, ContinuousMap.comp_apply,
-            ContinuousMap.const_apply]
+  have s1 : ((edgeCM.comp (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2)))))).comp (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SimplexCategory.const m.unop (⦋0⦌ : SimplexCategory) (0 : Fin ((⦋0⦌ : SimplexCategory).len + 1)))))) x
+      = edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))))) ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SimplexCategory.const m.unop (⦋0⦌ : SimplexCategory) (0 : Fin ((⦋0⦌ : SimplexCategory).len + 1))))) x)) := rfl
+  have s2 : edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))))) ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SimplexCategory.const m.unop (⦋0⦌ : SimplexCategory) (0 : Fin ((⦋0⦌ : SimplexCategory).len + 1))))) x)) = edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))))) (stdSimplex.vertex (0 : Fin 1))) :=
+    congrArg (fun p => edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))))) p))
+      (AffineBarycentricSubdivision.delta0_subsingleton _ _)
+  have s3 : edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))))) (stdSimplex.vertex (0 : Fin 1))) = edgeCM (stdSimplex.vertex (0 : Fin 2)) := congrArg edgeCM hV
+  have s4 : edgeCM (stdSimplex.vertex (0 : Fin 2)) = (0 : unitInterval) := hE
+  have s5 : (0 : unitInterval)
+      = ((ConcreteCategory.hom (constI X 0)).comp ((X.toSSetObjEquiv m) σ)) x := by
+    first
+    | rfl
+    | simp only [constI, TopCat.hom_ofHom, ContinuousMap.comp_apply,
+        ContinuousMap.const_apply]
+  exact s1.trans (s2.trans (s3.trans (s4.trans s5)))
 
 /-- The `1`-vertex of `Δ[1]`, pushed along the singular edge, is the const-valued
 singular map at `1 ∈ I`. -/
@@ -327,38 +330,41 @@ theorem edge_vtx_one (X : TopCat.{0}) :
     (SSet.stdSimplex.map_objEquiv_op_apply _ _).symm
   rw [h1, hA, hW, hA, Equiv.apply_symm_apply]
   -- Phase 3 (pointwise): every step runs at default transparency
-  -- (calc/exact/congrArg) — the goal carries the toTop₀ CosimplicialObject-abbrev,
-  -- not type-correct under the implicit transparency that simp/rewrite traversal
-  -- uses (the strike-49-62 poison), so no simp/rw family can touch it as displayed.
+  -- (have/exact/congrArg/Eq.trans) — the goal carries the toTop₀
+  -- CosimplicialObject-abbrev, not type-correct under the implicit transparency
+  -- that simp/rewrite traversal uses (the strike-49-62 poison), so no simp/rw
+  -- family can touch it as displayed; calc is avoided too (its whitespace/
+  -- omitted-antecedent inference is brittle here, strike-71 receipts).
   apply ContinuousMap.ext
   intro x
   have hV : (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))))) (stdSimplex.vertex (0 : Fin 1)) = stdSimplex.vertex (1 : Fin 2) := by
-    calc (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))))) (stdSimplex.vertex (0 : Fin 1))
-        = stdSimplex.map
-          (⇑(SimplexCategory.Hom.toOrderHom
-            (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2)))))
-          (stdSimplex.vertex (0 : Fin 1)) := rfl
-      _ = stdSimplex.vertex ((⇑(SimplexCategory.Hom.toOrderHom
-          (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))))) (0 : Fin 1)) := stdSimplex.map_vertex _ _
-      _ = stdSimplex.vertex (1 : Fin 2) := rfl
+    have t1 : (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))))) (stdSimplex.vertex (0 : Fin 1))
+        = stdSimplex.map (⇑(SimplexCategory.Hom.toOrderHom (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))))) (stdSimplex.vertex (0 : Fin 1)) := rfl
+    have t2 : stdSimplex.map (⇑(SimplexCategory.Hom.toOrderHom (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))))) (stdSimplex.vertex (0 : Fin 1))
+        = stdSimplex.vertex ((⇑(SimplexCategory.Hom.toOrderHom (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))))) (0 : Fin 1)) :=
+      stdSimplex.map_vertex _ _
+    have t3 : stdSimplex.vertex ((⇑(SimplexCategory.Hom.toOrderHom (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))))) (0 : Fin 1)) = stdSimplex.vertex (1 : Fin 2) := rfl
+    exact t1.trans (t2.trans t3)
   have hE : edgeCM (stdSimplex.vertex (1 : Fin 2)) = (1 : unitInterval) := by
     first
     | exact stdSimplexHomeomorphUnitInterval_one
     | ( show (⇑(stdSimplexHomeomorphUnitInterval)) ((⟨_, single_mem_stdSimplex ℝ 1⟩ :
           stdSimplex ℝ (Fin 2))) = _;
         rw [stdSimplexHomeomorphUnitInterval_one] )
-  calc ((edgeCM.comp (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2)))))).comp (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SimplexCategory.const m.unop (⦋0⦌ : SimplexCategory) (0 : Fin ((⦋0⦌ : SimplexCategory).len + 1))))))
-      x = edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))))) ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SimplexCategory.const m.unop (⦋0⦌ : SimplexCategory) (0 : Fin ((⦋0⦌ : SimplexCategory).len + 1))))) x)) := rfl
-    _ = edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))))) (stdSimplex.vertex (0 : Fin 1))) :=
-        congrArg (fun p => edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))))) p))
-          (AffineBarycentricSubdivision.delta0_subsingleton _ _)
-    _ = edgeCM (stdSimplex.vertex (1 : Fin 2)) := congrArg edgeCM hV
-    _ = (1 : unitInterval) := hE
-    _ = ((ConcreteCategory.hom (constI X 1)).comp ((X.toSSetObjEquiv m) σ)) x := by
-        first
-        | rfl
-        | simp only [constI, TopCat.hom_ofHom, ContinuousMap.comp_apply,
-            ContinuousMap.const_apply]
+  have s1 : ((edgeCM.comp (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2)))))).comp (TopCat.Hom.hom (SimplexCategory.toTop₀.map (SimplexCategory.const m.unop (⦋0⦌ : SimplexCategory) (0 : Fin ((⦋0⦌ : SimplexCategory).len + 1)))))) x
+      = edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))))) ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SimplexCategory.const m.unop (⦋0⦌ : SimplexCategory) (0 : Fin ((⦋0⦌ : SimplexCategory).len + 1))))) x)) := rfl
+  have s2 : edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))))) ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SimplexCategory.const m.unop (⦋0⦌ : SimplexCategory) (0 : Fin ((⦋0⦌ : SimplexCategory).len + 1))))) x)) = edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))))) (stdSimplex.vertex (0 : Fin 1))) :=
+    congrArg (fun p => edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))))) p))
+      (AffineBarycentricSubdivision.delta0_subsingleton _ _)
+  have s3 : edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))))) (stdSimplex.vertex (0 : Fin 1))) = edgeCM (stdSimplex.vertex (1 : Fin 2)) := congrArg edgeCM hV
+  have s4 : edgeCM (stdSimplex.vertex (1 : Fin 2)) = (1 : unitInterval) := hE
+  have s5 : (1 : unitInterval)
+      = ((ConcreteCategory.hom (constI X 1)).comp ((X.toSSetObjEquiv m) σ)) x := by
+    first
+    | rfl
+    | simp only [constI, TopCat.hom_ofHom, ContinuousMap.comp_apply,
+        ContinuousMap.const_apply]
+  exact s1.trans (s2.trans (s3.trans (s4.trans s5)))
 
 /-- Key reduction: the product-comparison inverse turns the lifted const-valued
 section into `Sing` of the lifted topological section. -/
