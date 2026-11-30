@@ -237,9 +237,9 @@ theorem edge_vtx_zero (X : TopCat.{0}) :
   have hW : edge.app (Opposite.op (⦋0⦌ : SimplexCategory))
       (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))
       = (TopCat.toSSet.obj unitI).map
-          (stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))).op
+          (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))).op
           ((unitI.toSSetObjEquiv (Opposite.op (⦋1⦌ : SimplexCategory))).symm edgeCM) :=
-    (stdSimplex.map_objEquiv_op_apply _ _).symm
+    (SSet.stdSimplex.map_objEquiv_op_apply _ _).symm
   rw [h1, hA, hW, hA, Equiv.apply_symm_apply]
   -- Phase 3 (pointwise): both sides are continuous maps Δ^m → I.
   apply ContinuousMap.ext
@@ -253,18 +253,18 @@ theorem edge_vtx_zero (X : TopCat.{0}) :
     AffineBarycentricSubdivision.delta0_subsingleton _ _
   rw [hp]
   have hvtx : (SimplexCategory.toTop₀.map
-      (stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2)))).hom
+      (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2)))).hom
       (stdSimplex.vertex ℝ (0 : Fin 1))
       = stdSimplex.vertex ℝ (0 : Fin 2) := by
     have e1 : (SimplexCategory.toTop₀.map
-        (stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2)))).hom
+        (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2)))).hom
         (stdSimplex.vertex ℝ (0 : Fin 1))
         = stdSimplex.map
           (⇑(SimplexCategory.Hom.toOrderHom
-            (stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2)))))
+            (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2)))))
           (stdSimplex.vertex ℝ (0 : Fin 1)) := rfl
     have e2 : (⇑(SimplexCategory.Hom.toOrderHom
-        (stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2)))))
+        (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2)))))
         (0 : Fin 1) = (0 : Fin 2) := rfl
     rw [e1, stdSimplex.map_vertex, e2]
   rw [hvtx]
@@ -329,9 +329,9 @@ theorem edge_vtx_one (X : TopCat.{0}) :
   have hW : edge.app (Opposite.op (⦋0⦌ : SimplexCategory))
       (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))
       = (TopCat.toSSet.obj unitI).map
-          (stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))).op
+          (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))).op
           ((unitI.toSSetObjEquiv (Opposite.op (⦋1⦌ : SimplexCategory))).symm edgeCM) :=
-    (stdSimplex.map_objEquiv_op_apply _ _).symm
+    (SSet.stdSimplex.map_objEquiv_op_apply _ _).symm
   rw [h1, hA, hW, hA, Equiv.apply_symm_apply]
   apply ContinuousMap.ext
   intro x
@@ -343,18 +343,18 @@ theorem edge_vtx_one (X : TopCat.{0}) :
     AffineBarycentricSubdivision.delta0_subsingleton _ _
   rw [hp]
   have hvtx : (SimplexCategory.toTop₀.map
-      (stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2)))).hom
+      (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2)))).hom
       (stdSimplex.vertex ℝ (0 : Fin 1))
       = stdSimplex.vertex ℝ (1 : Fin 2) := by
     have e1 : (SimplexCategory.toTop₀.map
-        (stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2)))).hom
+        (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2)))).hom
         (stdSimplex.vertex ℝ (0 : Fin 1))
         = stdSimplex.map
           (⇑(SimplexCategory.Hom.toOrderHom
-            (stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2)))))
+            (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2)))))
           (stdSimplex.vertex ℝ (0 : Fin 1)) := rfl
     have e2 : (⇑(SimplexCategory.Hom.toOrderHom
-        (stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2)))))
+        (SSet.stdSimplex.objEquiv (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2)))))
         (0 : Fin 1) = (1 : Fin 2) := rfl
     rw [e1, stdSimplex.map_vertex, e2]
   rw [hvtx]
