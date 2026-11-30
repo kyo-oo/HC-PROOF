@@ -28,8 +28,11 @@ The boundary `∂₁` composed with the augmentation is zero (as a morphism).
 -/
 theorem aug_comp_boundary_eq_zero (Y : TopCat.{0}) :
     (singularChainComplex ℤ Y).d 1 0 ≫ aug Y = 0 := by
-  ext c; simp [aug_boundary];
-  convert aug_boundary c using 1
+  -- STRIKE 97 (run 46518335023 receipt): singularBoundary is by definition
+  -- the differential (Operator:215), so the ext goal is aug_boundary verbatim
+  -- at default transparency.
+  ext c
+  exact aug_boundary c
 
 /-- The augmentation descended to degree-0 homology `H₀(Y;ℤ) → ℤ`. -/
 def H0aug (Y : TopCat.{0}) : (singularChainComplex ℤ Y).homology 0 ⟶ ModuleCat.of ℤ ℤ :=
@@ -44,9 +47,22 @@ theorem H0aug_natural {Y Z : TopCat.{0}} (f : Y ⟶ Z) :
     (singularHomologyℤ 0).map f ≫ H0aug Z = H0aug Y := by
   unfold H0aug;
   have h_comm : (singularChainℤ.map f).f 0 ≫ aug Z = aug Y := by
-    simp +decide [ CategoryTheory.Category.assoc, singularChainℤ, singularChainComplexFunctor, aug ];
-    simp +decide [ CategoryTheory.Functor.map, SSet.singularChainComplexFunctor ];
-    ext; simp +decide [ CategoryTheory.Functor.map, SSet.singularChainComplexFunctor ] ;
+    -- STRIKE 97: the aug_boundary span-induction template (SingularH0:163-177,
+    -- green) transplanted: both sides are ℤ-linear on the generator span,
+    -- and on generators it is singularChainMap_generator + aug_generator.
+    ext c
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
+    have hc : c ∈ Submodule.span ℤ
+        (Set.range (fun τ : singularSimplices Y 0 => chainGenerator ℤ Y 0 τ)) := by
+      rw [chainGenerator_span_top]
+      exact Submodule.mem_top
+    induction hc using Submodule.span_induction with
+    | mem y hy =>
+        obtain ⟨τ, rfl⟩ := hy
+        rw [singularChainMap_generator, aug_generator, aug_generator]
+    | zero => simp
+    | add x y _ _ hx hy => rw [map_add, map_add, map_add, hx, hy]
+    | smul r x _ hx => simp +contextual [map_smul]
   simp +decide [ ← h_comm, ← CategoryTheory.Category.assoc, HomologicalComplex.homologyι, HomologicalComplex.descOpcycles ];
   simp +decide [ HomologicalComplex.sc, HomologicalComplex.homologyι ];
   erw [ CategoryTheory.ShortComplex.homologyι_naturality_assoc ];
@@ -91,10 +107,14 @@ theorem isIso_descOpcycles_aug (Y : TopCat.{0}) [Nonempty Y] [PathConnectedSpace
     · intro n
       obtain ⟨b⟩ : ∃ b : Y, True := by
         exact ⟨ Classical.arbitrary _, trivial ⟩
-      use (singularChainComplex ℤ Y).pOpcycles 0 (n • chainGenerator ℤ Y 0 (pointSimplex Y b));
-      have := HomologicalComplex.p_descOpcycles ( singularChainComplex ℤ Y ) ( aug Y ) 1 prev_zero ( by simp +decide [ aug_comp_boundary_eq_zero ] );
-      convert congr_arg ( fun f => f ( n • chainGenerator ℤ Y 0 ( pointSimplex Y b ) ) ) this using 1 ; simp +decide [ aug_generator ];
-      erw [ aug_generator ] ; aesop;
+      refine ⟨(singularChainComplex ℤ Y).pOpcycles 0
+        (n • chainGenerator ℤ Y 0 (pointSimplex Y b)), ?_⟩
+      have hp := HomologicalComplex.p_descOpcycles (singularChainComplex ℤ Y)
+        (aug Y) 1 prev_zero (aug_comp_boundary_eq_zero Y)
+      have hp' := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom hp)
+        (n • chainGenerator ℤ Y 0 (pointSimplex Y b))
+      simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hp'
+      rw [hp', map_smul, aug_generator, smul_eq_mul, mul_one]
   convert ( ConcreteCategory.isIso_iff_bijective _ ).mpr h_bijective
 
 /-- **The augmentation is an isomorphism on `H₀` of a nonempty path-connected
@@ -113,11 +133,19 @@ theorem surjective_H0aug (Y : TopCat.{0}) [Nonempty Y] :
   have h_surjective : Function.Surjective (⇑(ModuleCat.Hom.hom ((singularChainComplex ℤ Y).descOpcycles (aug Y) 1 prev_zero (aug_comp_boundary_eq_zero Y)))) := by
     intro n
     obtain ⟨b⟩ := ‹Nonempty Y›
-    use (singularChainComplex ℤ Y).pOpcycles 0 (n • chainGenerator ℤ Y 0 (pointSimplex Y b));
-    convert congr_arg ( fun f => f ( n • chainGenerator ℤ Y 0 ( pointSimplex Y b ) ) ) ( HomologicalComplex.p_descOpcycles ( singularChainComplex ℤ Y ) ( aug Y ) 1 prev_zero ( by simp +decide [ aug_comp_boundary_eq_zero ] ) ) using 1 ; simp +decide [ aug_generator ];
-    erw [ aug_generator ] ; aesop;
-  convert h_surjective.comp ( show Function.Surjective ⇑ ( ModuleCat.Hom.hom ( ( singularChainComplex ℤ Y ).homologyι 0 ) ) from ?_ ) using 1;
-  exact Function.Surjective.of_comp ( show Function.Surjective ⇑ ( ModuleCat.Hom.hom ( ( singularChainComplex ℤ Y ).homologyι 0 ) ) from ( show Function.Surjective ⇑ ( ModuleCat.Hom.hom ( ( singularChainComplex ℤ Y ).homologyι 0 ) ) from by exact ( by exact ( by exact ( by exact ( by exact ( by exact ( by exact ( by exact ( by exact ( by exact ( by exact ( by exact ( by exact by simpa using ( ConcreteCategory.isIso_iff_bijective _ ) |>.1 ( by exact inferInstance ) |>.2 ) ) ) ) ) ) ) ) ) ) ) ) ) )
+    refine ⟨(singularChainComplex ℤ Y).pOpcycles 0
+      (n • chainGenerator ℤ Y 0 (pointSimplex Y b)), ?_⟩
+    have hp := HomologicalComplex.p_descOpcycles (singularChainComplex ℤ Y)
+      (aug Y) 1 prev_zero (aug_comp_boundary_eq_zero Y)
+    have hp' := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom hp)
+      (n • chainGenerator ℤ Y 0 (pointSimplex Y b))
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hp'
+    rw [hp', map_smul, aug_generator, smul_eq_mul, mul_one]
+  -- STRIKE 97: the iso-surjectivity route (isIso_homologyι_zero is an
+  -- instance at :57); H0aug is by definition homologyι ≫ descOpcycles.
+  unfold H0aug
+  exact h_surjective.comp
+    ((ConcreteCategory.isIso_iff_bijective _).1 inferInstance).2
 
 /-! ## The subspace augmentation -/
 
@@ -130,10 +158,16 @@ def subH0aug (X : TopCat.{0}) (S : Set X) :
 /-
 `subH0aug` is an isomorphism for a nonempty path-connected subspace.
 -/
-theorem isIso_subH0aug (X : TopCat.{0}) (S : Set X) [Nonempty S] [PathConnectedSpace S] :
+theorem isIso_subH0aug (X : TopCat.{0}) (S : Set X) [Nonempty ↥S] [PathConnectedSpace ↥S] :
     IsIso (subH0aug X S) := by
-  -- Apply the fact that the composition of isomorphisms is an isomorphism.
-  apply CategoryTheory.IsIso.comp_isIso
+  -- STRIKE 97 (run 46518335023 receipt): the `Nonempty S` binder elaborated
+  -- as `Nonempty (Set X)` (no coe-insertion for a bare Sort argument), so
+  -- the H0aug instance synthesis failed. Binders now explicit; the TopCat.of
+  -- translations ride at default transparency via letI.
+  letI : Nonempty ↥(TopCat.of ↥S) := ‹Nonempty ↥S›
+  letI : PathConnectedSpace ↥(TopCat.of ↥S) := ‹PathConnectedSpace ↥S›
+  unfold subH0aug
+  infer_instance
 
 /-- The inclusion `S ⊆ T` of subspaces as a morphism of topological spaces. -/
 def setInclusionTopCat (X : TopCat.{0}) (S T : Set X) (h : S ⊆ T) :
