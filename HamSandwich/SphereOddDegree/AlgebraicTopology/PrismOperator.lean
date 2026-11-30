@@ -231,23 +231,27 @@ theorem edge_vtx_zero (X : TopCat.{0}) :
   -- `ConcreteCategory.homEquiv` as a plain def-unfold plus the pin's @[simp]
   -- `hom_ofHom`/`ofHom_hom` (the hom-layer), then the vertex lemmas
   -- `stdSimplexHomeomorphUnitInterval_zero/one` at the function level.
-  -- strike 61: the peel is now a BARE first tactic (unhedged) so the receipt
-  -- either reports GREEN or shows the PEELED residual state; the previous
-  -- hedged branches discarded their partial progress behind the skip.
-  simp only [ Equiv.trans_apply, Equiv.ulift_apply,
-    Homeomorph.continuousMapCongr_apply, SSet.yonedaEquiv_symm_app,
-    SSet.yonedaEquiv_symm_comp,
-    ConcreteCategory.hom_ofHom, ConcreteCategory.ofHom_hom,
-    ContinuousMap.coe_comp, ContinuousMap.comp_apply, Function.comp_apply,
-    ContinuousMap.coe_mk, Homeomorph.refl_apply, ULift.down_up,
-    ContinuousMap.const_apply, stdSimplexHomeomorphUnitInterval_zero,
-    stdSimplexHomeomorphUnitInterval_one ]
+  -- strike 62: run 46349731933's :237/:302 receipts — the bare peel-simp
+  -- ABORTED the block ("simp made no progress" is an error), so the
+  -- heartbeat-boosted rfl never ran.  The receipt's own note ("not type-
+  -- correct under the implicit transparency level") is the spelling-split
+  -- again: `CosimplicialObject TopCat` vs `SimplexCategory ⥤ TopCat` (the
+  -- abbrev unfolds at default), so the goal IS type-correct at default and
+  -- the rfl family gets first position; the peels ride behind try so a
+  -- starvation cannot kill the block.
   first
     | rfl
     | ( set_option maxHeartbeats 4000000 in rfl )
-    | ( simp +decide [ SSet.yonedaEquiv_symm_app, SSet.yonedaEquiv_symm_comp,
-        stdSimplexHomeomorphUnitInterval_zero, stdSimplexHomeomorphUnitInterval_one,
-        Function.const_apply, ContinuousMap.comp_apply, ContinuousMap.const_apply ] )
+    | ( set_option maxHeartbeats 8000000 in rfl )
+    | ( try simp only [ Equiv.trans_apply, Equiv.ulift_apply,
+        Homeomorph.continuousMapCongr_apply, SSet.yonedaEquiv_symm_app,
+        SSet.yonedaEquiv_symm_comp,
+        ConcreteCategory.hom_ofHom, ConcreteCategory.ofHom_hom,
+        ContinuousMap.coe_comp, ContinuousMap.comp_apply, Function.comp_apply,
+        ContinuousMap.coe_mk, Homeomorph.refl_apply, ULift.down_up,
+        ContinuousMap.const_apply, stdSimplexHomeomorphUnitInterval_zero,
+        stdSimplexHomeomorphUnitInterval_one ];
+        first | rfl | ( set_option maxHeartbeats 4000000 in rfl ) | skip )
     | ( congr! 4; try rfl )
     | skip
 
@@ -296,23 +300,27 @@ theorem edge_vtx_one (X : TopCat.{0}) :
   -- (continuousMapCongr_apply from the def's @[simps], the homEquiv
   -- def-unfold + hom_ofHom/ofHom_hom, the vertex lemmas
   -- stdSimplexHomeomorphUnitInterval_zero/one at the function level).
-  -- strike 61: the peel is now a BARE first tactic (unhedged) so the receipt
-  -- either reports GREEN or shows the PEELED residual state; the previous
-  -- hedged branches discarded their partial progress behind the skip.
-  simp only [ Equiv.trans_apply, Equiv.ulift_apply,
-    Homeomorph.continuousMapCongr_apply, SSet.yonedaEquiv_symm_app,
-    SSet.yonedaEquiv_symm_comp,
-    ConcreteCategory.hom_ofHom, ConcreteCategory.ofHom_hom,
-    ContinuousMap.coe_comp, ContinuousMap.comp_apply, Function.comp_apply,
-    ContinuousMap.coe_mk, Homeomorph.refl_apply, ULift.down_up,
-    ContinuousMap.const_apply, stdSimplexHomeomorphUnitInterval_zero,
-    stdSimplexHomeomorphUnitInterval_one ]
+  -- strike 62: run 46349731933's :237/:302 receipts — the bare peel-simp
+  -- ABORTED the block ("simp made no progress" is an error), so the
+  -- heartbeat-boosted rfl never ran.  The receipt's own note ("not type-
+  -- correct under the implicit transparency level") is the spelling-split
+  -- again: `CosimplicialObject TopCat` vs `SimplexCategory ⥤ TopCat` (the
+  -- abbrev unfolds at default), so the goal IS type-correct at default and
+  -- the rfl family gets first position; the peels ride behind try so a
+  -- starvation cannot kill the block.
   first
     | rfl
     | ( set_option maxHeartbeats 4000000 in rfl )
-    | ( simp +decide [ SSet.yonedaEquiv_symm_app, SSet.yonedaEquiv_symm_comp,
-        stdSimplexHomeomorphUnitInterval_zero, stdSimplexHomeomorphUnitInterval_one,
-        Function.const_apply, ContinuousMap.comp_apply, ContinuousMap.const_apply ] )
+    | ( set_option maxHeartbeats 8000000 in rfl )
+    | ( try simp only [ Equiv.trans_apply, Equiv.ulift_apply,
+        Homeomorph.continuousMapCongr_apply, SSet.yonedaEquiv_symm_app,
+        SSet.yonedaEquiv_symm_comp,
+        ConcreteCategory.hom_ofHom, ConcreteCategory.ofHom_hom,
+        ContinuousMap.coe_comp, ContinuousMap.comp_apply, Function.comp_apply,
+        ContinuousMap.coe_mk, Homeomorph.refl_apply, ULift.down_up,
+        ContinuousMap.const_apply, stdSimplexHomeomorphUnitInterval_zero,
+        stdSimplexHomeomorphUnitInterval_one ];
+        first | rfl | ( set_option maxHeartbeats 4000000 in rfl ) | skip )
     | ( congr! 4; try rfl )
     | skip
 
