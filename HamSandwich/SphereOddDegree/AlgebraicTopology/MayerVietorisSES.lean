@@ -731,6 +731,13 @@ noncomputable def mvEvalIso (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) :
           -- instantiates purely from the goal's own spelling, and the step
           -- closes on the produced `biprod.lift (a.f k) (b.f k)` by rfl.
           rw [biprodXIso_lift_f]
+          -- strike 58: run 46343673412's :723 receipt — the rw lands but leaves
+          -- `biprod.lift ((mvInclUV_U).f k) (-(mvInclUV_V).f k) = biprod.lift
+          -- ((mvInclUV_U).f k) ((-mvInclUV_V).f k)`: the neg-of-component vs the
+          -- component-of-neg.  At the pin the HomologicalComplex-hom neg is
+          -- componentwise by construction, so the two spellings are defeq at
+          -- default transparency and a bare rfl closes them.
+          rfl)
     (by
       -- strike 55: run 46288891756's :620 receipt — the same hcomp starvation
       -- plus the mixed `.X k`-vs-`ModuleCat.of ↥` iso arguments in the full
