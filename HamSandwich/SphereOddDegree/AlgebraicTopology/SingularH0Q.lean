@@ -45,22 +45,22 @@ variable {X : TopCat.{0}}
 
 /-! ## The boundary of a path simplex at ℚ -/
 
+/-- **The ℚ-twin of `boundary_pathSimplex_of`.** Generic-`R` statement for
+the same instance-priority reason (see `SingularH0.lean`). -/
+theorem boundary_pathSimplexQ_of (R : Type) [CommRing R] {a b : X} (p : Path a b) :
+    (singularBoundary R X 0).hom (chainGenerator R X 1 (pathSimplex p))
+      = chainGenerator R X 0 (pointSimplex X b) - chainGenerator R X 0 (pointSimplex X a) := by
+  rw [singularBoundary_chainGenerator_formula R X 0 (pathSimplex p)]
+  rw [Fin.sum_univ_two]
+  rw [faceSimplex_zero_pathSimplex, faceSimplex_one_pathSimplex]
+  simp [Fin.val_zero, Fin.val_one, pow_zero, one_smul, pow_one, neg_one_smul, sub_eq_add_neg]
+
 /-- The boundary of the path `1`-simplex is the difference of its endpoint
 `0`-simplices, at rational coefficients.  (Mirror of `boundary_pathSimplex`.) -/
 theorem boundary_pathSimplexQ {a b : X} (p : Path a b) :
     (singularBoundary ℚ X 0).hom (chainGenerator ℚ X 1 (pathSimplex p))
-      = chainGenerator ℚ X 0 (pointSimplex X b) - chainGenerator ℚ X 0 (pointSimplex X a) := by
-  rw [singularBoundary_chainGenerator_formula ℚ X 0 (pathSimplex p)]
-  rw [Fin.sum_univ_two]
-  rw [faceSimplex_zero_pathSimplex, faceSimplex_one_pathSimplex]
-  -- STRIKE 94: ℚ-twin — the ZSMul-priority instance split is ℤ-special
-  -- (ZSMul exists only for ℤ-actions); at ℚ the Module-path smul is the
-  -- only path, so after coefficient reduction the plain smul lemmas
-  -- key-match directly:
-  rw [sub_eq_add_neg]
-  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-  rw [one_smul ℚ (chainGenerator ℚ X 0 (pointSimplex X b)),
-      neg_one_smul ℚ (chainGenerator ℚ X 0 (pointSimplex X a))]
+      = chainGenerator ℚ X 0 (pointSimplex X b) - chainGenerator ℚ X 0 (pointSimplex X a) :=
+  boundary_pathSimplexQ_of ℚ p
 
 /-- For points joined by a path, the difference of the corresponding `0`-simplex
 generators is a boundary, at rational coefficients. -/

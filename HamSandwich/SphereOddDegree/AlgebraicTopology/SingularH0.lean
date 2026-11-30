@@ -90,30 +90,26 @@ theorem faceSimplex_one_pathSimplex {a b : X} (p : Path a b) :
   rw [h0]
   exact p.source
 
-/-
-The boundary of the path `1`-simplex is the difference of its endpoint
-`0`-simplices.
--/
-theorem boundary_pathSimplex {a b : X} (p : Path a b) :
-    (singularBoundary ℤ X 0).hom (chainGenerator ℤ X 1 (pathSimplex p))
-      = chainGenerator ℤ X 0 (pointSimplex X b) - chainGenerator ℤ X 0 (pointSimplex X a) := by
-  rw [singularBoundary_chainGenerator_formula ℤ X 0 (pathSimplex p)]
+/-- **The boundary of a path simplex, at arbitrary coefficients.** Stated
+at generic `R` to dodge the ℤ-special instance priority (strike-93/94/95
+receipts: at `R := ℤ` every smul lemma synthesizes `ZSMul.toSMul` while the
+goal carries the functor-frozen `DistribMulAction.toDistribSMul.toSMul`;
+at generic `R` the synthesis matches and the cone lemma's green simp set
+closes — the `BarycentricSubdivisionCone:537` receipt, verbatim). -/
+theorem boundary_pathSimplex_of (R : Type) [CommRing R] {a b : X} (p : Path a b) :
+    (singularBoundary R X 0).hom (chainGenerator R X 1 (pathSimplex p))
+      = chainGenerator R X 0 (pointSimplex X b) - chainGenerator R X 0 (pointSimplex X a) := by
+  rw [singularBoundary_chainGenerator_formula R X 0 (pathSimplex p)]
   rw [Fin.sum_univ_two]
   rw [faceSimplex_zero_pathSimplex, faceSimplex_one_pathSimplex]
-  -- STRIKE 95 (run 46514672235 receipt): coefficients now reduce clean
-  -- (`1 • B + -1 • A = B + -A`, Module-path smul). The bridge rw missed on
-  -- the cast spelling (↑1 vs 1). Retest the strike-93 term-mode exact on
-  -- the CLEAN goal: if the instance pair (one_smul/neg_one_zsmul synthesis
-  -- vs the formula-inherited Module path) is default-defeq it closes; if
-  -- not, the error now isolates the instances with zero coefficient noise.
-  rw [sub_eq_add_neg]
-  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-  have hB : (1 : ℤ) • chainGenerator ℤ X 0 (pointSimplex X b)
-      = chainGenerator ℤ X 0 (pointSimplex X b) := one_smul ℤ _
-  have hA : (-1 : ℤ) • chainGenerator ℤ X 0 (pointSimplex X a)
-      = -chainGenerator ℤ X 0 (pointSimplex X a) := neg_one_zsmul _
-  exact (congrArg (· + (-1 : ℤ) • chainGenerator ℤ X 0 (pointSimplex X a)) hB).trans
-    (congrArg (chainGenerator ℤ X 0 (pointSimplex X b) + ·) hA)
+  simp [Fin.val_zero, Fin.val_one, pow_zero, one_smul, pow_one, neg_one_smul, sub_eq_add_neg]
+
+/-- The boundary of the path `1`-simplex is the difference of its endpoint
+`0`-simplices. -/
+theorem boundary_pathSimplex {a b : X} (p : Path a b) :
+    (singularBoundary ℤ X 0).hom (chainGenerator ℤ X 1 (pathSimplex p))
+      = chainGenerator ℤ X 0 (pointSimplex X b) - chainGenerator ℤ X 0 (pointSimplex X a) :=
+  boundary_pathSimplex_of ℤ p
 
 /-- For points joined by a path, the difference of the corresponding `0`-simplex
 generators is a boundary. -/
