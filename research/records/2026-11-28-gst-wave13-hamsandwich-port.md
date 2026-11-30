@@ -219,3 +219,31 @@ complete history), `vault-hc-repo-worktree.tar.gz`, `vault-download.tar.gz`
 (the chat archives + the restoration tooling), `vault-skills.tar.gz` (the
 MATHS v2 + prove-that-shit activation chain), `SHA256SUMS.txt`, and the
 updated `RESTORE.md` (the campaign-state snapshot + the restore checklist).
+
+## §9 STRIKES 80-82 (the final collapse, 2026-11-30)
+
+* **Strike 80** (push `b8b581ff`, fence run 46442347132): the :193-region
+  triple — the LAST tactic errors in the port lane — killed: (1) :202
+  `δ_comp_σ_self'` (equality-hungry) → the pin's own second-simplicial-identity
+  ≤-form `δ_comp_σ_of_le` (hypothesis `i ≤ j.castSucc` verbatim); (2) :209
+  `Fin.succ_lt_succ_iff.mpr hij` (a ≤ fed to <) → the file's own green :149
+  pattern generalized: `castSucc_lt_castSucc_iff.mpr` + `Fin.lt_def.mpr` +
+  explicit val-normalization (`Fin.le_def.mp hij`; `simp only [Fin.val_castSucc]`
+  at h1; `simp only [Fin.val_castSucc, Fin.val_succ]`; `omega` — every lemma
+  verified at core v4.33.0-rc2 Init/Data/Fin/Lemmas, the route is core's own
+  :583 proof); (3) the orphan `Fin.castPred_castSucc` (of_le-tail) dropped.
+  RECEIPT-CONFIRMED: PrismSimplicialHomotopy elaborated GREEN for the first
+  time ever — the fence log's only errors were two import collisions.
+* **Strikes 81-82 (the three-deep diamond)**: the Q-tower's first CI exposure
+  hit duplicate-declaration diamonds — the pin NOW OWNS the three modules the
+  corpus had vendored as backports (ToMkOne, StdSimplexOne,
+  SimplicialObject.ChainHomotopy), and every `import Mathlib` umbrella in the
+  cone pulls the pin's copies against the spine's backports. Strike 81 retired
+  the ToMkOne backport (StdSimplexOne → pin's ToMkOne, declaration-identical
+  word-for-word incl. `toMk₁Equiv` at pin :171). Strike 82 completed the
+  unification: PrismSimplicialHomotopy imports the pin's StdSimplexOne and
+  ChainHomotopy directly (signature-identical; the campaign's strike-48/50
+  proof-body simp batteries are irrelevant to importers), the corpus's
+  `objEquiv_objMk₁` bridge (:= rfl) moved verbatim to the one-lemma
+  `Backports/StdSimplexOneBridge.lean`, and all four backports left the
+  import graph — the cone is single-flavor (pin's Mathlib) everywhere.
