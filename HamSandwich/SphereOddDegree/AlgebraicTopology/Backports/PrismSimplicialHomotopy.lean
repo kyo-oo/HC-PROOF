@@ -24,7 +24,7 @@ obtained from the singular cylinder of a topological homotopy. -/
 noncomputable def prismH (H : ContinuousMap.Homotopy f.hom g.hom) {n : ℕ}
     (i : Fin (n + 1)) :
     (TopCat.toSSet.obj X) _⦋n⦌ ⟶ (TopCat.toSSet.obj Y) _⦋n + 1⦌ :=
-  fun x =>
+  ⇾fun x =>
     SSet.yonedaEquiv
       (prod.lift
         (SSet.stdSimplex.map (SimplexCategory.σ i) ≫ SSet.yonedaEquiv.symm x)
@@ -36,10 +36,10 @@ simplex classified by `ψ` reclassifies it by precomposition. -/
 lemma toSSet_map_yonedaEquiv {Z : SSet.{0}} {m k : ℕ}
     (θ : (⦋m⦌ : SimplexCategory) ⟶ ⦋k⦌) (ψ : Δ[k] ⟶ Z) :
     Z.map θ.op (SSet.yonedaEquiv ψ)
-      = SSet.yonedaEquiv (SSet.stdSimplex.map θ ≫ ψ) := by
-  rw [SSet.yonedaEquiv_comp]
-  exact (FunctorToTypes.naturality _ _ ψ θ.op (SSet.yonedaEquiv (𝟙 _))).symm.trans (by
-    congr 1)
+      = SSet.yonedaEquiv (SSet.stdSimplex.map θ ≫ ψ) :=
+  -- the pin's own StdSimplex lemma (strike 76; the old FunctorToTypes.naturality
+  -- dance died on the 2026-02-09 deprecation reshaping)
+  SSet.yonedaEquiv_naturality θ ψ
 
 /-- Unfolding of `prismH` via `SSet.yonedaEquiv_comp`: the prism component is the
 cylinder applied to the classifying pair simplex. -/
@@ -104,8 +104,10 @@ lemma prism_id_zero (H : ContinuousMap.Homotopy f.hom g.hom) (n : ℕ) :
     prismH H (0 : Fin (n + 1)) ≫ (TopCat.toSSet.obj Y).δ 0
       = (TopCat.toSSet.map g).app (Opposite.op ⦋n⦌) := by
   ext x
+  show (prismH H (0 : Fin (n + 1)) ≫ (TopCat.toSSet.obj Y).δ 0) x
+      = ((TopCat.toSSet.map g).app (Opposite.op ⦋n⦌)) x
   simp only [types_comp_apply, SimplicialObject.δ]
-  rw [prismH_apply, ← CategoryTheory.FunctorToTypes.naturality _ _ (cylinder H)
+  rw [prismH_apply, ← CategoryTheory.NatTrans.naturality_apply (cylinder H)
       (SimplexCategory.δ (0 : Fin (n + 2))).op, prod_lift_map, ← SSet.yonedaEquiv_comp]
   conv_rhs => rw [← SSet.yonedaEquiv.apply_symm_apply x, ← SSet.yonedaEquiv_comp]
   refine congr_arg SSet.yonedaEquiv ?_
@@ -134,8 +136,10 @@ lemma prism_id_last (H : ContinuousMap.Homotopy f.hom g.hom) (n : ℕ) :
     prismH H (Fin.last n) ≫ (TopCat.toSSet.obj Y).δ (Fin.last (n + 1))
       = (TopCat.toSSet.map f).app (Opposite.op ⦋n⦌) := by
   ext x
+  show (prismH H (Fin.last n) ≫ (TopCat.toSSet.obj Y).δ (Fin.last (n + 1))) x
+      = ((TopCat.toSSet.map f).app (Opposite.op ⦋n⦌)) x
   simp only [types_comp_apply, SimplicialObject.δ]
-  rw [prismH_apply, ← CategoryTheory.FunctorToTypes.naturality _ _ (cylinder H)
+  rw [prismH_apply, ← CategoryTheory.NatTrans.naturality_apply (cylinder H)
       (SimplexCategory.δ (Fin.last (n + 1))).op, prod_lift_map, ← SSet.yonedaEquiv_comp]
   conv_rhs => rw [← SSet.yonedaEquiv.apply_symm_apply x, ← SSet.yonedaEquiv_comp]
   refine congr_arg SSet.yonedaEquiv ?_
@@ -163,30 +167,38 @@ lemma prism_id_succ_δ_castSucc_of_lt (H : ContinuousMap.Homotopy f.hom g.hom)
     {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1)) (hij : i ≤ j.castSucc) :
     prismH H j.succ ≫ (TopCat.toSSet.obj Y).δ i.castSucc
       = (TopCat.toSSet.obj X).δ i ≫ prismH H j := by
-  ext x;
-  simp +decide [ SimplicialObject.δ, prismH_apply ];
-  convert ( cylinder H ).naturality ( SimplexCategory.δ i.castSucc ).op using 1;
-  constructor <;> intro h;
-  · grind;
-  · convert congr_arg ( fun f => f ( SSet.yonedaEquiv ( prod.lift ( SSet.stdSimplex.map ( SimplexCategory.σ j.succ ) ≫ SSet.yonedaEquiv.symm x ) ( SSet.yonedaEquiv.symm ( stdSimplex.objMk₁ j.castSucc.succ.succ ) ) ) ) ) h.symm using 1;
-    simp +decide [ prod_lift_map, yonedaEquiv_symm_natural ];
-    congr! 2;
-    congr! 2;
-    · rw [ ← CategoryTheory.FunctorToTypes.map_comp_apply, ← CategoryTheory.FunctorToTypes.map_comp_apply ];
-      grind +suggestions;
-    · convert SSet.stdSimplex.δ_objMk₁_of_lt _ _ _ |> Eq.symm;
-      · simp
-      · exact Nat.lt_succ_of_le ( Nat.le_succ_of_le hij )
+  ext x
+  show (prismH H j.succ ≫ (TopCat.toSSet.obj Y).δ i.castSucc) x
+      = ((TopCat.toSSet.obj X).δ i ≫ prismH H j) x
+  simp only [types_comp_apply, SimplicialObject.δ]
+  rw [prismH_apply, prismH_apply,
+    ← CategoryTheory.NatTrans.naturality_apply (cylinder H)
+      (SimplexCategory.δ i.castSucc).op, prod_lift_map]
+  refine congr_arg ((cylinder H).app _) (congr_arg SSet.yonedaEquiv ?_)
+  refine congr_arg₂ Limits.prod.lift ?_ ?_
+  · rw [← yonedaEquiv_symm_natural, ← Category.assoc, ← Category.assoc,
+      ← Functor.map_comp, ← Functor.map_comp, SimplexCategory.δ_comp_σ_self' hij]
+  · rw [yonedaEquiv_symm_natural]
+    refine congr_arg SSet.yonedaEquiv.symm ?_
+    rw [show (Δ[1] : SSet).map (SimplexCategory.δ i.castSucc).op
+          (SSet.stdSimplex.objMk₁ j.succ.succ.castSucc)
+        = (Δ[1] : SSet).δ i.castSucc (SSet.stdSimplex.objMk₁ j.succ.succ.castSucc) from rfl,
+      SSet.stdSimplex.δ_objMk₁_of_lt _ _
+        (Fin.castSucc_lt_castSucc_iff.mpr (Fin.succ_lt_succ_iff.mpr hij)),
+      Fin.castPred_castSucc]
+    exact congr_arg SSet.stdSimplex.objMk₁ (by apply Fin.ext; simp)
 
 lemma prism_id_succ_δ_castSucc_succ (H : ContinuousMap.Homotopy f.hom g.hom)
     {n : ℕ} (j : Fin (n + 1)) :
     prismH H j.succ ≫ (TopCat.toSSet.obj Y).δ j.castSucc.succ
       = prismH H j.castSucc ≫ (TopCat.toSSet.obj Y).δ j.castSucc.succ := by
   ext x
+  show (prismH H j.succ ≫ (TopCat.toSSet.obj Y).δ j.castSucc.succ) x
+      = (prismH H j.castSucc ≫ (TopCat.toSSet.obj Y).δ j.castSucc.succ) x
   simp only [types_comp_apply, SimplicialObject.δ]
   rw [prismH_apply, prismH_apply,
-    ← CategoryTheory.FunctorToTypes.naturality _ _ (cylinder H) (SimplexCategory.δ j.castSucc.succ).op,
-    ← CategoryTheory.FunctorToTypes.naturality _ _ (cylinder H) (SimplexCategory.δ j.castSucc.succ).op,
+    ← CategoryTheory.NatTrans.naturality_apply (cylinder H) (SimplexCategory.δ j.castSucc.succ).op,
+    ← CategoryTheory.NatTrans.naturality_apply (cylinder H) (SimplexCategory.δ j.castSucc.succ).op,
     prod_lift_map, prod_lift_map]
   refine congr_arg ((cylinder H).app _) (congr_arg SSet.yonedaEquiv ?_)
   refine congr_arg₂ Limits.prod.lift ?_ ?_
@@ -211,8 +223,10 @@ lemma prism_id_castSucc_δ_succ_of_lt (H : ContinuousMap.Homotopy f.hom g.hom)
     prismH H j.castSucc ≫ (TopCat.toSSet.obj Y).δ i.succ
       = (TopCat.toSSet.obj X).δ i ≫ prismH H j := by
   ext x
+  show (prismH H j.castSucc ≫ (TopCat.toSSet.obj Y).δ i.succ) x
+      = ((TopCat.toSSet.obj X).δ i ≫ prismH H j) x
   simp only [types_comp_apply, SimplicialObject.δ]
-  rw [prismH_apply, prismH_apply, ← CategoryTheory.FunctorToTypes.naturality _ _ (cylinder H)
+  rw [prismH_apply, prismH_apply, ← CategoryTheory.NatTrans.naturality_apply (cylinder H)
       (SimplexCategory.δ i.succ).op, prod_lift_map]
   refine congr_arg ((cylinder H).app _) (congr_arg SSet.yonedaEquiv ?_)
   refine congr_arg₂ Limits.prod.lift ?_ ?_
@@ -233,8 +247,10 @@ lemma prism_id_comp_σ_castSucc_of_le (H : ContinuousMap.Homotopy f.hom g.hom)
     prismH H j ≫ (TopCat.toSSet.obj Y).σ i.castSucc
       = (TopCat.toSSet.obj X).σ i ≫ prismH H j.succ := by
   ext x
+  show (prismH H j ≫ (TopCat.toSSet.obj Y).σ i.castSucc) x
+      = ((TopCat.toSSet.obj X).σ i ≫ prismH H j.succ) x
   simp only [types_comp_apply, SimplicialObject.σ]
-  rw [prismH_apply, prismH_apply, ← CategoryTheory.FunctorToTypes.naturality _ _ (cylinder H)
+  rw [prismH_apply, prismH_apply, ← CategoryTheory.NatTrans.naturality_apply (cylinder H)
       (SimplexCategory.σ i.castSucc).op, prod_lift_map]
   refine congr_arg ((cylinder H).app _) (congr_arg SSet.yonedaEquiv ?_)
   refine congr_arg₂ Limits.prod.lift ?_ ?_
@@ -254,8 +270,10 @@ lemma prism_id_comp_σ_succ_of_lt (H : ContinuousMap.Homotopy f.hom g.hom)
     prismH H j ≫ (TopCat.toSSet.obj Y).σ i.succ
       = (TopCat.toSSet.obj X).σ i ≫ prismH H j.castSucc := by
   ext x
+  show (prismH H j ≫ (TopCat.toSSet.obj Y).σ i.succ) x
+      = ((TopCat.toSSet.obj X).σ i ≫ prismH H j.castSucc) x
   simp only [types_comp_apply, SimplicialObject.σ]
-  rw [prismH_apply, prismH_apply, ← CategoryTheory.FunctorToTypes.naturality _ _ (cylinder H)
+  rw [prismH_apply, prismH_apply, ← CategoryTheory.NatTrans.naturality_apply (cylinder H)
       (SimplexCategory.σ i.succ).op, prod_lift_map]
   refine congr_arg ((cylinder H).app _) (congr_arg SSet.yonedaEquiv ?_)
   refine congr_arg₂ Limits.prod.lift ?_ ?_
