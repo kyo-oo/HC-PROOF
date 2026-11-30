@@ -158,18 +158,23 @@ noncomputable def mvConnectingIso (U V : Opens X) (hUV : U ⊔ V = ⊤)
       ≅ (subChainComplex R X ((U : Set X) ∩ (V : Set X))).homology j :=
   -- strike 59: run 46345324251's :163 receipt — the asIso argument re-elaborated
   -- the δ under the return-type's expected-pressure, producing an instance
-  -- spelling the haveI's context instance could not match.  Run 46346021563's
-  -- :166/:169 receipts then showed the have-capture makes hδ an OPAQUE fvar
-  -- (no zeta), so the haveI's own ascription could not unify with the corpus
-  -- lemma's conclusion spelling.  A term-level `let` keeps the value visible
-  -- (zeta at default transparency) while still fixing ONE spelling for both
-  -- the IsIso and the asIso.
+  -- spelling the haveI's context instance could not match.  Runs
+  -- 46346021563's :166/:169 receipts then showed the have-capture makes hδ an
+  -- OPAQUE fvar (no zeta), and run 46346668085's :172 receipt showed even the
+  -- let-spelled asIso lookup misses the haveI instance.  Bypassing the
+  -- typeclass machinery entirely: the Iso is built from the IsIso data by
+  -- explicit @-application of the pin's own IsIso.inv/hom_inv_id/inv_hom_id
+  -- (CategoryTheory/Iso.lean :238/:258/:263/:274) with the instance handed in
+  -- as an explicit argument — no instance synthesis anywhere.
   let hδ := (mvShortExact R U V hUV).δ i j hij
-  haveI : IsIso hδ :=
+  have hδiso : IsIso hδ :=
     isIso_shortExact_δ R (mvShortExact R U V hUV) i j hij
       (isZero_mvX₂_homology R U V hUV i hUi hVi)
       (isZero_mvX₂_homology R U V hUV j hUj hVj)
-  asIso hδ
+  { hom := hδ
+    inv := @IsIso.inv _ _ _ _ hδ hδiso
+    hom_inv_id := @IsIso.hom_inv_id _ _ _ _ hδ hδiso
+    inv_hom_id := @IsIso.inv_hom_id _ _ _ _ hδ hδiso }
 
 /-- **The singular Mayer–Vietoris connecting isomorphism.**
 
