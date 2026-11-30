@@ -4,7 +4,6 @@ import Mathlib.AlgebraicTopology.SimplicialSet.StdSimplex
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
 import Mathlib.Analysis.Convex.StdSimplex
 import HamSandwich.SphereOddDegree.AlgebraicTopology.HomotopyToChainHomotopy
-import HamSandwich.SphereOddDegree.AlgebraicTopology.BarycentricSubdivisionHomotopyFormula
 
 /-!
 # Prism operator for singular chains — simplicial-set cylinder fragment
@@ -168,6 +167,16 @@ theorem homotopyMap_one {X Y : TopCat.{0}} {f g : X ⟶ Y}
   rw [ hsnd, hfst ]
   exact H.map_one_left x
 
+/-- The standard `0`-simplex is a subsingleton.  Inlined twin of the Barycentric
+file's `delta0_subsingleton` — that import is unavailable here: it drags the full
+`Mathlib` umbrella into this module's import closure, which collides with the
+campaign's SimplexCategoryToMkOne backport in the downstream files. -/
+private theorem delta0_subsingleton₁ (a b : stdSimplex ℝ (Fin 1)) : a = b := by
+  apply Subtype.ext; funext i
+  have ha := a.2.2; have hb := b.2.2
+  have hi : i = 0 := by omega
+  subst hi; rw [Fin.sum_univ_one] at ha hb; rw [ha, hb]
+
 /-- The `0`-vertex of `Δ[1]`, pushed along the singular edge, is the const-valued
 singular map at `0 ∈ I`. -/
 theorem edge_vtx_zero (X : TopCat.{0}) :
@@ -259,7 +268,7 @@ theorem edge_vtx_zero (X : TopCat.{0}) :
       = edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv.{0} (SSet.stdSimplex.obj₀Equiv.{0}.symm (0 : Fin 2))))) ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SimplexCategory.const m.unop (⦋0⦌ : SimplexCategory) (0 : Fin ((⦋0⦌ : SimplexCategory).len + 1))))) x)) := rfl
   have s2 : edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv.{0} (SSet.stdSimplex.obj₀Equiv.{0}.symm (0 : Fin 2))))) ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SimplexCategory.const m.unop (⦋0⦌ : SimplexCategory) (0 : Fin ((⦋0⦌ : SimplexCategory).len + 1))))) x)) = edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv.{0} (SSet.stdSimplex.obj₀Equiv.{0}.symm (0 : Fin 2))))) (stdSimplex.vertex (S := ℝ) (0 : Fin 1))) :=
     congrArg (fun p => edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv.{0} (SSet.stdSimplex.obj₀Equiv.{0}.symm (0 : Fin 2))))) p))
-      (AffineBarycentricSubdivision.delta0_subsingleton _ _)
+      (delta0_subsingleton₁ _ _)
   have s3 : edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv.{0} (SSet.stdSimplex.obj₀Equiv.{0}.symm (0 : Fin 2))))) (stdSimplex.vertex (S := ℝ) (0 : Fin 1))) = edgeCM (stdSimplex.vertex (S := ℝ) (0 : Fin 2)) := congrArg edgeCM hV
   have s4 : edgeCM (stdSimplex.vertex (S := ℝ) (0 : Fin 2)) = (0 : unitInterval) := hE
   have s5 : (0 : unitInterval)
@@ -355,7 +364,7 @@ theorem edge_vtx_one (X : TopCat.{0}) :
       = edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv.{0} (SSet.stdSimplex.obj₀Equiv.{0}.symm (1 : Fin 2))))) ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SimplexCategory.const m.unop (⦋0⦌ : SimplexCategory) (0 : Fin ((⦋0⦌ : SimplexCategory).len + 1))))) x)) := rfl
   have s2 : edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv.{0} (SSet.stdSimplex.obj₀Equiv.{0}.symm (1 : Fin 2))))) ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SimplexCategory.const m.unop (⦋0⦌ : SimplexCategory) (0 : Fin ((⦋0⦌ : SimplexCategory).len + 1))))) x)) = edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv.{0} (SSet.stdSimplex.obj₀Equiv.{0}.symm (1 : Fin 2))))) (stdSimplex.vertex (S := ℝ) (0 : Fin 1))) :=
     congrArg (fun p => edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv.{0} (SSet.stdSimplex.obj₀Equiv.{0}.symm (1 : Fin 2))))) p))
-      (AffineBarycentricSubdivision.delta0_subsingleton _ _)
+      (delta0_subsingleton₁ _ _)
   have s3 : edgeCM ((TopCat.Hom.hom (SimplexCategory.toTop₀.map (SSet.stdSimplex.objEquiv.{0} (SSet.stdSimplex.obj₀Equiv.{0}.symm (1 : Fin 2))))) (stdSimplex.vertex (S := ℝ) (0 : Fin 1))) = edgeCM (stdSimplex.vertex (S := ℝ) (1 : Fin 2)) := congrArg edgeCM hV
   have s4 : edgeCM (stdSimplex.vertex (S := ℝ) (1 : Fin 2)) = (1 : unitInterval) := hE
   have s5 : (1 : unitInterval)
