@@ -242,7 +242,10 @@ theorem kerF0_iso_kerBandQ :
         (subChainComplex ℚ circleTop ↑circU ⊞ subChainComplex ℚ circleTop ↑circV) ⟶ _) 0) z
         = (HomologicalComplex.homologyMap (mvInclUV_U ℚ circU circV) 0) z :=
       congrArg (fun ψ => ψ z) hfst
-    rwa [CategoryTheory.comp_apply] at h
+    -- STRIKE 115 (run 46600963697 receipt :245:9): the comp_apply rw
+    -- pattern dies at implicit transparency (the Q-coe elaboration); the
+    -- exact-mode defeq rides at default transparency.
+    exact h
   have hsx : ∀ z, (HomologicalComplex.homologyMap (biprod.snd :
       (subChainComplex ℚ circleTop ↑circU ⊞ subChainComplex ℚ circleTop ↑circV) ⟶ _) 0)
       (circF0Q z) = -((HomologicalComplex.homologyMap (mvInclUV_V ℚ circU circV) 0) z) := by
@@ -251,9 +254,10 @@ theorem kerF0_iso_kerBandQ :
         (subChainComplex ℚ circleTop ↑circU ⊞ subChainComplex ℚ circleTop ↑circV) ⟶ _) 0) z
         = (-(HomologicalComplex.homologyMap (mvInclUV_V ℚ circU circV) 0)) z :=
       congrArg (fun ψ => ψ z) hsnd
-    rw [CategoryTheory.comp_apply] at h
-    refine h.trans ?_
-    simp
+    -- STRIKE 115 (receipt :254:8): same comp-coe disease; exact-mode
+    -- defeq carries both the comp-coe and the neg-coe at default
+    -- transparency (the LinearMap.neg Pi-instance chain).
+    exact h
   have hker : LinearMap.ker (ModuleCat.Hom.hom circF0Q)
       = LinearMap.ker (ModuleCat.Hom.hom (subH0augQ circleTop circBand)) := by
     apply le_antisymm
@@ -261,7 +265,11 @@ theorem kerF0_iso_kerBandQ :
       rw [LinearMap.mem_ker] at hx ⊢
       have hcx : circF0Q x = 0 := hx
       show subH0augQ circleTop circBand x = 0
-      rw [← hUx x, ← hfx x, hcx, map_zero, map_zero]
+      rw [← hUx x, ← hfx x, hcx]
+      -- STRIKE 115 (receipt :264:33): the map_zero rw pattern dies at the
+      -- Q-coe elaboration; simp closes the zero applications (its
+      -- normalizer handles the ConcreteCategory.hom coe).
+      simp
     · intro x hx
       rw [LinearMap.mem_ker] at hx ⊢
       have hbandx : subH0augQ circleTop circBand x = 0 := hx
