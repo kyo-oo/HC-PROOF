@@ -79,10 +79,11 @@ theorem h0_sphere0Q_finite_finrank :
   constructor
   · have := AlgebraicTopology.singularHomologyFunctorZeroOfTotallyDisconnectedSpace ( ModuleCat ℚ ) ( ModuleCat.of ℚ ℚ ) ( TopCat.of ( Sphere 0 ) );
     have := this.toLinearEquiv;
-    convert Module.Finite.of_surjective this.symm.toLinearMap this.symm.surjective;
+    convert Module.Finite.of_surjective this.symm.toLinearMap this.symm.surjective <;> rfl
   · obtain ⟨ e ⟩ := sphere0_equiv_fin2;
     have h_iso : (singularChainComplex ℚ (TopCat.of (Sphere 0))).homology 0 ≅ ModuleCat.of ℚ (DirectSum (Sphere 0) (fun _ => ℚ)) := by
       convert singularHomologyFunctorZeroOfTotallyDisconnectedSpace ( ModuleCat ℚ ) ( ModuleCat.of ℚ ℚ ) ( TopCat.of ( Sphere 0 ) ) |> CategoryTheory.Iso.trans <| ModuleCat.coprodIsoDirectSum _;
+      rfl
     convert LinearEquiv.finrank_eq ( h_iso.toLinearEquiv ) using 1;
     simp +decide [ Module.finrank ];
     rw [ Cardinal.mk_congr e ] ; norm_num
@@ -125,14 +126,18 @@ theorem kerBand_isoQ :
 theorem circF0Q_comp_fst :
     (mvShortComplex ℚ circU circV circUV_top).f ≫ biprod.fst
       = mvInclUV_U ℚ circU circV := by
-  convert biprod.lift_fst _ _ using 1
+  show biprod.lift (mvInclUV_U ℚ circU circV) (-(mvInclUV_V ℚ circU circV)) ≫ biprod.fst
+      = mvInclUV_U ℚ circU circV
+  rw [biprod.lift_fst]
 
 /-- The rational MV left map's second component is minus the inclusion
 `U ∩ V ↪ V`.  (Mirror of `circF_comp_snd`.) -/
 theorem circF0Q_comp_snd :
     (mvShortComplex ℚ circU circV circUV_top).f ≫ biprod.snd
       = -(mvInclUV_V ℚ circU circV) := by
-  convert biprod.lift_snd _ _
+  show biprod.lift (mvInclUV_U ℚ circU circV) (-(mvInclUV_V ℚ circU circV)) ≫ biprod.snd
+      = -(mvInclUV_V ℚ circU circV)
+  rw [biprod.lift_snd]
 
 /-- **Joint monomorphism of the rational homology biproduct projections.** An
 element of `H₀(X₂; ℚ)` is zero iff both of its biproduct components vanish.
@@ -145,7 +150,8 @@ theorem biprod_homology_zero_iffQ
         ∧ (HomologicalComplex.homologyMap (biprod.snd :
           (subChainComplex ℚ circleTop ↑circU ⊞ subChainComplex ℚ circleTop ↑circV) ⟶ _) 0) y = 0 := by
   constructor
-  · rintro rfl; simp
+  · rintro rfl
+    exact ⟨map_zero _, map_zero _⟩
   · rintro ⟨h1, h2⟩
     have htot :
         (biprod.fst : (subChainComplex ℚ circleTop (circU : Set circleTop)
@@ -157,10 +163,18 @@ theorem biprod_homology_zero_iffQ
     simp only [HomologicalComplex.homologyMap_add, HomologicalComplex.homologyMap_comp,
       HomologicalComplex.homologyMap_id] at hmap
     have hy := congrArg (fun ψ => ψ y) hmap
-    simp only [ModuleCat.hom_add, ModuleCat.hom_comp, ModuleCat.hom_id, LinearMap.add_apply,
-      LinearMap.coe_comp, Function.comp_apply, LinearMap.id_coe, id_eq, h1, h2,
-      map_zero, add_zero] at hy
-    exact hy.symm
+    have hy0 : (HomologicalComplex.homologyMap (biprod.inl :
+          subChainComplex ℚ circleTop (circU : Set circleTop) ⟶ _) 0)
+        ((HomologicalComplex.homologyMap (biprod.fst :
+          (subChainComplex ℚ circleTop (circU : Set circleTop)
+            ⊞ subChainComplex ℚ circleTop (circV : Set circleTop)) ⟶ _) 0) y)
+      + (HomologicalComplex.homologyMap (biprod.inr :
+          subChainComplex ℚ circleTop (circV : Set circleTop) ⟶ _) 0)
+        ((HomologicalComplex.homologyMap (biprod.snd :
+          (subChainComplex ℚ circleTop (circU : Set circleTop)
+            ⊞ subChainComplex ℚ circleTop (circV : Set circleTop)) ⟶ _) 0) y) = y := hy
+    rw [h1, h2, map_zero, map_zero] at hy0
+    exact hy0.symm.trans (add_zero 0)
 
 /-- **The rational Mayer–Vietoris kernel coincides with the reduced-`H₀`
 kernel.** `ker(H₀(U ∩ V; ℚ) → H₀(U; ℚ) ⊕ H₀(V; ℚ)) ≅
@@ -178,11 +192,28 @@ theorem kerF0_iso_kerBandQ :
   have hfst : circF0Q ≫ HomologicalComplex.homologyMap
       (biprod.fst : (subChainComplex ℚ circleTop ↑circU ⊞ subChainComplex ℚ circleTop ↑circV) ⟶ _) 0
       = HomologicalComplex.homologyMap (mvInclUV_U ℚ circU circV) 0 := by
-    rw [← HomologicalComplex.homologyMap_comp, circF0Q_comp_fst]
+    show HomologicalComplex.homologyMap (mvShortComplex ℚ circU circV circUV_top).f 0
+        ≫ HomologicalComplex.homologyMap
+          (biprod.fst : (subChainComplex ℚ circleTop ↑circU
+            ⊞ subChainComplex ℚ circleTop ↑circV) ⟶ _) 0
+      = HomologicalComplex.homologyMap (mvInclUV_U ℚ circU circV) 0
+    exact (HomologicalComplex.homologyMap_comp (mvShortComplex ℚ circU circV circUV_top).f
+      (biprod.fst : (subChainComplex ℚ circleTop ↑circU
+        ⊞ subChainComplex ℚ circleTop ↑circV) ⟶ _) 0).symm.trans
+      (congrArg (fun φ => HomologicalComplex.homologyMap φ 0) circF0Q_comp_fst)
   have hsnd : circF0Q ≫ HomologicalComplex.homologyMap
       (biprod.snd : (subChainComplex ℚ circleTop ↑circU ⊞ subChainComplex ℚ circleTop ↑circV) ⟶ _) 0
       = -(HomologicalComplex.homologyMap (mvInclUV_V ℚ circU circV) 0) := by
-    rw [← HomologicalComplex.homologyMap_comp, circF0Q_comp_snd, HomologicalComplex.homologyMap_neg]
+    show HomologicalComplex.homologyMap (mvShortComplex ℚ circU circV circUV_top).f 0
+        ≫ HomologicalComplex.homologyMap
+          (biprod.snd : (subChainComplex ℚ circleTop ↑circU
+            ⊞ subChainComplex ℚ circleTop ↑circV) ⟶ _) 0
+      = -(HomologicalComplex.homologyMap (mvInclUV_V ℚ circU circV) 0)
+    exact ((HomologicalComplex.homologyMap_comp (mvShortComplex ℚ circU circV circUV_top).f
+      (biprod.snd : (subChainComplex ℚ circleTop ↑circU
+        ⊞ subChainComplex ℚ circleTop ↑circV) ⟶ _) 0).symm.trans
+      (congrArg (fun φ => HomologicalComplex.homologyMap φ 0) circF0Q_comp_snd)).trans
+      (HomologicalComplex.homologyMap_neg (mvInclUV_V ℚ circU circV) 0)
   have hinjU : Function.Injective (ModuleCat.Hom.hom (subH0augQ circleTop (circU : Set circleTop))) :=
     (ModuleCat.mono_iff_injective _).mp inferInstance
   have hinjV : Function.Injective (ModuleCat.Hom.hom (subH0augQ circleTop (circV : Set circleTop))) :=
@@ -255,18 +286,20 @@ theorem sphereH1_iso_kerF0Q :
     Nonempty (sphereTopHomologyQ 1 ≅ kernel circF0Q) := by
   refine' ⟨ _ ⟩;
   refine' ( sphereModelHomologyIsoQ 1 1 ).trans _;
-  convert ( smallChains_homologyIso ℚ ( TopCat.of ( Sphere 1 ) ) ( twoSetCover circU circV circUV_top ) 1 ).symm.trans _ using 1;
-  have hδ_mono : Mono ( (mvShortExact ℚ circU circV circUV_top).δ 1 0 (by simp [ComplexShape.down_Rel]) ) := by
-    have hδ_mono : IsZero ( (mvShortComplex ℚ circU circV circUV_top).X₂.homology 1 ) := by
+  -- STRIKE 114 (run 46599949459 receipts): the Z twin went green in strike
+  -- 112 with the haveI delta-mono + the convert-free refine' walk + the
+  -- limit.isLimit feed; this is that exact mirror at Q.
+  haveI hδ_mono : Mono ( (mvShortExact ℚ circU circV circUV_top).δ 1 0 (by simp [ComplexShape.down_Rel]) ) := by
+    have hδ_zero : IsZero ( (mvShortComplex ℚ circU circV circUV_top).X₂.homology 1 ) := by
       apply isZero_mvX₂_homology;
       · convert isZero_subChainComplex_homology_of_contractibleQ circleTop ( ↑circU ) 1 ( by norm_num ) using 1;
       · apply isZero_subChainComplex_homology_of_contractibleQ circleTop (lowerOpens 0) 1 (by norm_num);
     have := ( mvShortExact ℚ circU circV circUV_top ).homology_exact₃ 1 0 ( by simp [ ComplexShape.down_Rel ] );
     convert this.mono_g;
-    simp +decide [ hδ_mono.eq_of_src ];
-    exact Or.inl ( hδ_mono.eq_of_src _ _ );
-  have := (mvShortExact ℚ circU circV circUV_top).homology_exact₁ 1 0 (by simp [ComplexShape.down_Rel]);
-  convert this.fIsKernel.conePointUniqueUpToIso ( kernelIsKernel circF0Q ) using 1
+    simp +decide [ hδ_zero.eq_of_src ];
+    exact Or.inl ( hδ_zero.eq_of_src _ _ );
+  refine' ( smallChains_homologyIso ℚ ( TopCat.of ( Sphere 1 ) ) ( twoSetCover circU circV circUV_top ) 1 ).symm.trans _;
+  exact ( ( mvShortExact ℚ circU circV circUV_top ).homology_exact₁ 1 0 _ ).fIsKernel.conePointUniqueUpToIso ( CategoryTheory.Limits.limit.isLimit ( CategoryTheory.Limits.parallelPair circF0Q 0 ) )
 
 /-! ## The base case -/
 
