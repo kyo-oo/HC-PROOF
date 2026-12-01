@@ -150,9 +150,17 @@ theorem sub_augQ_smul_basept_mem_range [PathConnectedSpace X] (b : X)
         rw [map_add, add_smul]; abel
       rw [h]; exact Submodule.add_mem _ hx hy
   | smul r a _ ha =>
+      -- STRIKE 110 (run 46575505895 receipt, :155:22 `rewrite failed: did not
+      -- find an occurrence of ?a₁ • ?a₂ • ?b`): `smul_smul` cannot fire — the
+      -- LHS scalar is the ℚ-on-ℚ smul `(r • ε a)` (left-associated), which is
+      -- not `smul_smul`'s right-associated pattern. The identity is pure
+      -- module algebra: after `map_smul` fires (it did, per the receipt), the
+      -- `module` tactic closes the remaining linear identity over the ℚ-module
+      -- (the port-notes repair prescription).
       have h : r • a - (augQ X).hom (r • a) • chainGenerator ℚ X 0 (pointSimplex X b)
           = r • (a - (augQ X).hom a • chainGenerator ℚ X 0 (pointSimplex X b)) := by
-        rw [map_smul, smul_smul, smul_sub]
+        rw [map_smul]
+        module
       rw [h]; exact Submodule.smul_mem _ _ ha
 
 /-! ## The augmentation on rational homology -/
@@ -160,8 +168,13 @@ theorem sub_augQ_smul_basept_mem_range [PathConnectedSpace X] (b : X)
 /-- The rational chain-level augmentation kills the differential `∂₁`. -/
 theorem augQ_comp_boundary_eq_zero (Y : TopCat.{0}) :
     (singularChainComplex ℚ Y).d 1 0 ≫ augQ Y = 0 := by
-  ext c; simp [augQ_boundary];
-  convert augQ_boundary c using 1
+  -- STRIKE 110 (run 46575505895 receipt, :162:53): the `simp [augQ_boundary]` +
+  -- `convert ... using 1` scaffolding left the `d`-vs-`singularBoundary`
+  -- spelling as an unsolved goal. Mirror the CI-green ℤ original (strike 97):
+  -- `singularBoundary` is by definition the differential (Operator:215), so
+  -- the ext goal is `augQ_boundary` verbatim at default transparency.
+  ext c
+  exact augQ_boundary c
 
 /-- The augmentation descends to degree-0 rational homology
 `H₀(Y; ℚ) → ℚ`.  (Mirror of `H0aug`.) -/
@@ -173,15 +186,45 @@ def H0augQ (Y : TopCat.{0}) : (singularChainComplex ℚ Y).homology 0 ⟶ Module
 `f : Y ⟶ Z`, the augmentation commutes with the induced map on `H₀(–; ℚ)`. -/
 theorem H0augQ_natural {Y Z : TopCat.{0}} (f : Y ⟶ Z) :
     (singularHomologyQ 0).map f ≫ H0augQ Z = H0augQ Y := by
-  unfold H0augQ;
+  -- STRIKE 110 (runs 46575505895/46575519342 receipts, :175:57/:179:4): the
+  -- simp+decide stack (deprecated-API unfolds with cross-diagram instance
+  -- splits) died. Mirror the CI-green ℤ original (strikes 97–104) verbatim:
+  -- the span-induction `h_comm` (singularChainMap_generator + augQ_generator
+  -- on generators, the +contextual smul bridge), then the uniform-spelling
+  -- `show`, `homologyι_naturality_assoc`, the congrArg staging, and the
+  -- pOpcycles-epi cancel — Mathlib's own descent-square proof pattern.
   have h_comm : (singularChainQ.map f).f 0 ≫ augQ Z = augQ Y := by
-    simp +decide [ CategoryTheory.Category.assoc, singularChainQ, singularChainComplexFunctor, augQ ];
-    simp +decide [ CategoryTheory.Functor.map, SSet.singularChainComplexFunctor ];
-    ext; simp +decide [ CategoryTheory.Functor.map, SSet.singularChainComplexFunctor ] ;
-  simp +decide [ ← h_comm, ← CategoryTheory.Category.assoc, HomologicalComplex.homologyι, HomologicalComplex.descOpcycles ];
-  simp +decide [ HomologicalComplex.sc, HomologicalComplex.homologyι ];
-  erw [ CategoryTheory.ShortComplex.homologyι_naturality_assoc ];
-  simp +decide [ HomologicalComplex.shortComplexFunctor, HomologicalComplex.descOpcycles ]
+    ext c
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
+    have hc : c ∈ Submodule.span ℚ
+        (Set.range (chainGenerator ℚ Y 0)) := by
+      rw [chainGenerator_span_top]
+      exact Submodule.mem_top
+    induction hc using Submodule.span_induction with
+    | mem y hy =>
+        obtain ⟨τ, rfl⟩ := hy
+        rw [show ((singularChainQ.map f).f 0) = singularChainMap ℚ f 0 from rfl,
+            singularChainMap_generator, augQ_generator, augQ_generator]
+    | zero => simp
+    | add x y _ _ hx hy => rw [map_add, map_add, map_add, hx, hy]
+    | smul r x _ hx =>
+        rw [show ((singularChainQ.map f).f 0) = singularChainMap ℚ f 0 from rfl] at hx ⊢
+        simp +contextual [map_smul]
+        exact Or.inl hx
+  show HomologicalComplex.homologyMap
+      (show (singularChainComplex ℚ Y) ⟶ (singularChainComplex ℚ Z) from singularChainQ.map f) 0
+      ≫ ((singularChainComplex ℚ Z).homologyι 0
+        ≫ (singularChainComplex ℚ Z).descOpcycles (augQ Z) 1 prev_zero
+          (augQ_comp_boundary_eq_zero Z))
+      = (singularChainComplex ℚ Y).homologyι 0
+        ≫ (singularChainComplex ℚ Y).descOpcycles (augQ Y) 1 prev_zero
+          (augQ_comp_boundary_eq_zero Y)
+  rw [HomologicalComplex.homologyι_naturality_assoc]
+  refine congrArg (fun G =>
+      (singularChainComplex ℚ Y).homologyι 0 ≫ G) ?_
+  simp only [← CategoryTheory.cancel_epi ((singularChainComplex ℚ Y).pOpcycles 0),
+    HomologicalComplex.p_opcyclesMap_assoc, HomologicalComplex.p_descOpcycles]
+  exact h_comm
 
 /-- `homologyι` at degree `0` of a rational singular chain complex is an
 isomorphism (no outgoing differential at the bottom). -/
@@ -220,10 +263,28 @@ theorem isIso_descOpcycles_augQ (Y : TopCat.{0}) [Nonempty Y] [PathConnectedSpac
     · intro n
       obtain ⟨b⟩ : ∃ b : Y, True := by
         exact ⟨ Classical.arbitrary _, trivial ⟩
-      use (singularChainComplex ℚ Y).pOpcycles 0 (n • chainGenerator ℚ Y 0 (pointSimplex Y b));
-      have := HomologicalComplex.p_descOpcycles ( singularChainComplex ℚ Y ) ( augQ Y ) 1 prev_zero ( by simp +decide [ augQ_comp_boundary_eq_zero ] );
-      convert congr_arg ( fun f => f ( n • chainGenerator ℚ Y 0 ( pointSimplex Y b ) ) ) this using 1 ; simp +decide [ augQ_generator ];
-      erw [ augQ_generator ] ; aesop;
+      -- STRIKE 110 (run 46575505895 receipt, :220:4): the `use`/`convert`/
+      -- `simp +decide [augQ_generator]`/`aesop` stack degenerated into the
+      -- `= 1 ∨ n = 0` residue. Mirror the CI-green ℤ original (strike 100):
+      -- the ι-component witness RETYPED at the chain-group carrier via an
+      -- explicit `let`, so the whole computation rides one module spelling;
+      -- `hcoe` computes ε(w) = n through Sigma.ι_desc, and the two `rw`s
+      -- close the map-equation directly.
+      let w : singularChainGroup ℚ Y 0 :=
+        (Sigma.ι (fun _ : singularSimplices Y 0 => ModuleCat.of ℚ ℚ) (pointSimplex Y b)).hom (n : ℚ)
+      have hcoe : (augQ Y).hom w = n := by
+        have key : (Sigma.ι (fun _ : singularSimplices Y 0 => ModuleCat.of ℚ ℚ) (pointSimplex Y b)
+            ≫ Limits.Sigma.desc (fun _ => 𝟙 (ModuleCat.of ℚ ℚ))) = 𝟙 (ModuleCat.of ℚ ℚ) :=
+          Sigma.ι_desc _ _
+        have h2 := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom key) (n : ℚ)
+        simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h2
+        exact h2
+      refine ⟨(singularChainComplex ℚ Y).pOpcycles 0 w, ?_⟩
+      have hp := HomologicalComplex.p_descOpcycles (singularChainComplex ℚ Y)
+        (augQ Y) 1 prev_zero (augQ_comp_boundary_eq_zero Y)
+      have hp' := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom hp) w
+      simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hp'
+      rw [hp', hcoe]
   convert ( ConcreteCategory.isIso_iff_bijective _ ).mpr h_bijective
 
 /-- **The rational augmentation is an isomorphism on `H₀` of a nonempty
@@ -237,14 +298,33 @@ instance isIso_H0augQ (Y : TopCat.{0}) [Nonempty Y] [PathConnectedSpace Y] :
 /-- The augmentation on rational `H₀` is surjective for any nonempty space. -/
 theorem surjective_H0augQ (Y : TopCat.{0}) [Nonempty Y] :
     Function.Surjective (H0augQ Y).hom := by
+  -- STRIKE 110 (run 46575505895 receipts, :245:29/:247:2): the aesop/
+  -- Surjective.of_comp one-liner with the 14-deep nested `by exact` nest died.
+  -- Mirror the CI-green ℤ original (strike 100): the ι-component witness
+  -- retyped via `let`, and the homologyι-juxt staged as its own `have` at the
+  -- CLEAN K spelling; the composite rides the plain `Function.Surjective.comp`.
   have h_surjective : Function.Surjective (⇑(ModuleCat.Hom.hom ((singularChainComplex ℚ Y).descOpcycles (augQ Y) 1 prev_zero (augQ_comp_boundary_eq_zero Y)))) := by
     intro n
     obtain ⟨b⟩ := ‹Nonempty Y›
-    use (singularChainComplex ℚ Y).pOpcycles 0 (n • chainGenerator ℚ Y 0 (pointSimplex Y b));
-    convert congr_arg ( fun f => f ( n • chainGenerator ℚ Y 0 ( pointSimplex Y b ) ) ) ( HomologicalComplex.p_descOpcycles ( singularChainComplex ℚ Y ) ( augQ Y ) 1 prev_zero ( by simp +decide [ augQ_comp_boundary_eq_zero ] ) ) using 1 ; simp +decide [ augQ_generator ];
-    erw [ augQ_generator ] ; aesop;
-  convert h_surjective.comp ( show Function.Surjective ⇑ ( ModuleCat.Hom.hom ( ( singularChainComplex ℚ Y ).homologyι 0 ) ) from ?_ ) using 1;
-  exact Function.Surjective.of_comp ( show Function.Surjective ⇑ ( ModuleCat.Hom.hom ( ( singularChainComplex ℚ Y ).homologyι 0 ) ) from by exact ( by exact ( by exact ( by exact ( by exact ( by exact ( by exact ( by exact ( by exact ( by exact ( by exact ( by exact ( by exact by simpa using ( ConcreteCategory.isIso_iff_bijective _ ) |>.1 ( by exact inferInstance ) |>.2 ) ) ) ) ) ) ) ) ) ) ) ) )
+    let w : singularChainGroup ℚ Y 0 :=
+      (Sigma.ι (fun _ : singularSimplices Y 0 => ModuleCat.of ℚ ℚ) (pointSimplex Y b)).hom (n : ℚ)
+    have hcoe : (augQ Y).hom w = n := by
+      have key : (Sigma.ι (fun _ : singularSimplices Y 0 => ModuleCat.of ℚ ℚ) (pointSimplex Y b)
+          ≫ Limits.Sigma.desc (fun _ => 𝟙 (ModuleCat.of ℚ ℚ))) = 𝟙 (ModuleCat.of ℚ ℚ) :=
+        Sigma.ι_desc _ _
+      have h2 := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom key) (n : ℚ)
+      simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h2
+      exact h2
+    refine ⟨(singularChainComplex ℚ Y).pOpcycles 0 w, ?_⟩
+    have hp := HomologicalComplex.p_descOpcycles (singularChainComplex ℚ Y)
+      (augQ Y) 1 prev_zero (augQ_comp_boundary_eq_zero Y)
+    have hp' := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom hp) w
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hp'
+    rw [hp', hcoe]
+  have h_ι : Function.Surjective
+      (⇑((singularChainComplex ℚ Y).homologyι 0).hom) :=
+    ((ConcreteCategory.isIso_iff_bijective _).1 inferInstance).2
+  exact h_surjective.comp h_ι
 
 /-! ## The subspace augmentation at ℚ -/
 
@@ -256,33 +336,89 @@ def subH0augQ (X : TopCat.{0}) (S : Set X) :
   (subspaceHomologyIsoQ X S 0).hom ≫ H0augQ (TopCat.of S)
 
 /-- `subH0augQ` is an isomorphism for a nonempty path-connected subspace. -/
-theorem isIso_subH0augQ (X : TopCat.{0}) (S : Set X) [Nonempty S] [PathConnectedSpace S] :
+theorem isIso_subH0augQ (X : TopCat.{0}) (S : Set X) [Nonempty ↥S] [PathConnectedSpace ↥S] :
     IsIso (subH0augQ X S) := by
-  -- Apply the fact that the composition of isomorphisms is an isomorphism.
-  apply CategoryTheory.IsIso.comp_isIso
+  -- STRIKE 110 (run 46575505895 receipt, :262:2 `failed to synthesize IsIso
+  -- (H0augQ (TopCat.of ↑S))`): the bare `apply`-form goal never consulted the
+  -- hypothesis instances. Mirror the CI-green ℤ original (strike 105): the
+  -- TopCat.of translations staged as local `letI`s, the H0augQ side as a
+  -- `haveI`, and BOTH instances passed positionally to `comp_isIso` via
+  -- @-application — the elaboration checks ride default-transparency defeq,
+  -- which handles the abbrev/functor unfolds the search cannot.
+  letI : Nonempty ↥(TopCat.of ↥S) := ‹Nonempty ↥S›
+  letI : PathConnectedSpace ↥(TopCat.of ↥S) := ‹PathConnectedSpace ↥S›
+  haveI hHS : IsIso (H0augQ (TopCat.of ↥S)) := isIso_H0augQ (TopCat.of ↥S)
+  have hB : IsIso (subspaceHomologyIsoQ X S 0).hom :=
+    Iso.isIso_hom (subspaceHomologyIsoQ X S 0)
+  unfold subH0augQ
+  exact @CategoryTheory.IsIso.comp_isIso _ _ _ _ _ _ _ hB hHS
 
 /-- **Chain-level naturality square for the corestriction bridge under
 inclusion, at ℚ.**  (Mirror of `subChainCorestrict_inclusion_square`.) -/
 theorem subChainCorestrict_inclusion_squareQ (X : TopCat.{0}) (S T : Set X) (h : S ⊆ T) :
     subChainCorestrict ℚ X S ≫ subChainInclusion S T h
       = singularChainQ.map (setInclusionTopCat X S T h) ≫ subChainCorestrict ℚ X T := by
-  ext n;
-  convert Subtype.ext ?_;
-  convert congr_arg ( fun f => f ‹_› ) ( singularChainMap_comp ℚ ( setInclusionTopCat X S T h ) ( sInclusion T ) n ) using 1
+  -- STRIKE 110 (run 46575505895 receipt, :268:86): the convert-chain (Subtype.ext
+  -- + congr_arg with a `‹_›` hole) left the goal as an iff polluted with
+  -- ?convert metavariables. Mirror the CI-green ℤ original (strikes 100/103):
+  -- the space-level inclusion factors `sInclusion S = setInclusionTopCat ≫
+  -- sInclusion T` (rfl), the components are split by `ext n`, the element is
+  -- renamed, `Subtype.ext` lands at the raw-chain boundary, and the residual
+  -- map equation is `singularChainMap_comp` verbatim.
+  have h_incl : sInclusion S = setInclusionTopCat X S T h ≫ sInclusion T := by
+    first
+    | rfl
+    | (ext x; rfl)
+    | (refine ContinuousMap.ext fun x => ?_; rfl)
+  ext n
+  rename_i x
+  apply Subtype.ext
+  have h_eq : (singularChainMap ℚ (sInclusion S) n).hom x
+      = (singularChainMap ℚ (setInclusionTopCat X S T h) n
+        ≫ singularChainMap ℚ (sInclusion T) n).hom x := by
+    rw [h_incl, singularChainMap_comp ℚ (setInclusionTopCat X S T h) (sInclusion T) n]
+  exact h_eq
 
 /-- **Naturality of the rational subspace augmentation under inclusion
 `S ⊆ T`.**  (Mirror of `subH0aug_natural_inclusion`.) -/
 theorem subH0augQ_natural_inclusion (X : TopCat.{0}) (S T : Set X) (h : S ⊆ T) :
     HomologicalComplex.homologyMap (subChainInclusion S T h) 0 ≫ subH0augQ X T
       = subH0augQ X S := by
-  convert congr_arg _ ( H0augQ_natural ( setInclusionTopCat X S T h ) ) using 1;
-  unfold subH0augQ;
-  simp +decide [ subspaceHomologyIsoQ, singularHomologyQ ];
-  simp +decide [ subspaceHomologyIso, singularHomologyFunctor ];
-  simp +decide [ ← CategoryTheory.Category.assoc, ← HomologicalComplex.homologyMap_comp, subChainCorestrict_inclusion_squareQ ];
-  rw [ show subChainInclusion S T h ≫ inv ( subChainCorestrict ℚ X T ) = inv ( subChainCorestrict ℚ X S ) ≫ ( ( singularChainComplexFunctor ( ModuleCat ℚ ) ).obj ( ModuleCat.of ℚ ℚ ) ).map ( setInclusionTopCat X S T h ) from ?_ ];
-  rw [ ← CategoryTheory.cancel_epi ( subChainCorestrict ℚ X S ), ← CategoryTheory.cancel_mono ( subChainCorestrict ℚ X T ) ];
-  simp +decide [ CategoryTheory.Category.assoc, subChainCorestrict_inclusion_squareQ ]
+  -- STRIKE 110 (run 46575505895 receipt, :282:2): the `convert congr_arg _ ...`
+  -- + simp+decide unfold stack died in the cross-diagram instance splits. Mirror
+  -- the CI-green ℤ original (strikes 100/101): fully explicit K-level route —
+  -- `subH0augQ` is rfl-equal to `homologyMap (inv (subChainCorestrict …)) ≫
+  -- H0augQ` (h_sub), the inclusion is rewritten through the corestriction
+  -- square (h_incl'), the middle `homologyMap cT ≫ homologyMap (inv cT)`
+  -- collapses via homologyMap_comp + hom_inv_id + homologyMap_id (h_mid), and
+  -- the residual is `H0augQ_natural` restated at the homology-DEF spelling
+  -- (h_natural) so the rewrite pattern matches exactly.
+  have h_sub : ∀ (U : Set X), subH0augQ X U
+      = HomologicalComplex.homologyMap (inv (subChainCorestrict ℚ X U)) 0
+        ≫ H0augQ (TopCat.of U) := fun U => rfl
+  have h_incl' : subChainInclusion S T h
+      = inv (subChainCorestrict ℚ X S) ≫ singularChainQ.map (setInclusionTopCat X S T h)
+        ≫ subChainCorestrict ℚ X T := by
+    rw [show subChainInclusion S T h
+          = inv (subChainCorestrict ℚ X S)
+            ≫ (subChainCorestrict ℚ X S ≫ subChainInclusion S T h) from by
+          simp [← CategoryTheory.Category.assoc],
+      subChainCorestrict_inclusion_squareQ]
+  rw [h_sub T, h_sub S, h_incl', HomologicalComplex.homologyMap_comp,
+      HomologicalComplex.homologyMap_comp]
+  simp only [CategoryTheory.Category.assoc]
+  have h_mid : HomologicalComplex.homologyMap (subChainCorestrict ℚ X T) 0
+      ≫ (HomologicalComplex.homologyMap (inv (subChainCorestrict ℚ X T)) 0
+        ≫ H0augQ (TopCat.of T)) = H0augQ (TopCat.of T) := by
+    rw [← CategoryTheory.Category.assoc, ← HomologicalComplex.homologyMap_comp,
+      CategoryTheory.IsIso.hom_inv_id, HomologicalComplex.homologyMap_id,
+      CategoryTheory.Category.id_comp]
+  rw [h_mid]
+  have h_natural : HomologicalComplex.homologyMap
+        (singularChainQ.map (setInclusionTopCat X S T h)) 0
+        ≫ H0augQ (TopCat.of T) = H0augQ (TopCat.of S) :=
+    H0augQ_natural (setInclusionTopCat X S T h)
+  rw [h_natural]
 
 end SphereOddDegree
 
@@ -317,4 +453,11 @@ Seams adapted in this file (ℚ duplication of the augmentation layer):
 6. `grind +splitIndPred`, `grind +suggestions`, `aesop`, `simp +decide` calls
    are copied verbatim from the CI-green ℤ file; `DecidableEq ℚ` is available at
    the pin, so the `+decide` fragments evaluate as they do at `ℤ`.
+7. **Strike 110 (2026-12-01)**: `augQ_comp_boundary_eq_zero`,
+   `H0augQ_natural`, the surjectivity branches of `isIso_descOpcycles_augQ` /
+   `surjective_H0augQ`, `isIso_subH0augQ`, `subChainCorestrict_inclusion_squareQ`
+   and `subH0augQ_natural_inclusion` were re-mirrored from the then-green ℤ
+   originals (strikes 97–105 bodies); the smul case of
+   `sub_augQ_smul_basept_mem_range` got the `rw [map_smul]; module` repair —
+   see the STRIKE 110 comments in-file.
 -/
