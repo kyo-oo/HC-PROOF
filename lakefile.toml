@@ -1813,3 +1813,10 @@ name = "GSTHodgeConjectureModusPonensWorldFamilyLib"
 roots = [
   "GSTHodgeConjectureModusPonensWorldFamily",
 ]
+
+
+[[lean_lib]]
+name = "GSTHodgeConjectureGrandFamilyClosureLib"
+roots = [
+  "GSTHodgeConjectureGrandFamilyClosure",
+]
