@@ -403,6 +403,22 @@ theorem sphereH1_iso_kerF0 :
     Nonempty (sphereTopHomologyℤ 1 ≅ kernel circF0) := by
   refine' ⟨ _ ⟩;
   refine' ( sphereModelHomologyIso 1 1 ).trans _;
+  -- STRIKE 111 (run 46589814635 receipt): the strike-110 rewrite dropped the
+  -- δ-mono block as dead weight — it is LOAD-BEARING: `Exact.fIsKernel`'s
+  -- elaboration triggers TC search for `Mono` of the homology-SC's f, i.e.
+  -- of the connecting map δ (the receipt's "failed to synthesize instance
+  -- Mono {...}.f"), and no global instance provides it. The block below is
+  -- the strike-109-era proof verbatim (green in runs 46571277447 /
+  -- 46575505895 — the only change is `have` → `haveI` so TC finds it).
+  haveI hδ_mono : Mono ( (mvShortExact ℤ circU circV circUV_top).δ 1 0 (by simp [ComplexShape.down_Rel]) ) := by
+    have hδ_zero : IsZero ( (mvShortComplex ℤ circU circV circUV_top).X₂.homology 1 ) := by
+      apply isZero_mvX₂_homology;
+      · convert isZero_subChainComplex_homology_of_contractible circleTop ( ↑circU ) 1 ( by norm_num ) using 1;
+      · apply isZero_subChainComplex_homology_of_contractible circleTop (lowerOpens 0) 1 (by norm_num);
+    have := ( mvShortExact ℤ circU circV circUV_top ).homology_exact₃ 1 0 ( by simp [ ComplexShape.down_Rel ] );
+    convert this.mono_g;
+    simp +decide [ hδ_zero.eq_of_src ];
+    exact Or.inl ( hδ_zero.eq_of_src _ _ );
   -- STRIKE 110 (runs 46571277447/46575505895 receipts): the strike-106/109
   -- shape `convert (smallChains_homologyIso ...).symm.trans _ using 1`
   -- polluted the goal list — the `_`-metavariable slot plus `using 1`
