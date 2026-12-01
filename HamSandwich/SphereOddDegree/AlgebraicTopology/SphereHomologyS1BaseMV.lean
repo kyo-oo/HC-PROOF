@@ -118,15 +118,34 @@ theorem h0_sphere0_free_finrank :
     Module.Finite ℤ ((singularChainComplex ℤ (TopCat.of (Sphere 0))).homology 0) ∧
     Module.finrank ℤ ((singularChainComplex ℤ (TopCat.of (Sphere 0))).homology 0) = 2 := by
   refine' ⟨ _, _, _ ⟩;
-  · have := AlgebraicTopology.singularHomologyFunctorZeroOfTotallyDisconnectedSpace ( ModuleCat ℤ ) ( ModuleCat.of ℤ ℤ ) ( TopCat.of ( Sphere 0 ) );
+  · -- STRIKE 110 (run 46575505895 receipts): the convert-diamonds were
+    -- UNCLOSED, not uncloseable. The leftover goals are exactly (a) the
+    -- ℤ-instance equalities `Int.instCommRing.toRing = Int.instRing` and
+    -- `Int.instSemiring = Int.instRing.toSemiring` — both sides are
+    -- `inferInstance`-defs over the one root `Int.instCommRing`
+    -- (Mathlib/Algebra/Ring/Int/Defs.lean: `instance instRing : Ring ℤ :=
+    -- inferInstance`, same for instSemiring), so they are defeq at default
+    -- transparency; and (b) the homology-object equality
+    -- `HomologicalComplex.homology (singularChainComplex ℤ X) 0 =
+    -- ((singularHomologyFunctor (ModuleCat ℤ) 0).obj (ModuleCat.of ℤ ℤ)).obj X`
+    -- — both sides unfold to the same complex with
+    -- `(homologyFunctor _ _ 0).obj K ≡ K.homology 0` (the green
+    -- `subspaceHomologyIsoℤ` type-check is the in-repo witness of this
+    -- defeq). `rfl` closes every one.
+    have := AlgebraicTopology.singularHomologyFunctorZeroOfTotallyDisconnectedSpace ( ModuleCat ℤ ) ( ModuleCat.of ℤ ℤ ) ( TopCat.of ( Sphere 0 ) );
     have := this.toLinearEquiv;
-    convert Module.Free.of_equiv this.symm;
+    convert Module.Free.of_equiv this.symm <;> rfl
   · have := singularHomologyFunctorZeroOfTotallyDisconnectedSpace ( ModuleCat ℤ ) ( ModuleCat.of ℤ ℤ ) ( TopCat.of ( Sphere 0 ) );
     have := this.toLinearEquiv;
-    convert Module.Finite.of_surjective this.symm.toLinearMap this.symm.surjective;
+    -- STRIKE 110: same convert-diamond closure as the Free bullet.
+    convert Module.Finite.of_surjective this.symm.toLinearMap this.symm.surjective <;> rfl
   · obtain ⟨ e ⟩ := sphere0_equiv_fin2;
     have h_iso : (singularChainComplex ℤ (TopCat.of (Sphere 0))).homology 0 ≅ ModuleCat.of ℤ (DirectSum (Sphere 0) (fun _ => ℤ)) := by
+      -- STRIKE 110 (run 46575505895 receipt): the convert left exactly one
+      -- goal, the homology-object defeq (see the Free bullet note) — `rfl`
+      -- closes it at default transparency.
       convert singularHomologyFunctorZeroOfTotallyDisconnectedSpace ( ModuleCat ℤ ) ( ModuleCat.of ℤ ℤ ) ( TopCat.of ( Sphere 0 ) ) |> CategoryTheory.Iso.trans <| ModuleCat.coprodIsoDirectSum _;
+      rfl
     convert LinearEquiv.finrank_eq ( h_iso.toLinearEquiv ) using 1;
     simp +decide [ Module.finrank ];
     rw [ Cardinal.mk_congr e ] ; norm_num
@@ -280,10 +299,18 @@ theorem kerF0_iso_kerBand :
           (biprod.fst : (subChainComplex ℤ circleTop ↑circU
             ⊞ subChainComplex ℤ circleTop ↑circV) ⟶ _) 0
       = HomologicalComplex.homologyMap (mvInclUV_U ℤ circU circV) 0
+    -- STRIKE 110 (run 46575505895 receipt): the strike-109 term died on the
+    -- LEADING-DOT parse — `(...).symm\n      .trans (...)` elaborates `.trans`
+    -- as an extra ARGUMENT to `Eq.symm (...)` ("Function expected ... applied
+    -- to the argument .trans"). Postfix chains `.symm.trans` parse cleanly
+    -- (the green `hy0.symm.trans` at the biprod_homology_zero_iff tail is
+    -- the in-file witness). The homologyMap_comp application itself
+    -- elaborates the composite at default transparency; the congrArg rides
+    -- circF_comp_fst.
     exact (HomologicalComplex.homologyMap_comp (mvShortComplex ℤ circU circV circUV_top).f
       (biprod.fst : (subChainComplex ℤ circleTop ↑circU
-        ⊞ subChainComplex ℤ circleTop ↑circV) ⟶ _) 0).symm
-      .trans (congrArg (fun φ => HomologicalComplex.homologyMap φ 0) circF_comp_fst)
+        ⊞ subChainComplex ℤ circleTop ↑circV) ⟶ _) 0).symm.trans
+      (congrArg (fun φ => HomologicalComplex.homologyMap φ 0) circF_comp_fst)
   have hsnd : circF0 ≫ HomologicalComplex.homologyMap
       (biprod.snd : (subChainComplex ℤ circleTop ↑circU ⊞ subChainComplex ℤ circleTop ↑circV) ⟶ _) 0
       = -(HomologicalComplex.homologyMap (mvInclUV_V ℤ circU circV) 0) := by
@@ -292,11 +319,17 @@ theorem kerF0_iso_kerBand :
           (biprod.snd : (subChainComplex ℤ circleTop ↑circU
             ⊞ subChainComplex ℤ circleTop ↑circV) ⟶ _) 0
       = -(HomologicalComplex.homologyMap (mvInclUV_V ℤ circU circV) 0)
+    -- STRIKE 110: postfix `.symm.trans` (no leading dots — see the hfst
+    -- note), and the final link is the PLAIN `homologyMap_neg`
+    -- (`homologyMap (-φ) i = -homologyMap φ i`, ShortComplex/HomologicalComplex.lean:772)
+    -- whose LHS `homologyMap (-(mvInclUV_V)) 0` matches the congrArg chain's
+    -- endpoint directly — the strike-109 congrArg (fun ψ => -ψ)-wrap
+    -- double-negated both sides and could never match.
     exact ((HomologicalComplex.homologyMap_comp (mvShortComplex ℤ circU circV circUV_top).f
       (biprod.snd : (subChainComplex ℤ circleTop ↑circU
-        ⊞ subChainComplex ℤ circleTop ↑circV) ⟶ _) 0).symm
-      .trans (congrArg (fun φ => HomologicalComplex.homologyMap φ 0) circF_comp_snd)).trans
-      (congrArg (fun ψ => -ψ) (HomologicalComplex.homologyMap_neg (mvInclUV_V ℤ circU circV) 0))
+        ⊞ subChainComplex ℤ circleTop ↑circV) ⟶ _) 0).symm.trans
+      (congrArg (fun φ => HomologicalComplex.homologyMap φ 0) circF_comp_snd)).trans
+      (HomologicalComplex.homologyMap_neg (mvInclUV_V ℤ circU circV) 0)
   have hinjU : Function.Injective (ModuleCat.Hom.hom (subH0aug circleTop (circU : Set circleTop))) :=
     (ModuleCat.mono_iff_injective _).mp inferInstance
   have hinjV : Function.Injective (ModuleCat.Hom.hom (subH0aug circleTop (circV : Set circleTop))) :=
@@ -370,18 +403,29 @@ theorem sphereH1_iso_kerF0 :
     Nonempty (sphereTopHomologyℤ 1 ≅ kernel circF0) := by
   refine' ⟨ _ ⟩;
   refine' ( sphereModelHomologyIso 1 1 ).trans _;
-  convert ( smallChains_homologyIso ℤ ( TopCat.of ( Sphere 1 ) ) ( twoSetCover circU circV circUV_top ) 1 ).symm.trans _ using 1;
-  have hδ_mono : Mono ( (mvShortExact ℤ circU circV circUV_top).δ 1 0 (by simp [ComplexShape.down_Rel]) ) := by
-    have hδ_mono : IsZero ( (mvShortComplex ℤ circU circV circUV_top).X₂.homology 1 ) := by
-      apply isZero_mvX₂_homology;
-      · convert isZero_subChainComplex_homology_of_contractible circleTop ( ↑circU ) 1 ( by norm_num ) using 1;
-      · apply isZero_subChainComplex_homology_of_contractible circleTop (lowerOpens 0) 1 (by norm_num);
-    have := ( mvShortExact ℤ circU circV circUV_top ).homology_exact₃ 1 0 ( by simp [ ComplexShape.down_Rel ] );
-    convert this.mono_g;
-    simp +decide [ hδ_mono.eq_of_src ];
-    exact Or.inl ( hδ_mono.eq_of_src _ _ );
-  have := (mvShortExact ℤ circU circV circUV_top).homology_exact₁ 1 0 (by simp [ComplexShape.down_Rel]);
-  convert this.fIsKernel.conePointUniqueUpToIso ( kernelIsKernel circF0 ) using 1
+  -- STRIKE 110 (runs 46571277447/46575505895 receipts): the strike-106/109
+  -- shape `convert (smallChains_homologyIso ...).symm.trans _ using 1`
+  -- polluted the goal list — the `_`-metavariable slot plus `using 1`
+  -- produces the ?m-Prop congruence goals FIRST and the hole-goal LAST,
+  -- so the closing convert fed the Iso-term into a Prop-slot (the
+  -- "expected ?m.243 of sort Prop" receipt) while the δ-mono block proved
+  -- a fact nothing consumed. Convert-free rebuild: two `refine'` steps walk
+  -- the iso chain at exact-mode default transparency —
+  -- `(singularChainComplex ℤ (TopCat.of (Sphere 1))).homology 1` unifies
+  -- with `(singularHomologyℤ 1).obj (TopCat.of (Sphere 1))` by the
+  -- homologyFunctor-obj defeq (the green `subspaceHomologyIsoℤ`
+  -- type-check is the in-repo witness) — and the endpoint is the
+  -- conePointUniqueUpToIso between the two kernel-fork points: the left
+  -- point is the source of the connecting δ, i.e.
+  -- `(mvShortComplex ℤ circU circV circUV_top).X₃.homology 1`, which
+  -- delta-unfolds (X₃ := twoOpenCoverSmallChains := smallChainComplex ℤ
+  -- circleTop (twoSetCover …), circleTop := sphereSpace 0 ≡ TopCat.of
+  -- (Sphere 1)) to exactly the smallChains homology the chain lands on;
+  -- the right point is `kernel circF0` (circF0 IS the homology-SC's g by
+  -- its own definition, so `Exact.fIsKernel`'s fork is a fork over
+  -- circF0).
+  refine' ( smallChains_homologyIso ℤ ( TopCat.of ( Sphere 1 ) ) ( twoSetCover circU circV circUV_top ) 1 ).symm.trans _;
+  exact ( ( mvShortExact ℤ circU circV circUV_top ).homology_exact₁ 1 0 ( by simp [ ComplexShape.down_Rel ] ) ).fIsKernel.conePointUniqueUpToIso ( kernelIsKernel circF0 )
 
 /-! ## The base case -/
 
