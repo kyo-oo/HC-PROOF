@@ -1847,3 +1847,10 @@ name = "GSTHigherDimensionalStressTestLib"
 roots = [
   "GSTHigherDimensionalStressTest",
 ]
+
+
+[[lean_lib]]
+name = "GSTRealizationWeldLib"
+roots = [
+  "GSTRealizationWeld",
+]
