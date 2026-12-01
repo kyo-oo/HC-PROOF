@@ -50,7 +50,8 @@ abbrev circBand : Set circleTop := (circU : Set circleTop) ∩ (circV : Set circ
 /-- The Mayer–Vietoris left map on `H₀`, `H₀(U ∩ V) → H₀(U) ⊕ H₀(V)`. -/
 abbrev circF0 :
     (subChainComplex ℤ circleTop circBand).homology 0 ⟶
-      ((mvShortComplex ℤ circU circV circUV_top).X₂).homology 0 :=
+      (subChainComplex ℤ circleTop (circU : Set circleTop)
+        ⊞ subChainComplex ℤ circleTop (circV : Set circleTop)).homology 0 :=
   HomologicalComplex.homologyMap (mvShortComplex ℤ circU circV circUV_top).f 0
 
 /-! ## Reduced `H₀(S⁰) ≅ ℤ` -/
@@ -171,7 +172,13 @@ The MV left map's first component is the inclusion `U ∩ V ↪ U`.
 theorem circF_comp_fst :
     (mvShortComplex ℤ circU circV circUV_top).f ≫ biprod.fst
       = mvInclUV_U ℤ circU circV := by
-  convert biprod.lift_fst _ _ using 1
+  -- STRIKE 106 (run 46565409213 receipt): the convert left nine convert-
+  -- metavars (Type ?u.9, Category, HasZeroMorphisms, HasBinaryBiproduct,
+  -- objects, morphisms). Direct route: `.f` is by definition
+  -- `mvLeftChainMap = biprod.lift mvInclUV_U (-(mvInclUV_V))`
+  -- (MayerVietorisSES:101,120-126), so `biprod.lift_fst` IS the goal by
+  -- delta/iota projection reduction — the exact rides pure defeq.
+  exact biprod.lift_fst
 
 /-
 The MV left map's second component is minus the inclusion `U ∩ V ↪ V`.
@@ -179,7 +186,10 @@ The MV left map's second component is minus the inclusion `U ∩ V ↪ V`.
 theorem circF_comp_snd :
     (mvShortComplex ℤ circU circV circUV_top).f ≫ biprod.snd
       = -(mvInclUV_V ℤ circU circV) := by
-  convert biprod.lift_snd _ _
+  -- STRIKE 106: same defeq ride as circF_comp_fst — `.f` unfolds to
+  -- `biprod.lift mvInclUV_U (-(mvInclUV_V))` and `biprod.lift_snd` is the
+  -- goal verbatim.
+  exact biprod.lift_snd
 
 /-- **Joint monomorphism of the homology biproduct projections.** An element of
 `H₀(X₂)` is zero iff both of its biproduct components vanish. -/
@@ -191,7 +201,11 @@ theorem biprod_homology_zero_iff
         ∧ (HomologicalComplex.homologyMap (biprod.snd :
           (subChainComplex ℤ circleTop ↑circU ⊞ subChainComplex ℤ circleTop ↑circV) ⟶ _) 0) y = 0 := by
   constructor
-  · rintro rfl; simp
+  · rintro rfl
+    -- STRIKE 106 (run 46565409213 receipt): the bare `simp` left the
+    -- conjunction untouched (it does not split top-level ∧-goals).
+    -- Each component is `map_zero` on the homology-map's hom.
+    exact ⟨map_zero _, map_zero _⟩
   · rintro ⟨h1, h2⟩
     have htot :
         (biprod.fst : (subChainComplex ℤ circleTop (circU : Set circleTop)
@@ -203,9 +217,15 @@ theorem biprod_homology_zero_iff
     simp only [HomologicalComplex.homologyMap_add, HomologicalComplex.homologyMap_comp,
       HomologicalComplex.homologyMap_id] at hmap
     have hy := congrArg (fun ψ => ψ y) hmap
+    -- STRIKE 106 (run 46565409213 receipt): the receipt shows hy's composites
+    -- in `∘ₗ` (LinearMap.comp) spelling — `LinearMap.comp_apply` is the lemma
+    -- that decomposes them; the old set only had `LinearMap.coe_comp +
+    -- Function.comp_apply` (the function-coe path, which died on the
+    -- carrier-coe spelling split). With comp_apply firing, h1 and h2 rewrite
+    -- the inner applications, map_zero kills the inl/inr-images of zero,
+    -- add_zero collapses, and hy becomes `0 = id y`.
     simp only [ModuleCat.hom_add, ModuleCat.hom_comp, ModuleCat.hom_id, LinearMap.add_apply,
-      LinearMap.coe_comp, Function.comp_apply, LinearMap.id_coe, id_eq, h1, h2,
-      map_zero, add_zero] at hy
+      LinearMap.comp_apply, h1, h2, map_zero, add_zero] at hy
     exact hy.symm
 
 /-- **The Mayer–Vietoris kernel coincides with the reduced-`H₀` kernel.**
