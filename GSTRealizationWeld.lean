@@ -153,7 +153,7 @@ theorem isKrylovCyclic_of_letter_conjugation
           refine Finset.sum_congr rfl fun d _ => ?_
           rw [← e.symm_apply_apply (C.hodgeOrbit d), ← horb d]
       _ = e.symm (∑ d ∈ c.support, c d • (L)^[d] a) := by
-          rw [LinearEquiv.map_sum]
+          rw [map_sum]
           exact Finset.sum_congr rfl fun d _ => by
             rw [LinearEquiv.map_smul]
       _ = e.symm (e x) := by rw [hce]
@@ -198,7 +198,7 @@ theorem emptyWordCertificate_cyclic
     (hseed : e (emptyWordCertificate V H p Z₀ hZ₀).seed = (1 : ℚ)) :
     (emptyWordCertificate V H p Z₀ hZ₀).IsKrylovCyclic := by
   have hconj : ∀ α : ClassicalHodgeFiber V H p,
-      e (emptyWordCertificate V H p Z₀ hZ₀).hodgeOperator α
+      e ((emptyWordCertificate V H p Z₀ hZ₀).hodgeOperator α)
         = (0 : ℚ →ₗ[ℚ] ℚ) (e α) := by
     intro α
     have h1 : (emptyWordCertificate V H p Z₀ hZ₀).hodgeOperator α
@@ -214,7 +214,7 @@ theorem emptyWordCertificate_cyclic
           (Set.range fun n : ℕ => ((0 : ℚ →ₗ[ℚ] ℚ))^[n] (1 : ℚ)) :=
       Submodule.subset_span ⟨0, rfl⟩
     have hx1 : x = x • ((0 : ℚ →ₗ[ℚ] ℚ))^[0] (1 : ℚ) := by
-      rw [smul_eq_mul, mul_one]
+      rw [Function.iterate_zero_apply, smul_eq_mul, mul_one]
     rw [hx1]
     exact Submodule.smul_mem _ x hone
   exact isKrylovCyclic_of_letter_conjugation
