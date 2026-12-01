@@ -440,8 +440,21 @@ theorem sphereH1_iso_kerF0 :
   -- the right point is `kernel circF0` (circF0 IS the homology-SC's g by
   -- its own definition, so `Exact.fIsKernel`'s fork is a fork over
   -- circF0).
+  -- STRIKE 112 (run 46590528390 receipts): two independent defects at the
+  -- closing exact. (1) The `?t` cone metavariable is goal-assigned
+  -- `limit.cone (parallelPair circF0 0)`, so `kernelIsKernel circF0`
+  -- (IsLimit (Fork.ofι (kernel.ι circF0) ⋯)) misses the cone shape — feed
+  -- `CategoryTheory.Limits.limit.isLimit (parallelPair circF0 0)` (its cone
+  -- IS `limit.cone (parallelPair circF0 0)`), whose fork point
+  -- `(limit.cone …).pt ≡ limit (parallelPair circF0 0) ≡ kernel circF0`
+  -- (limit/kernel are transparent abbreviations) unifies with the goal's
+  -- RHS. (2) The Mono-instance demand is satisfied by the haveI above, and
+  -- the TC match assigns the homology_exact₁ Rel-proof metavariable from
+  -- the haveI's own proof term — so a fresh `(by simp [ComplexShape.down_Rel])`
+  -- here is an orphaned tactic block ("No goals to be solved", receipt at
+  -- :444:77): pass `_` and let the haveI's proof flow in.
   refine' ( smallChains_homologyIso ℤ ( TopCat.of ( Sphere 1 ) ) ( twoSetCover circU circV circUV_top ) 1 ).symm.trans _;
-  exact ( ( mvShortExact ℤ circU circV circUV_top ).homology_exact₁ 1 0 ( by simp [ ComplexShape.down_Rel ] ) ).fIsKernel.conePointUniqueUpToIso ( kernelIsKernel circF0 )
+  exact ( ( mvShortExact ℤ circU circV circUV_top ).homology_exact₁ 1 0 _ ).fIsKernel.conePointUniqueUpToIso ( CategoryTheory.Limits.limit.isLimit ( CategoryTheory.Limits.parallelPair circF0 0 ) )
 
 /-! ## The base case -/
 
