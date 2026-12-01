@@ -245,20 +245,22 @@ theorem isIso_subH0aug (X : TopCat.{0}) (S : Set X) [Nonempty ↥S] [PathConnect
   -- search sees fully elaborated terms; the H0aug side rides the plain
   -- unnamed haveI.
   haveI hHS : IsIso (H0aug (TopCat.of ↥S)) := isIso_H0aug (TopCat.of ↥S)
-  -- STRIKE 104 (run 46554744477 receipt): the Iso.trans route's final
-  -- defeq — (i1 ≪≫ i2).hom =?= subH0aug X S — dies in the restricted-
-  -- transparency zone (the trans middle-object is functor-obj-spelled,
-  -- subH0aug's comp middle is the same only after unfolding inner functor
-  -- defs — unavailable during the exact's implicit-arg unification).
-  -- JETTISON the trans route: mirror the green isIso_H0aug pattern
-  -- (:174-178) instead — both components staged as local instances (the
-  -- bridge side via the explicit-iso instance Iso.isIso_hom, zero search),
-  -- then unfold the definition and let IsIso.comp_isIso find the two
-  -- local instances on the clean, uniformly-spelled goal.
-  haveI hB : IsIso (subspaceHomologyIsoℤ X S 0).hom :=
+  -- STRIKE 105 (runs 46538436359/46554744477/46561169542 receipts): every
+  -- instance-SEARCH route to the composite has died across strikes 97-104
+  -- (bare asIso, apply-form, comp_isIso named-args, Iso.trans-built,
+  -- infer_instance after unfold with both components as local haveI's —
+  -- the search machinery chokes in the mixed functor-obj/homology-DEF
+  -- zone). THE ESCALATION: eliminate the search entirely — both instances
+  -- passed positionally to comp_isIso via @-application; the elaboration
+  -- checks ride the default-transparency defeq (exact-mode), which handles
+  -- the abbrev/functor unfolds that the search's restricted transparency
+  -- cannot. Signature verified at the pinned rev (Iso.lean:72,306,312):
+  -- {C} [Category C] {X Y Z} {f} {h} [IsIso f] [IsIso h] — 7 underscores,
+  -- then the two instances explicitly.
+  have hB : IsIso (subspaceHomologyIsoℤ X S 0).hom :=
     Iso.isIso_hom (subspaceHomologyIsoℤ X S 0)
   unfold subH0aug
-  infer_instance
+  exact @CategoryTheory.IsIso.comp_isIso _ _ _ _ _ _ _ hB hHS
 
 /-- The inclusion `S ⊆ T` of subspaces as a morphism of topological spaces. -/
 def setInclusionTopCat (X : TopCat.{0}) (S T : Set X) (h : S ⊆ T) :
