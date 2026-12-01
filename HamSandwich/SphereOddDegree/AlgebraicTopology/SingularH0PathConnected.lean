@@ -76,33 +76,31 @@ theorem H0aug_natural {Y Z : TopCat.{0}} (f : Y ⟶ Z) :
         -- the bridged induction hypothesis — close it directly.
         simp +contextual [map_smul]
         exact Or.inl hx
-  -- STRIKE 100: the tail at the HomologicalComplex level. The functor-map
-  -- spelling is bridged by rfl onto `homologyMap`; `homologyι_naturality`
-  -- re-associates the left side; the remaining descent square
-  -- `opcyclesMap ≫ descOpcycles = descOpcycles` is closed by the
-  -- pOpcycles-epi cancel — Mathlib's own proof pattern for
-  -- `ShortComplex.opcyclesMap_comp_descOpcycles` (RightHomology.lean:1367),
-  -- executed at the K level where every instance is already green.
-  rw [show (singularHomologyℤ 0).map f
-      = HomologicalComplex.homologyMap
-        (show (singularChainComplex ℤ Y) ⟶ (singularChainComplex ℤ Z) from singularChainℤ.map f) 0
-      from rfl]
-  unfold H0aug
-  -- STRIKE 101 (run 46534054439 receipt): the reassoc variant fires on the
-  -- right-associated shape directly (the bare `rw [← Category.assoc]` could
-  -- not see the `?f ≫ ?g ≫ ?h` pattern); the inner descent square closes by
-  -- Mathlib's own simp set for `opcyclesMap_comp_descOpcycles`
-  -- (RightHomology.lean:1367), then h_comm.
-  -- STRIKE 102 (run 46536785536 receipt): the ascription retypes the chain
-  -- map at the singularChainComplex spelling so the lemma's implicit L (the
-  -- ?m.306 metavar that refused to unify Functor.obj Z with
-  -- singularChainComplex ℤ Z) now matches the homologyι argument exactly.
+  -- STRIKE 103 (run 46538436359 receipt): the goal's Eq-type carried the
+  -- functor-obj spelling ((singularHomologyℤ 0).obj Y) from the original
+  -- elaboration, while the strike-102 rfl-bridge inserted homology-DEF-spelled
+  -- terms — the mixed goal was type-incorrect at the implicit transparency
+  -- level and the homologyι_naturality_assoc rebuild died. The ENTIRE goal
+  -- is now restated first (pure-defeq show) at the uniform homology-DEF
+  -- spelling: the inner ascription fixes homologyMap's implicit K/L at the
+  -- singularChainComplex spelling (singularChainℤ/singularChainComplex are
+  -- abbrevs — transparent at every level), so the naturality pattern's ?L
+  -- unifies with the homologyι occurrence with no Functor.obj split. The
+  -- descent square then closes by Mathlib's own reassoc simp lemma
+  -- opcyclesMap_comp_descOpcycles (ShortComplex/HomologicalComplex.lean:448)
+  -- and h_comm; the two descOpcycles proof-args ride proof irrelevance.
+  show HomologicalComplex.homologyMap
+      (show (singularChainComplex ℤ Y) ⟶ (singularChainComplex ℤ Z) from singularChainℤ.map f) 0
+      ≫ ((singularChainComplex ℤ Z).homologyι 0
+        ≫ (singularChainComplex ℤ Z).descOpcycles (aug Z) 1 prev_zero
+          (aug_comp_boundary_eq_zero Z))
+      = (singularChainComplex ℤ Y).homologyι 0
+        ≫ (singularChainComplex ℤ Y).descOpcycles (aug Y) 1 prev_zero
+          (aug_comp_boundary_eq_zero Y)
   rw [HomologicalComplex.homologyι_naturality_assoc]
   refine congrArg (fun G =>
       (singularChainComplex ℤ Y).homologyι 0 ≫ G) ?_
-  simp only [← CategoryTheory.cancel_epi ((singularChainComplex ℤ Y).pOpcycles 0),
-    HomologicalComplex.p_opcyclesMap_assoc, HomologicalComplex.p_descOpcycles]
-  rw [h_comm]
+  rw [HomologicalComplex.opcyclesMap_comp_descOpcycles, h_comm]
 
 /-- `homologyι` at degree `0` of a chain complex is an isomorphism (no outgoing
 differential at the bottom). -/
@@ -236,13 +234,17 @@ theorem isIso_subH0aug (X : TopCat.{0}) (S : Set X) [Nonempty ↥S] [PathConnect
   -- components are now assigned FIRST via named arguments, so the instance
   -- search sees fully elaborated terms; the H0aug side rides the plain
   -- unnamed haveI.
-  haveI : IsIso (H0aug (TopCat.of ↥S)) := isIso_H0aug (TopCat.of ↥S)
-  -- STRIKE 102 (run 46536785536 receipt): the composite instance search fails
-  -- even with both sides provided (the :239 synthesis failure); the iso is
-  -- instead BUILT — Iso.trans composes the bridge with asIso H0aug, whose
-  -- .hom is definitionally the goal's composite, and Iso.isIso_hom is
-  -- applied as an explicit term (no search).
-  exact Iso.isIso_hom (subspaceHomologyIsoℤ X S 0 ≪≫ asIso (H0aug (TopCat.of ↥S)))
+  haveI hHS : IsIso (H0aug (TopCat.of ↥S)) := isIso_H0aug (TopCat.of ↥S)
+  -- STRIKE 103 (run 46538436359 receipt): the IsIso (H0aug (TopCat.of ↥S))
+  -- synthesis inside asIso-under-trans failed even with the local instance
+  -- in scope — the composite's mixed functor-obj/homology-DEF objects leave
+  -- the instance goal type-incorrect at search transparency. The instance is
+  -- now NAMED and supplied to asIso positionally (@-application — zero
+  -- search), and the iso is staged in its own `have` so the trans-
+  -- elaboration sees fully elaborated pieces — Mathlib's own comp_isIso
+  -- proof pattern (Iso.lean:313).
+  have i2 := @CategoryTheory.asIso _ _ _ _ (H0aug (TopCat.of ↥S)) hHS
+  exact Iso.isIso_hom (subspaceHomologyIsoℤ X S 0 ≪≫ i2)
 
 /-- The inclusion `S ⊆ T` of subspaces as a morphism of topological spaces. -/
 def setInclusionTopCat (X : TopCat.{0}) (S T : Set X) (h : S ⊆ T) :
@@ -270,13 +272,17 @@ theorem subChainCorestrict_inclusion_square (X : TopCat.{0}) (S T : Set X) (h : 
     | (ext x; rfl)
     | (refine ContinuousMap.ext fun x => ?_; rfl)
   ext n
-  -- STRIKE 102 (run 46536785536 receipt): the refine-term form left the
-  -- LinearMap.ext instance args stuck on an unresolved carrier metavar
-  -- (AddCommMonoid ↑?m); the apply chain defers every implicit to the goal
-  -- unification, in order.
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  intro x
+  -- STRIKE 103 (run 46538436359 receipt): `ext n` descends TWO levels (the
+  -- degree n AND the element — the receipt's context lists both n and the
+  -- inaccessible element variable), so strike 102's
+  -- ModuleCat.hom_ext/LinearMap.ext/intro chain over-applied past the
+  -- element level and died on an element-level goal. Rename the element,
+  -- land at the raw-chain boundary via Subtype.ext: both sides' `.val`s are
+  -- rfl the pushed-forward chains (codRestrict and Submodule.inclusion are
+  -- identity-on-values; the functor-map `.f` is rfl `singularChainMap` — the
+  -- :61 bridge), so the residual is pushforward functoriality along the
+  -- SAME inclusion.
+  rename_i x
   apply Subtype.ext
   have h_eq : (singularChainMap ℤ (sInclusion S) n).hom x
       = (singularChainMap ℤ (setInclusionTopCat X S T h) n
