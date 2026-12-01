@@ -90,12 +90,15 @@ noncomputable section
 
 open AlgebraicGeometry
 open GSTProjectiveOverC
+open GSTGeometricRealizationStage2D
 open GSTGeometricRealizationStage2F
 open GSTGeometricRealizationStage2G
 open GSTClassicalHodgeFiberedCosmology
+open GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra
 open GSTClassicalHodgeRealizedCorrespondenceKrylovFinale
 open GSTClassicalHodgeExactClayStatement
 open GSTHodgeSingleHypothesisConditional
+open GSTQuadricPrimitiveRulingGeometry
 open GSTHigherDimensionalStressTest
 
 namespace GSTRealizationWeld
@@ -139,18 +142,23 @@ theorem isKrylovCyclic_of_letter_conjugation
   have hxs : e x ∈ Submodule.span ℚ
       (Set.range fun n : ℕ => (L)^[n] a) := by
     rw [hspan]
-    exact Submodule.mem_top (e x)
-  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℚ).mp hxs
-  refine (Submodule.mem_span_range_iff_exists_fun ℚ).mpr ⟨c, ?_⟩
-  calc x = e.symm (e x) := (e.symm_apply_apply x).symm
-    _ = e.symm (∑ d ∈ c.support, c d • (L)^[d] a) := by rw [hc]
-    _ = ∑ d ∈ c.support, c d • e.symm ((L)^[d] a) := by
-        rw [LinearEquiv.map_sum]
-        exact Finset.sum_congr rfl fun d _ => by
-          rw [LinearEquiv.map_smul]
-    _ = ∑ d ∈ c.support, c d • C.hodgeOrbit d := by
-        refine Finset.sum_congr rfl fun d _ => ?_
-        rw [← e.symm_apply_apply (C.hodgeOrbit d), ← horb d]
+    exact Submodule.mem_top
+  obtain ⟨c, hc⟩ :=
+    Finsupp.mem_span_range_iff_exists_finsupp.mp hxs
+  have hce : ∑ d ∈ c.support, c d • (L)^[d] a = e x := hc
+  refine Finsupp.mem_span_range_iff_exists_finsupp.mpr ⟨c, ?_⟩
+  have hgoal : ∑ d ∈ c.support, c d • C.hodgeOrbit d = x := by
+    calc ∑ d ∈ c.support, c d • C.hodgeOrbit d
+        = ∑ d ∈ c.support, c d • e.symm ((L)^[d] a) := by
+          refine Finset.sum_congr rfl fun d _ => ?_
+          rw [← e.symm_apply_apply (C.hodgeOrbit d), ← horb d]
+      _ = e.symm (∑ d ∈ c.support, c d • (L)^[d] a) := by
+          rw [LinearEquiv.map_sum]
+          exact Finset.sum_congr rfl fun d _ => by
+            rw [LinearEquiv.map_smul]
+      _ = e.symm (e x) := by rw [hce]
+      _ = x := e.symm_apply_apply x
+  exact hgoal
 
 /-! ## §2 THE RANK-ONE EMPTY-WORD CERTIFICATE (the hyperplane weights) -/
 
@@ -474,11 +482,27 @@ PORT NOTES (the commander's CI-repair map):
 * (RW-1) The transport law is a three-component weld: the orbit
   conjugation (induction along `hodgeOrbit`'s own commuting square,
   `change` on the succ branch — the KrylovFinale `nativeOrbit` green
-  pattern), the `mem_span_range_iff_exists_fun` decomposition (the
-  green spelling of GSTFiniteLinePrimitiveXSource.lean:151), and the
-  inverse-atlas transport (`LinearEquiv.map_sum` / `LinearEquiv.map_smul`
-  / `symm_apply_apply` — if the equiv spellings seam, the `LinearMap`
-  coe twins of the same lemmas are the fallback).
+  pattern), the `Finsupp.mem_span_range_iff_exists_finsupp`
+  decomposition (the GENERAL-index Finsupp version —
+  `Submodule.mem_span_range_iff_exists_fun` at this pin is
+  `[Fintype ι]`-bound, useless at `ι = ℕ`; the Finsupp sum shape is
+  bridged into the Finset spelling by two defeq `have`s), and the
+  inverse-atlas transport (`LinearEquiv.map_sum` /
+  `LinearEquiv.map_smul` (green at
+  GSTFiniteLineCycleCorrespondenceOperators.lean:274) /
+  `symm_apply_apply`; if `LinearEquiv.map_sum` seams, the generic
+  `map_sum` of the `LinearMapClass` family is the fallback).
+* (RW-1b) The opens are NOT transitive through the stress test's
+  import chain: `codimensionCycles` lives in
+  `GSTGeometricRealizationStage2D`, `realizedWordPair` and
+  `RealizedCorrespondenceWord` in
+  `GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra`, and
+  `RulingCycle` in `GSTQuadricPrimitiveRulingGeometry` — all three
+  opened here directly. `Submodule.mem_top` at this pin takes `x`
+  IMPLICIT (the corpus's `(e x)` application was the run-1 seam).
+  The run-1 pair-membership mismatches were cascade phantoms of the
+  poisoned autoImplicit binders — the pair form is the corpus's own
+  green shape (KrylovFinale's `seed`).
 * (RW-2) The empty word's zero-operator bridge: `realizedWordPair [] =
   CycleClassOperatorPair.zero` is consumed by `rfl` (the match's first
   branch, projection-reduced).  If the iota reduction seams at CI, the
