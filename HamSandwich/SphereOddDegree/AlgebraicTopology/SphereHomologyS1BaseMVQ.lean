@@ -266,10 +266,15 @@ theorem kerF0_iso_kerBandQ :
       have hcx : circF0Q x = 0 := hx
       show subH0augQ circleTop circBand x = 0
       rw [← hUx x, ← hfx x, hcx]
-      -- STRIKE 115 (receipt :264:33): the map_zero rw pattern dies at the
-      -- Q-coe elaboration; simp closes the zero applications (its
-      -- normalizer handles the ConcreteCategory.hom coe).
-      simp
+      -- STRIKE 116 (run 46602156491 receipt :264:4): simp left the
+      -- nested coe-zero application open. The closed-term bridge: hz1's
+      -- LHS is a CLOSED application (no metavariables) so the rw is pure
+      -- syntax; the final map_zero rides exact-mode default-transparency
+      -- unification.
+      have hz1 : (HomologicalComplex.homologyMap (biprod.fst :
+          (subChainComplex ℚ circleTop ↑circU ⊞ subChainComplex ℚ circleTop ↑circV) ⟶ _) 0) 0 = 0 := map_zero _
+      rw [hz1]
+      exact map_zero _
     · intro x hx
       rw [LinearMap.mem_ker] at hx ⊢
       have hbandx : subH0augQ circleTop circBand x = 0 := hx
