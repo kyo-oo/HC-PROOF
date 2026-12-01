@@ -1820,3 +1820,10 @@ name = "GSTHodgeConjectureGrandFamilyClosureLib"
 roots = [
   "GSTHodgeConjectureGrandFamilyClosure",
 ]
+
+
+[[lean_lib]]
+name = "GSTUniversalHodgeClosureLawLib"
+roots = [
+  "GSTUniversalHodgeClosureLaw",
+]
