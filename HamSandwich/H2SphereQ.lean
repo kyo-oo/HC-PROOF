@@ -120,7 +120,7 @@ noncomputable def h2SphereHomologyIsoQ_corpus :
 /-- The rational coefficient object is a nontrivial module
 (`↥(ModuleCat.of ℚ ℚ)` is definitionally `ℚ`). -/
 theorem nontrivial_rat_object : Nontrivial ↥(ModuleCat.of ℚ ℚ) :=
-  nontrivial_of_ne (0 : ℚ) 1 one_ne_zero
+  nontrivial_of_ne (0 : ℚ) 1 (Ne.symm one_ne_zero)
 
 /-- **Nontriviality transports backwards along a `ModuleCat` isomorphism.**
 If `A ≅ B` in `ModuleCat.{0} ℚ` and `B` is nontrivial, then `A` is nontrivial
