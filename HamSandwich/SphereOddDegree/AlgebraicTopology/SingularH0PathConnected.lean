@@ -100,7 +100,17 @@ theorem H0aug_natural {Y Z : TopCat.{0}} (f : Y ⟶ Z) :
   rw [HomologicalComplex.homologyι_naturality_assoc]
   refine congrArg (fun G =>
       (singularChainComplex ℤ Y).homologyι 0 ≫ G) ?_
-  rw [HomologicalComplex.opcyclesMap_comp_descOpcycles, h_comm]
+  -- STRIKE 104 (run 46554744477 receipt): the direct rw of
+  -- opcyclesMap_comp_descOpcycles then h_comm hit the dependent-rewrite
+  -- trap — descOpcycles' hk proof-arg MENTIONS the rewritten k-term, so
+  -- the motive is not type correct. The strike-100/101 tail was right:
+  -- precompose with the pOpcycles-epi cancel first (Mathlib's own proof
+  -- pattern for the descent square, RightHomology.lean:1367 /
+  -- ShortComplex/HomologicalComplex.lean:449), which reduces the goal to
+  -- h_comm's own statement — no dependency, exact rides pure defeq.
+  simp only [← CategoryTheory.cancel_epi ((singularChainComplex ℤ Y).pOpcycles 0),
+    HomologicalComplex.p_opcyclesMap_assoc, HomologicalComplex.p_descOpcycles]
+  exact h_comm
 
 /-- `homologyι` at degree `0` of a chain complex is an isomorphism (no outgoing
 differential at the bottom). -/
@@ -235,16 +245,20 @@ theorem isIso_subH0aug (X : TopCat.{0}) (S : Set X) [Nonempty ↥S] [PathConnect
   -- search sees fully elaborated terms; the H0aug side rides the plain
   -- unnamed haveI.
   haveI hHS : IsIso (H0aug (TopCat.of ↥S)) := isIso_H0aug (TopCat.of ↥S)
-  -- STRIKE 103 (run 46538436359 receipt): the IsIso (H0aug (TopCat.of ↥S))
-  -- synthesis inside asIso-under-trans failed even with the local instance
-  -- in scope — the composite's mixed functor-obj/homology-DEF objects leave
-  -- the instance goal type-incorrect at search transparency. The instance is
-  -- now NAMED and supplied to asIso positionally (@-application — zero
-  -- search), and the iso is staged in its own `have` so the trans-
-  -- elaboration sees fully elaborated pieces — Mathlib's own comp_isIso
-  -- proof pattern (Iso.lean:313).
-  have i2 := @CategoryTheory.asIso _ _ _ _ (H0aug (TopCat.of ↥S)) hHS
-  exact Iso.isIso_hom (subspaceHomologyIsoℤ X S 0 ≪≫ i2)
+  -- STRIKE 104 (run 46554744477 receipt): the Iso.trans route's final
+  -- defeq — (i1 ≪≫ i2).hom =?= subH0aug X S — dies in the restricted-
+  -- transparency zone (the trans middle-object is functor-obj-spelled,
+  -- subH0aug's comp middle is the same only after unfolding inner functor
+  -- defs — unavailable during the exact's implicit-arg unification).
+  -- JETTISON the trans route: mirror the green isIso_H0aug pattern
+  -- (:174-178) instead — both components staged as local instances (the
+  -- bridge side via the explicit-iso instance Iso.isIso_hom, zero search),
+  -- then unfold the definition and let IsIso.comp_isIso find the two
+  -- local instances on the clean, uniformly-spelled goal.
+  haveI hB : IsIso (subspaceHomologyIsoℤ X S 0).hom :=
+    Iso.isIso_hom (subspaceHomologyIsoℤ X S 0)
+  unfold subH0aug
+  infer_instance
 
 /-- The inclusion `S ⊆ T` of subspaces as a morphism of topological spaces. -/
 def setInclusionTopCat (X : TopCat.{0}) (S T : Set X) (h : S ⊆ T) :
