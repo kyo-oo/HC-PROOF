@@ -116,7 +116,7 @@ theorem the_grand_family_closure_package :
       ∀ (M : ℕ) (hM : NeZero M),
         EveryHodgeClassIsRationalAlgebraic
           (finiteLineHodgeDataHonest M (finiteLineAnalytificationUnconditional M)
-            (finiteLineAnalytificationUnconditional_space M) ω) :=
+            (finiteLineAnalytificationUnconditional_space M) ω)) :=
   ⟨native_gst_single_fold_orbit_law_complete_consequences.1,
     the_complete_single_fold_orbit_law_package.1,
     the_complete_single_fold_orbit_law_package.2.1,
