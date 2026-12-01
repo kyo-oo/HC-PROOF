@@ -233,6 +233,26 @@ jobs:
             grep -nE "error:|unknown identifier|unknown constant|declaration uses" gst-sphere-fence-discharge.log | tail -n 25 || true
             exit 1
           fi
+      - name: "Ladder 9/9: GSTHodgeConjectureModusPonensWorldFamily (the executed modus ponens at the world family)"
+        id: p9
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          if timeout --kill-after=30s 7200 lake build GSTHodgeConjectureModusPonensWorldFamilyLib >> gst-sphere-fence-discharge.log 2>&1; then
+            echo "MODUS-PONENS-WORLD-FAMILY GREEN"
+            echo "--- the sorryAx audit ---"
+            if grep -nE "error:|sorryAx|declaration uses 'sorry'" gst-sphere-fence-discharge.log; then
+              echo "::error::SORRY DETECTED"
+              exit 1
+            fi
+          else
+            rc=$?
+            echo "::error::MODUS-PONENS-WORLD-FAMILY RED (exit $rc)"
+            echo "--- the Lean error tail ---"
+            grep -nE "error:|unknown identifier|unknown constant|declaration uses" gst-sphere-fence-discharge.log | tail -n 25 || true
+            exit 1
+          fi
       - name: Bank the corpus
         if: always()
         uses: actions/cache/save@v4

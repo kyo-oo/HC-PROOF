@@ -1807,3 +1807,9 @@ roots = [
   "GSTSphereFenceFinalAssembly",
 ]
 
+
+[[lean_lib]]
+name = "GSTHodgeConjectureModusPonensWorldFamilyLib"
+roots = [
+  "GSTHodgeConjectureModusPonensWorldFamily",
+]
