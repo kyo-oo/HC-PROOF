@@ -172,17 +172,16 @@ The MV left map's first component is the inclusion `U ∩ V ↪ U`.
 theorem circF_comp_fst :
     (mvShortComplex ℤ circU circV circUV_top).f ≫ biprod.fst
       = mvInclUV_U ℤ circU circV := by
-  -- STRIKE 107 (run 46567872326 receipt): the bare `exact biprod.lift_fst`
-  -- left the lemma's object-implicits as metavariables (the unifier
-  -- postpones the `.f`-projection whnf), so HasBinaryBiproduct search was
-  -- stuck. Unfold `.f` to the literal lift FIRST (rfl — `.f` is by
-  -- definition mvLeftChainMap = biprod.lift mvInclUV_U (-(mvInclUV_V)),
-  -- MayerVietorisSES:101,120-126); with the lift-term syntactic, the
-  -- rewrite assigns ?f ?g from the pattern and the instance search is
-  -- grounded.
-  rw [show (mvShortComplex ℤ circU circV circUV_top).f
-      = biprod.lift (mvInclUV_U ℤ circU circV) (-(mvInclUV_V ℤ circU circV)) from rfl,
-    biprod.lift_fst]
+  -- STRIKE 108 (run 46569896840 receipt): the strike-107 rfl-rw of `.f`
+  -- inserted the lift-term into the goal's comp whose implicit objects
+  -- were X₂-projection-spelled — the mixed goal was type-incorrect at
+  -- implicit transparency and lift_fst's pattern-match died. Full-goal
+  -- `show` FIRST: the lift-comp restated with its OWN uniform spelling
+  -- (band → direct biproduct), then the bare exact fires — the literal
+  -- lift-term grounds lift_fst's implicits.
+  show biprod.lift (mvInclUV_U ℤ circU circV) (-(mvInclUV_V ℤ circU circV)) ≫ biprod.fst
+      = mvInclUV_U ℤ circU circV
+  exact biprod.lift_fst
 
 /-
 The MV left map's second component is minus the inclusion `U ∩ V ↪ V`.
@@ -190,11 +189,11 @@ The MV left map's second component is minus the inclusion `U ∩ V ↪ V`.
 theorem circF_comp_snd :
     (mvShortComplex ℤ circU circV circUV_top).f ≫ biprod.snd
       = -(mvInclUV_V ℤ circU circV) := by
-  -- STRIKE 107: same unfold-then-rewrite as circF_comp_fst — the literal
-  -- lift-term grounds the lift_snd pattern's implicits.
-  rw [show (mvShortComplex ℤ circU circV circUV_top).f
-      = biprod.lift (mvInclUV_U ℤ circU circV) (-(mvInclUV_V ℤ circU circV)) from rfl,
-    biprod.lift_snd]
+  -- STRIKE 108: same full-goal show as circF_comp_fst — the lift-comp at
+  -- its own uniform spelling, then the bare lift_snd exact.
+  show biprod.lift (mvInclUV_U ℤ circU circV) (-(mvInclUV_V ℤ circU circV)) ≫ biprod.snd
+      = -(mvInclUV_V ℤ circU circV)
+  exact biprod.lift_snd
 
 /-- **Joint monomorphism of the homology biproduct projections.** An element of
 `H₀(X₂)` is zero iff both of its biproduct components vanish. -/
@@ -233,13 +232,15 @@ theorem biprod_homology_zero_iff
     -- applications and map_zero/add_zero collapse — exact-mode rw lemmas
     -- handle the coe forms fine.
     have hy0 : (HomologicalComplex.homologyMap (biprod.inl :
-          (subChainComplex ℤ circleTop (circU : Set circleTop)
-            ⊞ subChainComplex ℤ circleTop (circV : Set circleTop)) ⟶ _) 0)
+          subChainComplex ℤ circleTop (circU : Set circleTop) ⟶ _) 0)
         ((HomologicalComplex.homologyMap (biprod.fst :
           (subChainComplex ℤ circleTop (circU : Set circleTop)
             ⊞ subChainComplex ℤ circleTop (circV : Set circleTop)) ⟶ _) 0) y)
-      + (HomologicalComplex.homologyMap (biprod.inr : _ ⟶ _) 0)
-        ((HomologicalComplex.homologyMap (biprod.snd : _ ⟶ _) 0) y) = y := hy
+      + (HomologicalComplex.homologyMap (biprod.inr :
+          subChainComplex ℤ circleTop (circV : Set circleTop) ⟶ _) 0)
+        ((HomologicalComplex.homologyMap (biprod.snd :
+          (subChainComplex ℤ circleTop (circU : Set circleTop)
+            ⊞ subChainComplex ℤ circleTop (circV : Set circleTop)) ⟶ _) 0) y) = y := hy
     rw [h1, h2, map_zero, map_zero, add_zero] at hy0
     exact hy0.symm
 
@@ -258,20 +259,25 @@ theorem kerF0_iso_kerBand :
   have hfst : circF0 ≫ HomologicalComplex.homologyMap
       (biprod.fst : (subChainComplex ℤ circleTop ↑circU ⊞ subChainComplex ℤ circleTop ↑circV) ⟶ _) 0
       = HomologicalComplex.homologyMap (mvInclUV_U ℤ circU circV) 0 := by
-    -- STRIKE 107 (run 46567872326 receipt): the abbrev-head `circF0` is
-    -- invisible to kabstract's `homologyMap ?φ ?i` key (the strike-106
-    -- respelling fixed the goal's TYPE but the head is still the abbrev
-    -- constant). Unfold the abbrev FIRST (rfl — it IS the homologyMap by
-    -- definition), then the ← comp-rewrite and circF_comp_fst fire.
-    rw [show circF0 = HomologicalComplex.homologyMap
-        (mvShortComplex ℤ circU circV circUV_top).f 0 from rfl,
-      ← HomologicalComplex.homologyMap_comp, circF_comp_fst]
+    -- STRIKE 108 (run 46569896840 receipt): the strike-107 rfl-bridge
+    -- inserted the X₁/X₂-projection-spelled homologyMap into the goal's
+    -- biproduct-spelled comp — mixed, type-incorrect at implicit
+    -- transparency, ← homologyMap_comp died. Full-goal show FIRST at the
+    -- X₂-uniform spelling (the fst/snd ascribed at the X₂-projection
+    -- domain), then the comp-rewrite and circF_comp_fst fire.
+    show HomologicalComplex.homologyMap (mvShortComplex ℤ circU circV circUV_top).f 0
+        ≫ HomologicalComplex.homologyMap
+          (biprod.fst : (mvShortComplex ℤ circU circV circUV_top).X₂ ⟶ _) 0
+      = HomologicalComplex.homologyMap (mvInclUV_U ℤ circU circV) 0
+    rw [← HomologicalComplex.homologyMap_comp, circF_comp_fst]
   have hsnd : circF0 ≫ HomologicalComplex.homologyMap
       (biprod.snd : (subChainComplex ℤ circleTop ↑circU ⊞ subChainComplex ℤ circleTop ↑circV) ⟶ _) 0
       = -(HomologicalComplex.homologyMap (mvInclUV_V ℤ circU circV) 0) := by
-    rw [show circF0 = HomologicalComplex.homologyMap
-        (mvShortComplex ℤ circU circV circUV_top).f 0 from rfl,
-      ← HomologicalComplex.homologyMap_comp, circF_comp_snd,
+    show HomologicalComplex.homologyMap (mvShortComplex ℤ circU circV circUV_top).f 0
+        ≫ HomologicalComplex.homologyMap
+          (biprod.snd : (mvShortComplex ℤ circU circV circUV_top).X₂ ⟶ _) 0
+      = -(HomologicalComplex.homologyMap (mvInclUV_V ℤ circU circV) 0)
+    rw [← HomologicalComplex.homologyMap_comp, circF_comp_snd,
       HomologicalComplex.homologyMap_neg]
   have hinjU : Function.Injective (ModuleCat.Hom.hom (subH0aug circleTop (circU : Set circleTop))) :=
     (ModuleCat.mono_iff_injective _).mp inferInstance
