@@ -273,8 +273,8 @@ theorem kerF0_iso_kerBandQ :
       -- unification.
       have hz1 : (HomologicalComplex.homologyMap (biprod.fst :
           (subChainComplex ℚ circleTop ↑circU ⊞ subChainComplex ℚ circleTop ↑circV) ⟶ _) 0) 0 = 0 := map_zero _
-      rw [hz1]
-      exact map_zero _
+      have hz2 : (subH0augQ circleTop ↑circU) 0 = 0 := map_zero _
+      exact (congrArg (fun v => (subH0augQ circleTop ↑circU) v) hz1).trans hz2
     · intro x hx
       rw [LinearMap.mem_ker] at hx ⊢
       have hbandx : subH0augQ circleTop circBand x = 0 := hx
