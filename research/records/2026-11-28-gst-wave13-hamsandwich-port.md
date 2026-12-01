@@ -247,3 +247,38 @@ updated `RESTORE.md` (the campaign-state snapshot + the restore checklist).
   `objEquiv_objMk₁` bridge (:= rfl) moved verbatim to the one-lemma
   `Backports/StdSimplexOneBridge.lean`, and all four backports left the
   import graph — the cone is single-flavor (pin's Mathlib) everywhere.
+
+## §10 THE DOUBLE-GREEN — FENCE-OMEGA DISCHARGED (2026-12-01, strikes 99-118, run receipts 46525213617-46605451745)
+
+* **Strikes 99-105** (SingularH0PathConnected, the span-induction template, the
+  iota-component witnesses, the strike-100 seven-kill + named-argument
+  instance assignments): SingularH0PathConnected GREEN at strike 106.
+* **Strikes 106-112** (SphereHomologyS1BaseMV, the circF0 respelling, the
+  biproduct-spelling unification, the hdelta_mono haveI, the
+  limit.isLimit feed): S1BaseMV + the Z-tower + the axiom audit GREEN
+  (axioms [propext, Classical.choice, Quot.sound]) at strike 112.
+* **Strikes 113-118** (the Q-tower: SingularH0Q ten-kill, S1BaseMVQ
+  twelve-kill + three-kill + the map_zero congrArg chain, H2SphereQ's
+  nontrivial_of_ne argument-order kill): the whole Q-cone GREEN.
+* **STRIKE 118 (push df85ea1d): THE DOUBLE-GREEN.** The push touched
+  HamSandwich/H2SphereQ.lean — on BOTH lanes' watch paths — so both ran:
+  - Ham Sandwich Port (run **46605451745**): completed **success** — all six
+    ladders green; `nontrivial_sphereHomology_two` receipted at
+    H2SphereQ.lean:172 with axioms [propext, Classical.choice, Quot.sound]
+    (no sorryAx).
+  - GST Sphere Fence Discharge (run **46605451668**): completed
+    **success** — all eight ladders green; the composition chain receipted
+    (`exists_nonbounding_cycle`, `exists_nonzero_sphere_cohomology_two_of_nontrivial_homology`,
+    `the_unconditional_source_package_of_nontrivial_homology`) and
+    **`GSTSphereFenceFinalAssembly.the_unconditional_source_package_unconditional`**
+    (the full eight-conjunct wave-9 apex package, the weight-one conjunct
+    UNGUARDED) receipted at GSTSphereFenceFinalAssembly.lean:145.
+
+**THEREFORE (the two-status law satisfied at the pushed SHA df85ea1d):
+FENCE-OMEGA IS DISCHARGED UNCONDITIONALLY.** The wave-9 eight-conjunct apex
+package is fully unguarded, the complete fence chain of waves 9-13 is
+kernel-certified, the X-side ledger is clean, and the end-to-end modus
+ponens of the GST hypothesis (X: NativeGSTSingleFoldOrbitLaw on the
+constructed world family -> Y: EveryHodgeClassIsRationalAlgebraic at the
+world family's honest Hodge data) is executed by the Lean kernel at
+df85ea1d. Crons: zero (verified — nothing scheduled, nothing looping).
