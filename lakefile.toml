@@ -1861,3 +1861,24 @@ name = "GSTQuadricRingLib"
 roots = [
   "GSTQuadricRing",
 ]
+
+# GST quadric world carrier (2026-12-02, STRIKE 126) — F2a: the Proj
+# carrier scheme of the split-quadric quotient grading, the structure
+# map, the graded quotient presentation over the pure-addition arity
+# bridge, the irrelevant-le, and the closed embedding into P^{2m+1}.
+[[lean_lib]]
+name = "GSTQuadricWorldCarrierLib"
+roots = [
+  "GSTQuadricWorldCarrier",
+]
+
+
+# GST quadric closed immersion (2026-12-02, STRIKE 126) — F2b: the chartwise
+# closed-immersion certification of the embedding (cover twins + Away-lift
+# surjectivity + the five-stage per-chart cascade + the of_iSup_eq_top
+# assembly) on the green strike-125 ring substrate and the F2a carrier.
+[[lean_lib]]
+name = "GSTQuadricClosedImmersionLib"
+roots = [
+  "GSTQuadricClosedImmersion",
+]

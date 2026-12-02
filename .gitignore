@@ -6,3 +6,4 @@
 *.trace
 *.log
 .lean_history
+.secrets/
