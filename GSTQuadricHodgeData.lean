@@ -391,44 +391,45 @@ theorem quadricMiddleLine_surjective {p : ℕ}
         RationalSingularCohomology H.analytification (2 * p))) := by
     rw [← hspan]
     exact ymem
-  refine Submodule.span_induction (p := fun x hx =>
+  have hgen : ∀ x : RationalSingularCohomology H.analytification (2 * p),
+      x ∈ Submodule.span ℚ
+        (Set.range (![α, β] : Fin 2 →
+          RationalSingularCohomology H.analytification (2 * p))) →
       ∃ u : RulingCycle,
-        (quadricMiddleLine (V := V) (H := H) α β hspan u) = ⟨x, hx⟩) ?_ ?_ ?_ ?_ hy
-  · intro x hx
-    obtain ⟨i, hi⟩ := hx
-    fin_cases i
-    · refine ⟨((1 : ℚ), (0 : ℚ)), ?_⟩
-      apply Subtype.ext
-      show ((1 : ℚ) • α + (0 : ℚ) • β) =
-          (![α, β] : Fin 2 →
-            RationalSingularCohomology H.analytification (2 * p))
-            (0 : Fin 2)
-      rw [one_smul, zero_smul, add_zero]
-      rfl
-    · refine ⟨((0 : ℚ), (1 : ℚ)), ?_⟩
-      apply Subtype.ext
-      show ((0 : ℚ) • α + (1 : ℚ) • β) =
-          (![α, β] : Fin 2 →
-            RationalSingularCohomology H.analytification (2 * p))
-            (1 : Fin 2)
-      rw [zero_smul, one_smul, zero_add]
-      rfl
-  · refine ⟨((0 : ℚ), (0 : ℚ)), ?_⟩
-    apply Subtype.ext
-    show ((0 : ℚ) • α + (0 : ℚ) • β) =
-        (0 : RationalSingularCohomology H.analytification (2 * p))
-    rw [zero_smul, zero_smul, add_zero]
-  · intro x x' ⟨u, hu⟩ ⟨u', hu'⟩
-    refine ⟨u + u', ?_⟩
-    show (quadricMiddleLine (V := V) (H := H) α β hspan (u + u'))
-        = (quadricMiddleLine (V := V) (H := H) α β hspan u)
-        + (quadricMiddleLine (V := V) (H := H) α β hspan u')
-    rw [map_add, ← hu, ← hu']
-  · intro q x ⟨u, hu⟩
-    refine ⟨q • u, ?_⟩
-    show (quadricMiddleLine (V := V) (H := H) α β hspan (q • u))
-        = q • (quadricMiddleLine (V := V) (H := H) α β hspan u)
-    rw [map_smul, ← hu]
+        (quadricMiddleLine (V := V) (H := H) α β hspan u).1 = x := by
+    intro x hx
+    refine Submodule.span_induction
+      (p := fun x _ => ∃ u : RulingCycle,
+        (quadricMiddleLine (V := V) (H := H) α β hspan u).1 = x) ?_ ?_ ?_ ?_ hx
+    · intro x hx
+      obtain ⟨i, hi⟩ := hx
+      fin_cases i
+      · exact ⟨((1 : ℚ), (0 : ℚ)), by
+          show ((1 : ℚ) • α + (0 : ℚ) • β) =
+              (![α, β] : Fin 2 →
+                RationalSingularCohomology H.analytification (2 * p))
+              (0 : Fin 2)
+          rw [one_smul, zero_smul, add_zero]⟩
+      · exact ⟨((0 : ℚ), (1 : ℚ)), by
+          show ((0 : ℚ) • α + (1 : ℚ) • β) =
+              (![α, β] : Fin 2 →
+                RationalSingularCohomology H.analytification (2 * p))
+              (1 : Fin 2)
+          rw [zero_smul, one_smul, zero_add]⟩
+    · exact ⟨((0 : ℚ), (0 : ℚ)), by
+        show ((0 : ℚ) • α + (0 : ℚ) • β) =
+            (0 : RationalSingularCohomology H.analytification (2 * p))
+        rw [zero_smul, zero_smul, add_zero]⟩
+    · intro x x' ⟨u, hu⟩ ⟨u', hu'⟩
+      exact ⟨u + u', by
+        show (quadricMiddleLine (V := V) (H := H) α β hspan (u + u')).1 = x + x'
+        rw [map_add, ← hu, ← hu']⟩
+    · intro q x ⟨u, hu⟩
+      exact ⟨q • u, by
+        show (quadricMiddleLine (V := V) (H := H) α β hspan (q • u)).1 = q • x
+        rw [map_smul, ← hu]⟩
+  obtain ⟨u, hu⟩ := hgen yv hy
+  exact ⟨u, Subtype.ext hu⟩
 
 /-- **THE MIDDLE ATLAS** — the ruling-cycle atlas of the weld interface
 at a span-of-two fiber. -/
@@ -604,7 +605,7 @@ noncomputable def quadricBigrading (m : ℕ) [NeZero m]
         HodgeBigrading (RationalSingularCohomology A (2 * q)) (2 * q))
       (spanBigrading
         (![α, β] : Fin 2 → RationalSingularCohomology A (2 * m)) m
-        (Nat.pos_of_neZero ‹_›))
+        (by omega))
       hpm.symm
   else if hp0 : p = 0 then
     stashBigrading _ (2 * p)
@@ -620,7 +621,7 @@ theorem quadricBigrading_middle (m : ℕ) [NeZero m]
     quadricBigrading m A κ α β m =
       spanBigrading
         (![α, β] : Fin 2 → RationalSingularCohomology A (2 * m)) m
-        (Nat.pos_of_neZero ‹_›) := by
+        (by omega) := by
   have h1 : quadricBigrading m A κ α β m
       = ((fun (p : ℕ) =>
       if hpm : p = m then
@@ -628,7 +629,7 @@ theorem quadricBigrading_middle (m : ℕ) [NeZero m]
           HodgeBigrading (RationalSingularCohomology A (2 * q)) (2 * q))
           (spanBigrading
             (![α, β] : Fin 2 → RationalSingularCohomology A (2 * m)) m
-            (Nat.pos_of_neZero ‹_›))
+            (by omega))
           hpm.symm
       else if hp0 : p = 0 then
         stashBigrading _ (2 * p)
@@ -656,7 +657,7 @@ theorem quadricBigrading_zero (m : ℕ) [NeZero m]
           HodgeBigrading (RationalSingularCohomology A (2 * q)) (2 * q))
           (spanBigrading
             (![α, β] : Fin 2 → RationalSingularCohomology A (2 * m)) m
-            (Nat.pos_of_neZero ‹_›))
+            (by omega))
           hpm.symm
       else if hp0 : p = 0 then
         stashBigrading _ (2 * p)
@@ -684,7 +685,7 @@ theorem quadricBigrading_live (m : ℕ) [NeZero m]
           HodgeBigrading (RationalSingularCohomology A (2 * q)) (2 * q))
           (spanBigrading
             (![α, β] : Fin 2 → RationalSingularCohomology A (2 * m)) m
-            (Nat.pos_of_neZero ‹_›))
+            (by omega))
           hpm.symm
       else if hp0 : p = 0 then
         stashBigrading _ (2 * p)
@@ -715,7 +716,7 @@ theorem quadricBigrading_dead (m : ℕ) [NeZero m]
           HodgeBigrading (RationalSingularCohomology A (2 * q)) (2 * q))
           (spanBigrading
             (![α, β] : Fin 2 → RationalSingularCohomology A (2 * m)) m
-            (Nat.pos_of_neZero ‹_›))
+            (by omega))
           hpm.symm
       else if hp0 : p = 0 then
         stashBigrading _ (2 * p)
@@ -875,7 +876,7 @@ theorem quadricHodgeData_middleFiber (m : ℕ) [NeZero m]
   rw [quadricBigrading_middle m A κ α β]
   exact rationalHodgeSubspace_span_eq
     (![α, β] : Fin 2 → RationalSingularCohomology A (2 * m)) m
-    (Nat.pos_of_neZero ‹_›)
+    (by omega)
 
 /-- **THE LIVE FIBER RECEIPT** — at every live weight `0 < p ≤ 2m`,
 `p ≠ m`: the rational Hodge fiber of the assembled data is exactly the
