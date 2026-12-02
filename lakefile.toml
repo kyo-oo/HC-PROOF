@@ -1906,3 +1906,16 @@ name = "GSTQuadricWorldLib"
 roots = [
   "GSTQuadricWorld",
 ]
+
+# GST quadric hodge data (2026-12-02, STRIKE 128) — F3: the assembled Hodge
+# data of the quadric world (middle span on the two ruling classes, live
+# hyperplane spans, stash above 2m; the seed-functional + two-ruling cycle
+# maps) + the generic rank-one/ruling-cycle atlases + THE EXECUTED CLOSURE:
+# quadric_world_hodge_closure — both conjecture forms at quadricWorld m at
+# every m >= 1 through quadric_world_pattern_closure (strike 124) + the
+# universal bridge (strike 122).
+[[lean_lib]]
+name = "GSTQuadricHodgeDataLib"
+roots = [
+  "GSTQuadricHodgeData",
+]
