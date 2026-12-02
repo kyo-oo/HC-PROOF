@@ -126,6 +126,7 @@ def quadFormSet (m : ℕ) : Set (quadRing m) :=
 theorem quadFormSet_homogeneous {m : ℕ}
     {p : quadRing m} (hp : p ∈ quadFormSet m) :
     ∃ n, p ∈ MvPolynomial.homogeneousSubmodule (Fin (2 * m + 2)) ℂ n := by
+  unfold quadFormSet at hp
   rw [Set.mem_singleton_iff] at hp
   subst hp
   exact ⟨2, quadricForm_homogeneous m⟩
