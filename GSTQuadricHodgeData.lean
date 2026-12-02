@@ -700,9 +700,11 @@ theorem quadricBigrading_live (m : ℕ) [NeZero m]
   dsimp only
   split
   · next h => exact absurd h hpm
-  · split
-    · next h => exact absurd h hp0.ne
-    · split
+  · dsimp only
+    split
+    · next h => exact absurd h hp0.ne'
+    · dsimp only
+      split
       · rfl
       · next h => exact absurd hple h
 
@@ -733,9 +735,11 @@ theorem quadricBigrading_dead (m : ℕ) [NeZero m]
   dsimp only
   split
   · next h => exact absurd h hpm
-  · split
+  · dsimp only
+    split
     · next h => exact absurd h hp0ne
-    · split
+    · dsimp only
+      split
       · next h => exact absurd hple h
       · rfl
 
@@ -833,7 +837,8 @@ theorem quadricHodgeData_cycleClass_live (m : ℕ) [NeZero m]
   dsimp only
   split
   · next h => exact absurd h hpm
-  · split
+  · dsimp only
+    split
     · rfl
     · next h => exact absurd hple h
 
@@ -863,7 +868,8 @@ theorem quadricHodgeData_cycleClass_dead (m : ℕ) [NeZero m]
   dsimp only
   split
   · next h => exact absurd h hpm
-  · split
+  · dsimp only
+    split
     · next h => exact absurd hple h
     · rfl
 
@@ -1003,11 +1009,11 @@ theorem quadric_world_hodge_closure (m : ℕ) [NeZero m]
     EveryHodgeClassIsFiniteRationalCombination
       (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) := by
   have hmpos : 0 < m := Nat.pos_of_neZero m
-  haveI hmodmid : Module ℚ (RationalSingularCohomology
+  letI hmodmid : Module ℚ (RationalSingularCohomology
       (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).analytification (2 * m)) :=
     (rationalSingularCohomologyObj
       (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).analytification (2 * m)).isModule
-  haveI hmodzero : Module ℚ (RationalSingularCohomology
+  letI hmodzero : Module ℚ (RationalSingularCohomology
       (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).analytification (2 * 0)) :=
     (rationalSingularCohomologyObj
       (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).analytification (2 * 0)).isModule
