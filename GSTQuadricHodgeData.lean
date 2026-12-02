@@ -697,6 +697,7 @@ theorem quadricBigrading_live (m : ℕ) [NeZero m]
       else
         stashBigrading _ (2 * p)) p) := rfl
   rw [h1]
+  dsimp only
   split
   · next h => exact absurd h hpm
   · split
@@ -729,6 +730,7 @@ theorem quadricBigrading_dead (m : ℕ) [NeZero m]
       else
         stashBigrading _ (2 * p)) p) := rfl
   rw [h1]
+  dsimp only
   split
   · next h => exact absurd h hpm
   · split
@@ -800,6 +802,7 @@ theorem quadricHodgeData_cycleClass_middle (m : ℕ) [NeZero m]
       else
         0) m) := rfl
   rw [h1]
+  dsimp only
   split
   · rfl
   · next h => exact absurd rfl h
@@ -827,6 +830,7 @@ theorem quadricHodgeData_cycleClass_live (m : ℕ) [NeZero m]
       else
         0) p) := rfl
   rw [h1]
+  dsimp only
   split
   · next h => exact absurd h hpm
   · split
@@ -856,6 +860,7 @@ theorem quadricHodgeData_cycleClass_dead (m : ℕ) [NeZero m]
       else
         0) p) := rfl
   rw [h1]
+  dsimp only
   split
   · next h => exact absurd h hpm
   · split
@@ -1000,10 +1005,12 @@ theorem quadric_world_hodge_closure (m : ℕ) [NeZero m]
   have hmpos : 0 < m := Nat.pos_of_neZero m
   haveI hmodmid : Module ℚ (RationalSingularCohomology
       (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).analytification (2 * m)) :=
-    instHModule _ (2 * m)
+    (rationalSingularCohomologyObj
+      (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).analytification (2 * m)).isModule
   haveI hmodzero : Module ℚ (RationalSingularCohomology
       (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).analytification (2 * 0)) :=
-    instHModule _ (2 * 0)
+    (rationalSingularCohomologyObj
+      (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).analytification (2 * 0)).isModule
   -- the middle membership receipt: the class of Z_A is α, in the fiber
   have hclassA : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass m
         Z_A = α := by
