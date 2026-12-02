@@ -622,7 +622,7 @@ theorem quadricBigrading_middle (m : ℕ) [NeZero m]
     quadricBigrading m A κ α β m =
       spanBigrading
         (![α, β] : Fin 2 → RationalSingularCohomology A (2 * m)) m
-        (by omega) := by
+        (Nat.pos_of_neZero m) := by
   have h1 : quadricBigrading m A κ α β m
       = ((fun (p : ℕ) =>
       if hpm : p = m then
@@ -682,7 +682,7 @@ theorem quadricBigrading_live (m : ℕ) [NeZero m]
     (p : ℕ) (hp0 : 0 < p) (hple : p ≤ 2 * m) (hpm : p ≠ m) :
     quadricBigrading m A κ α β p =
       spanBigrading (fun _ : Fin 1 => κ p) p hp0 := by
-  show ((fun (p : ℕ) =>
+  have h1 : quadricBigrading m A κ α β p = ((fun (p : ℕ) =>
       if hpm : p = m then
         Eq.rec (motive := fun q _ =>
           HodgeBigrading (RationalSingularCohomology A (2 * q)) (2 * q))
@@ -695,7 +695,8 @@ theorem quadricBigrading_live (m : ℕ) [NeZero m]
       else if hple : p ≤ 2 * m then
         spanBigrading (fun _ : Fin 1 => κ p) p (Nat.pos_of_ne_zero hp0)
       else
-        stashBigrading _ (2 * p)) p) = _
+        stashBigrading _ (2 * p)) p) := rfl
+  rw [h1]
   split
   · next h => exact absurd h hpm
   · split
@@ -713,7 +714,7 @@ theorem quadricBigrading_dead (m : ℕ) [NeZero m]
       stashBigrading (RationalSingularCohomology A (2 * p)) (2 * p) := by
   have hpm : p ≠ m := by omega
   have hp0ne : p ≠ 0 := by omega
-  show ((fun (p : ℕ) =>
+  have h1 : quadricBigrading m A κ α β p = ((fun (p : ℕ) =>
       if hpm : p = m then
         Eq.rec (motive := fun q _ =>
           HodgeBigrading (RationalSingularCohomology A (2 * q)) (2 * q))
@@ -726,7 +727,8 @@ theorem quadricBigrading_dead (m : ℕ) [NeZero m]
       else if hple : p ≤ 2 * m then
         spanBigrading (fun _ : Fin 1 => κ p) p (Nat.pos_of_ne_zero hp0)
       else
-        stashBigrading _ (2 * p)) p) = _
+        stashBigrading _ (2 * p)) p) := rfl
+  rw [h1]
   split
   · next h => exact absurd h hpm
   · split
@@ -786,7 +788,7 @@ theorem quadricHodgeData_cycleClass_middle (m : ℕ) [NeZero m]
     (hZAB : LinearIndependent ℚ ![Z_A, Z_B]) :
     (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass m
       = quadricMiddleCycleClass m A α β Z_A Z_B hZAB := by
-  show ((fun (p : ℕ) =>
+  have h1 : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass m = ((fun (p : ℕ) =>
       if hpnm : p = m then
         Eq.rec (motive := fun q _ =>
             codimensionCycles (quadricWorld m).X q →ₗ[ℚ]
@@ -796,7 +798,8 @@ theorem quadricHodgeData_cycleClass_middle (m : ℕ) [NeZero m]
       else if hple : p ≤ 2 * m then
         quadricWeightCycleClass m A κ Z hZne p hple hpnm
       else
-        0) m) = _
+        0) m) := rfl
+  rw [h1]
   split
   · rfl
   · next h => exact absurd rfl h
@@ -812,7 +815,7 @@ theorem quadricHodgeData_cycleClass_live (m : ℕ) [NeZero m]
     (p : ℕ) (hple : p ≤ 2 * m) (hpm : p ≠ m) :
     (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass p
       = quadricWeightCycleClass m A κ Z hZne p hple hpm := by
-  show ((fun (p : ℕ) =>
+  have h1 : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass p = ((fun (p : ℕ) =>
       if hpnm : p = m then
         Eq.rec (motive := fun q _ =>
             codimensionCycles (quadricWorld m).X q →ₗ[ℚ]
@@ -822,7 +825,8 @@ theorem quadricHodgeData_cycleClass_live (m : ℕ) [NeZero m]
       else if hple : p ≤ 2 * m then
         quadricWeightCycleClass m A κ Z hZne p hple hpnm
       else
-        0) p) = _
+        0) p) := rfl
+  rw [h1]
   split
   · next h => exact absurd h hpm
   · split
@@ -840,7 +844,7 @@ theorem quadricHodgeData_cycleClass_dead (m : ℕ) [NeZero m]
     (p : ℕ) (hple : 2 * m < p) :
     (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass p = 0 := by
   have hpm : p ≠ m := by omega
-  show ((fun (p : ℕ) =>
+  have h1 : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass p = ((fun (p : ℕ) =>
       if hpnm : p = m then
         Eq.rec (motive := fun q _ =>
             codimensionCycles (quadricWorld m).X q →ₗ[ℚ]
@@ -850,7 +854,8 @@ theorem quadricHodgeData_cycleClass_dead (m : ℕ) [NeZero m]
       else if hple : p ≤ 2 * m then
         quadricWeightCycleClass m A κ Z hZne p hple hpnm
       else
-        0) p) = _
+        0) p) := rfl
+  rw [h1]
   split
   · next h => exact absurd h hpm
   · split
@@ -993,6 +998,12 @@ theorem quadric_world_hodge_closure (m : ℕ) [NeZero m]
     EveryHodgeClassIsFiniteRationalCombination
       (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) := by
   have hmpos : 0 < m := Nat.pos_of_neZero m
+  haveI hmodmid : Module ℚ (RationalSingularCohomology
+      (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).analytification (2 * m)) :=
+    instHModule _ (2 * m)
+  haveI hmodzero : Module ℚ (RationalSingularCohomology
+      (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).analytification (2 * 0)) :=
+    instHModule _ (2 * 0)
   -- the middle membership receipt: the class of Z_A is α, in the fiber
   have hclassA : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass m
         Z_A = α := by
