@@ -417,7 +417,7 @@ theorem quadBlockEval_quadricForm (m : ℕ) (j : Fin (2 * m + 2)) :
     rw [← hsecond,
       quadBlockEval_X_free m j (i.castLE (by omega)) h1 h2,
       quadBlockEval_X_free m j (quadPartner m (i.castLE (by omega))) h3 h4]
-    exact dif_neg hneg
+    exact (dif_neg hneg).symm
   rw [hrest]
   have hsum : quadPairSum m j =
       quadPairTerm m j (quadPairIndex m j) +
