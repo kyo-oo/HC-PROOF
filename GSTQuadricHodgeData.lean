@@ -3,6 +3,7 @@ import GSTQuadricWorld
 import GSTRealizationWeld
 import GSTPositiveDimensionalLiveWeightLaw
 import GSTClassicalHodgeAtomicAnnihilator
+import GSTSingularCohomologyMaps
 
 /-
 Copyright (c) 2026. The HC-PROOF campaign. All rights reserved.
@@ -97,6 +98,7 @@ open GSTPositiveDimensionalLiveWeightLaw
 open GSTNativeSingleFoldOrbitLawLanding
 open GSTRealizationWeld
 open GSTQuadricWorld
+open GSTSingularCohomologyMaps
 
 namespace GSTQuadricHodgeData
 
