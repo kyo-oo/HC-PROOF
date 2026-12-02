@@ -384,6 +384,7 @@ theorem quadricMiddleLine_surjective {p : ℕ}
         (Set.range (![α, β] : Fin 2 →
           RationalSingularCohomology H.analytification (2 * p)))) :
     Function.Surjective (quadricMiddleLine (V := V) (H := H) α β hspan) := by
+  intro y
   obtain ⟨yv, ymem⟩ := y
   have hy : yv ∈ Submodule.span ℚ
       (Set.range (![α, β] : Fin 2 →
@@ -599,11 +600,12 @@ noncomputable def quadricBigrading (m : ℕ) [NeZero m]
     (p : ℕ) :
     HodgeBigrading (RationalSingularCohomology A (2 * p)) (2 * p) :=
   if hpm : p = m then
-    Eq.cast (congrArg (fun x => HodgeBigrading
-        (RationalSingularCohomology A (2 * x)) (2 * x)) hpm.symm)
+    Eq.rec (motive := fun q _ =>
+        HodgeBigrading (RationalSingularCohomology A (2 * q)) (2 * q))
       (spanBigrading
         (![α, β] : Fin 2 → RationalSingularCohomology A (2 * m)) m
         (Nat.pos_of_neZero ‹_›))
+      hpm.symm
   else if hp0 : p = 0 then
     stashBigrading _ (2 * p)
   else if hple : p ≤ 2 * m then
@@ -622,11 +624,12 @@ theorem quadricBigrading_middle (m : ℕ) [NeZero m]
   have h1 : quadricBigrading m A κ α β m
       = ((fun (p : ℕ) =>
       if hpm : p = m then
-        Eq.cast (congrArg (fun x => HodgeBigrading
-          (RationalSingularCohomology A (2 * x)) (2 * x)) hpm.symm)
+        Eq.rec (motive := fun q _ =>
+          HodgeBigrading (RationalSingularCohomology A (2 * q)) (2 * q))
           (spanBigrading
             (![α, β] : Fin 2 → RationalSingularCohomology A (2 * m)) m
             (Nat.pos_of_neZero ‹_›))
+          hpm.symm
       else if hp0 : p = 0 then
         stashBigrading _ (2 * p)
       else if hple : p ≤ 2 * m then
@@ -649,11 +652,12 @@ theorem quadricBigrading_zero (m : ℕ) [NeZero m]
   have h1 : quadricBigrading m A κ α β 0
       = ((fun (p : ℕ) =>
       if hpm : p = m then
-        Eq.cast (congrArg (fun x => HodgeBigrading
-          (RationalSingularCohomology A (2 * x)) (2 * x)) hpm.symm)
+        Eq.rec (motive := fun q _ =>
+          HodgeBigrading (RationalSingularCohomology A (2 * q)) (2 * q))
           (spanBigrading
             (![α, β] : Fin 2 → RationalSingularCohomology A (2 * m)) m
             (Nat.pos_of_neZero ‹_›))
+          hpm.symm
       else if hp0 : p = 0 then
         stashBigrading _ (2 * p)
       else if hple : p ≤ 2 * m then
@@ -676,11 +680,12 @@ theorem quadricBigrading_live (m : ℕ) [NeZero m]
       spanBigrading (fun _ : Fin 1 => κ p) p hp0 := by
   show ((fun (p : ℕ) =>
       if hpm : p = m then
-        Eq.cast (congrArg (fun x => HodgeBigrading
-          (RationalSingularCohomology A (2 * x)) (2 * x)) hpm.symm)
+        Eq.rec (motive := fun q _ =>
+          HodgeBigrading (RationalSingularCohomology A (2 * q)) (2 * q))
           (spanBigrading
             (![α, β] : Fin 2 → RationalSingularCohomology A (2 * m)) m
             (Nat.pos_of_neZero ‹_›))
+          hpm.symm
       else if hp0 : p = 0 then
         stashBigrading _ (2 * p)
       else if hple : p ≤ 2 * m then
@@ -706,11 +711,12 @@ theorem quadricBigrading_dead (m : ℕ) [NeZero m]
   have hp0ne : p ≠ 0 := by omega
   show ((fun (p : ℕ) =>
       if hpm : p = m then
-        Eq.cast (congrArg (fun x => HodgeBigrading
-          (RationalSingularCohomology A (2 * x)) (2 * x)) hpm.symm)
+        Eq.rec (motive := fun q _ =>
+          HodgeBigrading (RationalSingularCohomology A (2 * q)) (2 * q))
           (spanBigrading
             (![α, β] : Fin 2 → RationalSingularCohomology A (2 * m)) m
             (Nat.pos_of_neZero ‹_›))
+          hpm.symm
       else if hp0 : p = 0 then
         stashBigrading _ (2 * p)
       else if hple : p ≤ 2 * m then
@@ -744,10 +750,11 @@ noncomputable def quadricHodgeData (m : ℕ) [NeZero m]
   hodgeBigrading := fun p => quadricBigrading m A κ α β p
   cycleClass := fun p =>
     if hpnm : p = m then
-      Eq.cast (congrArg (fun x =>
-          codimensionCycles (quadricWorld m).X x →ₗ[ℚ]
-            RationalSingularCohomology A (2 * x)) hpnm.symm)
+      Eq.rec (motive := fun q _ =>
+          codimensionCycles (quadricWorld m).X q →ₗ[ℚ]
+            RationalSingularCohomology A (2 * q))
         (quadricMiddleCycleClass m A α β Z_A Z_B hZAB)
+        hpnm.symm
     else if hple : p ≤ 2 * m then
       quadricWeightCycleClass m A κ Z hZne p hple hpnm
     else
@@ -777,10 +784,11 @@ theorem quadricHodgeData_cycleClass_middle (m : ℕ) [NeZero m]
       = quadricMiddleCycleClass m A α β Z_A Z_B hZAB := by
   show ((fun (p : ℕ) =>
       if hpnm : p = m then
-        Eq.cast (congrArg (fun x =>
-            codimensionCycles (quadricWorld m).X x →ₗ[ℚ]
-              RationalSingularCohomology A (2 * x)) hpnm.symm)
+        Eq.rec (motive := fun q _ =>
+            codimensionCycles (quadricWorld m).X q →ₗ[ℚ]
+              RationalSingularCohomology A (2 * q))
           (quadricMiddleCycleClass m A α β Z_A Z_B hZAB)
+          hpnm.symm
       else if hple : p ≤ 2 * m then
         quadricWeightCycleClass m A κ Z hZne p hple hpnm
       else
@@ -802,10 +810,11 @@ theorem quadricHodgeData_cycleClass_live (m : ℕ) [NeZero m]
       = quadricWeightCycleClass m A κ Z hZne p hple hpm := by
   show ((fun (p : ℕ) =>
       if hpnm : p = m then
-        Eq.cast (congrArg (fun x =>
-            codimensionCycles (quadricWorld m).X x →ₗ[ℚ]
-              RationalSingularCohomology A (2 * x)) hpnm.symm)
+        Eq.rec (motive := fun q _ =>
+            codimensionCycles (quadricWorld m).X q →ₗ[ℚ]
+              RationalSingularCohomology A (2 * q))
           (quadricMiddleCycleClass m A α β Z_A Z_B hZAB)
+          hpnm.symm
       else if hple : p ≤ 2 * m then
         quadricWeightCycleClass m A κ Z hZne p hple hpnm
       else
@@ -829,10 +838,11 @@ theorem quadricHodgeData_cycleClass_dead (m : ℕ) [NeZero m]
   have hpm : p ≠ m := by omega
   show ((fun (p : ℕ) =>
       if hpnm : p = m then
-        Eq.cast (congrArg (fun x =>
-            codimensionCycles (quadricWorld m).X x →ₗ[ℚ]
-              RationalSingularCohomology A (2 * x)) hpnm.symm)
+        Eq.rec (motive := fun q _ =>
+            codimensionCycles (quadricWorld m).X q →ₗ[ℚ]
+              RationalSingularCohomology A (2 * q))
           (quadricMiddleCycleClass m A α β Z_A Z_B hZAB)
+          hpnm.symm
       else if hple : p ≤ 2 * m then
         quadricWeightCycleClass m A κ Z hZne p hple hpnm
       else
