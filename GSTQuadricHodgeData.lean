@@ -117,6 +117,15 @@ local instance (priority := high) instHAddCommGroup
     AddCommGroup (RationalSingularCohomology A n) :=
   inferInstanceAs (AddCommGroup (singularCohomologyOf A.space n))
 
+/-- The carrier-form bridge: the ModuleCat object's own field path, exactly
+the instance the closure's sites infer — a transparent local definition
+(the value unfolds to the inferred path, unlike an opaque haveI fvar or a
+letI the instance search misses). -/
+local instance (priority := high + 1) instHModuleCarrier
+    {V : SmoothProjectiveComplexScheme} (A : AnalytificationData V) (n : Nat) :
+    Module ℚ ↥(rationalSingularCohomologyObj A n) :=
+  (rationalSingularCohomologyObj A n).isModule
+
 /-! ## §0 THE PAIR-FUNCTIONAL ENGINE -/
 
 /-- **THE INDEPENDENCE-SEPARATION LEMMA.**  A member of a linearly
@@ -700,11 +709,9 @@ theorem quadricBigrading_live (m : ℕ) [NeZero m]
   dsimp only
   split
   · next h => exact absurd h hpm
-  · dsimp only
-    split
+  · split
     · next h => exact absurd h hp0.ne'
-    · dsimp only
-      split
+    · split
       · rfl
       · next h => exact absurd hple h
 
@@ -735,11 +742,9 @@ theorem quadricBigrading_dead (m : ℕ) [NeZero m]
   dsimp only
   split
   · next h => exact absurd h hpm
-  · dsimp only
-    split
+  · split
     · next h => exact absurd h hp0ne
-    · dsimp only
-      split
+    · split
       · next h => exact absurd hple h
       · rfl
 
@@ -837,8 +842,7 @@ theorem quadricHodgeData_cycleClass_live (m : ℕ) [NeZero m]
   dsimp only
   split
   · next h => exact absurd h hpm
-  · dsimp only
-    split
+  · split
     · rfl
     · next h => exact absurd hple h
 
@@ -868,8 +872,7 @@ theorem quadricHodgeData_cycleClass_dead (m : ℕ) [NeZero m]
   dsimp only
   split
   · next h => exact absurd h hpm
-  · dsimp only
-    split
+  · split
     · next h => exact absurd hple h
     · rfl
 
@@ -1009,14 +1012,6 @@ theorem quadric_world_hodge_closure (m : ℕ) [NeZero m]
     EveryHodgeClassIsFiniteRationalCombination
       (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) := by
   have hmpos : 0 < m := Nat.pos_of_neZero m
-  letI hmodmid : Module ℚ (RationalSingularCohomology
-      (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).analytification (2 * m)) :=
-    (rationalSingularCohomologyObj
-      (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).analytification (2 * m)).isModule
-  letI hmodzero : Module ℚ (RationalSingularCohomology
-      (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).analytification (2 * 0)) :=
-    (rationalSingularCohomologyObj
-      (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).analytification (2 * 0)).isModule
   -- the middle membership receipt: the class of Z_A is α, in the fiber
   have hclassA : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass m
         Z_A = α := by
