@@ -392,7 +392,8 @@ theorem quadBlockEval_quadricForm (m : ℕ) (j : Fin (2 * m + 2)) :
         quadBlockEval m j (MvPolynomial.X
           (Fin.mk (2 * m + 1 - (i : ℕ)) (by omega))))
       (Finset.mem_univ (quadPairIndex m j))]
-  rw [quadBlockEval_pairIndex_product m j]
+  rw [← quadPartner_castLE m (quadPairIndex m j),
+    quadBlockEval_pairIndex_product m j]
   have hrest : ∑ i ∈ (Finset.univ : Finset (Fin (m + 1))).erase (quadPairIndex m j),
       (quadBlockEval m j (MvPolynomial.X (i.castLE (by omega))) *
         quadBlockEval m j (MvPolynomial.X
@@ -852,7 +853,9 @@ private theorem mk_one_lift (m : ℕ) (j : Fin (2 * m + 2))
     HomogeneousLocalization.Away.mk (quadGrading m)
         (quadCoverHomogeneousOneQ m j) 2 (x * quadQuotientMap m (MvPolynomial.X j))
       (SetLike.mul_mem_graded hx (quadCoverHomogeneousOneQ m j)) := by
-  rw [← mk_self_frac m j, one_mul,
+  rw [(mul_one (HomogeneousLocalization.Away.mk (quadGrading m)
+      (quadCoverHomogeneousOneQ m j) 1 x hx)).symm,
+    ← mk_self_frac m j,
     away_mk_mul m j 1 1 x (quadQuotientMap m (MvPolynomial.X j)) hx
       (quadCoverHomogeneousOneQ m j)]
 
@@ -1059,10 +1062,24 @@ theorem quadPartner_relation (m : ℕ) (j : Fin (2 * m + 2)) :
       (𝒜 := quadGrading m)
       (x := Submonoid.powers (quadQuotientMap m (MvPolynomial.X j)))
     rw [HomogeneousLocalization.Away.val_mk, HomogeneousLocalization.val_zero,
-      mul_comm, quadForm_sum_split m j, Localization.mk_zero]
+      mul_comm (quadQuotientMap m (MvPolynomial.X (quadPartner m j)))
+        (quadQuotientMap m (MvPolynomial.X j)),
+      quadForm_sum_split m j, Localization.mk_zero]
   exact eq_neg_of_add_eq_zero_left htotal
 
 /-! ### §7.F The block identity (the trichotomy and the induction) -/
+
+/-- **THE CHART MAP ON VARIABLES** — the computation rule (the `aeval_X`
+rewrite as a THEOREM — the direct defeq route through `eval₂`'s
+Quotient lift does not unify at default transparency against the
+quotient ring's instance path). -/
+private theorem quadChartMap_X (m : ℕ) (j : Fin (2 * m + 2))
+    (e : quadFree m j) :
+    quadChartMap m j (MvPolynomial.X e) =
+      quadChartAssign m j (e : Fin (2 * m + 2)) := by
+  show MvPolynomial.aeval (fun e : quadFree m j =>
+    quadChartAssign m j (e : Fin (2 * m + 2))) (MvPolynomial.X e) = _
+  rw [MvPolynomial.aeval_X]
 
 /-- **THE PER-VARIABLE IDENTITY** — the chart map reads the block
 projection of every variable exactly as the ratio assignment does: the
@@ -1076,9 +1093,7 @@ private theorem quadBlock_identity_var (m : ℕ) (j a : Fin (2 * m + 2)) :
     exact (mk_self_frac m j).symm
   · by_cases hajp : a = quadPartner m j
     · rw [hajp, quadBlockEval_X_partner, map_neg, quadPartner_relation m j]
-    · rw [quadBlockEval_X_free m j a haj hajp]
-      show quadChartMap m j (MvPolynomial.X ⟨a, haj, hajp⟩) = _
-      exact rfl
+    · rw [quadBlockEval_X_free m j a haj hajp, quadChartMap_X m j ⟨a, haj, hajp⟩]
 
 /-- **THE BLOCK IDENTITY** — the chart map of the block projection is
 the ratio-assignment evaluation (the polynomial induction over the
@@ -1191,11 +1206,7 @@ theorem quadChart_retract (m : ℕ) (j : Fin (2 * m + 2))
   | add p q hp hq =>
       rw [map_add, map_add, hp, hq]
   | mul_X p e hp =>
-      have hchartX : quadChartMap m j (MvPolynomial.X e) =
-          quadChartAssign m j (e : Fin (2 * m + 2)) := by
-        show MvPolynomial.aeval (fun e : quadFree m j =>
-          quadChartAssign m j (e : Fin (2 * m + 2))) (MvPolynomial.X e) = _
-        rw [MvPolynomial.aeval_X]
+      have hchartX := quadChartMap_X m j e
       have hassign : quadChartAssign m j (e : Fin (2 * m + 2)) =
           HomogeneousLocalization.Away.mk (quadGrading m)
             (quadCoverHomogeneousOneQ m j) 1
@@ -1277,7 +1288,7 @@ theorem quadric_smoothness (m : ℕ) :
   -- from the AtTarget instance's own parent projection (IsLocalAtTarget
   -- extends RespectsIso).
   haveI hriso : MorphismProperty.RespectsIso
-      (@Smooth : MorphismProperty (Scheme.{0})) := httl.toRespectsIso
+      (@Smooth : MorphismProperty (Scheme.{0})) := httl.toRespects
   haveI hloc : IsZariskiLocalAtSource
       (@Smooth : MorphismProperty (Scheme.{0})) :=
     @HasRingHomProperty.instIsZariskiLocalAtSource.{0} _ _ inferInstance
