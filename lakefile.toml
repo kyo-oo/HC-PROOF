@@ -1882,3 +1882,27 @@ name = "GSTQuadricClosedImmersionLib"
 roots = [
   "GSTQuadricClosedImmersion",
 ]
+
+
+# GST quadric smoothness (2026-12-02, STRIKE 127) — F2c: the chart-equivalence
+# kill — the structure morphism of the quadric world is SMOOTH at every m (the
+# reflection-partner mechanism: the chart ring is a free polynomial algebra in
+# the 2m free ratios, the partner ratio the negative free pair-sum polynomial
+# via the away-fraction arithmetic + the quotient-level sum split of the form).
+[[lean_lib]]
+name = "GSTQuadricSmoothnessLib"
+roots = [
+  "GSTQuadricSmoothness",
+]
+
+
+# GST quadric world (2026-12-02, STRIKE 127) — the over-base squares (the
+# constants triangle + the embedding's base-naturality through the GENERAL
+# GSTFiniteLineOverBase machinery) + THE WORLD BUNDLE: quadricWorld m : the
+# genuine smooth split quadric of dimension 2m as a SmoothProjectiveComplexScheme
+# (F1+F2a+F2b+F2c complete — the first genuine positive-dimensional world).
+[[lean_lib]]
+name = "GSTQuadricWorldLib"
+roots = [
+  "GSTQuadricWorld",
+]
