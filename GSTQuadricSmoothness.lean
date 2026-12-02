@@ -176,8 +176,11 @@ theorem quadCoverAdjoin (m : ℕ) :
 /-- **THE FREE INDEX TYPE** — the `2m` indices outside `j`'s pair.  A
 subtype of `Fin (2m+2)` (hence finite: both smoothness instances of
 the polynomial algebra fire on it; at `m = 0` it is empty and the chart
-ring is the ground field — the two-point calibration). -/
-def quadFree (m : ℕ) (j : Fin (2 * m + 2)) : Type :=
+ring is the ground field — the two-point calibration).  An `abbrev` so
+the subtype coercion `(e : Fin (2m+2))` elaborates (the point-world
+carrier law: `rw` pattern matching and instance synthesis run at
+`.instances` transparency, where a plain `def` is opaque). -/
+abbrev quadFree (m : ℕ) (j : Fin (2 * m + 2)) : Type :=
   {k : Fin (2 * m + 2) // k ≠ j ∧ k ≠ quadPartner m j}
 
 instance (m : ℕ) (j : Fin (2 * m + 2)) : Finite (quadFree m j) :=
@@ -229,7 +232,6 @@ theorem quadFree_of_ne_pairIndex (m : ℕ) (j : Fin (2 * m + 2))
     apply hij
     have hv : i.val = j.val :=
       congrArg (fun k : Fin (2 * m + 2) => k.val) hcon
-    apply Fin.ext
     rw [quadPairIndex_val]
     omega
   have h2 : (i.castLE (by omega)) ≠ quadPartner m j := by
@@ -239,7 +241,6 @@ theorem quadFree_of_ne_pairIndex (m : ℕ) (j : Fin (2 * m + 2))
       have hval := congrArg (fun k : Fin (2 * m + 2) => k.val) hcon
       rw [quadPartner_val] at hval
       exact hval
-    apply Fin.ext
     rw [quadPairIndex_val]
     omega
   have h3 : (quadPartner m (i.castLE (by omega))) ≠ j := by
@@ -249,7 +250,6 @@ theorem quadFree_of_ne_pairIndex (m : ℕ) (j : Fin (2 * m + 2))
       have hval := congrArg (fun k : Fin (2 * m + 2) => k.val) hcon
       rw [quadPartner_val] at hval
       exact hval
-    apply Fin.ext
     rw [quadPairIndex_val]
     omega
   have h4 : (quadPartner m (i.castLE (by omega))) ≠ quadPartner m j := by
@@ -259,7 +259,6 @@ theorem quadFree_of_ne_pairIndex (m : ℕ) (j : Fin (2 * m + 2))
       have hval := congrArg (fun k : Fin (2 * m + 2) => k.val) hcon
       rw [quadPartner_val] at hval
       exact hval
-    apply Fin.ext
     rw [quadPairIndex_val]
     omega
   exact ⟨h1, h2, h3, h4⟩
@@ -274,8 +273,11 @@ def quadPairTerm (m : ℕ) (j : Fin (2 * m + 2)) (i : Fin (m + 1)) :
         (quadPartner m (i.castLE (by omega))) = j ∨
           (quadPartner m (i.castLE (by omega))) = quadPartner m j)
   then 0
-  else MvPolynomial.X ⟨(i.castLE (by omega)), h.1, h.2.1⟩ *
-      MvPolynomial.X ⟨quadPartner m (i.castLE (by omega)), h.2.2.1, h.2.2.2⟩
+  else MvPolynomial.X ⟨(i.castLE (by omega)),
+      fun hc => h (Or.inl hc), fun hc => h (Or.inr (Or.inl hc))⟩ *
+    MvPolynomial.X ⟨quadPartner m (i.castLE (by omega)),
+      fun hc => h (Or.inr (Or.inr (Or.inl hc))),
+      fun hc => h (Or.inr (Or.inr (Or.inr hc)))⟩
 
 /-- **THE PAIR TERM AT THE PAIR INDEX IS JUNK** — the four-way
 disjunction holds there (the pair lemma), so the term is `0`. -/
@@ -362,7 +364,12 @@ theorem quadBlockEval_pairIndex_product (m : ℕ) (j : Fin (2 * m + 2)) :
       -(quadPairSum m j) := by
   rcases quadPairIndex_pair m j with h | h
   · rw [h, quadBlockEval_X_self, quadBlockEval_X_partner, one_mul]
-  · rw [h, quadBlockEval_X_partner, quadBlockEval_X_self, mul_one]
+  · rw [h]
+    have hfirst : (quadPairIndex m j).castLE (by omega) = quadPartner m j := by
+      have hinv := quadPartner_involution m ((quadPairIndex m j).castLE (by omega))
+      rw [h] at hinv
+      exact hinv.symm
+    rw [hfirst, quadBlockEval_X_partner, quadBlockEval_X_self, mul_one]
 
 /-- **THE BLOCK PROJECTION KILLS THE FORM** — the core retraction
 identity: the `i₀`-term of the form's image is `-(pair sum)`, every
@@ -380,11 +387,11 @@ theorem quadBlockEval_quadricForm (m : ℕ) (j : Fin (2 * m + 2)) :
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [map_mul]
   rw [hmap]
-  rw [← Finset.add_sum_erase Finset.univ
+  rw [← Finset.add_sum_erase (Finset.univ : Finset (Fin (m + 1)))
       (fun i => quadBlockEval m j (MvPolynomial.X (i.castLE (by omega))) *
         quadBlockEval m j (MvPolynomial.X
           (Fin.mk (2 * m + 1 - (i : ℕ)) (by omega))))
-      (Finset.mem_univ _)]
+      (Finset.mem_univ (quadPairIndex m j))]
   rw [quadBlockEval_pairIndex_product m j]
   have hrest : ∑ i ∈ (Finset.univ : Finset (Fin (m + 1))).erase (quadPairIndex m j),
       (quadBlockEval m j (MvPolynomial.X (i.castLE (by omega))) *
@@ -397,11 +404,19 @@ theorem quadBlockEval_quadricForm (m : ℕ) (j : Fin (2 * m + 2)) :
     obtain ⟨h1, h2, h3, h4⟩ := quadFree_of_ne_pairIndex m j i hine
     have hsecond : quadPartner m (i.castLE (by omega)) =
         Fin.mk (2 * m + 1 - (i : ℕ)) (by omega) := quadPartner_castLE m i
+    have hneg : ¬((i.castLE (by omega)) = j ∨
+        (i.castLE (by omega)) = quadPartner m j ∨
+        (quadPartner m (i.castLE (by omega))) = j ∨
+          (quadPartner m (i.castLE (by omega))) = quadPartner m j) := by
+      rintro (r1 | r2 | r3 | r4)
+      · exact h1 r1
+      · exact h2 r2
+      · exact h3 r3
+      · exact h4 r4
     rw [← hsecond,
       quadBlockEval_X_free m j (i.castLE (by omega)) h1 h2,
       quadBlockEval_X_free m j (quadPartner m (i.castLE (by omega))) h3 h4]
-    exact dif_neg (by rintro (r1 | r2 | r3 | r4);
-      exacts [h1 r1, h2 r2, h3 r3, h4 r4])
+    exact dif_neg hneg
   rw [hrest]
   have hsum : quadPairSum m j =
       quadPairTerm m j (quadPairIndex m j) +
@@ -419,6 +434,7 @@ theorem quadBlockEval_mem_ker (m : ℕ) (j : Fin (2 * m + 2)) :
     quadIdeal m ≤ RingHom.ker (quadBlockEval m j).toRingHom := by
   rw [show quadIdeal m = Ideal.span (quadFormSet m) from rfl, Ideal.span_le]
   intro p hp
+  unfold quadFormSet at hp
   rw [Set.mem_singleton_iff] at hp
   subst hp
   exact RingHom.mem_ker.mpr (quadBlockEval_quadricForm m j)
@@ -835,35 +851,55 @@ private theorem mk_one_lift (m : ℕ) (j : Fin (2 * m + 2))
         (quadCoverHomogeneousOneQ m j) 1 x hx =
     HomogeneousLocalization.Away.mk (quadGrading m)
         (quadCoverHomogeneousOneQ m j) 2 (x * quadQuotientMap m (MvPolynomial.X j))
-      (by
-        have h := SetLike.mul_mem_graded hx (quadCoverHomogeneousOneQ m j)
-        have heq : 1 • 1 + 1 • 1 = 2 • 1 := by rw [← add_nsmul]
-        rwa [heq] at h) := by
+      (SetLike.mul_mem_graded hx (quadCoverHomogeneousOneQ m j)) := by
   rw [← mk_self_frac m j, one_mul,
     away_mk_mul m j 1 1 x (quadQuotientMap m (MvPolynomial.X j)) hx
       (quadCoverHomogeneousOneQ m j)]
 
+/-- **THE MK CAST** — the fraction is invariant under the transport of
+both the numerator and its membership proof along an equality of
+numerators (proof irrelevance).  THE DEPENDENT-MEMBERSHIP TRANSPORT:
+rewriting the numerator inside `Away.mk` is impossible (the membership
+argument depends on it), so every value-level rewrite inside a
+degree-two fraction goes through this cast. -/
+private theorem mk_two_cast (m : ℕ) (j : Fin (2 * m + 2))
+    {y z : quadQuotient m} (hyz : y = z)
+    (hy : y ∈ quadGrading m (2 • 1)) (hz : z ∈ quadGrading m (2 • 1)) :
+    HomogeneousLocalization.Away.mk (quadGrading m)
+        (quadCoverHomogeneousOneQ m j) 2 y hy =
+      HomogeneousLocalization.Away.mk (quadGrading m)
+        (quadCoverHomogeneousOneQ m j) 2 z hz := by
+  subst hyz
+  rfl
+
 /-- **THE SUM-OF-FRACTIONS COLLAPSE** — a finite sum of same-degree-two
 fractions is the fraction of the sum (the empty case is the
-degree-two zero, the insert case is the same-denominator sum). -/
+degree-two zero, the insert case is the same-denominator sum plus the
+mk cast). -/
 private theorem sum_mk_two (m : ℕ) (j : Fin (2 * m + 2))
     (s : Finset (Fin (m + 1))) (x : Fin (m + 1) → quadQuotient m)
-    (hx : ∀ i, x i ∈ quadGrading m (2 • 1)) :
+    (hx : ∀ i, x i ∈ quadGrading m (2 • 1))
+    (hsum : ∑ i ∈ s, x i ∈ quadGrading m (2 • 1)) :
     (∑ i ∈ s, HomogeneousLocalization.Away.mk (quadGrading m)
         (quadCoverHomogeneousOneQ m j) 2 (x i) (hx i)) =
     HomogeneousLocalization.Away.mk (quadGrading m)
-      (quadCoverHomogeneousOneQ m j) 2 (∑ i ∈ s, x i)
-      (Submodule.sum_mem _ fun i _ => hx i) := by
+      (quadCoverHomogeneousOneQ m j) 2 (∑ i ∈ s, x i) hsum := by
   classical
   induction s using Finset.induction_on with
   | empty =>
-      rw [Finset.sum_empty]
+      simp only [Finset.sum_empty]
       exact (away_mk_zero_two m j).symm
   | insert i s hi ih =>
       have hxi : x i ∈ quadGrading m (2 • 1) := hx i
-      rw [Finset.sum_insert hi, Finset.sum_insert hi, ih,
-        away_mk_add m j 2 _ _ hxi
-          (Submodule.sum_mem _ fun k hk => hx k)]
+      have hxs : ∀ k ∈ s, x k ∈ quadGrading m (2 • 1) := fun k _ => hx k
+      have hsum_s : ∑ k ∈ s, x k ∈ quadGrading m (2 • 1) :=
+        Submodule.sum_mem _ fun k hk => hxs k hk
+      have ih' := ih hsum_s
+      rw [Finset.sum_insert hi, ih']
+      exact (away_mk_add m j 2 _ _ hxi hsum_s).trans
+        (mk_two_cast m j (Finset.sum_insert hi).symm
+          ((quadGrading m (2 • 1)).add_mem hxi hsum_s)
+          (Submodule.sum_mem _ fun k _ => hx k))
 
 /-! ### §7.E The quotient-level sum split and the core relation -/
 
@@ -897,11 +933,11 @@ theorem quadForm_sum_split (m : ℕ) (j : Fin (2 * m + 2)) :
         (quadQuotientMap m (MvPolynomial.X (i.castLE (by omega))) *
           quadQuotientMap m (MvPolynomial.X
             (Fin.mk (2 * m + 1 - (i : ℕ)) (by omega)))) :=
-    (Finset.add_sum_erase Finset.univ
+    (Finset.add_sum_erase (Finset.univ : Finset (Fin (m + 1)))
       (fun i => quadQuotientMap m (MvPolynomial.X (i.castLE (by omega))) *
         quadQuotientMap m (MvPolynomial.X
           (Fin.mk (2 * m + 1 - (i : ℕ)) (by omega))))
-      (Finset.mem_univ _)).symm
+      (Finset.mem_univ (quadPairIndex m j))).symm
   have hpair : quadQuotientMap m (MvPolynomial.X ((quadPairIndex m j).castLE (by omega))) *
       quadQuotientMap m (MvPolynomial.X
         (quadPartner m ((quadPairIndex m j).castLE (by omega)))) =
@@ -911,7 +947,9 @@ theorem quadForm_sum_split (m : ℕ) (j : Fin (2 * m + 2)) :
     · rw [h]
     · rw [h]
       have hfirst : (quadPairIndex m j).castLE (by omega) = quadPartner m j := by
-        rw [← h, quadPartner_involution]
+        have hinv := quadPartner_involution m ((quadPairIndex m j).castLE (by omega))
+        rw [h] at hinv
+        exact hinv.symm
       rw [hfirst, mul_comm]
   have hzero : quadQuotientMap m (quadricForm m) = 0 :=
     (quadQuotientMap_eq_zero_iff m (quadricForm m)).mpr
@@ -940,41 +978,67 @@ theorem quadPartner_relation (m : ℕ) (j : Fin (2 * m + 2)) :
         (quadCoverHomogeneousOneQ m j) 2
         (quadQuotientMap m (MvPolynomial.X (i.castLE (by omega))) *
           quadQuotientMap m (MvPolynomial.X
-            (quadPartner m (i.castLE (by omega))))) := by
+            (Fin.mk (2 * m + 1 - (i : ℕ)) (by omega))))
+        (SetLike.mul_mem_graded (quadX_mem_smul_one m (i.castLE (by omega)))
+          (quadX_mem_smul_one m (Fin.mk (2 * m + 1 - (i : ℕ)) (by omega)))) := by
     intro i hine
     obtain ⟨h1, h2, h3, h4⟩ := quadFree_of_ne_pairIndex m j i hine
+    have hneg : ¬((i.castLE (by omega)) = j ∨
+        (i.castLE (by omega)) = quadPartner m j ∨
+        (quadPartner m (i.castLE (by omega))) = j ∨
+          (quadPartner m (i.castLE (by omega))) = quadPartner m j) := by
+      rintro (r1 | r2 | r3 | r4)
+      · exact h1 r1
+      · exact h2 r2
+      · exact h3 r3
+      · exact h4 r4
     show MvPolynomial.aeval (fun e : quadFree m j =>
         quadChartAssign m j (e : Fin (2 * m + 2))) (quadPairTerm m j i) = _
     rw [(show quadPairTerm m j i =
         MvPolynomial.X ⟨(i.castLE (by omega)), h1, h2⟩ *
           MvPolynomial.X ⟨quadPartner m (i.castLE (by omega)), h3, h4⟩ from
-      dif_neg (by rintro (r1 | r2 | r3 | r4);
-        exacts [h1 r1, h2 r2, h3 r3, h4 r4]))]
+      dif_neg hneg)]
     rw [map_mul, MvPolynomial.aeval_X, MvPolynomial.aeval_X]
     exact away_mk_mul m j 1 1
       (quadQuotientMap m (MvPolynomial.X (i.castLE (by omega))))
-      (quadQuotientMap m (MvPolynomial.X (quadPartner m (i.castLE (by omega)))))
+      (quadQuotientMap m (MvPolynomial.X (Fin.mk (2 * m + 1 - (i : ℕ)) (by omega))))
       (quadX_mem_smul_one m (i.castLE (by omega)))
-      (quadX_mem_smul_one m (quadPartner m (i.castLE (by omega))))
+      (quadX_mem_smul_one m (Fin.mk (2 * m + 1 - (i : ℕ)) (by omega)))
   have hchartsum : quadChartMap m j (quadPairSum m j) =
       HomogeneousLocalization.Away.mk (quadGrading m)
         (quadCoverHomogeneousOneQ m j) 2
         (∑ i ∈ (Finset.univ : Finset (Fin (m + 1))).erase (quadPairIndex m j),
           (quadQuotientMap m (MvPolynomial.X (i.castLE (by omega))) *
             quadQuotientMap m (MvPolynomial.X
-              (quadPartner m (i.castLE (by omega)))))) := by
+              (Fin.mk (2 * m + 1 - (i : ℕ)) (by omega)))))
+        (Submodule.sum_mem (quadGrading m (2 • 1)) fun i _ =>
+          SetLike.mul_mem_graded (quadX_mem_smul_one m (i.castLE (by omega)))
+            (quadX_mem_smul_one m (Fin.mk (2 * m + 1 - (i : ℕ)) (by omega)))) := by
     have hsplit : quadPairSum m j =
         quadPairTerm m j (quadPairIndex m j) +
         ∑ i ∈ (Finset.univ : Finset (Fin (m + 1))).erase (quadPairIndex m j),
           quadPairTerm m j i := by
       simp only [quadPairSum]
-      exact (Finset.add_sum_erase Finset.univ (fun i => quadPairTerm m j i)
-        (Finset.mem_univ _)).symm
-    rw [hsplit, quadPairTerm_pairIndex, zero_add, map_sum,
-      Finset.sum_congr rfl fun i hi => hterm i (Finset.mem_erase.mp hi).1]
-    exact sum_mk_two m j _ _ (fun i => by
-      refine SetLike.mul_mem_graded (quadX_mem_smul_one m _)
-        (quadX_mem_smul_one m _))
+      exact (Finset.add_sum_erase (Finset.univ : Finset (Fin (m + 1)))
+        (fun i => quadPairTerm m j i) (Finset.mem_univ _)).symm
+    have hsummap : ∑ i ∈ (Finset.univ : Finset (Fin (m + 1))).erase (quadPairIndex m j),
+          quadChartMap m j (quadPairTerm m j i) =
+        ∑ i ∈ (Finset.univ : Finset (Fin (m + 1))).erase (quadPairIndex m j),
+          HomogeneousLocalization.Away.mk (quadGrading m)
+            (quadCoverHomogeneousOneQ m j) 2
+            (quadQuotientMap m (MvPolynomial.X (i.castLE (by omega))) *
+              quadQuotientMap m (MvPolynomial.X
+                (Fin.mk (2 * m + 1 - (i : ℕ)) (by omega))))
+            (SetLike.mul_mem_graded (quadX_mem_smul_one m (i.castLE (by omega)))
+              (quadX_mem_smul_one m (Fin.mk (2 * m + 1 - (i : ℕ)) (by omega)))) :=
+      Finset.sum_congr rfl fun i hi => hterm i (Finset.mem_erase.mp hi).1
+    rw [hsplit, quadPairTerm_pairIndex, zero_add, map_sum, hsummap]
+    exact sum_mk_two m j _ _ (fun i =>
+      SetLike.mul_mem_graded (quadX_mem_smul_one m (i.castLE (by omega)))
+        (quadX_mem_smul_one m (Fin.mk (2 * m + 1 - (i : ℕ)) (by omega))))
+      (Submodule.sum_mem _ fun i _ =>
+        SetLike.mul_mem_graded (quadX_mem_smul_one m (i.castLE (by omega)))
+          (quadX_mem_smul_one m (Fin.mk (2 * m + 1 - (i : ℕ)) (by omega))))
   have htotal : quadChartAssign m j (quadPartner m j) +
       quadChartMap m j (quadPairSum m j) = 0 := by
     have hmem1 : quadQuotientMap m (MvPolynomial.X (quadPartner m j)) ∈
@@ -985,24 +1049,12 @@ theorem quadPartner_relation (m : ℕ) (j : Fin (2 * m + 2)) :
           (quadPairIndex m j),
           (quadQuotientMap m (MvPolynomial.X (i.castLE (by omega))) *
             quadQuotientMap m (MvPolynomial.X
-              (quadPartner m (i.castLE (by omega)))))) ∈ quadGrading m (2 • 1) :=
+              (Fin.mk (2 * m + 1 - (i : ℕ)) (by omega))))) ∈ quadGrading m (2 • 1) :=
       Submodule.sum_mem _ fun i _ => by
-        refine SetLike.mul_mem_graded (quadX_mem_smul_one m _)
+        exact SetLike.mul_mem_graded (quadX_mem_smul_one m _)
           (quadX_mem_smul_one m _)
-    have hbridgesum : (∑ i ∈ (Finset.univ : Finset (Fin (m + 1))).erase
-          (quadPairIndex m j),
-          (quadQuotientMap m (MvPolynomial.X (i.castLE (by omega))) *
-            quadQuotientMap m (MvPolynomial.X
-              (quadPartner m (i.castLE (by omega)))))) =
-        (∑ i ∈ (Finset.univ : Finset (Fin (m + 1))).erase (quadPairIndex m j),
-          (quadQuotientMap m (MvPolynomial.X (i.castLE (by omega))) *
-            quadQuotientMap m (MvPolynomial.X
-              (Fin.mk (2 * m + 1 - (i : ℕ)) (by omega))))) := by
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [quadPartner_castLE m i]
     rw [hassign, hchartsum, mk_one_lift m j _ hmem1,
-      away_mk_add m j 2 _ _
-        (SetLike.mul_mem_graded hmem1 hmem2) hmemsum, hbridgesum]
+      away_mk_add m j 2 _ _ (SetLike.mul_mem_graded hmem1 hmem2) hmemsum]
     apply HomogeneousLocalization.val_injective
       (𝒜 := quadGrading m)
       (x := Submonoid.powers (quadQuotientMap m (MvPolynomial.X j)))
@@ -1024,9 +1076,8 @@ private theorem quadBlock_identity_var (m : ℕ) (j a : Fin (2 * m + 2)) :
     exact (mk_self_frac m j).symm
   · by_cases hajp : a = quadPartner m j
     · rw [hajp, quadBlockEval_X_partner, map_neg, quadPartner_relation m j]
-    · rw [quadBlockEval_X, dif_neg haj, dif_neg hajp]
-      show quadChartMap m j
-          (MvPolynomial.X ⟨a, haj, hajp⟩) = _
+    · rw [quadBlockEval_X_free m j a haj hajp]
+      show quadChartMap m j (MvPolynomial.X ⟨a, haj, hajp⟩) = _
       exact rfl
 
 /-- **THE BLOCK IDENTITY** — the chart map of the block projection is
@@ -1052,7 +1103,6 @@ private theorem quadBlock_identity (m : ℕ) (j : Fin (2 * m + 2))
   | mul_X p a hp =>
       simp only [map_mul]
       rw [quadBlock_identity_var m j a, hp, MvPolynomial.aeval_X]
-      rfl
 
 /-! ### §7.G The chart map is surjective -/
 
