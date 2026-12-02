@@ -405,26 +405,25 @@ theorem quadricMiddleLine_surjective {p : ℕ}
       obtain ⟨i, hi⟩ := hx
       fin_cases i
       · exact ⟨((1 : ℚ), (0 : ℚ)), by
-          show ((1 : ℚ) • α + (0 : ℚ) • β) =
-              (![α, β] : Fin 2 →
-                RationalSingularCohomology H.analytification (2 * p))
-              (0 : Fin 2)
-          rw [one_smul, zero_smul, add_zero]⟩
+          show ((1 : ℚ) • α + (0 : ℚ) • β) = x
+          rw [one_smul, zero_smul, add_zero]
+          exact hi⟩
       · exact ⟨((0 : ℚ), (1 : ℚ)), by
-          show ((0 : ℚ) • α + (1 : ℚ) • β) =
-              (![α, β] : Fin 2 →
-                RationalSingularCohomology H.analytification (2 * p))
-              (1 : Fin 2)
-          rw [zero_smul, one_smul, zero_add]⟩
+          show ((0 : ℚ) • α + (1 : ℚ) • β) = x
+          rw [zero_smul, one_smul, zero_add]
+          exact hi⟩
     · exact ⟨((0 : ℚ), (0 : ℚ)), by
         show ((0 : ℚ) • α + (0 : ℚ) • β) =
             (0 : RationalSingularCohomology H.analytification (2 * p))
         rw [zero_smul, zero_smul, add_zero]⟩
-    · intro x x' ⟨u, hu⟩ ⟨u', hu'⟩
+    · intro x x' hx hx' hp1 hp2
+      obtain ⟨u, hu⟩ := hp1
+      obtain ⟨u', hu'⟩ := hp2
       exact ⟨u + u', by
         show (quadricMiddleLine (V := V) (H := H) α β hspan (u + u')).1 = x + x'
         rw [map_add, ← hu, ← hu']⟩
-    · intro q x ⟨u, hu⟩
+    · intro q x hx hp
+      obtain ⟨u, hu⟩ := hp
       exact ⟨q • u, by
         show (quadricMiddleLine (V := V) (H := H) α β hspan (q • u)).1 = q • x
         rw [map_smul, ← hu]⟩
@@ -605,7 +604,7 @@ noncomputable def quadricBigrading (m : ℕ) [NeZero m]
         HodgeBigrading (RationalSingularCohomology A (2 * q)) (2 * q))
       (spanBigrading
         (![α, β] : Fin 2 → RationalSingularCohomology A (2 * m)) m
-        (by omega))
+        (Nat.pos_of_neZero m))
       hpm.symm
   else if hp0 : p = 0 then
     stashBigrading _ (2 * p)
@@ -629,7 +628,7 @@ theorem quadricBigrading_middle (m : ℕ) [NeZero m]
           HodgeBigrading (RationalSingularCohomology A (2 * q)) (2 * q))
           (spanBigrading
             (![α, β] : Fin 2 → RationalSingularCohomology A (2 * m)) m
-            (by omega))
+            (Nat.pos_of_neZero m))
           hpm.symm
       else if hp0 : p = 0 then
         stashBigrading _ (2 * p)
@@ -657,7 +656,7 @@ theorem quadricBigrading_zero (m : ℕ) [NeZero m]
           HodgeBigrading (RationalSingularCohomology A (2 * q)) (2 * q))
           (spanBigrading
             (![α, β] : Fin 2 → RationalSingularCohomology A (2 * m)) m
-            (by omega))
+            (Nat.pos_of_neZero m))
           hpm.symm
       else if hp0 : p = 0 then
         stashBigrading _ (2 * p)
@@ -685,7 +684,7 @@ theorem quadricBigrading_live (m : ℕ) [NeZero m]
           HodgeBigrading (RationalSingularCohomology A (2 * q)) (2 * q))
           (spanBigrading
             (![α, β] : Fin 2 → RationalSingularCohomology A (2 * m)) m
-            (by omega))
+            (Nat.pos_of_neZero m))
           hpm.symm
       else if hp0 : p = 0 then
         stashBigrading _ (2 * p)
@@ -716,7 +715,7 @@ theorem quadricBigrading_dead (m : ℕ) [NeZero m]
           HodgeBigrading (RationalSingularCohomology A (2 * q)) (2 * q))
           (spanBigrading
             (![α, β] : Fin 2 → RationalSingularCohomology A (2 * m)) m
-            (by omega))
+            (Nat.pos_of_neZero m))
           hpm.symm
       else if hp0 : p = 0 then
         stashBigrading _ (2 * p)
