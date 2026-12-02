@@ -707,13 +707,10 @@ theorem quadricBigrading_live (m : ℕ) [NeZero m]
         stashBigrading _ (2 * p)) p) := rfl
   rw [h1]
   dsimp only
-  split
-  · next h => exact absurd h hpm
-  · split
-    · next h => exact absurd h hp0.ne'
-    · split
-      · rfl
-      · next h => exact absurd hple h
+  split_ifs with hA hB hC
+  all_goals first
+    | rfl
+    | (exfalso; omega)
 
 theorem quadricBigrading_dead (m : ℕ) [NeZero m]
     (A : AnalytificationData (quadricWorld m))
@@ -740,13 +737,10 @@ theorem quadricBigrading_dead (m : ℕ) [NeZero m]
         stashBigrading _ (2 * p)) p) := rfl
   rw [h1]
   dsimp only
-  split
-  · next h => exact absurd h hpm
-  · split
-    · next h => exact absurd h hp0ne
-    · split
-      · next h => exact absurd hple h
-      · rfl
+  split_ifs with hA hB hC
+  all_goals first
+    | rfl
+    | (exfalso; omega)
 
 /-- **THE ASSEMBLED QUADRIC HODGE DATA** — the F3 assembly at the
 concrete world `quadricWorld m` (strike 127's world bundle): the
@@ -840,11 +834,10 @@ theorem quadricHodgeData_cycleClass_live (m : ℕ) [NeZero m]
         0) p) := rfl
   rw [h1]
   dsimp only
-  split
-  · next h => exact absurd h hpm
-  · split
-    · rfl
-    · next h => exact absurd hple h
+  split_ifs with hA hB
+  all_goals first
+    | rfl
+    | (exfalso; omega)
 
 theorem quadricHodgeData_cycleClass_dead (m : ℕ) [NeZero m]
     (A : AnalytificationData (quadricWorld m))
@@ -870,11 +863,10 @@ theorem quadricHodgeData_cycleClass_dead (m : ℕ) [NeZero m]
         0) p) := rfl
   rw [h1]
   dsimp only
-  split
-  · next h => exact absurd h hpm
-  · split
-    · next h => exact absurd hple h
-    · rfl
+  split_ifs with hA hB
+  all_goals first
+    | rfl
+    | (exfalso; omega)
 
 /-! ## §3 THE FIBER RECEIPTS -/
 
@@ -1028,14 +1020,8 @@ theorem quadric_world_hodge_closure (m : ℕ) [NeZero m]
                 RationalSingularCohomology A (2 * m))) from
         quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB]
     exact Submodule.subset_span ⟨(0 : Fin 2), rfl⟩
-  -- the middle seed reading: the atlas reads the class of Z_A as rulingA
-  have hseedA : quadricMiddleAtlas
-        (V := quadricWorld m)
-        (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) α β hαβ
-        (quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB)
-        ⟨(quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass m Z_A,
-          hZAmem⟩ = rulingA := by
-    have hpair : (⟨(quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass m
+  -- the middle seed pair: the class of Z_A is the pair (alpha, mem)
+  have hpairA : (⟨(quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass m
           Z_A, hZAmem⟩ : ClassicalHodgeFiber (quadricWorld m)
           (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) m)
         = ⟨α, by
@@ -1050,11 +1036,6 @@ theorem quadric_world_hodge_closure (m : ℕ) [NeZero m]
             exact Submodule.subset_span ⟨(0 : Fin 2), rfl⟩⟩ := by
       apply Subtype.ext
       exact hclassA
-    rw [hpair]
-    exact quadricMiddleAtlas_seedA
-      (V := quadricWorld m)
-      (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) α β hαβ
-      (quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB)
   -- RANK ONE at every live weight p ≤ 2m, p ≠ m
   have hrank1 : ∀ p : ℕ, p ≤ 2 * m → p ≠ m →
       ∃ (e : ClassicalHodgeFiber (quadricWorld m)
@@ -1192,7 +1173,12 @@ theorem quadric_world_hodge_closure (m : ℕ) [NeZero m]
         (V := quadricWorld m)
         (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) α β hαβ
         (quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB),
-      W, W_hodge, Z_A, hZAmem, hconj, hseedA⟩
+      W, W_hodge, Z_A, hZAmem, hconj, by
+        rw [hpairA]
+        exact quadricMiddleAtlas_seedA
+          (V := quadricWorld m)
+          (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) α β hαβ
+          (quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB)⟩
   -- THE DEAD WEIGHTS above 2m
   have hdead : ∀ p : ℕ, 2 * m < p →
       Subsingleton (ClassicalHodgeFiber (quadricWorld m)
