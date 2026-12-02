@@ -1151,20 +1151,18 @@ theorem quadric_world_hodge_closure (m : ℕ) [NeZero m]
         (V := quadricWorld m)
         (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) α β hαβ
         (quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB),
-      W, W_hodge, Z_A, hZAmem, hconj, by
-        have hαmem : α ∈ rationalHodgeSubspace
-            ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).hodgeBigrading m) :=
-          Eq.mpr (congrArg (fun S => α ∈ S)
-            (quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB))
-            (Submodule.subset_span ⟨(0 : Fin 2), rfl⟩)
-        rw [show (⟨(quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass m
-              Z_A, hZAmem⟩ : ClassicalHodgeFiber (quadricWorld m)
-            (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) m) = ⟨α, hαmem⟩ from
-          Subtype.ext hclassA]
-        exact quadricMiddleAtlas_seedA
+      W, W_hodge, Z_A, hZAmem, hconj,
+        (congrArg
+          (fun x : ClassicalHodgeFiber (quadricWorld m)
+            (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) m =>
+            quadricMiddleAtlas (V := quadricWorld m)
+              (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) α β hαβ
+              (quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB) x)
+          (Subtype.ext hclassA)).trans
+        (quadricMiddleAtlas_seedA
           (V := quadricWorld m)
           (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) α β hαβ
-          (quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB)⟩
+          (quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB))⟩
   -- THE DEAD WEIGHTS above 2m
   have hdead : ∀ p : ℕ, 2 * m < p →
       Subsingleton (ClassicalHodgeFiber (quadricWorld m)
