@@ -1020,22 +1020,6 @@ theorem quadric_world_hodge_closure (m : ℕ) [NeZero m]
                 RationalSingularCohomology A (2 * m))) from
         quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB]
     exact Submodule.subset_span ⟨(0 : Fin 2), rfl⟩
-  -- the middle seed pair: the class of Z_A is the pair (alpha, mem)
-  have hpairA : (⟨(quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass m
-          Z_A, hZAmem⟩ : ClassicalHodgeFiber (quadricWorld m)
-          (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) m)
-        = ⟨α, by
-            show α ∈ rationalHodgeSubspace
-              ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).hodgeBigrading m)
-            rw [show rationalHodgeSubspace
-                ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).hodgeBigrading m)
-                = Submodule.span ℚ
-                    (Set.range (![α, β] : Fin 2 →
-                      RationalSingularCohomology A (2 * m))) from
-              quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB]
-            exact Submodule.subset_span ⟨(0 : Fin 2), rfl⟩⟩ := by
-      apply Subtype.ext
-      exact hclassA
   -- RANK ONE at every live weight p ≤ 2m, p ≠ m
   have hrank1 : ∀ p : ℕ, p ≤ 2 * m → p ≠ m →
       ∃ (e : ClassicalHodgeFiber (quadricWorld m)
@@ -1065,7 +1049,7 @@ theorem quadric_world_hodge_closure (m : ℕ) [NeZero m]
         · exact le_top
       have h0le : (0 : ℕ) ≤ 2 * m := by omega
       have h0ne : (0 : ℕ) ≠ m := by omega
-      have hclass₀ : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass 0
+      have hclass₀ : ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass 0).toFun
           (Z 0) = κ 0 := by
         rw [quadricHodgeData_cycleClass_live m A κ α β Z Z_A Z_B hZne hZAB 0
           h0le h0ne]
@@ -1078,27 +1062,17 @@ theorem quadric_world_hodge_closure (m : ℕ) [NeZero m]
         exact Submodule.mem_span_singleton.mpr ⟨1, one_smul ℚ (κ 0)⟩
       have hmem₀ : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass 0
           (Z 0) ∈ rationalHodgeSubspace
-            ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).hodgeBigrading 0) := by
-        rw [hclass₀]
-        exact hκmem₀
+            ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).hodgeBigrading 0) :=
+        (congrArg (fun x => x ∈ rationalHodgeSubspace
+            ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).hodgeBigrading 0))
+          hclass₀).mp hκmem₀
       have hread₀ : quadricRankOneAtlas
             (V := quadricWorld m)
             (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) (κ 0)
             (hκne 0 h0le h0ne) hspan₀
             ⟨(quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass 0 (Z 0),
               hmem₀⟩ = (1 : ℚ) := by
-        have hpair₀ : (⟨(quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass 0
-              (Z 0), hmem₀⟩ : ClassicalHodgeFiber (quadricWorld m)
-            (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) 0)
-            = ⟨κ 0, hκmem₀⟩ := by
-          apply Subtype.ext
-          exact hclass₀
-        rw [hpair₀]
-        exact quadricRankOneAtlas_seed
-          (V := quadricWorld m)
-          (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) (κ 0)
-          (hκne 0 h0le h0ne) hspan₀
-      exact ⟨quadricRankOneAtlas
+        exact ⟨quadricRankOneAtlas
           (V := quadricWorld m)
           (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) (κ 0)
           (hκne 0 h0le h0ne) hspan₀,
@@ -1174,7 +1148,7 @@ theorem quadric_world_hodge_closure (m : ℕ) [NeZero m]
         (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) α β hαβ
         (quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB),
       W, W_hodge, Z_A, hZAmem, hconj, by
-        rw [hpairA]
+        rw [Subtype.ext hclassA]
         exact quadricMiddleAtlas_seedA
           (V := quadricWorld m)
           (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) α β hαβ
