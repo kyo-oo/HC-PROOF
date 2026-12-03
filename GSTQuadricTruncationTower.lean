@@ -77,7 +77,7 @@ theorem quadLinearKept_isotropic (m : ℕ) {p : ℕ} (hp : p ≤ m) :
 
 /-- **THE LINEAR POINT** — the Proj point of the linear family's side ideal
 (the generic point of the linear `p`-space `L_p ⊂ L_A ⊂ Q_{2m}`). -/
-noncomputable def quadLinearPoint (m : ℕ) {p : ℕ} (hp : p ≤ m) :
+noncomputable def quadLinearPoint (m : ℕ) (p : ℕ) (hp : p ≤ m) :
     quadricScheme m :=
   quadSidePoint m (quadLinearKept m p) (quadLinearKept_isotropic m hp)
     ⟨0, by omega⟩ (by
