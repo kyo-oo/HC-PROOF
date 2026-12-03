@@ -88,14 +88,12 @@ private theorem cochain_smul_apply {X : TopCat} (n : ℕ) (c : ℚ)
     (χ : ↥((singularCochainsOf X).X n))
     (z : ↥((singularChainsOf X).X n)) :
     ModuleCat.Hom.hom (c • χ) z = c * ModuleCat.Hom.hom χ z := by
-  first
-  | rfl
-  | (have h : ModuleCat.Hom.hom (c • χ) z = c • ModuleCat.Hom.hom χ z := by
-      first
-      | rfl
-      | exact ModuleCat.smul_apply c χ z
-      | simp [ModuleCat.smul_apply]
-    rw [h, smul_eq_mul])
+  have h : ModuleCat.Hom.hom (c • χ) z = c • ModuleCat.Hom.hom χ z := by
+    first
+    | rfl
+    | exact ModuleCat.smul_apply c χ z
+    | simp [ModuleCat.smul_apply]
+  rw [h, smul_eq_mul]
 
 /-! ## §2 The wrapped pair (the ML-2 pattern, doubled) -/
 
@@ -197,8 +195,28 @@ theorem quadricMiddlePair_of_middleHomology (m : ℕ) [NeZero m]
   rw [LinearMap.map_zero] at h0
   rw [LinearMap.map_add, LinearMap.map_smul, LinearMap.map_smul] at h0
   rw [hround _, hround _] at h0
-  rw [← LinearMap.map_smul, ← LinearMap.map_smul,
-    ← LinearMap.map_add] at h0
+  -- the combination equation, built in the FORWARD direction (the reversal
+  -- `rw` does not match the quotient smul instances — the carrier-instance
+  -- law again: state the equation and prove it by the forward lemmas)
+  have hcomb : (Submodule.mkQ
+      (LinearMap.range
+        (dualShortComplex (quadricSpace m) (2 * m)).moduleCatToCycles))
+      (g 0 • (⟨wrapCochain (quadricSpace m) (2 * m) φA, hmemA⟩ :
+        ↥(LinearMap.ker (ModuleCat.Hom.hom
+          (dualShortComplex (quadricSpace m) (2 * m)).g))) +
+      g 1 • (⟨wrapCochain (quadricSpace m) (2 * m) φB, hmemB⟩ :
+        ↥(LinearMap.ker (ModuleCat.Hom.hom
+          (dualShortComplex (quadricSpace m) (2 * m)).g)))) =
+      g 0 • (Submodule.mkQ
+        (LinearMap.range
+          (dualShortComplex (quadricSpace m) (2 * m)).moduleCatToCycles)
+        ⟨wrapCochain (quadricSpace m) (2 * m) φA, hmemA⟩) +
+      g 1 • (Submodule.mkQ
+        (LinearMap.range
+          (dualShortComplex (quadricSpace m) (2 * m)).moduleCatToCycles)
+        ⟨wrapCochain (quadricSpace m) (2 * m) φB, hmemB⟩) := by
+    rw [LinearMap.map_add, LinearMap.map_smul, LinearMap.map_smul]
+  rw [← hcomb] at h0
   obtain ⟨ψ, hψ⟩ := LinearMap.mem_range.mp
     ((Submodule.Quotient.mk_eq_zero
       (LinearMap.range
