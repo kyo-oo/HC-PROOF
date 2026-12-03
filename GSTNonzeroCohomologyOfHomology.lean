@@ -38,20 +38,20 @@ open GSTSingularCohomologyMaps
 /-! ## §0 The index laws of the two ℕ-shapes at a general degree -/
 
 /-- Every natural degree is a successor (the `rw`-ready spelling of `n`). -/
-theorem succ_pred (n : ℕ) : ∃ m : ℕ, n = m + 1 := ⟨n - 1, by omega⟩
+theorem succ_pred (n : ℕ) (hn : 1 ≤ n) : ∃ m : ℕ, n = m + 1 := ⟨n - 1, by omega⟩
 
 /-- `(up ℕ).next n = (down ℕ).prev n` (both `n + 1`), via the pinned
 `ChainComplex.prev ℕ` / `CochainComplex.next ℕ`. -/
-theorem upNext_eq_downPrev (n : ℕ) :
+theorem upNext_eq_downPrev (n : ℕ) (hn : 1 ≤ n) :
     (ComplexShape.up ℕ).next n = (ComplexShape.down ℕ).prev n := by
-  obtain ⟨m, rfl⟩ := succ_pred n
+  obtain ⟨m, rfl⟩ := succ_pred n hn
   rw [ChainComplex.prev ℕ (m + 1), CochainComplex.next ℕ (m + 1)]
 
 /-- `(up ℕ).prev n = (down ℕ).next n` (both `n - 1`), via the pinned
 `CochainComplex.prev_nat_succ` / `ChainComplex.next_nat_succ`. -/
-theorem upPrev_eq_downNext (n : ℕ) :
+theorem upPrev_eq_downNext (n : ℕ) (hn : 1 ≤ n) :
     (ComplexShape.up ℕ).prev n = (ComplexShape.down ℕ).next n := by
-  obtain ⟨m, rfl⟩ := succ_pred n
+  obtain ⟨m, rfl⟩ := succ_pred n hn
   rw [CochainComplex.prev_nat_succ m, ChainComplex.next_nat_succ m]
 
 /-! ## §1 The degree-`n` short complexes and their legs -/
@@ -84,34 +84,34 @@ abbrev dualKerQuot (X : TopCat) (n : ℕ) :=
 
 /-- The incoming leg of the chain short complex at its own SHAPE-indexed
 spelling (the template's `scChain_two_f` recipe, :109-116, general degree). -/
-theorem sc_f (X : TopCat) (n : ℕ) :
+theorem sc_f (X : TopCat) (n : ℕ) (hn : 1 ≤ n) :
     (chainShortComplex X n).f = (singularChainsOf X).d ((ComplexShape.down ℕ).prev n) n := by
-  obtain ⟨m, rfl⟩ := succ_pred n
+  obtain ⟨m, rfl⟩ := succ_pred n hn
   unfold chainShortComplex HomologicalComplex.sc HomologicalComplex.shortComplexFunctor
     HomologicalComplex.shortComplexFunctor'
   rw [ChainComplex.prev ℕ (m + 1)]
 
 /-- The outgoing leg of the chain short complex (`scChain_two_g`, :138-145). -/
-theorem sc_g (X : TopCat) (n : ℕ) :
+theorem sc_g (X : TopCat) (n : ℕ) (hn : 1 ≤ n) :
     (chainShortComplex X n).g = (singularChainsOf X).d n ((ComplexShape.down ℕ).next n) := by
-  obtain ⟨m, rfl⟩ := succ_pred n
+  obtain ⟨m, rfl⟩ := succ_pred n hn
   unfold chainShortComplex HomologicalComplex.sc HomologicalComplex.shortComplexFunctor
     HomologicalComplex.shortComplexFunctor'
   rw [ChainComplex.next_nat_succ m]
 
 /-- The incoming leg of the dual short complex (the twin's `sc_two_f`,
 GSTSphereFenceRealization.lean:116-123). -/
-theorem dualSc_f (X : TopCat) (n : ℕ) :
+theorem dualSc_f (X : TopCat) (n : ℕ) (hn : 1 ≤ n) :
     (dualShortComplex X n).f = (singularCochainsOf X).d ((ComplexShape.up ℕ).prev n) n := by
-  obtain ⟨m, rfl⟩ := succ_pred n
+  obtain ⟨m, rfl⟩ := succ_pred n hn
   unfold dualShortComplex HomologicalComplex.sc HomologicalComplex.shortComplexFunctor
     HomologicalComplex.shortComplexFunctor'
   rw [CochainComplex.prev_nat_succ m]
 
 /-- The outgoing leg of the dual short complex (`sc_two_g`, :126-133). -/
-theorem dualSc_g (X : TopCat) (n : ℕ) :
+theorem dualSc_g (X : TopCat) (n : ℕ) (hn : 1 ≤ n) :
     (dualShortComplex X n).g = (singularCochainsOf X).d n ((ComplexShape.up ℕ).next n) := by
-  obtain ⟨m, rfl⟩ := succ_pred n
+  obtain ⟨m, rfl⟩ := succ_pred n hn
   unfold dualShortComplex HomologicalComplex.sc HomologicalComplex.shortComplexFunctor
     HomologicalComplex.shortComplexFunctor'
   rw [CochainComplex.next ℕ (m + 1)]
@@ -194,6 +194,13 @@ theorem wrapCochain_cocycle (X : TopCat) (n : ℕ) (φ : ↥((singularChainsOf X
   rw [dual_eval X n ((ComplexShape.up ℕ).next n), wrapCochain_hom]
   exact hvan w
 
+-- The carrier-form Module bridge (the strike-128 QH-3 law): the ModuleCat
+-- object's own field path as a transparent local instance — at variable
+-- indices the projection is stuck, at literal indices it unfolds.
+local instance (priority := high + 1) instHModuleChain (X : TopCat) (n : ℕ) :
+    Module ℚ ↥((singularChainsOf X).X n) :=
+  ((singularChainsOf X).X n).isModule
+
 /-! ## §4 THE ENGINE (GSTSphereFenceOmegaDischarge.lean:252-341, transposed) -/
 
 /-- **NONTRIVIAL HOMOLOGY GIVES NONZERO COHOMOLOGY — THE GENERIC ENGINE.**
@@ -204,7 +211,7 @@ of `X` has a nonzero class: §2 gives a non-bounding cycle `z`,
 range to read `1` on `z`, §3 wraps it into a cocycle, and a coboundary `δψ`
 reads `ψ (d z) = ψ 0 = 0` on the cycle. -/
 theorem exists_nonzero_cohomology_of_nontrivial_homology (X : TopCat) (n : ℕ)
-    (hnt : Nontrivial ((singularChainsOf X).homology n)) :
+    (hn : 1 ≤ n) (hnt : Nontrivial ((singularChainsOf X).homology n)) :
     ∃ ω : singularCohomologyOf X n, ω ≠ 0 := by
   obtain ⟨z, hzc, hzn⟩ := exists_nonbounding_cycle X n hnt
   -- the template's §2: the non-membership and the extension
@@ -246,7 +253,7 @@ theorem exists_nonzero_cohomology_of_nontrivial_homology (X : TopCat) (n : ℕ)
   refine ⟨(dualHomologyIso X n).inv.hom Q, ?_⟩
   intro hzero
   -- the roundtrip (the template's receipts verbatim)
-  have hcomp : (dualHomologyIso X n).hom.hom.comp (dualHomologyIso X n).inv.hom =
+  have hcomp : (dualHomologyIso X n).inv.hom.comp (dualHomologyIso X n).hom.hom =
       LinearMap.id :=
     congrArg ModuleCat.Hom.hom (dualHomologyIso X n).hom_inv_id
   have hround : (dualHomologyIso X n).hom.hom ((dualHomologyIso X n).inv.hom Q) = Q :=
@@ -265,9 +272,7 @@ theorem exists_nonzero_cohomology_of_nontrivial_homology (X : TopCat) (n : ℕ)
     rw [← dualSc_f]
     exact hval
   -- the separator reads 1 on the cycle ...
-  have hone' : ModuleCat.Hom.hom (wrapCochain X n φ) z = 1 := by
-    rw [wrapCochain_hom]
-    exact hφz
+  have hone' : ModuleCat.Hom.hom (wrapCochain X n φ) z = 1 := hφz
   -- ... but a coboundary reads 0 on every cycle (the cycle law at z)
   have hzero'' : ModuleCat.Hom.hom (wrapCochain X n φ) z = 0 := by
     rw [← hval']
@@ -298,7 +303,7 @@ theorem sphere_cohomology_nonzero (n : ℕ) (hn : 1 ≤ n) :
     ∃ ω : singularCohomologyOf (TopCat.sphere n) n, ω ≠ 0 := by
   have e : (singularChainsOf (TopCat.sphere n)).homology n ≅ ModuleCat.of ℚ ℚ :=
     SphereOddDegree.sphereTopHomologyIso_unconditional_Q n hn
-  exact exists_nonzero_cohomology_of_nontrivial_homology (TopCat.sphere n) n
+  exact exists_nonzero_cohomology_of_nontrivial_homology (TopCat.sphere n) n hn
     (nontrivial_of_iso e nontrivial_rat)
 
 end GSTNonzeroCohomologyOfHomology

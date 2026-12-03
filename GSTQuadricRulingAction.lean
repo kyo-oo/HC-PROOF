@@ -172,11 +172,7 @@ theorem quadricRulingInvolution_residueFieldMap_bijective (m : ℕ)
     Function.Bijective
       (Scheme.Hom.residueFieldMap (quadricRulingInvolution m).hom x) := by
   haveI := quadricRulingInvolution_isIso m
-  first
-  | exact ConcreteCategory.bijective_of_isIso _
-  | (haveI hoi : IsOpenImmersion (quadricRulingInvolution m).hom :=
-        IsOpenImmersion.of_isIso (quadricRulingInvolution m).hom
-    exact (ConcreteCategory.bijective_of_isIso _).2)
+  exact ConcreteCategory.bijective_of_isIso _
 
 /-- **LINK 2 — THE INVOLUTION'S RESIDUE WEIGHT IS ONE.**  The isomorphism's
 residue field maps are bijective, so the induced residue extension has rank
@@ -284,7 +280,6 @@ theorem quadricSwapOperatorOf_mem_span {X : Type} [AddCommGroup X] [Module ℚ X
     rw [map_add]
     exact Submodule.add_mem _ hx hy
   · intro c x _ hx
-    rw [map_smul, RingHom.id_apply]
     exact Submodule.smul_mem _ c hx
 
 /-- **LINK 3 — THE MIDDLE SWAP OPERATOR.**  At the quadric data: two linearly
