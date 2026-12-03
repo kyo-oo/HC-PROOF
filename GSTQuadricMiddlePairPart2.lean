@@ -216,12 +216,23 @@ theorem quadricMiddlePair_of_middleHomology (m : ℕ) [NeZero m]
           (dualShortComplex (quadricSpace m) (2 * m)).moduleCatToCycles)
         ⟨wrapCochain (quadricSpace m) (2 * m) φB, hmemB⟩) := by
     rw [LinearMap.map_add, LinearMap.map_smul, LinearMap.map_smul]
-  rw [← hcomb] at h0
+  -- the single-image relation, composed by `Eq.trans` (defeq-tolerant — the
+  -- direct reverse `rw` does not match the map_smul-instances)
+  have h0' : (Submodule.mkQ
+      (LinearMap.range
+        (dualShortComplex (quadricSpace m) (2 * m)).moduleCatToCycles))
+      (g 0 • (⟨wrapCochain (quadricSpace m) (2 * m) φA, hmemA⟩ :
+        ↥(LinearMap.ker (ModuleCat.Hom.hom
+          (dualShortComplex (quadricSpace m) (2 * m)).g))) +
+      g 1 • (⟨wrapCochain (quadricSpace m) (2 * m) φB, hmemB⟩ :
+        ↥(LinearMap.ker (ModuleCat.Hom.hom
+          (dualShortComplex (quadricSpace m) (2 * m)).g)))) = 0 :=
+    hcomb.trans h0
   obtain ⟨ψ, hψ⟩ := LinearMap.mem_range.mp
     ((Submodule.Quotient.mk_eq_zero
       (LinearMap.range
         (dualShortComplex (quadricSpace m) (2 * m)).moduleCatToCycles)).mp
-      h0)
+      h0')
   -- the cochain-level relation (ML-2's `hval`/`hval'` pattern, lines 300-306)
   have hval : ModuleCat.Hom.hom
       (dualShortComplex (quadricSpace m) (2 * m)).f ψ
