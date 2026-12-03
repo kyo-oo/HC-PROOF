@@ -195,6 +195,68 @@ theorem quadricComplexPoint_cover_basicOpen (m : ℕ)
   obtain ⟨j, hj⟩ := quadricComplexPoint_cover m p x
   exact ⟨j, quadBasicOpen_of_avoids m _ hj⟩
 
+/-! ## §3 The chart-point classification (the affine half of GATE-A) -/
+
+/-- **THE HONEST CHART-POINT SPACE** — the affine ℂ-points of the quadric
+chart `D₊(X j)`: ring homomorphisms of the chart ring that read the
+chart's ℂ-structure back to the scalars (the green `chartPointSpace`
+pattern, `GSTFiniteLineAnalytification.lean:235`, at the quadric chart
+ring of strikes 125/127). -/
+def quadChartPointSpace (m : ℕ) (j : Fin (2 * m + 2)) : Type :=
+  { h : HomogeneousLocalization.Away (quadGrading m)
+      (quadQuotientMap m (MvPolynomial.X j)) →+* ℂ //
+    ∀ c : ℂ, h (quadChartRingHom m j c) = c }
+
+/-- The constants bridge: the chart map reads the constants exactly as the
+chart's ℂ-structure (the green `quadChart_retract` C-case receipt,
+`GSTQuadricSmoothness.lean:1192`: `aeval_C` then the definitional
+`rfl`). -/
+private theorem quadChartMap_C_eq (m : ℕ) (j : Fin (2 * m + 2)) (c : ℂ) :
+    quadChartMap m j (MvPolynomial.C c) = quadChartRingHom m j c := by
+  show MvPolynomial.aeval (fun e : quadFree m j =>
+    quadChartAssign m j (e : Fin (2 * m + 2))) (MvPolynomial.C c) = _
+  rw [MvPolynomial.aeval_C]
+  rfl
+
+/-- **THE CHART-POINT CLASSIFICATION** — a ℂ-point of the quadric chart
+ring IS an assignment of the `2m` free ratios (the coordinate values of
+the free chart algebra `MvPolynomial (quadFree m j) ℂ`): the reading of a
+chart point at the chart-map images of the free variables, with the
+inverse through the green retraction `quadChartRetracts` and the pinned
+polynomial evaluation `MvPolynomial.aeval`. -/
+theorem quadChartPointSpace_equiv (m : ℕ) (j : Fin (2 * m + 2)) :
+    quadChartPointSpace m j ≃ (quadFree m j → ℂ) where
+  toFun h e := h.val (quadChartMap m j (MvPolynomial.X e))
+  invFun f :=
+    ⟨(MvPolynomial.aeval f).toRingHom.comp (quadChartRetracts m j), fun c => by
+      show MvPolynomial.aeval f
+          (quadChartRetracts m j (quadChartRingHom m j c)) = c
+      rw [← quadChartMap_C_eq m j c, quadChart_retract, MvPolynomial.aeval_C]
+      rfl⟩
+  left_inv h := by
+    funext e
+    show MvPolynomial.aeval (fun e => h.val (quadChartMap m j (MvPolynomial.X e)))
+        (quadChartRetracts m j (quadChartMap m j (MvPolynomial.X e))) = _
+    rw [quadChart_retract, MvPolynomial.aeval_X]
+  right_inv h := by
+    apply Subtype.ext
+    apply RingHom.ext
+    intro y
+    obtain ⟨x, hx⟩ := quadChartMap_surjective m j y
+    subst hx
+    have hgen : ∀ p : MvPolynomial (quadFree m j) ℂ,
+        (MvPolynomial.aeval (fun e => h.val (quadChartMap m j (MvPolynomial.X e)))) p =
+          h.val (quadChartMap m j p) := by
+      apply MvPolynomial.ringHom_ext
+      · intro c
+        rw [MvPolynomial.aeval_C, quadChartMap_C_eq]
+        exact h.2 c
+      · intro e
+        rfl
+    show MvPolynomial.aeval _ (quadChartRetracts m j (quadChartMap m j x)) = _
+    rw [quadChart_retract]
+    exact hgen x
+
 end GSTQuadricPointsGate
 
 /-! ## CI receipts (the kernel verdict is the arbiter) -/
