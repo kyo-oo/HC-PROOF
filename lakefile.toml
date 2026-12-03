@@ -1919,3 +1919,16 @@ name = "GSTQuadricHodgeDataLib"
 roots = [
   "GSTQuadricHodgeData",
 ]
+
+# GST quadric points gate (2026-12-02, STRIKE 129) — GATE-A slice 1: the
+# image point of a complex point of the quadric world, the quadric lattice
+# lemma (positive-degree homogeneous elements in the variable span, mapped
+# down the quotient), and THE COVER STRIKE: every complex point of the
+# quadric world has a chart variable avoiding its image point's ideal —
+# the D₊-membership form into the 2m+2 charts (the finite-line cover
+# pattern transposed to the strike-125/127 quadric substrate).
+[[lean_lib]]
+name = "GSTQuadricPointsGateLib"
+roots = [
+  "GSTQuadricPointsGate",
+]
