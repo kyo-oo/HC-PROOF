@@ -225,7 +225,7 @@ the free chart algebra `MvPolynomial (quadFree m j) ℂ`): the reading of a
 chart point at the chart-map images of the free variables, with the
 inverse through the green retraction `quadChartRetracts` and the pinned
 polynomial evaluation `MvPolynomial.aeval`. -/
-theorem quadChartPointSpace_equiv (m : ℕ) (j : Fin (2 * m + 2)) :
+noncomputable def quadChartPointSpace_equiv (m : ℕ) (j : Fin (2 * m + 2)) :
     quadChartPointSpace m j ≃ (quadFree m j → ℂ) where
   toFun h e := h.val (quadChartMap m j (MvPolynomial.X e))
   invFun f :=
@@ -235,11 +235,6 @@ theorem quadChartPointSpace_equiv (m : ℕ) (j : Fin (2 * m + 2)) :
       rw [← quadChartMap_C_eq m j c, quadChart_retract, MvPolynomial.aeval_C]
       rfl⟩
   left_inv h := by
-    funext e
-    show MvPolynomial.aeval (fun e => h.val (quadChartMap m j (MvPolynomial.X e)))
-        (quadChartRetracts m j (quadChartMap m j (MvPolynomial.X e))) = _
-    rw [quadChart_retract, MvPolynomial.aeval_X]
-  right_inv h := by
     apply Subtype.ext
     apply RingHom.ext
     intro y
@@ -257,6 +252,11 @@ theorem quadChartPointSpace_equiv (m : ℕ) (j : Fin (2 * m + 2)) :
     show MvPolynomial.aeval _ (quadChartRetracts m j (quadChartMap m j x)) = _
     rw [quadChart_retract]
     exact hgen x
+  right_inv f := by
+    funext e
+    show MvPolynomial.aeval f
+        (quadChartRetracts m j (quadChartMap m j (MvPolynomial.X e))) = _
+    rw [quadChart_retract, MvPolynomial.aeval_X]
 
 end GSTQuadricPointsGate
 
