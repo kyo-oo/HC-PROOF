@@ -482,33 +482,23 @@ theorem quadricRulingSeeds_independent (m : ℕ) [NeZero m] (h : QuadricRulingLa
     LinearIndependent ℚ ![quadricRulingSeedA m h, quadricRulingSeedB m h] := by
   letI : CompactSpace (quadricWorld m).X := smoothProjectiveCompactSpace (quadricWorld m)
   have hcompA : presentationOfNativeCycleLinear (quadricWorld m).X m (quadricRulingSeedA m h) =
-      Finsupp.single (quadricRulingCodimPointA m h) 1 := by
+      (Finsupp.single (quadricRulingCodimPointA m h) 1 :
+        FiniteCodimensionPresentation (quadricWorld m).X m) := by
     rw [presentationOfNativeCycleLinear_apply]
     exact presentationOfNativeCycle_point (quadricWorld m).X m (quadricRulingCodimPointA m h)
   have hcompB : presentationOfNativeCycleLinear (quadricWorld m).X m (quadricRulingSeedB m h) =
-      Finsupp.single (quadricRulingCodimPointB m h) 1 := by
+      (Finsupp.single (quadricRulingCodimPointB m h) 1 :
+        FiniteCodimensionPresentation (quadricWorld m).X m) := by
     rw [presentationOfNativeCycleLinear_apply]
     exact presentationOfNativeCycle_point (quadricWorld m).X m (quadricRulingCodimPointB m h)
   have hne : quadricRulingCodimPointB m h ≠ quadricRulingCodimPointA m h := by
     intro heq
     exact quadricRulingPointA_ne_quadricRulingPointB m (congrArg Subtype.val heq).symm
   refine GSTQuadricClassScaffold.independent_of_pair_readings
-    { toFun := fun Z => presentationOfNativeCycleLinear (quadricWorld m).X m Z
-        (quadricRulingCodimPointA m h)
-      map_add' := by
-        intro Z W
-        rw [LinearMap.map_add, Finsupp.add_apply]
-      map_smul' := by
-        intro c Z
-        rw [LinearMap.map_smul, Finsupp.smul_apply] }
-    { toFun := fun Z => presentationOfNativeCycleLinear (quadricWorld m).X m Z
-        (quadricRulingCodimPointB m h)
-      map_add' := by
-        intro Z W
-        rw [LinearMap.map_add, Finsupp.add_apply]
-      map_smul' := by
-        intro c Z
-        rw [LinearMap.map_smul, Finsupp.smul_apply] } ?_ ?_ ?_
+    ((Finsupp.lapply (quadricRulingCodimPointA m h)).comp
+      (presentationOfNativeCycleLinear (quadricWorld m).X m))
+    ((Finsupp.lapply (quadricRulingCodimPointB m h)).comp
+      (presentationOfNativeCycleLinear (quadricWorld m).X m)) ?_ ?_ ?_
   · show presentationOfNativeCycleLinear (quadricWorld m).X m (quadricRulingSeedA m h)
         (quadricRulingCodimPointA m h) ≠ 0
     rw [hcompA, Finsupp.single_eq_same]
