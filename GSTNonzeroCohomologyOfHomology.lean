@@ -245,7 +245,7 @@ theorem exists_nonzero_cohomology_of_nontrivial_homology (X : TopCat) (n : ℕ)
   obtain ⟨ell, hell0, hellz⟩ := exists_linearFunctional_separating_submodule
     (LinearMap.range (ModuleCat.Hom.hom (chainShortComplex X n).f)) z hznm
   -- the scaled separator reads 1 on the cycle
-  set φ : (chainShortComplex X n).X₂ →ₗ[ℚ] ℚ := (hellz)⁻¹ • ell with hφdef
+  set φ : (chainShortComplex X n).X₂ →ₗ[ℚ] ℚ := (ell z)⁻¹ • ell with hφdef
   have hφz : φ z = 1 := by
     simp only [hφdef, LinearMap.smul_apply, smul_eq_mul, inv_mul_cancel0 hellz]
   have hvan0 : ∀ w : (singularChainsOf X).X ((ComplexShape.down ℕ).prev n),
