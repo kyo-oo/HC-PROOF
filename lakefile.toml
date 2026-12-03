@@ -2061,3 +2061,11 @@ name = "GSTQuadricFinalAssemblyLib"
 roots = [
   "GSTQuadricFinalAssembly",
 ]
+
+# GSTQuadricMiddlePairLib - the middle-pair reduction engine part 1
+# (the named homology gate + the separator pair).
+[[lean_lib]]
+name = "GSTQuadricMiddlePairLib"
+roots = [
+  "GSTQuadricMiddlePair",
+]
