@@ -54,6 +54,7 @@ open AlgebraicGeometry
 open GSTProjectiveOverC
 open GSTQuadricRing
 open GSTQuadricWorldCarrier
+open GSTQuadricSmoothness
 open GSTQuadricWorld
 open GSTGeometricRealizationStage2F
 open MvPolynomial
