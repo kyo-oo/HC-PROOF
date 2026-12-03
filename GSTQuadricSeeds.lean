@@ -46,6 +46,7 @@ noncomputable section
 open AlgebraicGeometry
 open GSTQuadricRing GSTQuadricWorldCarrier GSTQuadricWorld
 open GSTNativeCodimensionCyclePresentation GSTCompactNativeCyclePresentation
+open GSTGeometricRealizationStage2D
 open GSTClassicalHodgePointKernelOperatorLift
 open MvPolynomial
 
@@ -135,6 +136,7 @@ theorem quadSideProj_pair (m : ℕ) (S : Fin (2 * m + 2) → Prop) [DecidablePre
 theorem quadSideProj_quadricForm (m : ℕ) (S : Fin (2 * m + 2) → Prop) [DecidablePred S]
     (hiso : QuadSideIsotropic m S) : quadSideProj m S (quadricForm m) = 0 := by
   unfold quadricForm
+  rw [map_sum]
   refine Finset.sum_eq_zero fun i _ => ?_
   exact quadSideProj_pair m S (hiso i)
 
@@ -184,12 +186,19 @@ theorem ker_quadSideProj (m : ℕ) (S : Fin (2 * m + 2) → Prop) [DecidablePred
   apply le_antisymm
   · intro t ht
     rw [RingHom.mem_ker] at ht
+    have hz : quadSideIncl m S (quadSideProj m S t) = 0 := by
+      have ht' : quadSideProj m S t = 0 := ht
+      rw [ht', map_zero]
     have hmem := sub_quadSideProj_mem m S t
-    rw [ht, map_zero, sub_zero] at hmem
+    rw [hz, sub_zero] at hmem
     exact hmem
   · rw [quadSideKilledIdealRing, Ideal.span_le]
     rintro _ ⟨j, rfl⟩
-    simp only [RingHom.mem_ker, quadSideProj_X, dif_neg j.2]
+    show (X (j : Fin (2 * m + 2)) : quadRing m) ∈
+      RingHom.ker (quadSideProj m S).toRingHom
+    rw [RingHom.mem_ker]
+    show quadSideProj m S (X (j : Fin (2 * m + 2))) = 0
+    rw [quadSideProj_X, dif_neg j.2]
 
 /-- **THE FORM LIES IN THE KERNEL** — the quadric ideal is killed by the side projection. -/
 theorem quadIdeal_le_ker_quadSideProj (m : ℕ) (S : Fin (2 * m + 2) → Prop)
@@ -200,7 +209,9 @@ theorem quadIdeal_le_ker_quadSideProj (m : ℕ) (S : Fin (2 * m + 2) → Prop)
   unfold quadFormSet at hp
   rw [Set.mem_singleton_iff] at hp
   subst hp
-  simp only [RingHom.mem_ker]
+  show quadricForm m ∈ RingHom.ker (quadSideProj m S).toRingHom
+  rw [RingHom.mem_ker]
+  show quadSideProj m S (quadricForm m) = 0
   exact quadSideProj_quadricForm m S hiso
 
 /-- **THE SIDE RETRACTION** — the side projection descended to the quadric quotient (the
@@ -230,9 +241,11 @@ theorem mem_quadSideIdeal_iff (m : ℕ) (S : Fin (2 * m + 2) → Prop) [Decidabl
         RingHom.ker (quadSideRetraction m S hiso).toRingHom := by
       rw [quadSideIdeal, Ideal.span_le]
       rintro _ ⟨j, rfl⟩
-      show quadSideRetraction m S hiso (quadQuotientMap m (X (j : Fin (2 * m + 2)))) ∈
+      show quadQuotientMap m (X (j : Fin (2 * m + 2))) ∈
         RingHom.ker (quadSideRetraction m S hiso).toRingHom
-      rw [RingHom.mem_ker, quadSideRetraction_mk, quadSideProj_X, dif_neg j.2]
+      rw [RingHom.mem_ker]
+      show quadSideRetraction m S hiso (quadQuotientMap m (X (j : Fin (2 * m + 2)))) = 0
+      rw [quadSideRetraction_mk, quadSideProj_X, dif_neg j.2]
     have hk := hle hy
     rwa [RingHom.mem_ker] at hk
   · intro hy
@@ -451,13 +464,11 @@ noncomputable def quadricRulingSeedB (m : ℕ) (h : QuadricRulingLattice m) :
 `GSTFiniteLinePointAlgebra.lean:1401-1408`). -/
 theorem quadricRulingSeedA_ne_zero (m : ℕ) (h : QuadricRulingLattice m) :
     quadricRulingSeedA m h ≠ 0 :=
-  GSTFiniteLinePointAlgebra.codimensionPointCycle_ne_zero (quadricScheme m) m
-    (quadricRulingCodimPointA m h)
+  GSTFiniteLinePointAlgebra.codimensionPointCycle_ne_zero (quadricRulingCodimPointA m h)
 
 theorem quadricRulingSeedB_ne_zero (m : ℕ) (h : QuadricRulingLattice m) :
     quadricRulingSeedB m h ≠ 0 :=
-  GSTFiniteLinePointAlgebra.codimensionPointCycle_ne_zero (quadricScheme m) m
-    (quadricRulingCodimPointB m h)
+  GSTFiniteLinePointAlgebra.codimensionPointCycle_ne_zero (quadricRulingCodimPointB m h)
 
 /-- **THE RULING SEEDS ARE INDEPENDENT.**  The atom-separation route of the honest data
 (`honestCycleClassZero_atom`, `GSTFiniteLineHonestHodgeData.lean:124-140`, through
