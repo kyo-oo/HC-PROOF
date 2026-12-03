@@ -255,7 +255,7 @@ noncomputable def quadChartPointSpace_equiv (m : ℕ) (j : Fin (2 * m + 2)) :
         · intro e
           show (MvPolynomial.aeval (fun e => h.val (quadChartMap m j (MvPolynomial.X e))))
               (MvPolynomial.X e) = h.val (quadChartMap m j (MvPolynomial.X e))
-          rfl
+          rw [MvPolynomial.aeval_X]
       intro p
       exact congrArg (fun φ : MvPolynomial (quadFree m j) ℂ →+* ℂ => φ p) hfg
     show MvPolynomial.aeval _ (quadChartRetracts m j (quadChartMap m j x)) = _
