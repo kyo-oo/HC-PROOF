@@ -229,14 +229,14 @@ theorem exists_nonzero_cohomology_of_nontrivial_homology (X : TopCat) (n : ℕ)
     ∃ ω : singularCohomologyOf X n, ω ≠ 0 := by
   obtain ⟨z, hzc, hzn⟩ := exists_nonbounding_cycle X n hnt
   -- the template's §2: the non-membership and the extension
-  have hznm : z ∉ LinearMap.range (ModuleCat.Hom.hom (chainShortComplex X n).f) := by
-    intro hin
-    obtain ⟨w, hw⟩ := LinearMap.mem_range.mp hin
-    exact hzn w hw
   -- the local-context instance (search looks at the local context first; the
   -- file-level bridges alone did not fire at this site)
   haveI hmod : Module ℚ ((singularChainsOf X).X n) :=
     ((singularChainsOf X).X n).isModule
+  have hznm : z ∉ LinearMap.range (ModuleCat.Hom.hom (chainShortComplex X n).f) := by
+    intro hin
+    obtain ⟨w, hw⟩ := LinearMap.mem_range.mp hin
+    exact hzn w hw
   obtain ⟨φ, hφ0, hφz⟩ := LinearMap.exists_extend_of_notMem
     (0 : ↥(LinearMap.range (ModuleCat.Hom.hom (chainShortComplex X n).f)) →ₗ[ℚ] ℚ) hznm 1
   have hvan0 : ∀ w : (singularChainsOf X).X ((ComplexShape.down ℕ).prev n),
@@ -276,7 +276,7 @@ theorem exists_nonzero_cohomology_of_nontrivial_homology (X : TopCat) (n : ℕ)
     congrArg ModuleCat.Hom.hom (dualHomologyIso X n).inv_hom_id
   have hround : (dualHomologyIso X n).hom.hom ((dualHomologyIso X n).inv.hom Q) = Q := by
     have h := congrArg (fun L : dualKerQuot X n →ₗ[ℚ] dualKerQuot X n => L Q) hcomp
-    rwa [LinearMap.comp_apply] at h
+    simpa using h
   have hzero' : Q = 0 := by
     have h2 : (dualHomologyIso X n).hom.hom ((dualHomologyIso X n).inv.hom Q) =
         (dualHomologyIso X n).hom.hom 0 := congrArg _ hzero
