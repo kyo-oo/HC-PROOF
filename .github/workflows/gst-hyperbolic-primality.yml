@@ -6,6 +6,7 @@ on:
       - main
       - research/gpt6-gst-hypothesis-part1-chow-square-20261110
     paths:
+      - 'GSTHyperbolicPrimality.lean'
       - 'GSTQuadricSeeds.lean'
       - 'GSTQuadricWorld.lean'
       - 'GSTQuadricClassScaffold.lean'

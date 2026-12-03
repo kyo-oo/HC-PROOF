@@ -129,6 +129,76 @@ theorem quadPairExp_sum (m : ℕ) (i : Fin (m + 1)) :
   rw [quadPairExp, hsplit2, hsingle, hsingle]
   rfl
 
+/-! ## §1 The coefficient bookkeeping — the generic Finsupp layer -/
+
+/-- The head cast is index-injective (the value congruence + `Fin.ext`). -/
+theorem quadCastLE_inj {m : ℕ} (i j : Fin (m + 1))
+    (h : (i.castLE (by omega : m + 1 ≤ 2 * m + 2)) =
+      (j.castLE (by omega : m + 1 ≤ 2 * m + 2))) : i = j := by
+  have hv := congrArg Fin.val h
+  rw [quadCastLE_val, quadCastLE_val] at hv
+  exact Fin.ext hv
+
+/-- The paired exponent is nonzero (the head reading is one). -/
+theorem quadPairExp_ne_zero (m : ℕ) (i : Fin (m + 1)) : quadPairExp m i ≠ 0 := by
+  intro h
+  have hab := quadPairExp_ne m i
+  have hval : (quadPairExp m i) (i.castLE (by omega : m + 1 ≤ 2 * m + 2)) = 1 := by
+    simp [quadPairExp, Finsupp.add_apply, hab]
+  rw [h] at hval
+  simp at hval
+
+/-- **THE GENERIC SUBTRACTION** — removing one single from a two-single sum
+(the exponent-layer bookkeeping for the antidiagonal coefficients; `h` and `t`
+stay abstract, the sum is carried by hypothesis so the wildcard patterns eat
+the proof arguments). -/
+theorem two_single_sub {m : ℕ} (f : Fin (2 * m + 2) →₀ ℕ)
+    (h t : Fin (2 * m + 2))
+    (hsum : f = Finsupp.single h 1 + Finsupp.single t 1) :
+    f - Finsupp.single h 1 = Finsupp.single t 1 := by
+  rw [hsum]
+  ext x
+  simp only [Finsupp.add_apply, Finsupp.sub_apply, Finsupp.single_apply]
+  by_cases hx : x = h
+  · rw [if_pos hx]
+    omega
+  · rw [if_neg hx]
+    omega
+
+/-- **THE GENERIC SINGLE-LE** — a single is below the two-single sum. -/
+theorem single_le_two_single {m : ℕ} (f : Fin (2 * m + 2) →₀ ℕ)
+    (h t : Fin (2 * m + 2))
+    (hsum : f = Finsupp.single h 1 + Finsupp.single t 1) :
+    Finsupp.single h 1 ≤ f := by
+  rw [hsum, Finsupp.le_def]
+  intro x
+  simp only [Finsupp.add_apply, Finsupp.single_apply]
+  by_cases hx : x = h
+  · rw [if_pos hx]
+    omega
+  · rw [if_neg hx]
+    omega
+
+/-- **THE GENERIC NOT-LE** — a single at a foreign point is not below the
+two-single sum (the reading at the foreign point is one, the sum reads zero). -/
+theorem single_not_le_two_single {m : ℕ} (f : Fin (2 * m + 2) →₀ ℕ)
+    (h t k : Fin (2 * m + 2))
+    (hkh : k ≠ h) (hkt : k ≠ t)
+    (hsum : f = Finsupp.single h 1 + Finsupp.single t 1) :
+    ¬ (Finsupp.single k 1 ≤ f) := by
+  intro hle
+  have hread := Finsupp.le_def.mp hle k
+  rw [hsum, Finsupp.add_apply, Finsupp.single_apply, Finsupp.single_apply,
+    Finsupp.single_apply, if_pos rfl, if_neg hkh, if_neg hkt] at hread
+  omega
+
+-- the §2 probes: the exact Mathlib shapes the antidiagonal-coefficient
+-- battle needs (the CI's info output is the witness for the next slice)
+#check @MvPolynomial.coeff_monomial_mul
+#check @MvPolynomial.monomial_mul_monomial
+#check @Finsupp.le_def
+#check @Finsupp.sub_apply
+
 end GSTHyperbolicPrimality
 
 end -- noncomputable section
