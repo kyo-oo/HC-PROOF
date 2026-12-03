@@ -298,7 +298,7 @@ theorem quadGradingSwapHomogeneous (m : ℕ) (n : ℕ) {x : quadQuotient m}
   obtain ⟨t, ht, hxt⟩ := (mem_quadGrading m n x).mp hx
   subst hxt
   rw [quadQuotientSwapHom_mk]
-  exact quadQuotientMap_mem_quadGrading m n t
+  exact quadQuotientMap_mem_quadGrading m n (quadRingSwapHom m t)
     (quadRingSwapHom_mem_homogeneousSubmodule m n t ht)
 
 /-- **THE GRADED SWAP** — the descended swap as a graded ring homomorphism
@@ -310,7 +310,7 @@ noncomputable def quadSwapGraded (m : ℕ) : quadGrading m →+*ᵍ quadGrading 
     subst hxt
     show quadQuotientSwapLift m (quadQuotientMap m t) ∈ quadGrading m i
     rw [quadQuotientSwapLift_mk]
-    exact quadQuotientMap_mem_quadGrading m i t
+    exact quadQuotientMap_mem_quadGrading m i (quadRingSwapHom m t)
       (quadRingSwapHom_mem_homogeneousSubmodule m i t ht)
 
 /-- The graded swap is the descended ring automorphism. -/

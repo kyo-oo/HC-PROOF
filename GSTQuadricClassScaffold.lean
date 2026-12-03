@@ -2,6 +2,7 @@ import Mathlib
 import Mathlib.Topology.Connected.PathConnected
 import Mathlib.Topology.Homotopy.TopCat.ZerothHomotopy
 import GSTQuadricHodgeData
+import GSTSingularCohomologyMaps
 import GSTComponentCohomologyZero
 
 /-
@@ -69,21 +70,11 @@ open GSTQuadricHodgeData
 
 namespace GSTQuadricClassScaffold
 
-/-! ## §0.5 The local instance bridges (the wave-63 §0 discipline) -/
-
-/-- The rational singular cohomology of any analytification carries its
-module structure through the underlying singular cohomology object (the
-bridge discipline of `GSTQuadricHodgeData.lean:110-118`). -/
-local instance (priority := high) instHModule
-    {V : SmoothProjectiveComplexScheme} (A : AnalytificationData V) (n : Nat) :
-    Module ℚ (RationalSingularCohomology A n) :=
-  inferInstanceAs (Module ℚ (singularCohomologyOf A.space n))
-
-/-- The `AddCommGroup`-structure bridge, same discipline. -/
-local instance (priority := high) instHAddCommGroup
-    {V : SmoothProjectiveComplexScheme} (A : AnalytificationData V) (n : Nat) :
-    AddCommGroup (RationalSingularCohomology A n) :=
-  inferInstanceAs (AddCommGroup (singularCohomologyOf A.space n))
+-- The Stage2F global instances (instAddCommGroupRationalSingularCohomology and
+-- the Module ℚ instance) are the law: local bridges fight them
+-- (synthesized-vs-inferred mismatch, the strike-128 QH-3 family). The local
+-- instHModule/instHAddCommGroup bridges were deleted by the run-47013301261
+-- repair.
 
 /-! ## §1 THE H⁰ MONOGENICITY ROUTE (GATE B: `hmono₀`) -/
 
@@ -94,11 +85,11 @@ path-component quotient is a subsingleton: every component is
 kernel-cocycle calculus of `GSTComponentCohomologyZero.lean:398-402`
 (`ZerothHomotopy.sound` on a `Path`) and `:426` (`mk_surjective`). -/
 theorem subsingleton_zerothHomotopy_of_pathJoined {X : Type} [TopologicalSpace X]
-    (hpath : ∀ x y : X, Path x y) : Subsingleton (ZerothHomotopy X) := by
+    (hpath : ∀ x y : X, Path x y) : Subsingleton (ZerothHomotopy X) := ⟨by
   intro a b
   obtain ⟨x, rfl⟩ := ZerothHomotopy.mk_surjective a
   obtain ⟨y, rfl⟩ := ZerothHomotopy.mk_surjective b
-  exact ZerothHomotopy.sound (hpath x y)
+  exact ZerothHomotopy.sound (hpath x y)⟩
 
 /-- **THE H⁰ MONOGENICITY REDUCTION.**  Serves GATE B (`hmono₀`, the
 `GSTQuadricHodgeData.lean:976` gate).  At ANY analytification `A` of the
