@@ -42,3 +42,42 @@ point of `D₊(X j)` reads as a `ℂ`-point of the free chart algebra
 then the chart-overlap coherence and the assembled gate equiv to the
 cell-decomposition coordinate model. The battle map:
 `research/records/2026-12-02-the-full-battle-map.md`.
+
+---
+
+# STRIKE 129 — SLICE 2: THE CHART-POINT CLASSIFICATION (GREEN, push 8)
+
+**SHA 3c70642 | run 47007761852 | completed success | 8759 jobs |
+zero errors, zero sorryAx.**
+
+GATE-A's affine half: **`quadChartPointSpace_equiv`** — a ℂ-point of the
+quadric chart ring `D₊(X j)` IS an assignment of the `2m` free ratios
+(a point of `quadFree m j → ℂ`, the coordinate values of the free chart
+algebra `MvPolynomial (quadFree m j) ℂ`):
+
+* `quadChartPointSpace m j` — the honest chart-point space (the green
+  `chartPointSpace` pattern, `GSTFiniteLineAnalytification.lean:235`, at
+  the quadric chart ring of strikes 125/127): ring homomorphisms reading
+  the chart's ℂ-structure back to the scalars;
+* `quadChartMap_C_eq` — the constants bridge (the green
+  `quadChart_retract` C-case receipt: `aeval_C` then the definitional
+  `rfl`);
+* the reading `h ↦ (e ↦ h (quadChartMap (X e)))`, the inverse through the
+  green retraction `quadChartRetracts` composed with `MvPolynomial.aeval`,
+  the left inverse through `quadChartMap_surjective` + the pinned
+  `MvPolynomial.ringHom_ext` (the C/X generator agreement), the right
+  inverse through `quadChart_retract` + `aeval_X`.
+
+CI battle: five more pushes, each a different mechanism — the unopened
+`GSTQuadricSmoothness` namespace (the chart API's home); **an `Equiv` is
+DATA, not a proposition** (theorem → noncomputable def); **Mathlib's
+`left_inv : Function.LeftInverse invFun toFun`** (the two proof bodies
+were swapped); `ringHom_ext` concludes hom EQUALITY not pointwise (the
+equality in a `have`, the point by `congrArg`); the monomial evaluation
+is NOT definitional (the `Finsupp`/`Finset` fold needs the propositional
+`aeval_X`/`aeval_C` rewrites).
+
+THE FRONT: GATE-A slice 3 — the scheme-point-to-chart-point assembly
+(the image point in `D₊(X j)` reads as a chart point through the away
+chart's universal property), then the chart-overlap coherence and the
+assembled gate equiv to the cell-decomposition coordinate model.
