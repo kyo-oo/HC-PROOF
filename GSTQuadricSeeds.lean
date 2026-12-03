@@ -481,31 +481,30 @@ nonvanishing of the seed B forces `c 1 = 0` (the pair-reading pattern of
 theorem quadricRulingSeeds_independent (m : ℕ) [NeZero m] (h : QuadricRulingLattice m) :
     LinearIndependent ℚ ![quadricRulingSeedA m h, quadricRulingSeedB m h] := by
   letI : CompactSpace (quadricWorld m).X := smoothProjectiveCompactSpace (quadricWorld m)
+  have hpA : CodimensionPoint (quadricWorld m).X m := ⟨quadricRulingPointA m, h.1⟩
+  have hpB : CodimensionPoint (quadricWorld m).X m := ⟨quadricRulingPointB m, h.2⟩
   have hcompA : presentationOfNativeCycleLinear (quadricWorld m).X m (quadricRulingSeedA m h) =
-      Finsupp.single (quadricRulingCodimPointA m h) 1 := by
+      Finsupp.single hpA 1 := by
     rw [presentationOfNativeCycleLinear_apply]
     exact presentationOfNativeCycle_point (quadricWorld m).X m (quadricRulingCodimPointA m h)
   have hcompB : presentationOfNativeCycleLinear (quadricWorld m).X m (quadricRulingSeedB m h) =
-      Finsupp.single (quadricRulingCodimPointB m h) 1 := by
+      Finsupp.single hpB 1 := by
     rw [presentationOfNativeCycleLinear_apply]
     exact presentationOfNativeCycle_point (quadricWorld m).X m (quadricRulingCodimPointB m h)
-  have hne : quadricRulingCodimPointB m h ≠ quadricRulingCodimPointA m h := by
+  have hne : hpB ≠ hpA := by
     intro heq
     exact quadricRulingPointA_ne_quadricRulingPointB m (congrArg Subtype.val heq).symm
   refine GSTQuadricClassScaffold.independent_of_pair_readings
-    ((Finsupp.lapply (quadricRulingCodimPointA m h)).comp
+    ((Finsupp.lapply hpA).comp
       (presentationOfNativeCycleLinear (quadricWorld m).X m))
-    ((Finsupp.lapply (quadricRulingCodimPointB m h)).comp
+    ((Finsupp.lapply hpB).comp
       (presentationOfNativeCycleLinear (quadricWorld m).X m)) ?_ ?_ ?_
-  · show (presentationOfNativeCycleLinear (quadricWorld m).X m (quadricRulingSeedA m h))
-      (quadricRulingCodimPointA m h) ≠ 0
+  · show (presentationOfNativeCycleLinear (quadricWorld m).X m (quadricRulingSeedA m h)) hpA ≠ 0
     rw [hcompA, Finsupp.single_eq_same]
     exact one_ne_zero
-  · show (presentationOfNativeCycleLinear (quadricWorld m).X m (quadricRulingSeedB m h))
-      (quadricRulingCodimPointA m h) = 0
+  · show (presentationOfNativeCycleLinear (quadricWorld m).X m (quadricRulingSeedB m h)) hpA = 0
     rw [hcompB, Finsupp.single_eq_of_ne (Ne.symm hne)]
-  · show (presentationOfNativeCycleLinear (quadricWorld m).X m (quadricRulingSeedB m h))
-      (quadricRulingCodimPointB m h) ≠ 0
+  · show (presentationOfNativeCycleLinear (quadricWorld m).X m (quadricRulingSeedB m h)) hpB ≠ 0
     rw [hcompB, Finsupp.single_eq_same]
     exact one_ne_zero
 
