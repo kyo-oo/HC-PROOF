@@ -2069,3 +2069,11 @@ name = "GSTQuadricMiddlePairLib"
 roots = [
   "GSTQuadricMiddlePair",
 ]
+
+# GSTClayClosureOfGSTLib - THE CLAY STATEMENT CLOSURE FILE (the GST
+# hypothesis in, the Clay statement out).
+[[lean_lib]]
+name = "GSTClayClosureOfGSTLib"
+roots = [
+  "GSTClayClosureOfGST",
+]
