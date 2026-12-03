@@ -127,7 +127,6 @@ theorem quadPairExp_sum (m : ℕ) (i : Fin (m + 1)) :
       (Finsupp.single a 1 : Fin (2 * m + 2) →₀ ℕ).sum (fun _ e => e) = 1 :=
     fun a => Finsupp.sum_single_index rfl
   rw [quadPairExp, hsplit2, hsingle, hsingle]
-  rfl
 
 /-! ## §1 The coefficient bookkeeping — the generic Finsupp layer -/
 
@@ -148,23 +147,9 @@ theorem quadPairExp_ne_zero (m : ℕ) (i : Fin (m + 1)) : quadPairExp m i ≠ 0 
   rw [h] at hval
   simp at hval
 
-/-- **THE GENERIC SUBTRACTION** — removing one single from a two-single sum
-(the exponent-layer bookkeeping for the antidiagonal coefficients; `h` and `t`
-stay abstract, the sum is carried by hypothesis so the wildcard patterns eat
-the proof arguments). -/
-theorem two_single_sub {m : ℕ} (f : Fin (2 * m + 2) →₀ ℕ)
-    (h t : Fin (2 * m + 2))
-    (hsum : f = Finsupp.single h 1 + Finsupp.single t 1) :
-    f - Finsupp.single h 1 = Finsupp.single t 1 := by
-  rw [hsum]
-  ext x
-  simp only [Finsupp.add_apply, Finsupp.sub_apply, Finsupp.single_apply]
-  by_cases hx : x = h
-  · rw [if_pos hx]
-    omega
-  · rw [if_neg hx]
-    omega
-
+/-- **THE GENERIC SUBTRACTION** is DROPPED: the probe-revealed
+`MvPolynomial.coeff_monomial_mul : coeff (s + m) (monomial s r * p) = r * coeff m p`
+is subtraction-free — the §2 antidiagonal chain needs no exponent-subtraction at all. -/
 /-- **THE GENERIC SINGLE-LE** — a single is below the two-single sum. -/
 theorem single_le_two_single {m : ℕ} (f : Fin (2 * m + 2) →₀ ℕ)
     (h t : Fin (2 * m + 2))
@@ -173,11 +158,7 @@ theorem single_le_two_single {m : ℕ} (f : Fin (2 * m + 2) →₀ ℕ)
   rw [hsum, Finsupp.le_def]
   intro x
   simp only [Finsupp.add_apply, Finsupp.single_apply]
-  by_cases hx : x = h
-  · rw [if_pos hx]
-    omega
-  · rw [if_neg hx]
-    omega
+  omega
 
 /-- **THE GENERIC NOT-LE** — a single at a foreign point is not below the
 two-single sum (the reading at the foreign point is one, the sum reads zero). -/
@@ -189,15 +170,17 @@ theorem single_not_le_two_single {m : ℕ} (f : Fin (2 * m + 2) →₀ ℕ)
   intro hle
   have hread := Finsupp.le_def.mp hle k
   rw [hsum, Finsupp.add_apply, Finsupp.single_apply, Finsupp.single_apply,
-    Finsupp.single_apply, if_pos rfl, if_neg hkh, if_neg hkt] at hread
+    Finsupp.single_apply, if_pos rfl, if_neg (Ne.symm hkh),
+    if_neg (Ne.symm hkt)] at hread
   omega
 
 -- the §2 probes: the exact Mathlib shapes the antidiagonal-coefficient
 -- battle needs (the CI's info output is the witness for the next slice)
 #check @MvPolynomial.coeff_monomial_mul
-#check @MvPolynomial.monomial_mul_monomial
+#check @MvPolynomial.coeff_monomial
+#check @MvPolynomial.coeff_mul
+#check @MvPolynomial.coeff_X
 #check @Finsupp.le_def
-#check @Finsupp.sub_apply
 
 end GSTHyperbolicPrimality
 
