@@ -120,3 +120,40 @@
 5. The lattice chain war (the lower bound + the `QuadricRulingLatticeUpper`).
 6. The tower's p > m half (the sub-quadric route: the restricted form's
    irreducibility).
+
+## ML-3 PART 1 GREEN (postscript, run at `e48f2cc4`)
+
+The `gst-quadric-middle-pair` lane went GREEN on its third run: the named
+homology gate `QuadricMiddleHomology m` + the two separators
+(`quadricMiddle_separatorA/B` — the annihilator engine on the boundary
+quotient, doubled) are KERNEL-STAMPED. The two repair rounds banked:
+
+8. **THE CARRIER-SPELLING LAW (the deepest of the round)**: the
+   boundary-quotient type must ride the SHORT COMPLEX'S OWN `X₂` spelling
+   (the range's carrier); a chains-spelling in the `⧸`-type resolves
+   `Submodule.hasQuotient` at a second, defeq-but-distinct instance — the
+   "not type-correct under implicit transparency" disease that kills rw
+   and simp at range boundaries.
+9. **THE PLAIN-RANGE LAW**: `LinearMap.mem_range` of a PLAIN linear map
+   (the boundary `f : X₁ →ₗ X₂`) gives the VALUE equation directly — no
+   `Subtype.val` congrArg (that was ML-2's toCycles-range case, whose
+   codomain was the kernel subtype).
+10. **THE SET-QUOTIENT INSTABILITY LAW**: `set q := Submodule.mkQ B`
+    poisons the goal's quotient instances; full spellings (no `set`, no
+    `show`) are the stable form. `LinearMap.smul_zero` does not exist —
+    the finishers are `smul_zero`/`map_zero`/`smul_eq_mul`.
+11. **THE ABEL LAW**: module-level linear identities
+    (`t • zB - zA = (-1) • zA + t • zB`) close by `abel` after
+    `rw [hw, neg_one_smul]`.
+12. **THE DISPLAY-CORRUPTION REAFFIRMATION**: the bash transport eats
+    `[h`-bytes BOTH WAYS — an `rg` display can show corruption that is NOT
+    in the file; the Read tool and the CI logs are the only honest
+    witnesses.
+
+## THE ROUND'S FINAL TALLY (all kernel-stamped this session)
+
+| Stamp | Content |
+|-------|---------|
+| `GSTQuadricRulingWord` GREEN | the W-gate's packaging: `quadricOneLetterWord`, the operator receipt, `quadricRulingWordOfSpine` (the W-gate reduces to the spine) |
+| `GSTQuadricFinalAssembly` GREEN | **THE CAPSTONE `quadric_world_hodge_closure_of_gates`** — from the named gates, BOTH elementwise conjecture forms at every `m ≥ 1`; everything between the gates and the closure PROVED |
+| `GSTQuadricMiddlePair` GREEN | ML-3 part 1: the `QuadricMiddleHomology` gate + the boundary-quotient separator pair |
