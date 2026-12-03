@@ -100,16 +100,13 @@ boundary quotient, then pulling back along the linear quotient map (the
 annihilator engine's own internal route, doubled).  The pair law of §1 is
 consumed exactly once, at `(-1, t)`. -/
 theorem quadricMiddle_separatorA (m : ℕ)
-    {zA zB : (singularChainsOf (quadricSpace m)).X (2 * m)}
+    {zA zB : (chainShortComplex (quadricSpace m) (2 * m)).X₂}
     (hsep : ∀ (r s : ℚ)
-      (w : (singularChainsOf (quadricSpace m)).X
-        ((ComplexShape.down ℕ).prev (2 * m))),
+      (w : (chainShortComplex (quadricSpace m) (2 * m)).X₁),
       ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f w =
         r • zA + s • zB → r = 0 ∧ s = 0) :
-    ∃ φA : (singularChainsOf (quadricSpace m)).X (2 * m) →ₗ[ℚ] ℚ,
-      (∀ w : (singularChainsOf (quadricSpace m)).X
-        ((ComplexShape.down ℕ).prev (2 * m)),
-        φA (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f w) = 0) ∧
+    ∃ φA : (chainShortComplex (quadricSpace m) (2 * m)).X₂ →ₗ[ℚ] ℚ,
+      (∀ w : (chainShortComplex (quadricSpace m) (2 * m)).X₁, φA (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f w) = 0) ∧
       φA zA = 1 ∧ φA zB = 0 := by
   -- the image of zA is not in the span of the image of zB on the boundary quotient
   have hnotmem : (Submodule.mkQ
@@ -118,9 +115,7 @@ theorem quadricMiddle_separatorA (m : ℕ)
       Submodule.span ℚ ({(Submodule.mkQ
         (LinearMap.range
           (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) zB} :
-      Set ((singularChainsOf (quadricSpace m)).X (2 * m) ⧸
-        LinearMap.range
-          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) := by
+      Set ((chainShortComplex (quadricSpace m) (2 * m)).X₂ ⧸ LinearMap.range (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) := by
     intro hmem
     obtain ⟨t, ht⟩ := Submodule.mem_span_singleton.mp hmem
     -- t • q zB = q zA, so t • zB - zA is a boundary
@@ -144,9 +139,7 @@ theorem quadricMiddle_separatorA (m : ℕ)
     (Submodule.span ℚ ({(Submodule.mkQ
       (LinearMap.range
         (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) zB} :
-      Set ((singularChainsOf (quadricSpace m)).X (2 * m) ⧸
-        LinearMap.range
-          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))))
+      Set ((chainShortComplex (quadricSpace m) (2 * m)).X₂ ⧸ LinearMap.range (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))))
     ((Submodule.mkQ
       (LinearMap.range
         (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) zA)
@@ -191,16 +184,13 @@ theorem quadricMiddle_separatorA (m : ℕ)
 /-- **THE `B`-SEPARATOR** — the mirror: reads `1` on `zB`, `0` on `zA`,
 vanishes on every boundary.  The pair law of §1 is consumed at `(t, -1)`. -/
 theorem quadricMiddle_separatorB (m : ℕ)
-    {zA zB : (singularChainsOf (quadricSpace m)).X (2 * m)}
+    {zA zB : (chainShortComplex (quadricSpace m) (2 * m)).X₂}
     (hsep : ∀ (r s : ℚ)
-      (w : (singularChainsOf (quadricSpace m)).X
-        ((ComplexShape.down ℕ).prev (2 * m))),
+      (w : (chainShortComplex (quadricSpace m) (2 * m)).X₁),
       ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f w =
         r • zA + s • zB → r = 0 ∧ s = 0) :
-    ∃ φB : (singularChainsOf (quadricSpace m)).X (2 * m) →ₗ[ℚ] ℚ,
-      (∀ w : (singularChainsOf (quadricSpace m)).X
-        ((ComplexShape.down ℕ).prev (2 * m)),
-        φB (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f w) = 0) ∧
+    ∃ φB : (chainShortComplex (quadricSpace m) (2 * m)).X₂ →ₗ[ℚ] ℚ,
+      (∀ w : (chainShortComplex (quadricSpace m) (2 * m)).X₁, φB (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f w) = 0) ∧
       φB zB = 1 ∧ φB zA = 0 := by
   have hnotmem : (Submodule.mkQ
       (LinearMap.range
@@ -208,9 +198,7 @@ theorem quadricMiddle_separatorB (m : ℕ)
       Submodule.span ℚ ({(Submodule.mkQ
         (LinearMap.range
           (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) zA} :
-      Set ((singularChainsOf (quadricSpace m)).X (2 * m) ⧸
-        LinearMap.range
-          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) := by
+      Set ((chainShortComplex (quadricSpace m) (2 * m)).X₂ ⧸ LinearMap.range (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) := by
     intro hmem
     obtain ⟨t, ht⟩ := Submodule.mem_span_singleton.mp hmem
     have hqdiff : (Submodule.mkQ
@@ -231,9 +219,7 @@ theorem quadricMiddle_separatorB (m : ℕ)
     (Submodule.span ℚ ({(Submodule.mkQ
       (LinearMap.range
         (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) zA} :
-      Set ((singularChainsOf (quadricSpace m)).X (2 * m) ⧸
-        LinearMap.range
-          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))))
+      Set ((chainShortComplex (quadricSpace m) (2 * m)).X₂ ⧸ LinearMap.range (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))))
     ((Submodule.mkQ
       (LinearMap.range
         (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) zB)
