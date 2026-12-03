@@ -1985,3 +1985,31 @@ name = "GSTQuadricRulingActionLib"
 roots = [
   "GSTQuadricRulingAction",
 ]
+
+# GST nonzero cohomology of homology (2026-12-03, WAVE2-ML2) — the GENERIC
+# ENGINE missing from the corpus: the homology → cohomology nonvanishing bridge
+# generalized off the sphere and off degree 2 (the template body of
+# GSTSphereFenceOmegaDischarge transposed to every space X and every degree n):
+# a nontrivial degree-n rational singular homology gives a non-bounding cycle,
+# the zero functional on the boundary range extends to read 1 on it, and the
+# wrapped functional is a cocycle of nonzero class; plus the sphere corollary
+# at EVERY degree n ≥ 1 via the unconditional rational suspension tower.
+[[lean_lib]]
+name = "GSTNonzeroCohomologyOfHomologyLib"
+roots = [
+  "GSTNonzeroCohomologyOfHomology",
+]
+
+# GST quadric seeds (2026-12-03, WAVE2-SEEDS) — the quadric world's RULING SEED
+# CYCLES: the two side ideals (head-kept A / tail-kept B) and the descended side
+# retraction on the quadric quotient, the kernel law, the primality of the side
+# ideal and its homogeneous twin, the two ruling points (not containing the
+# irrelevant ideal) and their distinctness; the isolated ruling lattice
+# hypothesis QuadricRulingLattice m (coheight of each ruling point = m), the two
+# unit seed cycles it supports, their nonvanishing and their independence (the
+# atom-separation route through presentationOfNativeCycle_point).
+[[lean_lib]]
+name = "GSTQuadricSeedsLib"
+roots = [
+  "GSTQuadricSeeds",
+]
