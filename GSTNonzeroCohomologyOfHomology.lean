@@ -233,19 +233,25 @@ theorem exists_nonzero_cohomology_of_nontrivial_homology (X : TopCat) (n : ℕ)
   -- file-level bridges alone did not fire at this site)
   haveI hmod : Module ℚ ((singularChainsOf X).X n) :=
     ((singularChainsOf X).X n).isModule
-  set_option trace.Meta.synthInstance true in
   have hznm : z ∉ LinearMap.range (ModuleCat.Hom.hom (chainShortComplex X n).f) := by
     intro hin
     obtain ⟨w, hw⟩ := LinearMap.mem_range.mp hin
     exact hzn w hw
-  obtain ⟨φ, hφ0, hφz⟩ := LinearMap.exists_extend_of_notMem
-    (0 : ↥(LinearMap.range (ModuleCat.Hom.hom (chainShortComplex X n).f)) →ₗ[ℚ] ℚ) hznm 1
+  -- THE GREEN SEPARATOR (the corpus's own kernel-stamped engine — no library
+  -- instance synthesis at all, unlike exists_extend_of_notMem whose elaboration
+  -- fails to synthesize the chain-group Module at variable indices)
+  obtain ⟨ell, hell0, hellz⟩ := exists_linearFunctional_separating_submodule
+    (LinearMap.range (ModuleCat.Hom.hom (chainShortComplex X n).f)) z hznm
+  -- the scaled separator reads 1 on the cycle
+  set φ : (chainShortComplex X n).X₂ →ₗ[ℚ] ℚ := (hellz)⁻¹ • ell with hφdef
+  have hφz : φ z = 1 := by
+    simp only [hφdef, LinearMap.smul_apply, smul_eq_mul, inv_mul_cancel0 hellz]
   have hvan0 : ∀ w : (singularChainsOf X).X ((ComplexShape.down ℕ).prev n),
       φ (ModuleCat.Hom.hom (chainShortComplex X n).f w) = 0 := by
     intro w
-    have h0 := DFunLike.congr_fun hφ0
-      ⟨ModuleCat.Hom.hom (chainShortComplex X n).f w, LinearMap.mem_range_self _ w⟩
-    simpa using h0
+    have h0 : ell (ModuleCat.Hom.hom (chainShortComplex X n).f w) = 0 :=
+      hell0 _ (LinearMap.mem_range_self _ w)
+    simp only [hφdef, LinearMap.smul_apply, h0, smul_zero]
   -- the same vanishing, read at the cochain shape's own incoming index
   have hvan : ∀ w : (singularChainsOf X).X ((ComplexShape.up ℕ).next n),
       φ (ModuleCat.Hom.hom
@@ -277,7 +283,7 @@ theorem exists_nonzero_cohomology_of_nontrivial_homology (X : TopCat) (n : ℕ)
     congrArg ModuleCat.Hom.hom (dualHomologyIso X n).inv_hom_id
   have hround : (dualHomologyIso X n).hom.hom ((dualHomologyIso X n).inv.hom Q) = Q := by
     have h := congrArg (fun L : dualKerQuot X n →ₗ[ℚ] dualKerQuot X n => L Q) hcomp
-    rw [LinearMap.comp_apply, LinearMap.id_apply] at h
+    simp only [LinearMap.comp_apply, LinearMap.id_apply] at h
     exact h
   have hzero' : Q = 0 := by
     have h2 : (dualHomologyIso X n).hom.hom ((dualHomologyIso X n).inv.hom Q) =
