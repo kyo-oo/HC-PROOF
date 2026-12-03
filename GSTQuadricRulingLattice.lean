@@ -5,7 +5,6 @@ import GSTQuadricWorldCarrier
 import GSTQuadricWorld
 import GSTQuadricSeeds
 import GSTFiniteLinePointAlgebra
-import GSTClassicalHodgeCodimensionPointTower
 
 /-
 Copyright (c) 2026. The HC-PROOF campaign. All rights reserved.
@@ -32,8 +31,7 @@ surjection are prime; images of primes under a surjection are prime).
 * THE UPPER BOUND: every strict chain above the ruling ideal transports to a
   strict chain of primes in `ℂ[X₀,…,X_m]` strictly below the maximal variable
   ideal — the corpus dimension engine
-  (`GSTClassicalHodgeCodimensionPointTower.lean`) and the finite-line
-  coheight patterns (`Order.coheight_eq_of_strictMono`,
+  (the finite-line coheight patterns (`Order.coheight_eq_of_strictMono`,
   `lineGenericPoint_coheight`) are the templates.
 -/
 

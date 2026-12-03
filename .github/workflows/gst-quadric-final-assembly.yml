@@ -29,7 +29,6 @@ on:
       - 'GSTFiniteLineOverBase.lean'
       - 'GSTFiniteLinePointAlgebra.lean'
       - 'GSTFiniteLineAnalytification.lean'
-      - 'GSTClassicalHodgeCodimensionPointTower.lean'
       - 'GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra.lean'
       - 'GSTFiniteLineCycleCorrespondenceAction.lean'
       - 'GSTGeometricRealizationStage2F.lean'

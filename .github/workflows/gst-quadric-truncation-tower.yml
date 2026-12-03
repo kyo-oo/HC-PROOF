@@ -21,7 +21,6 @@ on:
       - 'GSTQuadricRing.lean'
       - 'GSTProjectiveOverC.lean'
       - 'GSTFiniteLineOverBase.lean'
-      - 'GSTClassicalHodgeCodimensionPointTower.lean'
       - '.github/workflows/gst-quadric-truncation-tower.yml'
   workflow_dispatch:
 

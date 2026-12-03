@@ -19,7 +19,6 @@ on:
       - 'GSTQuadricRing.lean'
       - 'GSTProjectiveOverC.lean'
       - 'GSTFiniteLineOverBase.lean'
-      - 'GSTClassicalHodgeCodimensionPointTower.lean'
       - '.github/workflows/gst-quadric-ruling-lattice.yml'
   workflow_dispatch:
 
