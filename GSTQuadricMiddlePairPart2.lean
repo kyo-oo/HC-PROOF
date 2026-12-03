@@ -68,25 +68,34 @@ namespace GSTQuadricMiddlePairPart2
 
 /-- **THE READING-ADD LAW** — the evaluation at a fixed cycle is additive in
 the cochain: the `ModuleCat` Hom-module addition on the linear-Yoneda dual's
-own carrier is pointwise. -/
-private theorem cochain_add_apply {M N : ModuleCat ℚ} (f g : M ⟶ N) (x : M) :
-    ModuleCat.Hom.hom (f + g) x =
-      ModuleCat.Hom.hom f x + ModuleCat.Hom.hom g x := by
+own CARRIER is pointwise (stated at the carrier's own operations — the
+Hom-type spelling of the same law does not `rw`-match the carrier
+instances). -/
+private theorem cochain_add_apply {X : TopCat} (n : ℕ)
+    (χ ψ : ↥((singularCochainsOf X).X n))
+    (z : ↥((singularChainsOf X).X n)) :
+    ModuleCat.Hom.hom (χ + ψ) z =
+      ModuleCat.Hom.hom χ z + ModuleCat.Hom.hom ψ z := by
   first
-  | exact ModuleCat.add_apply f g x
-  | simp only [ModuleCat.add_apply]
   | rfl
+  | exact ModuleCat.add_apply χ ψ z
+  | simp [ModuleCat.add_apply]
 
 /-- **THE READING-SMUL LAW** — the evaluation at a fixed cycle is homogeneous
 in the cochain: the `ModuleCat` Hom-module scaling on the linear-Yoneda
-dual's own carrier is pointwise. -/
-private theorem cochain_smul_apply (c : ℚ) {M N : ModuleCat ℚ} (f : M ⟶ N)
-    (x : M) :
-    ModuleCat.Hom.hom (c • f) x = c • ModuleCat.Hom.hom f x := by
+dual's own CARRIER is pointwise. -/
+private theorem cochain_smul_apply {X : TopCat} (n : ℕ) (c : ℚ)
+    (χ : ↥((singularCochainsOf X).X n))
+    (z : ↥((singularChainsOf X).X n)) :
+    ModuleCat.Hom.hom (c • χ) z = c * ModuleCat.Hom.hom χ z := by
   first
-  | exact ModuleCat.smul_apply c f x
-  | simp only [ModuleCat.smul_apply]
   | rfl
+  | (have h : ModuleCat.Hom.hom (c • χ) z = c • ModuleCat.Hom.hom χ z := by
+      first
+      | rfl
+      | exact ModuleCat.smul_apply c χ z
+      | simp [ModuleCat.smul_apply]
+    rw [h, smul_eq_mul])
 
 /-! ## §2 The wrapped pair (the ML-2 pattern, doubled) -/
 
@@ -164,7 +173,9 @@ theorem quadricMiddlePair_of_middleHomology (m : ℕ) [NeZero m]
           (LinearMap.range
             (dualShortComplex (quadricSpace m) (2 * m)).moduleCatToCycles)
           ⟨wrapCochain (quadricSpace m) (2 * m) φB, hmemB⟩) = 0 := by
-    simpa [Fin.sum_univ_two] using hg
+    have h := hg
+    rw [Fin.sum_univ_two] at h
+    exact h
   -- the iso roundtrip (ML-2's own receipts, lines 286-293)
   have hround : ∀ Q : dualKerQuot (quadricSpace m) (2 * m),
       (dualHomologyIso (quadricSpace m) (2 * m)).hom.hom
@@ -179,58 +190,20 @@ theorem quadricMiddlePair_of_middleHomology (m : ℕ) [NeZero m]
       (dualHomologyIso (quadricSpace m) (2 * m)).hom.hom
       (dualHomologyIso (quadricSpace m) (2 * m)).inv.hom Q
     exact (h.symm.trans hc).symm.trans rfl
-  -- the relation pushed through the linear iso: the quotient-level reading
-  have hq : g 0 • (Submodule.mkQ
-        (LinearMap.range
-          (dualShortComplex (quadricSpace m) (2 * m)).moduleCatToCycles)
-        ⟨wrapCochain (quadricSpace m) (2 * m) φA, hmemA⟩) +
-      g 1 • (Submodule.mkQ
-        (LinearMap.range
-          (dualShortComplex (quadricSpace m) (2 * m)).moduleCatToCycles)
-        ⟨wrapCochain (quadricSpace m) (2 * m) φB, hmemB⟩) = 0 := by
-    have h0 := congrArg
-      (dualHomologyIso (quadricSpace m) (2 * m)).hom.hom hg2
-    rw [LinearMap.map_zero] at h0
-    have h1 : (dualHomologyIso (quadricSpace m) (2 * m)).hom.hom
-        (g 0 • (dualHomologyIso (quadricSpace m) (2 * m)).inv.hom
-          (Submodule.mkQ
-            (LinearMap.range
-              (dualShortComplex (quadricSpace m) (2 * m)).moduleCatToCycles)
-            ⟨wrapCochain (quadricSpace m) (2 * m) φA, hmemA⟩) +
-        g 1 • (dualHomologyIso (quadricSpace m) (2 * m)).inv.hom
-          (Submodule.mkQ
-            (LinearMap.range
-              (dualShortComplex (quadricSpace m) (2 * m)).moduleCatToCycles)
-            ⟨wrapCochain (quadricSpace m) (2 * m) φB, hmemB⟩)) =
-        g 0 • (Submodule.mkQ
-          (LinearMap.range
-            (dualShortComplex (quadricSpace m) (2 * m)).moduleCatToCycles)
-          ⟨wrapCochain (quadricSpace m) (2 * m) φA, hmemA⟩) +
-        g 1 • (Submodule.mkQ
-          (LinearMap.range
-            (dualShortComplex (quadricSpace m) (2 * m)).moduleCatToCycles)
-          ⟨wrapCochain (quadricSpace m) (2 * m) φB, hmemB⟩) := by
-      rw [LinearMap.map_add, LinearMap.map_smul, LinearMap.map_smul,
-        hround _, hround _]
-    rw [h1] at h0
-    exact h0
-  -- the pullback: ONE quotient image, then the toCycles-range membership
-  have hzero : (Submodule.mkQ
-      (LinearMap.range
-        (dualShortComplex (quadricSpace m) (2 * m)).moduleCatToCycles))
-      (g 0 • (⟨wrapCochain (quadricSpace m) (2 * m) φA, hmemA⟩ :
-        ↥(LinearMap.ker (ModuleCat.Hom.hom
-          (dualShortComplex (quadricSpace m) (2 * m)).g))) +
-      g 1 • (⟨wrapCochain (quadricSpace m) (2 * m) φB, hmemB⟩ :
-        ↥(LinearMap.ker (ModuleCat.Hom.hom
-          (dualShortComplex (quadricSpace m) (2 * m)).g)))) = 0 := by
-    rw [← LinearMap.map_smul, ← LinearMap.map_smul, ← LinearMap.map_add]
-    exact hq
+  -- the relation pushed through the linear iso (ALL the rewrites on ONE
+  -- hypothesis — the two-term quotient reading, then the single image)
+  have h0 := congrArg
+    (dualHomologyIso (quadricSpace m) (2 * m)).hom.hom hg2
+  rw [LinearMap.map_zero] at h0
+  rw [LinearMap.map_add, LinearMap.map_smul, LinearMap.map_smul] at h0
+  rw [hround _, hround _] at h0
+  rw [← LinearMap.map_smul, ← LinearMap.map_smul,
+    ← LinearMap.map_add] at h0
   obtain ⟨ψ, hψ⟩ := LinearMap.mem_range.mp
     ((Submodule.Quotient.mk_eq_zero
       (LinearMap.range
         (dualShortComplex (quadricSpace m) (2 * m)).moduleCatToCycles)).mp
-      hzero)
+      h0)
   -- the cochain-level relation (ML-2's `hval`/`hval'` pattern, lines 300-306)
   have hval : ModuleCat.Hom.hom
       (dualShortComplex (quadricSpace m) (2 * m)).f ψ
@@ -300,8 +273,7 @@ theorem quadricMiddlePair_of_middleHomology (m : ℕ) [NeZero m]
           (wrapCochain (quadricSpace m) (2 * m) φA) zA
         + g 1 * ModuleCat.Hom.hom
           (wrapCochain (quadricSpace m) (2 * m) φB) zA := by
-    rw [cochain_add_apply, cochain_smul_apply, cochain_smul_apply,
-      smul_eq_mul, smul_eq_mul]
+    rw [cochain_add_apply, cochain_smul_apply, cochain_smul_apply]
   have hcombB : ModuleCat.Hom.hom
       (g 0 • wrapCochain (quadricSpace m) (2 * m) φA
         + g 1 • wrapCochain (quadricSpace m) (2 * m) φB) zB
@@ -309,8 +281,7 @@ theorem quadricMiddlePair_of_middleHomology (m : ℕ) [NeZero m]
           (wrapCochain (quadricSpace m) (2 * m) φA) zB
         + g 1 * ModuleCat.Hom.hom
           (wrapCochain (quadricSpace m) (2 * m) φB) zB := by
-    rw [cochain_add_apply, cochain_smul_apply, cochain_smul_apply,
-      smul_eq_mul, smul_eq_mul]
+    rw [cochain_add_apply, cochain_smul_apply, cochain_smul_apply]
   -- both coefficients die
   have hg0 : g 0 = 0 := by
     have hread : g 0 * (1 : ℚ) + g 1 * 0 = 0 := by

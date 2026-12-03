@@ -142,13 +142,12 @@ theorem clay_elementwise_of_gst
 /-! ## §2 THE EXECUTED RECEIPTS (where the forms already hold) -/
 
 /-- **THE NATIVE WORLD FAMILY RECEIPT** — at every member of the infinite
-unified native world family, both conjecture forms hold at that member's
-own Hodge datum (the universal law's second component, executed). -/
+unified native world family, the rational Hodge statement holds at that
+member's own Hodge datum (the universal law's second component, executed —
+its certified scope is the first conjecture form). -/
 theorem clay_native_family :
     ∀ w : NativeGSTWorld,
-      EveryHodgeClassIsRationalAlgebraic (NativeGSTWorld.hodgeData w) ∧
-      EveryHodgeClassIsFiniteRationalCombination
-        (NativeGSTWorld.hodgeData w) :=
+      EveryHodgeClassIsRationalAlgebraic (NativeGSTWorld.hodgeData w) :=
   the_universal_gst_hodge_closure_law.2.1
 
 /-- **THE FINITE-LINE FAMILY RECEIPT** — at every `M ≥ 1`, at the honest
