@@ -39,6 +39,7 @@ set_option maxRecDepth 1000000
 noncomputable section
 
 open AlgebraicGeometry
+open GSTProjectiveOverC
 open GSTQuadricRing GSTQuadricWorldCarrier GSTQuadricWorld GSTQuadricSeeds
 open GSTQuadricClassScaffold GSTQuadricRulingInvolution GSTQuadricRulingAction
 open GSTGeometricRealizationStage2D GSTGeometricRealizationStage2F
