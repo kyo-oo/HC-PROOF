@@ -1971,3 +1971,17 @@ name = "GSTQuadricClassScaffoldLib"
 roots = [
   "GSTQuadricClassScaffold",
 ]
+
+# GST quadric ruling action (2026-12-03, WAVE2-WLINKS, GATE-W support) — MAP-W's
+# three links on the kernel-stamped ruling involution quadricRulingInvolution m:
+# LINK 1 the involution preserves coheight (monotone by continuity, reflecting by
+# its square law, the strict-mono coheight transport); LINK 2 its residue weight
+# is one at every point (the isomorphism's residue field maps are bijective);
+# LINK 3 the middle-cohomology swap operator quadricSwapOperator on the pair of
+# coordinate functionals (T α = β, T β = α, the swap formula on pair-combinations,
+# the stability of the middle fiber span ℚ (range ![α, β])).
+[[lean_lib]]
+name = "GSTQuadricRulingActionLib"
+roots = [
+  "GSTQuadricRulingAction",
+]
