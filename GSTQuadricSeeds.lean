@@ -489,19 +489,19 @@ theorem quadricRulingSeeds_independent (m : ℕ) [NeZero m] (h : QuadricRulingLa
   have hrel : c 0 • quadricRulingSeedA m h + c 1 • quadricRulingSeedB m h = 0 := by
     rw [Fin.sum_univ_two, hv0, hv1] at hc
     exact hc
-  letI : CompactSpace (quadricScheme m) := smoothProjectiveCompactSpace (quadricWorld m)
-  have hcompA : presentationOfNativeCycleLinear (quadricScheme m) m (quadricRulingSeedA m h) =
+  letI : CompactSpace (quadricWorld m).X := smoothProjectiveCompactSpace (quadricWorld m)
+  have hcompA : presentationOfNativeCycleLinear (quadricWorld m).X m (quadricRulingSeedA m h) =
       Finsupp.single (quadricRulingCodimPointA m h) 1 := by
     rw [presentationOfNativeCycleLinear_apply]
-    exact presentationOfNativeCycle_point (quadricScheme m) m (quadricRulingCodimPointA m h)
-  have hcompB : presentationOfNativeCycleLinear (quadricScheme m) m (quadricRulingSeedB m h) =
+    exact presentationOfNativeCycle_point (quadricWorld m).X m (quadricRulingCodimPointA m h)
+  have hcompB : presentationOfNativeCycleLinear (quadricWorld m).X m (quadricRulingSeedB m h) =
       Finsupp.single (quadricRulingCodimPointB m h) 1 := by
     rw [presentationOfNativeCycleLinear_apply]
-    exact presentationOfNativeCycle_point (quadricScheme m) m (quadricRulingCodimPointB m h)
-  have hne : quadricRulingCodimPointB m h ≠ quadricRulingCodimPointA m := by
+    exact presentationOfNativeCycle_point (quadricWorld m).X m (quadricRulingCodimPointB m h)
+  have hne : quadricRulingCodimPointB m h ≠ quadricRulingCodimPointA m h := by
     intro heq
     exact quadricRulingPointA_ne_quadricRulingPointB m (congrArg Subtype.val heq).symm
-  have hf := congrArg (⇑(presentationOfNativeCycleLinear (quadricScheme m) m)) hrel
+  have hf := congrArg (⇑(presentationOfNativeCycleLinear (quadricWorld m).X m)) hrel
   rw [map_add, map_smul, map_smul, map_zero, hcompA, hcompB] at hf
   -- the coefficient at `L_A`'s point reads `c 0`
   have hvA := DFunLike.congr_fun hf (quadricRulingCodimPointA m h)
