@@ -5,7 +5,8 @@ on:
     branches:
       - main
       - research/gpt6-gst-hypothesis-part1-chow-square-20261110
-    paths:      - 'GSTQuadricFinalAssembly.lean'
+    paths:
+      - 'GSTQuadricFinalAssembly.lean'
       - 'GSTQuadricRulingLattice.lean'
       - 'GSTQuadricTruncationTower.lean'
       - 'GSTQuadricAnalytification.lean'
@@ -44,7 +45,7 @@ concurrency:
 
 jobs:
   verify:
-    name: "Kernel check the final convergence (WAVE3-ASSEMBLY — the discharge of the frozen plug-in gates of quadric_world_hodge_closure)"
+    name: "Kernel check the final convergence (WAVE3-ASSEMBLY - the discharge of the frozen plug-in gates of quadric_world_hodge_closure)"
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     steps:
@@ -97,14 +98,14 @@ jobs:
           key: hc-lean-incremental-Linux-quadric-points-gate-dummy
           restore-keys: |
             hc-lean-incremental-Linux-
-      - name: "Ladder 1/1: GSTQuadricFinalAssemblyLib (Kernel check the final convergence (WAVE3-ASSEMBLY — the dis)"
+      - name: "Ladder 1/1: GSTQuadricFinalAssemblyLib"
         id: p1
         shell: bash
         run: |
           set -euo pipefail
           export PATH="$HOME/.elan/bin:$PATH"
           if timeout --kill-after=30s 10800 lake build GSTQuadricFinalAssemblyLib > gst-quadric-final-assembly.log 2>&1; then
-            echo "GST-QUADRIC-FINAL-ASSEMBLY GREEN"
+            echo "GREEN"
             echo "--- the sorryAx audit ---"
             if grep -nE "error:|sorryAx|declaration uses 'sorry'" gst-quadric-final-assembly.log; then
               echo "::error::SORRY DETECTED"
@@ -112,7 +113,7 @@ jobs:
             fi
           else
             rc=$?
-            echo "::error::GST-QUADRIC-FINAL-ASSEMBLY RED (exit $rc)"
+            echo "::error::RED (exit $rc)"
             echo "--- the Lean error tail ---"
             grep -nE "error:|unknown identifier|unknown constant|declaration uses" gst-quadric-final-assembly.log | tail -n 25 || true
             exit 1
@@ -122,7 +123,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .lake/build
-          key: hc-lean-incremental-Linux-quadric-points-gate-${ github.run_id }
+          key: hc-lean-incremental-Linux-quadric-points-gate-${{ github.run_id }}
       - name: Upload the log
         if: always()
         uses: actions/upload-artifact@v4
