@@ -201,6 +201,20 @@ local instance (priority := high + 1) instHModuleChain (X : TopCat) (n : ℕ) :
     Module ℚ ↥((singularChainsOf X).X n) :=
   ((singularChainsOf X).X n).isModule
 
+-- The same carrier-form bridge at the SHORT COMPLEX's own object types —
+-- instance search does not unfold the sc projections to the chain types.
+local instance (priority := high + 1) instHModuleSC (X : TopCat) (n : ℕ) :
+    Module ℚ ↥((chainShortComplex X n).X₂) :=
+  ((chainShortComplex X n).X₂).isModule
+
+local instance (priority := high + 1) instHModuleDualSC (X : TopCat) (n : ℕ) :
+    Module ℚ ↥((dualShortComplex X n).X₁) :=
+  ((dualShortComplex X n).X₁).isModule
+
+local instance (priority := high + 1) instHModuleDualSC₂ (X : TopCat) (n : ℕ) :
+    Module ℚ ↥((dualShortComplex X n).X₂) :=
+  ((dualShortComplex X n).X₂).isModule
+
 /-! ## §4 THE ENGINE (GSTSphereFenceOmegaDischarge.lean:252-341, transposed) -/
 
 /-- **NONTRIVIAL HOMOLOGY GIVES NONZERO COHOMOLOGY — THE GENERIC ENGINE.**
@@ -231,19 +245,19 @@ theorem exists_nonzero_cohomology_of_nontrivial_homology (X : TopCat) (n : ℕ)
   have hvan : ∀ w : (singularChainsOf X).X ((ComplexShape.up ℕ).next n),
       φ (ModuleCat.Hom.hom
         ((singularChainsOf X).d ((ComplexShape.up ℕ).next n) n) w) = 0 := by
-    rw [upNext_eq_downPrev n, ← sc_f]
+    rw [upNext_eq_downPrev n hn, ← sc_f X n hn]
     exact hvan0
   -- the template's §3: the wrapped separator is a cocycle of the dual complex
   have hmem : wrapCochain X n φ ∈
       LinearMap.ker (ModuleCat.Hom.hom (dualShortComplex X n).g) := by
     have h1 : ModuleCat.Hom.hom (dualShortComplex X n).g (wrapCochain X n φ) = 0 := by
-      rw [dualSc_g]
+      rw [dualSc_g X n hn]
       exact wrapCochain_cocycle X n φ hvan
     exact LinearMap.mem_ker.mp h1
   -- the cycle law, read at the cochain shape's own outgoing index
   have hcy : ModuleCat.Hom.hom
       ((singularChainsOf X).d n ((ComplexShape.up ℕ).prev n)) z = 0 := by
-    rw [upPrev_eq_downNext n, ← sc_g]
+    rw [upPrev_eq_downNext n hn, ← sc_g X n hn]
     exact hzc
   -- the witness through the explicit quotient presentation
   obtain ⟨Q, hQ⟩ : ∃ Q : dualKerQuot X n,
@@ -269,7 +283,7 @@ theorem exists_nonzero_cohomology_of_nontrivial_homology (X : TopCat) (n : ℕ)
     congrArg Subtype.val hψ
   have hval' : ModuleCat.Hom.hom
       ((singularCochainsOf X).d ((ComplexShape.up ℕ).prev n) n) ψ = wrapCochain X n φ := by
-    rw [← dualSc_f]
+    rw [← dualSc_f X n hn]
     exact hval
   -- the separator reads 1 on the cycle ...
   have hone' : ModuleCat.Hom.hom (wrapCochain X n φ) z = 1 := hφz

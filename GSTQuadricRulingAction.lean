@@ -280,6 +280,7 @@ theorem quadricSwapOperatorOf_mem_span {X : Type} [AddCommGroup X] [Module ℚ X
     rw [map_add]
     exact Submodule.add_mem _ hx hy
   · intro c x _ hx
+    rw [map_smul]
     exact Submodule.smul_mem _ c hx
 
 /-- **LINK 3 — THE MIDDLE SWAP OPERATOR.**  At the quadric data: two linearly
