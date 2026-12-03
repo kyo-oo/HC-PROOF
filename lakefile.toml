@@ -2013,3 +2013,12 @@ name = "GSTQuadricSeedsLib"
 roots = [
   "GSTQuadricSeeds",
 ]
+
+# GSTHyperbolicPrimalityLib - the hyperbolic form's primality keystone
+# (the paired exponents, the injectivity, the degree-two sum; the
+# irreducibility battle continues in the successor slices).
+[[lean_lib]]
+name = "GSTHyperbolicPrimalityLib"
+roots = [
+  "GSTHyperbolicPrimality",
+]
