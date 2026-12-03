@@ -61,6 +61,7 @@ theorem quadTail_val (m : ℕ) (i : Fin (m + 1))
 theorem quadPairExp_head (m : ℕ) (i : Fin (m + 1)) :
     (i.castLE (by omega : m + 1 ≤ 2 * m + 2)).val ≤ m := by
   have hi := i.isLt
+  have hc : (i.castLE (by omega : m + 1 ≤ 2 * m + 2)).val = (i : ℕ) := rfl
   omega
 
 /-- The pair's tail index (strictly above `m`). -/
@@ -89,7 +90,7 @@ theorem quadPairExp_injective (m : ℕ) : Function.Injective (quadPairExp m) := 
   intro i j hij
   have hab := quadPairExp_ne m i
   have hval : (quadPairExp m i) (i.castLE (by omega : m + 1 ≤ 2 * m + 2)) = 1 := by
-    simp [quadPairExp, Finsupp.add_apply, Finsupp.single_apply, hab]
+    simp [quadPairExp, Finsupp.add_apply, hab]
   have hfun : (quadPairExp m i) (i.castLE (by omega : m + 1 ≤ 2 * m + 2)) =
       (quadPairExp m j) (i.castLE (by omega : m + 1 ≤ 2 * m + 2)) :=
     DFunLike.congr_fun hij _
@@ -104,7 +105,7 @@ theorem quadPairExp_injective (m : ℕ) : Function.Injective (quadPairExp m) := 
     rw [quadCastLE_val, quadTail_val] at hv
     have hi := i.isLt
     omega
-  rw [if_neg had, add_zero] at hkey
+  rw [if_neg (Ne.symm had), add_zero] at hkey
   -- so the reading came from the second pair's head
   have hac : (i.castLE (by omega : m + 1 ≤ 2 * m + 2)) =
       (j.castLE (by omega : m + 1 ≤ 2 * m + 2)) := by
@@ -119,19 +120,14 @@ theorem quadPairExp_injective (m : ℕ) : Function.Injective (quadPairExp m) := 
 /-- **THE DEGREE-TWO SUM** — every paired exponent has total weight two. -/
 theorem quadPairExp_sum (m : ℕ) (i : Fin (m + 1)) :
     (quadPairExp m i).sum (fun _ e => e) = 2 := by
-  have hab := quadPairExp_ne m i
-  have h0 : (fun _ e => e) (0 : Fin (2 * m + 2) →₀ ℕ) = 0 := rfl
-  have h1 : ∀ a b : Fin (2 * m + 2) →₀ ℕ,
-      (fun _ e => e) (a + b) = (fun _ e => e) a + (fun _ e => e) b := by
-    intro a b
-    rfl
-  rw [quadPairExp, Finsupp.sum_add_index' h0 h1]
-  rw [Finsupp.sum_single_index (rfl : (fun _ e => e) (0 : Fin (2 * m + 2) →₀ ℕ) = 0),
-    Finsupp.sum_single_index (rfl : (fun _ e => e) (0 : Fin (2 * m + 2) →₀ ℕ) = 0)]
-  -- the two single-sums read 1 + 1
-  have hab' := quadPairExp_ne m i
-  simp only [Finsupp.single_apply, if_pos rfl, if_neg hab', one_add_one]
-  norm_num
+  have hsplit2 : ∀ f₁ f₂ : Fin (2 * m + 2) →₀ ℕ,
+      (f₁ + f₂).sum (fun _ e => e) = f₁.sum (fun _ e => e) + f₂.sum (fun _ e => e) :=
+    fun f₁ f₂ => Finsupp.sum_add_index (fun _ => rfl) (fun _ _ _ => rfl)
+  have hsingle : ∀ a : Fin (2 * m + 2),
+      (Finsupp.single a 1 : Fin (2 * m + 2) →₀ ℕ).sum (fun _ e => e) = 1 :=
+    fun a => Finsupp.sum_single_index rfl
+  rw [quadPairExp, hsplit2, hsingle, hsingle]
+  rfl
 
 end GSTHyperbolicPrimality
 
