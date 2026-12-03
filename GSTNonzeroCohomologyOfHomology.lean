@@ -35,6 +35,7 @@ open CategoryTheory
 namespace GSTNonzeroCohomologyOfHomology
 
 open GSTSingularCohomologyMaps
+open GSTClassicalHodgeAtomicAnnihilator
 
 /-! ## §0 The index laws of the two ℕ-shapes at a general degree -/
 
