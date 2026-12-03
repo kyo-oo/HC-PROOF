@@ -290,7 +290,7 @@ theorem exists_nonzero_cohomology_of_nontrivial_homology (X : TopCat) (n : ℕ)
     have h := DFunLike.congr_fun hcomp Q
     have hc := LinearMap.comp_apply (dualHomologyIso X n).hom.hom
       (dualHomologyIso X n).inv.hom Q
-    have hi := LinearMap.id_apply Q
+    have hi : LinearMap.id (Q : dualKerQuot X n) = Q := rfl
     rwa [hc, hi] at h
   have hzero' : Q = 0 := by
     have h2 : (dualHomologyIso X n).hom.hom ((dualHomologyIso X n).inv.hom Q) =
