@@ -8,6 +8,7 @@ on:
     paths:
       - 'GSTQuadricSeeds.lean'
       - 'GSTQuadricWorld.lean'
+      - 'GSTQuadricClassScaffold.lean'
       - 'GSTFiniteLinePointAlgebra.lean'
       - 'GSTCompactNativeCyclePresentation.lean'
       - 'GSTClassicalHodgePointKernelOperatorLift.lean'

@@ -6,6 +6,7 @@ import GSTQuadricWorld
 import GSTFiniteLinePointAlgebra
 import GSTCompactNativeCyclePresentation
 import GSTClassicalHodgePointKernelOperatorLift
+import GSTQuadricClassScaffold
 
 /-
 Copyright (c) 2026. The HC-PROOF campaign. All rights reserved.
@@ -479,16 +480,6 @@ nonvanishing of the seed B forces `c 1 = 0` (the pair-reading pattern of
 `independent_of_pair_readings`, `GSTQuadricClassScaffold.lean:289`). -/
 theorem quadricRulingSeeds_independent (m : ℕ) [NeZero m] (h : QuadricRulingLattice m) :
     LinearIndependent ℚ ![quadricRulingSeedA m h, quadricRulingSeedB m h] := by
-  classical
-  rw [Fintype.linearIndependent_iff]
-  intro c hc
-  have hv0 : (![quadricRulingSeedA m h, quadricRulingSeedB m h] :
-      Fin 2 → codimensionCycles (quadricWorld m).X m) 0 = quadricRulingSeedA m h := rfl
-  have hv1 : (![quadricRulingSeedA m h, quadricRulingSeedB m h] :
-      Fin 2 → codimensionCycles (quadricWorld m).X m) 1 = quadricRulingSeedB m h := rfl
-  have hrel : c 0 • quadricRulingSeedA m h + c 1 • quadricRulingSeedB m h = 0 := by
-    rw [Fin.sum_univ_two, hv0, hv1] at hc
-    exact hc
   letI : CompactSpace (quadricWorld m).X := smoothProjectiveCompactSpace (quadricWorld m)
   have hcompA : presentationOfNativeCycleLinear (quadricWorld m).X m (quadricRulingSeedA m h) =
       Finsupp.single (quadricRulingCodimPointA m h) 1 := by
@@ -501,20 +492,22 @@ theorem quadricRulingSeeds_independent (m : ℕ) [NeZero m] (h : QuadricRulingLa
   have hne : quadricRulingCodimPointB m h ≠ quadricRulingCodimPointA m h := by
     intro heq
     exact quadricRulingPointA_ne_quadricRulingPointB m (congrArg Subtype.val heq).symm
-  have hf := congrArg (⇑(presentationOfNativeCycleLinear (quadricWorld m).X m)) hrel
-  rw [map_add, map_smul, map_smul, map_zero, hcompA, hcompB] at hf
-  -- the coefficient at `L_A`'s point reads `c 0`
-  have hvA := DFunLike.congr_fun hf (quadricRulingCodimPointA m h)
-  simp only [Finsupp.add_apply, Finsupp.smul_apply, Finsupp.single_eq_same,
-    Finsupp.single_eq_of_ne (Ne.symm hne), Finsupp.zero_apply, smul_eq_mul, mul_one,
-    smul_zero, add_zero] at hvA
-  rw [hvA, zero_smul, zero_add] at hrel
-  rcases (smul_eq_zero (R := ℚ)).mp hrel with h1' | h2
-  · intro i
-    fin_cases i
-    · exact hvA
-    · exact h1'
-  · exact absurd h2 (quadricRulingSeedB_ne_zero m h)
+  refine GSTQuadricClassScaffold.independent_of_pair_readings
+    ((Finsupp.lapply (quadricRulingCodimPointA m h)).comp
+      (presentationOfNativeCycleLinear (quadricWorld m).X m))
+    ((Finsupp.lapply (quadricRulingCodimPointB m h)).comp
+      (presentationOfNativeCycleLinear (quadricWorld m).X m)) ?_ ?_ ?_
+  · rw [LinearMap.comp_apply, hcompA]
+    show (Finsupp.single (quadricRulingCodimPointA m h) 1) (quadricRulingCodimPointA m h) ≠ 0
+    rw [Finsupp.single_eq_same]
+    exact one_ne_zero
+  · rw [LinearMap.comp_apply, hcompB]
+    show (Finsupp.single (quadricRulingCodimPointB m h) 1) (quadricRulingCodimPointA m h) = 0
+    rw [Finsupp.single_eq_of_ne (Ne.symm hne)]
+  · rw [LinearMap.comp_apply, hcompB]
+    show (Finsupp.single (quadricRulingCodimPointB m h) 1) (quadricRulingCodimPointB m h) ≠ 0
+    rw [Finsupp.single_eq_same]
+    exact one_ne_zero
 
 end GSTQuadricSeeds
 
