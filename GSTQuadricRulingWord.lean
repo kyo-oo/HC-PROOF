@@ -41,7 +41,8 @@ noncomputable section
 open AlgebraicGeometry
 open GSTQuadricRing GSTQuadricWorldCarrier GSTQuadricWorld GSTQuadricSeeds
 open GSTQuadricClassScaffold GSTQuadricRulingInvolution GSTQuadricRulingAction
-open GSTGeometricRealizationStage2F
+open GSTGeometricRealizationStage2D GSTGeometricRealizationStage2F
+open GSTGeometricRealizationStage2G GSTQuadricHodgeData
 open GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra
 open GSTClassicalHodgeGeometricCycleClassSpine
 open CategoryTheory
@@ -81,7 +82,7 @@ the assembled quadric Hodge data, the ruling-swap involution's graph
 realization packaged as the one-letter word.  This is the W-gate's reduction:
 the word EXISTS as soon as the spine does (the corpus map's verdict — no
 spine instance exists yet; Route C's redesign is the successor front). -/
-noncomputable def quadricRulingWordOfSpine (m : ℕ)
+noncomputable def quadricRulingWordOfSpine (m : ℕ) [NeZero m]
     (A : AnalytificationData (quadricWorld m))
     (κ : ∀ p : ℕ, RationalSingularCohomology A (2 * p))
     (α β : RationalSingularCohomology A (2 * m))

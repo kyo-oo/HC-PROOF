@@ -60,7 +60,12 @@ noncomputable section
 open CategoryTheory
 open AlgebraicGeometry
 open GSTProjectiveOverC
+open GSTGeometricRealizationStage2D
 open GSTGeometricRealizationStage2F
+open GSTGeometricRealizationStage2G
+open GSTComponentCohomologyZero
+open GSTNonzeroCohomologyOfHomology
+open GSTHigherDimensionalStressTest
 open GSTClassicalHodgeFiberedCosmology
 open GSTClassicalHodgeExactClayStatement
 open GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra
@@ -78,8 +83,9 @@ namespace GSTQuadricFinalAssembly
 
 /-- **G2 — THE PATH-JOINEDNESS GATE** — the hmono₀ input at the honest
 cone-quotient model (the scaffold's `mono₀_of_gates` consumes exactly this
-shape through the definitional carrier). -/
-def QuadricSpacePathJoined (m : ℕ) : Prop :=
+shape through the definitional carrier: the choice-function form — a data
+gate, like G0, matching the green scaffold's `hpath` binder). -/
+def QuadricSpacePathJoined (m : ℕ) : Type :=
   ∀ x y : QuadricSpace m, Path x y
 
 /-- **G3 — THE LIVE-WEIGHT HOMOLOGY GATE** — the hκne input at the live
@@ -193,38 +199,38 @@ theorem quadric_world_hodge_closure_of_gates (m : ℕ) [NeZero m]
       (quadricHodgeData m (quadricAnalytificationOfGate m G0)
         (quadricKappa m G0 G3) α β Z
         (quadricRulingSeedA m G5) (quadricRulingSeedB m G5)
-        (fun p hple hpne => quadricKappa_ne_zero m G0 G3 hple hpne)
+        hZne
         (quadricRulingSeeds_independent m G5)) m)
     (W_hodge : ∀ γ : ClassicalHodgeFiber (quadricWorld m)
         (quadricHodgeData m (quadricAnalytificationOfGate m G0)
           (quadricKappa m G0 G3) α β Z
           (quadricRulingSeedA m G5) (quadricRulingSeedB m G5)
-          (fun p hple hpne => quadricKappa_ne_zero m G0 G3 hple hpne)
+          hZne
           (quadricRulingSeeds_independent m G5)) m,
       (realizedWordPair W).cohomologyOperator γ.1 ∈
         rationalHodgeSubspace
           ((quadricHodgeData m (quadricAnalytificationOfGate m G0)
             (quadricKappa m G0 G3) α β Z
             (quadricRulingSeedA m G5) (quadricRulingSeedB m G5)
-            (fun p hple hpne => quadricKappa_ne_zero m G0 G3 hple hpne)
+            hZne
             (quadricRulingSeeds_independent m G5)).hodgeBigrading m))
     (hconj : ∀ γ : ClassicalHodgeFiber (quadricWorld m)
         (quadricHodgeData m (quadricAnalytificationOfGate m G0)
           (quadricKappa m G0 G3) α β Z
           (quadricRulingSeedA m G5) (quadricRulingSeedB m G5)
-          (fun p hple hpne => quadricKappa_ne_zero m G0 G3 hple hpne)
+          hZne
           (quadricRulingSeeds_independent m G5)) m,
       quadricMiddleAtlas
         (V := quadricWorld m)
         (H := quadricHodgeData m (quadricAnalytificationOfGate m G0)
           (quadricKappa m G0 G3) α β Z
           (quadricRulingSeedA m G5) (quadricRulingSeedB m G5)
-          (fun p hple hpne => quadricKappa_ne_zero m G0 G3 hple hpne)
+          hZne
           (quadricRulingSeeds_independent m G5)) α β hαβ
         (quadricHodgeData_middleFiber m (quadricAnalytificationOfGate m G0)
           (quadricKappa m G0 G3) α β Z
           (quadricRulingSeedA m G5) (quadricRulingSeedB m G5)
-          (fun p hple hpne => quadricKappa_ne_zero m G0 G3 hple hpne)
+          hZne
           (quadricRulingSeeds_independent m G5))
         ⟨(realizedWordPair W).cohomologyOperator γ.1, W_hodge γ⟩
         = rulingSwapLetter
@@ -233,24 +239,24 @@ theorem quadric_world_hodge_closure_of_gates (m : ℕ) [NeZero m]
             (H := quadricHodgeData m (quadricAnalytificationOfGate m G0)
               (quadricKappa m G0 G3) α β Z
               (quadricRulingSeedA m G5) (quadricRulingSeedB m G5)
-              (fun p hple hpne => quadricKappa_ne_zero m G0 G3 hple hpne)
+              hZne
               (quadricRulingSeeds_independent m G5)) α β hαβ
             (quadricHodgeData_middleFiber m (quadricAnalytificationOfGate m G0)
               (quadricKappa m G0 G3) α β Z
               (quadricRulingSeedA m G5) (quadricRulingSeedB m G5)
-              (fun p hple hpne => quadricKappa_ne_zero m G0 G3 hple hpne)
+              hZne
               (quadricRulingSeeds_independent m G5)) γ)) :
     EveryHodgeClassIsRationalAlgebraic
       (quadricHodgeData m (quadricAnalytificationOfGate m G0)
         (quadricKappa m G0 G3) α β Z
         (quadricRulingSeedA m G5) (quadricRulingSeedB m G5)
-        (fun p hple hpne => quadricKappa_ne_zero m G0 G3 hple hpne)
+        hZne
         (quadricRulingSeeds_independent m G5)) ∧
     EveryHodgeClassIsFiniteRationalCombination
       (quadricHodgeData m (quadricAnalytificationOfGate m G0)
         (quadricKappa m G0 G3) α β Z
         (quadricRulingSeedA m G5) (quadricRulingSeedB m G5)
-        (fun p hple hpne => quadricKappa_ne_zero m G0 G3 hple hpne)
+        hZne
         (quadricRulingSeeds_independent m G5)) := by
   -- the assembled analytification and the κ-family's nonvanishing
   have hκne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m →
