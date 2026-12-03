@@ -58,3 +58,30 @@ The sub-quadric truncation tower observation (the hyperbolic form
 restricts to the hyperbolic form — Q_{2p} ⊂ Q_{2m} for every p ≤ m),
 MAP-W's Route C (the σ-compatible middle-class redesign), and the ML-2
 engine itself (the degree-n generalization the corpus never had).
+
+---
+
+# ML-2 — THE ENGINE IS GREEN (push 15, run at `060ee7f`, 8876 jobs, zero errors/sorryAx)
+
+**`exists_nonzero_cohomology_of_nontrivial_homology (X : TopCat) (n : ℕ) (hn : 1 ≤ n)
+(hnt : Nontrivial ((singularChainsOf X).homology n)) : ∃ ω : singularCohomologyOf X n, ω ≠ 0`**
+
+THE SECTOR'S MISSING GENERIC ENGINE — the homology→cohomology nonvanishing
+bridge at ANY space and ANY degree. The corpus's class-construction power
+doubles with one theorem: from now on, every Nontrivial homology at any
+analytification space yields a nonzero cohomology class — the input GATE B's
+κ-constructions need. Plus `sphere_cohomology_nonzero` at EVERY degree
+(the corpus had degree 2 only).
+
+The 15-push CI battle's laws (recorded): the 1 ≤ n threading; the QH-3
+carrier bridges; THE GREEN-SEPARATOR SWAP (the library exists_extend's
+elaboration cannot synthesize the chain-group Module at variable indices;
+the corpus's own kernel-stamped `exists_linearFunctional_separating_submodule`
++ the scaled separator needs NO instance synthesis at all); the
+namespace-open law (an import alone does not export the name); the
+subscript-₀ spelling law; **the trans-symm-trans-rfl law** (equations
+across instance-path-differing terms assemble by Eq.trans — its
+unification runs at full defeq, while rw's keyed matching dies);
+**the display-corruption law** (the bash transport eats `[h`/`[ma` bytes
+in both directions — the Edit tool and CI logs are the only honest
+witnesses).
