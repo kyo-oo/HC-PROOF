@@ -578,3 +578,4 @@
   the ascription law + the composite) and the truncation-tower keystone opens
   (GSTHyperbolicPrimality: the paired exponents, the injectivity — the
   hyperbolic form's primality battle begins; the Z-family's critical path).
+- [2026-12-03 — Strike 137: THE CONVERGENCE REPAIR ROUND](2026-12-03-strike137-the-convergence-repair-round.md) — the capstone `quadric_world_hodge_closure_of_gates` GREEN (run 47171647477) + the word packaging GREEN (`quadricRulingWordOfSpine` — the W-gate reduces to the spine) + ML-3 part 1 pushed (the named homology gate + the boundary-quotient separator pair; lane `gst-quadric-middle-pair`); the V-type namespace law, the equiv-direction law, the Path-type law, the hZne-slot law, the gate-body cascade law banked.
