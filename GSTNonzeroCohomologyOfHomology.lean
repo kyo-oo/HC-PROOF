@@ -247,7 +247,10 @@ theorem exists_nonzero_cohomology_of_nontrivial_homology (X : TopCat) (n : ℕ)
   -- the scaled separator reads 1 on the cycle
   set φ : (chainShortComplex X n).X₂ →ₗ[ℚ] ℚ := (ell z)⁻¹ • ell with hφdef
   have hφz : φ z = 1 := by
-    rw [hφdef, LinearMap.smul_apply, smul_eq_mul, inv_mul_cancel₀ hellz]
+    have hz1 : (ell z)⁻¹ * ell z = 1 := inv_mul_cancel₀ hellz
+    calc ((ell z)⁻¹ • ell) z = (ell z)⁻¹ * ell z :=
+          LinearMap.smul_apply (ell z)⁻¹ ell z
+      _ = 1 := hz1
   have hvan0 : ∀ w : (singularChainsOf X).X ((ComplexShape.down ℕ).prev n),
       φ (ModuleCat.Hom.hom (chainShortComplex X n).f w) = 0 := by
     intro w
@@ -285,7 +288,10 @@ theorem exists_nonzero_cohomology_of_nontrivial_homology (X : TopCat) (n : ℕ)
     congrArg ModuleCat.Hom.hom (dualHomologyIso X n).inv_hom_id
   have hround : (dualHomologyIso X n).hom.hom ((dualHomologyIso X n).inv.hom Q) = Q := by
     have h := DFunLike.congr_fun hcomp Q
-    rwa [LinearMap.comp_apply, LinearMap.id_apply] at h
+    have hc := LinearMap.comp_apply (dualHomologyIso X n).hom.hom
+      (dualHomologyIso X n).inv.hom Q
+    have hi := LinearMap.id_apply (dualKerQuot X n) Q
+    rwa [hc, hi] at h
   have hzero' : Q = 0 := by
     have h2 : (dualHomologyIso X n).hom.hom ((dualHomologyIso X n).inv.hom Q) =
         (dualHomologyIso X n).hom.hom 0 := congrArg _ hzero
