@@ -220,7 +220,7 @@ theorem quadricForm_coeff_pair (m : ℕ) (i : Fin (m + 1)) :
     MvPolynomial.coeff (quadPairExp m i) (quadricForm m) = 1 := by
   rw [quadricForm,
     show MvPolynomial.coeff (quadPairExp m i) =
-      ↑(MvPolynomial.lcoeff (quadPairExp m i) : quadRing m →ₗ[ℂ] ℂ) from rfl,
+      ↑(MvPolynomial.lcoeff ℂ (quadPairExp m i) : quadRing m →ₗ[ℂ] ℂ) from rfl,
     map_sum]
   rw [Finset.sum_congr rfl (fun b _ => quadPairExp_coeff_pair m b i)]
   simp
