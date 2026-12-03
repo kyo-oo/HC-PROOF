@@ -2022,3 +2022,42 @@ name = "GSTHyperbolicPrimalityLib"
 roots = [
   "GSTHyperbolicPrimality",
 ]
+
+# GSTQuadricRulingLatticeLib - the ruling lattice fact (the coheight of both
+# ruling points, the side-retraction route).
+[[lean_lib]]
+name = "GSTQuadricRulingLatticeLib"
+roots = [
+  "GSTQuadricRulingLattice",
+]
+
+# GSTQuadricTruncationTowerLib - the sub-quadric truncation tower and the
+# Z-family with nonvanishing.
+[[lean_lib]]
+name = "GSTQuadricTruncationTowerLib"
+roots = [
+  "GSTQuadricTruncationTower",
+]
+
+# GSTQuadricAnalytificationLib - the honest analytification of the quadric
+# world (GATE A).
+[[lean_lib]]
+name = "GSTQuadricAnalytificationLib"
+roots = [
+  "GSTQuadricAnalytification",
+]
+
+# GSTQuadricRulingWordLib - the ruling-swap realized word (GATE W).
+[[lean_lib]]
+name = "GSTQuadricRulingWordLib"
+roots = [
+  "GSTQuadricRulingWord",
+]
+
+# GSTQuadricFinalAssemblyLib - the final convergence on
+# quadric_world_hodge_closure.
+[[lean_lib]]
+name = "GSTQuadricFinalAssemblyLib"
+roots = [
+  "GSTQuadricFinalAssembly",
+]
