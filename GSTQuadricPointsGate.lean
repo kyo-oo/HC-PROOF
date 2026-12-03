@@ -54,6 +54,7 @@ open AlgebraicGeometry
 open GSTProjectiveOverC
 open GSTQuadricRing
 open GSTQuadricWorldCarrier
+open GSTQuadricWorld
 open GSTGeometricRealizationStage2F
 open MvPolynomial
 
@@ -108,12 +109,14 @@ theorem quadHomogeneous_pos_mem_span_X {m : ℕ} {n : ℕ} (hn : 0 < n)
     · subst hja
       simp [Finsupp.add_apply, Finsupp.erase_same, Finsupp.single_eq_same]
     · simp [Finsupp.add_apply, Finsupp.erase_ne hja, Finsupp.single_eq_of_ne hja]
-  -- the monomial factorization, with the variable on the LEFT (so the
-  -- green `Ideal.mul_mem_left` close applies verbatim)
+  -- the monomial factorization, the green verbatim shape: the variable is
+  -- the RIGHT factor — at this pin `Ideal.mul_mem_left : b ∈ I → a * b ∈ I`
+  -- (RingTheory_Ideal_Defs.lean:61), so the member closed by hX is the
+  -- right factor and the left factor is the explicit argument
   have hmul : ∀ c : ℂ,
       MvPolynomial.monomial (Finsupp.erase a e + Finsupp.single a (e a)) c =
-        (X a : quadRing m) *
-          (X a ^ (e a - 1) * MvPolynomial.monomial (Finsupp.erase a e) c) := by
+        (X a ^ (e a - 1) * MvPolynomial.monomial (Finsupp.erase a e) c) *
+          (X a : quadRing m) := by
     intro c
     rw [MvPolynomial.monomial_add_single]
     conv_lhs => rw [← Nat.sub_add_cancel ha, pow_succ]
