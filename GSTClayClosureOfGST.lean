@@ -97,6 +97,9 @@ open GSTHodgeConjectureGrandFamilyClosure
 open GSTCompleteSingleFoldOrbitLaw
 open GSTUnifiedNativeWorldFamilyLaw
 open GSTUniversalHodgeClosureLaw
+open GSTNonzeroCohomologyOfHomology
+open GSTHigherDimensionalStressTest
+open MvPolynomial
 open GSTQuadricRing GSTQuadricWorldCarrier GSTQuadricWorld
 open GSTQuadricSeeds GSTQuadricClassScaffold
 open GSTQuadricRulingLattice GSTQuadricTruncationTower
@@ -146,7 +149,7 @@ theorem clay_native_family :
       EveryHodgeClassIsRationalAlgebraic (NativeGSTWorld.hodgeData w) ∧
       EveryHodgeClassIsFiniteRationalCombination
         (NativeGSTWorld.hodgeData w) :=
-  the_universal_gst_hodge_closure_law.2
+  the_universal_gst_hodge_closure_law.2.1
 
 /-- **THE FINITE-LINE FAMILY RECEIPT** — at every `M ≥ 1`, at the honest
 finite-line Hodge datum assembled on the CONSTRUCTED points gate, the GST
@@ -164,7 +167,7 @@ theorem clay_finiteLine_family (M : ℕ) [NeZero M]
   the_universal_gst_hodge_closure_law.1 (finiteLineWorld M)
     (finiteLineHodgeDataHonest M (finiteLineAnalytificationUnconditional M)
       (finiteLineAnalytificationUnconditional_space M) ω)
-    (native_gst_single_fold_orbit_law_finiteLine_unconditional_gatefree M ω)
+    (native_GST_single_fold_orbit_law_finiteLine_unconditional_gatefree M ω)
 
 /-! ## §3 The quadric firing receipt (the even-dimension family) -/
 
@@ -260,7 +263,7 @@ theorem clay_quadric_of_gates (m : ℕ) [NeZero m]
 #check clay_finiteLine_family
 #check clay_quadric_of_gates
 #check the_universal_gst_hodge_closure_law
-#check native_gst_single_fold_orbit_law_finiteLine_unconditional_gatefree
+#check native_GST_single_fold_orbit_law_finiteLine_unconditional_gatefree
 #check quadric_world_hodge_closure_of_gates
 
 #print axioms clay_closed_of_gst
