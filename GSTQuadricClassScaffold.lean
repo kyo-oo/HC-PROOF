@@ -159,7 +159,7 @@ theorem mono_of_pathJoined (m : ℕ) (A : AnalytificationData (quadricWorld m))
     _ = (componentCohomologyZeroEquiv A x z₀ *
           (componentCohomologyZeroEquiv A (κ 0) z₀)⁻¹) *
           componentCohomologyZeroEquiv A (κ 0) z₀ := by
-        rw [← mul_assoc, inv_mul_cancel₀ hg0, mul_one]
+        rw [mul_assoc, inv_mul_cancel₀ hg0, mul_one]
     _ = (componentCohomologyZeroEquiv A x z₀ *
           (componentCohomologyZeroEquiv A (κ 0) z₀)⁻¹) *
           componentCohomologyZeroEquiv A (κ 0) z := by rw [hκ z]
@@ -250,7 +250,7 @@ theorem ne_zero_of_section {X Y : Type} [AddCommGroup X] [Module ℚ X]
   apply hc
   have h2 : s (r c) = c := by
     rw [← LinearMap.comp_apply, hsec, LinearMap.id_apply]
-  rw [h2, h, map_zero]
+  rw [← h2, h, map_zero]
 
 /-- **THE QUADRIC NONVANISHING FROM A READING.**  Serves GATE B (`hκne`).
 At the quadric data: a rational functional on the degree-`2p` rational
@@ -303,7 +303,7 @@ theorem independent_of_pair_readings {X Y : Type} [AddCommGroup X] [Module ℚ X
   rcases (smul_eq_zero (R := ℚ)).mp hf with h0 | h1
   · rw [h0, zero_smul, zero_add] at hrel
     have hg : c 1 • g β = 0 := by
-      have hg0 : g (c 1 • β) = 0 := by rw [← hrel, map_zero]
+      have hg0 : g (c 1 • β) = 0 := by rw [hrel, map_zero]
       rw [map_smul] at hg0
       exact hg0
     rcases (smul_eq_zero (R := ℚ)).mp hg with h1' | h2
