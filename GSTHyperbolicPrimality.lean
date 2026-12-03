@@ -45,14 +45,17 @@ def quadPairExp (m : ℕ) (i : Fin (m + 1)) : Fin (2 * m + 2) →₀ ℕ :=
   Finsupp.single (i.castLE (by omega : m + 1 ≤ 2 * m + 2)) 1 +
     Finsupp.single (Fin.mk (2 * m + 1 - (i : ℕ)) (by omega : 2 * m + 1 - (i : ℕ) < 2 * m + 2)) 1
 
-/-- The cast's value is the index's value (the omega atom sees through). -/
-theorem quadCastLE_val (m : ℕ) (i : Fin (m + 1)) :
-    (i.castLE (by omega : m + 1 ≤ 2 * m + 2)).val = (i : ℕ) := rfl
+/-- The cast's value is the index's value (the omega atom sees through; the
+proof argument is ABSTRACT — rw's keyed matching chokes on proof-arg
+mismatches). -/
+theorem quadCastLE_val {m : ℕ} (i : Fin (m + 1)) (h : m + 1 ≤ 2 * m + 2) :
+    (i.castLE h).val = (i : ℕ) := rfl
 
-/-- The tail's value is the tail natural (the omega atom sees through). -/
-theorem quadTail_val (m : ℕ) (i : Fin (m + 1)) :
-    (Fin.mk (2 * m + 1 - (i : ℕ))
-      (by omega : 2 * m + 1 - (i : ℕ) < 2 * m + 2)).val = 2 * m + 1 - (i : ℕ) := rfl
+/-- The tail's value is the tail natural (the omega atom sees through; the
+proof argument is ABSTRACT). -/
+theorem quadTail_val (m : ℕ) (i : Fin (m + 1))
+    (h : 2 * m + 1 - (i : ℕ) < 2 * m + 2) :
+    (Fin.mk (2 * m + 1 - (i : ℕ)) h).val = 2 * m + 1 - (i : ℕ) := rfl
 
 /-- The pair's head index (at most `m`). -/
 theorem quadPairExp_head (m : ℕ) (i : Fin (m + 1)) :
@@ -117,8 +120,18 @@ theorem quadPairExp_injective (m : ℕ) : Function.Injective (quadPairExp m) := 
 theorem quadPairExp_sum (m : ℕ) (i : Fin (m + 1)) :
     (quadPairExp m i).sum (fun _ e => e) = 2 := by
   have hab := quadPairExp_ne m i
-  simp [quadPairExp, Finsupp.sum_add_index' (by simp) (by simp),
-    Finsupp.sum_single_index (by simp), hab]
+  have h0 : (fun _ e => e) (0 : Fin (2 * m + 2) →₀ ℕ) = 0 := rfl
+  have h1 : ∀ a b : Fin (2 * m + 2) →₀ ℕ,
+      (fun _ e => e) (a + b) = (fun _ e => e) a + (fun _ e => e) b := by
+    intro a b
+    rfl
+  rw [quadPairExp, Finsupp.sum_add_index' h0 h1]
+  rw [Finsupp.sum_single_index (rfl : (fun _ e => e) (0 : Fin (2 * m + 2) →₀ ℕ) = 0),
+    Finsupp.sum_single_index (rfl : (fun _ e => e) (0 : Fin (2 * m + 2) →₀ ℕ) = 0)]
+  -- the two single-sums read 1 + 1
+  have hab' := quadPairExp_ne m i
+  simp only [Finsupp.single_apply, if_pos rfl, if_neg hab', one_add_one]
+  norm_num
 
 end GSTHyperbolicPrimality
 

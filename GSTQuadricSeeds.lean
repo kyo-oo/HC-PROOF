@@ -496,7 +496,7 @@ theorem quadricRulingSeeds_independent (m : ℕ) [NeZero m] (h : QuadricRulingLa
   have hne : (⟨quadricRulingPointA m, h.1⟩ : CodimensionPoint (quadricWorld m).X m) ≠
       ⟨quadricRulingPointB m, h.2⟩ := by
     intro heq
-    simp only [Subtype.mk.injEq] at heq
+    simp only [CodimensionPoint, Subtype.mk.injEq] at heq
     exact quadricRulingPointA_ne_quadricRulingPointB m heq
   refine GSTQuadricClassScaffold.independent_of_pair_readings
     ((Finsupp.lapply (quadricRulingCodimPointA m h)).comp
