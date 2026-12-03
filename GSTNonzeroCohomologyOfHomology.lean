@@ -233,6 +233,7 @@ theorem exists_nonzero_cohomology_of_nontrivial_homology (X : TopCat) (n : ℕ)
   -- file-level bridges alone did not fire at this site)
   haveI hmod : Module ℚ ((singularChainsOf X).X n) :=
     ((singularChainsOf X).X n).isModule
+  set_option trace.Meta.synthInstance true in
   have hznm : z ∉ LinearMap.range (ModuleCat.Hom.hom (chainShortComplex X n).f) := by
     intro hin
     obtain ⟨w, hw⟩ := LinearMap.mem_range.mp hin
@@ -276,7 +277,8 @@ theorem exists_nonzero_cohomology_of_nontrivial_homology (X : TopCat) (n : ℕ)
     congrArg ModuleCat.Hom.hom (dualHomologyIso X n).inv_hom_id
   have hround : (dualHomologyIso X n).hom.hom ((dualHomologyIso X n).inv.hom Q) = Q := by
     have h := congrArg (fun L : dualKerQuot X n →ₗ[ℚ] dualKerQuot X n => L Q) hcomp
-    simpa using h
+    rw [LinearMap.comp_apply, LinearMap.id_apply] at h
+    exact h
   have hzero' : Q = 0 := by
     have h2 : (dualHomologyIso X n).hom.hom ((dualHomologyIso X n).inv.hom Q) =
         (dualHomologyIso X n).hom.hom 0 := congrArg _ hzero
