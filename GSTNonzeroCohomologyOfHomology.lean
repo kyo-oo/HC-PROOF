@@ -1,5 +1,6 @@
 import Mathlib
 import GSTSingularCohomologyMaps
+import GSTClassicalHodgeAtomicAnnihilator
 import HamSandwich.SphereOddDegree.AlgebraicTopology.SphereSuspensionTowerFromMVQ
 
 /-
@@ -235,7 +236,7 @@ theorem exists_nonzero_cohomology_of_nontrivial_homology (X : TopCat) (n : ℕ)
     ((singularChainsOf X).X n).isModule
   have hznm : z ∉ LinearMap.range (ModuleCat.Hom.hom (chainShortComplex X n).f) := by
     intro hin
-    obtain ⟨w, hw⟩ := LinearMap.mem_range.mp hin
+    obtain ⟨w, hw⟩ := hin
     exact hzn w hw
   -- THE GREEN SEPARATOR (the corpus's own kernel-stamped engine — no library
   -- instance synthesis at all, unlike exists_extend_of_notMem whose elaboration
