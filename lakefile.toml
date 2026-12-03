@@ -1932,3 +1932,42 @@ name = "GSTQuadricPointsGateLib"
 roots = [
   "GSTQuadricPointsGate",
 ]
+
+# GST quadric chart sections (2026-12-03, STRIKE 129) — GATE-A slice 3: the
+# scheme-point-to-chart-point assembly — the chart point-section (every
+# C-assignment of the 2m free ratios is a genuine complex point of the quadric
+# world, through the chart's open), the section lands in its own chart D₊(X j)
+# (the away-extension crux), the chart leg + the Spec.homEquiv reading of an
+# arbitrary section, and THE READBACK: the scheme-determined chart point of a
+# constructed section reads back to its free-ratio assignment through slice 2's
+# quadChartPointSpace_equiv (the finite-line chart-section machinery transposed
+# to the strike-125/127 quadric substrate).
+[[lean_lib]]
+name = "GSTQuadricChartSectionsLib"
+roots = [
+  "GSTQuadricChartSections",
+]
+
+# GST quadric ruling involution (2026-12-03, STRIKE 130, GATE W carrier) —
+# the coordinate involution X j ↦ X (2m+1-j) of the split quadric: the index
+# swap, the ring automorphism (the hyperbolic form invariant), the quotient
+# descent, the graded automorphism, and THE SCHEME-LEVEL RULING INVOLUTION
+# quadricRulingInvolution m : ComplexSchemeEndomorphism (quadricWorld m) with
+# the involution law and IsIso (the geometric carrier of the ruling-swap
+# realized word — the word GATE W demands).
+[[lean_lib]]
+name = "GSTQuadricRulingInvolutionLib"
+roots = [
+  "GSTQuadricRulingInvolution",
+]
+
+# GST quadric class scaffold (2026-12-03, STRIKE 130, GATE B scaffold) — the
+# reduction lemmas for the honest-class gates: H⁰ monogenicity from
+# path-connectedness (the component machine as the M=1 case), nonvanishing
+# from reading functionals, independence from pair functionals (both
+# directions of the hαβ ↔ pair-functionals equivalence).
+[[lean_lib]]
+name = "GSTQuadricClassScaffoldLib"
+roots = [
+  "GSTQuadricClassScaffold",
+]
