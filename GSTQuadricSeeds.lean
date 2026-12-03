@@ -493,9 +493,11 @@ theorem quadricRulingSeeds_independent (m : ℕ) [NeZero m] (h : QuadricRulingLa
     rw [presentationOfNativeCycleLinear_apply]
     exact presentationOfNativeCycle_point (quadricWorld m).X m
       ⟨quadricRulingPointB m, h.2⟩
-  have hne : quadricRulingCodimPointB m h ≠ quadricRulingCodimPointA m h := by
+  have hne : (⟨quadricRulingPointA m, h.1⟩ : CodimensionPoint (quadricWorld m).X m) ≠
+      ⟨quadricRulingPointB m, h.2⟩ := by
     intro heq
-    exact quadricRulingPointA_ne_quadricRulingPointB m (congrArg Subtype.val heq).symm
+    simp only [Subtype.mk.injEq] at heq
+    exact quadricRulingPointA_ne_quadricRulingPointB m heq
   refine GSTQuadricClassScaffold.independent_of_pair_readings
     ((Finsupp.lapply (quadricRulingCodimPointA m h)).comp
       (presentationOfNativeCycleLinear (quadricWorld m).X m))
@@ -507,7 +509,7 @@ theorem quadricRulingSeeds_independent (m : ℕ) [NeZero m] (h : QuadricRulingLa
     exact one_ne_zero
   · show presentationOfNativeCycleLinear (quadricWorld m).X m (quadricRulingSeedB m h)
         (⟨quadricRulingPointA m, h.1⟩ : CodimensionPoint (quadricWorld m).X m) = 0
-    rw [hcompB, Finsupp.single_eq_of_ne (Ne.symm hne)]
+    rw [hcompB, Finsupp.single_eq_of_ne hne]
   · show presentationOfNativeCycleLinear (quadricWorld m).X m (quadricRulingSeedB m h)
         (⟨quadricRulingPointB m, h.2⟩ : CodimensionPoint (quadricWorld m).X m) ≠ 0
     rw [hcompB, Finsupp.single_eq_same]
