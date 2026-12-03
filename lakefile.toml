@@ -2077,3 +2077,11 @@ name = "GSTClayClosureOfGSTLib"
 roots = [
   "GSTClayClosureOfGST",
 ]
+
+# GSTQuadricMiddlePairPart2Lib - ML-3 part 2 (the wrapped classes + the
+# independence assembly).
+[[lean_lib]]
+name = "GSTQuadricMiddlePairPart2Lib"
+roots = [
+  "GSTQuadricMiddlePairPart2",
+]
