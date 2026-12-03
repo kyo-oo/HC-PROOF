@@ -2085,3 +2085,11 @@ name = "GSTQuadricMiddlePairPart2Lib"
 roots = [
   "GSTQuadricMiddlePairPart2",
 ]
+
+# GSTQuadricPathJoinedLib - G2 DISCHARGED: the path-joinedness of the honest
+# cone-quotient quadric space (the head/tail decomposition route).
+[[lean_lib]]
+name = "GSTQuadricPathJoinedLib"
+roots = [
+  "GSTQuadricPathJoined",
+]
