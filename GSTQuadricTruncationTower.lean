@@ -47,8 +47,84 @@ open GSTGeometricRealizationStage2D
 open GSTClassicalHodgePointKernelOperatorLift
 open MvPolynomial
 
+
 namespace GSTQuadricTruncationTower
 
+/-! ## §1 The linear family (the isotropic kept sets of the head side) -/
+
+/-- **THE LINEAR KEPT FAMILY** — at codimension `p ≤ m`: the first `p+1`
+variables kept (a subset of the head side, hence isotropic).  The ruling
+side A is the top case `p = m` (`rfl`). -/
+def quadLinearKept (m : ℕ) (p : ℕ) : Fin (2 * m + 2) → Prop :=
+  fun i => (i : ℕ) < p + 1
+
+instance (m : ℕ) (p : ℕ) : DecidablePred (quadLinearKept m p) :=
+  fun _ => Nat.decLt _ _
+
+/-- **THE RULING SIDE IS THE TOP OF THE LINEAR FAMILY** (definitional). -/
+theorem quadLinearKept_top (m : ℕ) : quadLinearKept m m = quadSideA m := rfl
+
+/-- **THE LINEAR FAMILY IS ISOTROPIC** — no pair `(i, 2m+1-i)` lies entirely
+in the first `p+1` variables when `p ≤ m`: the partner `2m+1-i` of a kept
+variable is `> 2m-p ≥ m ≥ p`, outside the family. -/
+theorem quadLinearKept_isotropic (m : ℕ) {p : ℕ} (hp : p ≤ m) :
+    QuadSideIsotropic m (quadLinearKept m p) := by
+  intro i hcontra
+  have h1 : ((i : ℕ) < p + 1) := hcontra.1
+  have h2 : ((2 * m + 1 - (i : ℕ)) < p + 1) := hcontra.2
+  have hiv : (i : ℕ) < m + 1 := i.isLt
+  omega
+
+/-- **THE LINEAR POINT** — the Proj point of the linear family's side ideal
+(the generic point of the linear `p`-space `L_p ⊂ L_A ⊂ Q_{2m}`). -/
+noncomputable def quadLinearPoint (m : ℕ) {p : ℕ} (hp : p ≤ m) :
+    quadricScheme m :=
+  quadSidePoint m (quadLinearKept m p) (quadLinearKept_isotropic m hp)
+    ⟨0, by omega⟩ (by
+      show (0 : ℕ) < p + 1
+      omega)
+
+/-! ## §2 The linear lattice gate and the Z-family at the low weights -/
+
+/-- **THE LINEAR LATTICE GATE** — the coheight of every linear point is its
+codimension `p` (the same chain battle as the ruling lattice — the ruling is
+the `p = m` case; the upper bound is the isolated gate, the lower bound is
+the explicit comap chain of the ruling-lattice route). -/
+def QuadricLinearLattice (m : ℕ) : Prop :=
+  ∀ p : ℕ, ∀ hp : p ≤ m,
+    Order.coheight (quadLinearPoint m p hp) = p
+
+/-- **THE LINEAR-SPACE CYCLE** — at every low weight `p ≤ m`: the unit cycle
+at the linear point, a genuine codimension-`p` cycle from the lattice gate
+(the seeds' `quadricRulingSeedA` pattern, `GSTQuadricSeeds.lean:457-461`). -/
+noncomputable def quadricZLinear (m : ℕ)
+    (Q : QuadricLinearLattice m) {p : ℕ} (hp : p ≤ m) :
+    codimensionCycles (quadricWorld m).X p :=
+  codimensionPointCycle (quadricWorld m).X p
+    ⟨quadLinearPoint m p hp, Q p hp⟩
+
+/-- **THE LINEAR-SPACE CYCLES DO NOT VANISH** (the green
+`codimensionPointCycle_ne_zero` receipt, `GSTFiniteLinePointAlgebra.lean:1401-1408`,
+consumed at the seeds' :484-492). -/
+theorem quadricZLinear_ne_zero (m : ℕ)
+    (Q : QuadricLinearLattice m) {p : ℕ} (hp : p ≤ m) :
+    quadricZLinear m Q hp ≠ 0 :=
+  GSTFiniteLinePointAlgebra.codimensionPointCycle_ne_zero
+    (⟨quadLinearPoint m p hp, Q p hp⟩ : CodimensionPoint (quadricWorld m).X p)
+
+/-! ## Receipts -/
+
+#check quadLinearKept
+#check quadLinearKept_top
+#check quadLinearKept_isotropic
+#check quadLinearPoint
+#check QuadricLinearLattice
+#check quadricZLinear
+#check quadricZLinear_ne_zero
+#check quadSidePoint
+#check quadSideIdeal_isPrime
+
 end GSTQuadricTruncationTower
+
 
 end -- noncomputable section
