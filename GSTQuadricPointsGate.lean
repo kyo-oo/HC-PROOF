@@ -51,6 +51,10 @@ and the assembled gate equiv to the cell-decomposition coordinate model
 
 open CategoryTheory
 open AlgebraicGeometry
+open GSTProjectiveOverC
+open GSTQuadricRing
+open GSTQuadricWorldCarrier
+open GSTGeometricRealizationStage2F
 open MvPolynomial
 
 namespace GSTQuadricPointsGate
