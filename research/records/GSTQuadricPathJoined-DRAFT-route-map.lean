@@ -1,0 +1,34 @@
+-- DRAFT ROUTE MAP (NOT COMPILED — the polarized identity core below is
+-- complete mathematics; the marked successor seams are mechanical).
+-- See research/records/2026-12-03-strike138-the-clay-closure-file.md.
+-- §1 THE POLARIZED IDENTITY (complete):
+--   quadPolarized : u head-supported, w tail-supported →
+--     aeval (fun j => t * u j + w j) (quadricForm m)
+--       = t * ∑ i : Fin (m+1), u (head i) * w (partner i)
+--   (proof: the quadricCone_eval_e_zero pattern — map_sum, aeval_X, the
+--   partner-support readings, ring)
+--   corollaries: quadIsHead_eval (pure head always isotropic),
+--   quadIsTail_eval (pure tail always isotropic), quadHead_add_tail,
+--   quadPairing_of_isotropic (the mixed isotropy IS the pairing vanishing).
+-- §2 THE TAIL ORTHOGONAL VECTOR (case split):
+--   if u (head 0) = 0: v := e_k (k := 2m+1) — pairing = u (head 0) = 0;
+--   else: v := (fun j => if j = k then u (head 1) else if j = ℓ := 2m then
+--     -(u (head 0)) else 0) — pairing = u₀ u₁ + u₁ (-u₀) = 0 (the sum over
+--     Fin (m+1) splits at the two partner indices via Finset.sum_subset
+--     with {0, 1}), nonzero: the ℓ-coefficient -u₀ ≠ 0.
+-- §3 THE SEGMENT BUILDER: quadConePathOf (vec, hcont via
+--   continuous_subtype_mk + per-coordinate continuity of the affine
+--   families via Complex.continuous_ofReal.comp continuous_subtype_val,
+--   hiso per-t, hne per-t, the endpoint equations) : Path a b in the
+--   cone; quadQuotientPath : Path.map ⟨Quotient.mk, quadricMk_continuous⟩ —
+--   the quotient continuity candidates: continuous_quot_mk /
+--   continuous_coinduced rfl / (quotientMap_quotient _).continuous.
+-- §4 THE TAIL-LAND: pure-tail w ≠ 0 → [e_{2m+1}]:
+--   zero-tail-coordinate j: the segment (1-t) • w + t • e_j (never zero:
+--   the j-coordinate reads t, some other coordinate reads w ≠ 0);
+--   full support: the bridge t ↦ w - t * w j • e_j (never zero: the other
+--   coordinates persist); then e_j → e_{2m+1} (t ↦ (1-t) • e_j + t • e_last).
+--   All pure tail — hence automatically isotropic (quadIsTail_eval).
+-- §5 THE CHAIN: pure head: [x] → [head + v] → [v] → [e_last]
+--   (the polarized identity at each segment); mixed: [x] → [tail] → [e_last];
+--   pure tail: [x] → [e_last]. Path.trans glue; [x] → [e] → [y].
