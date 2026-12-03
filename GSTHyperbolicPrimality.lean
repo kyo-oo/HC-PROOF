@@ -212,6 +212,19 @@ theorem quadPairExp_coeff_pair (m : ℕ) (i j : Fin (m + 1)) :
     · rw [if_neg h1, zero_mul] at hnz
       exact hnz rfl
 
+/-- **THE FORM'S ANTIDIAGONAL COEFFICIENT** — the form reads one at every
+paired exponent (the single contributing term is the pair's own; the
+coefficients split through the linear-map sum, the per-term reading is the
+pair indicator, the indicator sum collapses to one). -/
+theorem quadricForm_coeff_pair (m : ℕ) (i : Fin (m + 1)) :
+    MvPolynomial.coeff (quadPairExp m i) (quadricForm m) = 1 := by
+  rw [quadricForm,
+    show MvPolynomial.coeff (quadPairExp m i) =
+      ↑(MvPolynomial.lcoeff (quadPairExp m i) : quadRing m →ₗ[ℂ] ℂ) from rfl,
+    map_sum]
+  rw [Finset.sum_congr rfl (fun b _ => quadPairExp_coeff_pair m b i)]
+  simp
+
 -- the §2 probes: the exact Mathlib shapes the antidiagonal-coefficient
 -- battle needs (the CI's info output is the witness for the next slice)
 #check @MvPolynomial.coeff_monomial_mul
