@@ -218,11 +218,20 @@ coefficients split through the linear-map sum, the per-term reading is the
 pair indicator, the indicator sum collapses to one). -/
 theorem quadricForm_coeff_pair (m : ℕ) (i : Fin (m + 1)) :
     MvPolynomial.coeff (quadPairExp m i) (quadricForm m) = 1 := by
+  have hcoe : ∀ b : Fin (m + 1),
+      (MvPolynomial.lcoeff ℂ (quadPairExp m i)) (X (b.castLE (by omega : m + 1 ≤ 2 * m + 2)) *
+        X (Fin.mk (2 * m + 1 - (b : ℕ)) (by omega : 2 * m + 1 - (b : ℕ) < 2 * m + 2))
+        : quadRing m) =
+      MvPolynomial.coeff (quadPairExp m i) (X (b.castLE (by omega : m + 1 ≤ 2 * m + 2)) *
+        X (Fin.mk (2 * m + 1 - (b : ℕ)) (by omega : 2 * m + 1 - (b : ℕ) < 2 * m + 2))
+        : quadRing m) :=
+    fun b => MvPolynomial.lcoeff_apply ℂ (quadPairExp m i) _
   rw [quadricForm,
     show MvPolynomial.coeff (quadPairExp m i) =
       ↑(MvPolynomial.lcoeff ℂ (quadPairExp m i) : quadRing m →ₗ[ℂ] ℂ) from rfl,
-    map_sum]
-  rw [Finset.sum_congr rfl (fun b _ => quadPairExp_coeff_pair m b i)]
+    map_sum,
+    Finset.sum_congr rfl
+      (fun b _ => (hcoe b).trans (quadPairExp_coeff_pair m b i))]
   simp
 
 -- the §2 probes: the exact Mathlib shapes the antidiagonal-coefficient
