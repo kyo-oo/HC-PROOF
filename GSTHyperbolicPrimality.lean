@@ -110,11 +110,11 @@ theorem quadPairExp_injective (m : ℕ) : Function.Injective (quadPairExp m) := 
   have hac : (i.castLE (by omega : m + 1 ≤ 2 * m + 2)) =
       (j.castLE (by omega : m + 1 ≤ 2 * m + 2)) := by
     by_contra hne
-    rw [if_neg hne] at hkey
+    rw [if_neg (Ne.symm hne)] at hkey
     exact zero_ne_one hkey
   -- the head equality is the index equality
   have hv := congrArg Fin.val hac
-  rw [quadCastLE_val m i, quadCastLE_val m j] at hv
+  rw [quadCastLE_val, quadCastLE_val] at hv
   exact Fin.ext hv
 
 /-- **THE DEGREE-TWO SUM** — every paired exponent has total weight two. -/
@@ -122,7 +122,7 @@ theorem quadPairExp_sum (m : ℕ) (i : Fin (m + 1)) :
     (quadPairExp m i).sum (fun _ e => e) = 2 := by
   have hsplit2 : ∀ f₁ f₂ : Fin (2 * m + 2) →₀ ℕ,
       (f₁ + f₂).sum (fun _ e => e) = f₁.sum (fun _ e => e) + f₂.sum (fun _ e => e) :=
-    fun f₁ f₂ => Finsupp.sum_add_index (fun _ => rfl) (fun _ _ _ => rfl)
+    fun f₁ f₂ => Finsupp.sum_add_index (fun _ _ => rfl) (fun _ _ _ _ => rfl)
   have hsingle : ∀ a : Fin (2 * m + 2),
       (Finsupp.single a 1 : Fin (2 * m + 2) →₀ ℕ).sum (fun _ e => e) = 1 :=
     fun a => Finsupp.sum_single_index rfl
