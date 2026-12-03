@@ -98,7 +98,7 @@ that reads `1` on `zA`, `0` on `zB`, and vanishes on every boundary.  Built
 by separating the image of `zA` from the span of the image of `zB` on the
 boundary quotient, then pulling back along the linear quotient map (the
 annihilator engine's own internal route, doubled).  The pair law of §1 is
-consumed exactly twice: once at `(-1, t)`. -/
+consumed exactly once, at `(-1, t)`. -/
 theorem quadricMiddle_separatorA (m : ℕ)
     {zA zB : (singularChainsOf (quadricSpace m)).X (2 * m)}
     (hsep : ∀ (r s : ℚ)
@@ -111,55 +111,82 @@ theorem quadricMiddle_separatorA (m : ℕ)
         ((ComplexShape.down ℕ).prev (2 * m)),
         φA (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f w) = 0) ∧
       φA zA = 1 ∧ φA zB = 0 := by
-  -- the boundary quotient and the two images
-  set B := LinearMap.range
-    (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f) with hBdef
-  set q := Submodule.mkQ B with hqdef
-  -- the image of zA is not in the span of the image of zB
-  have hnotmem : q zA ∉ Submodule.span ℚ ({q zB} :
-      Set ((singularChainsOf (quadricSpace m)).X (2 * m) ⧸ B)) := by
+  -- the image of zA is not in the span of the image of zB on the boundary quotient
+  have hnotmem : (Submodule.mkQ
+      (LinearMap.range
+        (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) zA ∉
+      Submodule.span ℚ ({(Submodule.mkQ
+        (LinearMap.range
+          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) zB} :
+      Set ((singularChainsOf (quadricSpace m)).X (2 * m) ⧸
+        LinearMap.range
+          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) := by
     intro hmem
     obtain ⟨t, ht⟩ := Submodule.mem_span_singleton.mp hmem
     -- t • q zB = q zA, so t • zB - zA is a boundary
-    have hqdiff : q (t • zB - zA) = 0 := by
-      have h1 : q (t • zB) - q zA = 0 := by rw [← ht]
-      rw [← LinearMap.map_sub q (t • zB) zA] at h1
-      exact h1
+    have hqdiff : (Submodule.mkQ
+        (LinearMap.range
+          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f)))
+        (t • zB - zA) = 0 := by
+      rw [LinearMap.map_sub, ← ht, LinearMap.map_smul, sub_self]
     obtain ⟨w, hw⟩ := LinearMap.mem_range.mp
-      ((Submodule.Quotient.mk_eq_zero B).mp hqdiff)
-    have hval : ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f w =
-        t • zB - zA := congrArg Subtype.val hw
+      ((Submodule.Quotient.mk_eq_zero
+        (LinearMap.range
+          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))).mp
+        hqdiff)
+    -- the boundary equation: f w = t • zB - zA = (-1) • zA + t • zB
     obtain ⟨hr, _⟩ := hsep (-1) t w (by
-      rw [hval, smul_smul, neg_one_smul, sub_neg_eq_add, one_smul, add_comm])
+      rw [hw, neg_one_smul]
+      abel)
     exact absurd hr (by norm_num)
   -- the annihilator engine on the boundary quotient
   obtain ⟨ell, hell0, hellz⟩ := exists_linearFunctional_separating_submodule
-    (Submodule.span ℚ ({q zB} :
-      Set ((singularChainsOf (quadricSpace m)).X (2 * m) ⧸ B))) (q zA) hnotmem
+    (Submodule.span ℚ ({(Submodule.mkQ
+      (LinearMap.range
+        (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) zB} :
+      Set ((singularChainsOf (quadricSpace m)).X (2 * m) ⧸
+        LinearMap.range
+          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))))
+    ((Submodule.mkQ
+      (LinearMap.range
+        (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) zA)
+    hnotmem
   -- the pulled-back separator, scaled to read 1 on zA
-  refine ⟨(ell (q zA))⁻¹ • (ell.comp q), ?_, ?_, ?_⟩
+  refine ⟨(ell ((Submodule.mkQ
+      (LinearMap.range
+        (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) zA))⁻¹ •
+      (ell.comp (Submodule.mkQ
+        (LinearMap.range
+          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f)))), ?_, ?_, ?_⟩
   · -- vanishing on boundaries: the quotient reads 0 there
     intro w
-    have h0 : q (ModuleCat.Hom.hom
-        (chainShortComplex (quadricSpace m) (2 * m)).f w) = 0 :=
-      (Submodule.Quotient.mk_eq_zero B).mpr (LinearMap.mem_range_self _ w)
-    show ((ell (q zA))⁻¹ • (ell.comp q))
-      (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f w) = 0
-    simp only [LinearMap.smul_apply, LinearMap.comp_apply, h0,
-      LinearMap.smul_zero]
-    ring
+    have h0 : (Submodule.mkQ
+        (LinearMap.range
+          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f)))
+        (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f w) = 0 :=
+      (Submodule.Quotient.mk_eq_zero
+        (LinearMap.range
+          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))).mpr
+        (LinearMap.mem_range_self _ w)
+    simp only [LinearMap.smul_apply, LinearMap.comp_apply, h0, map_zero,
+      smul_zero]
   · -- reads 1 on zA: the scaled separator
-    have h1 : (ell (q zA))⁻¹ * ell (q zA) = 1 := inv_mul_cancel₀ hellz
-    show ((ell (q zA))⁻¹ • (ell.comp q)) zA = 1
-    simp only [LinearMap.smul_apply, LinearMap.comp_apply]
+    have h1 : (ell ((Submodule.mkQ
+        (LinearMap.range
+          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) zA))⁻¹ *
+        ell ((Submodule.mkQ
+        (LinearMap.range
+          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) zA) = 1 :=
+      inv_mul_cancel₀ hellz
+    simp only [LinearMap.smul_apply, LinearMap.comp_apply, smul_eq_mul]
     exact h1
   · -- reads 0 on zB: the span membership
-    have hz : ell (q zB) = 0 :=
-      hell0 (q zB) (Submodule.mem_span_singleton_self (q zB))
-    show ((ell (q zA))⁻¹ • (ell.comp q)) zB = 0
-    simp only [LinearMap.smul_apply, LinearMap.comp_apply, hz,
-      LinearMap.smul_zero]
-    ring
+    have hz : ell ((Submodule.mkQ
+        (LinearMap.range
+          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) zB) = 0 :=
+      hell0 _ (Submodule.mem_span_singleton_self _)
+    simp only [LinearMap.smul_apply, LinearMap.comp_apply, hz, map_zero,
+      smul_zero]
 
 /-- **THE `B`-SEPARATOR** — the mirror: reads `1` on `zB`, `0` on `zA`,
 vanishes on every boundary.  The pair law of §1 is consumed at `(t, -1)`. -/
@@ -175,47 +202,74 @@ theorem quadricMiddle_separatorB (m : ℕ)
         ((ComplexShape.down ℕ).prev (2 * m)),
         φB (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f w) = 0) ∧
       φB zB = 1 ∧ φB zA = 0 := by
-  set B := LinearMap.range
-    (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f) with hBdef
-  set q := Submodule.mkQ B with hqdef
-  have hnotmem : q zB ∉ Submodule.span ℚ ({q zA} :
-      Set ((singularChainsOf (quadricSpace m)).X (2 * m) ⧸ B)) := by
+  have hnotmem : (Submodule.mkQ
+      (LinearMap.range
+        (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) zB ∉
+      Submodule.span ℚ ({(Submodule.mkQ
+        (LinearMap.range
+          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) zA} :
+      Set ((singularChainsOf (quadricSpace m)).X (2 * m) ⧸
+        LinearMap.range
+          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) := by
     intro hmem
     obtain ⟨t, ht⟩ := Submodule.mem_span_singleton.mp hmem
-    have hqdiff : q (t • zA - zB) = 0 := by
-      have h1 : q (t • zA) - q zB = 0 := by rw [← ht]
-      rw [← LinearMap.map_sub q (t • zA) zB] at h1
-      exact h1
+    have hqdiff : (Submodule.mkQ
+        (LinearMap.range
+          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f)))
+        (t • zA - zB) = 0 := by
+      rw [LinearMap.map_sub, ← ht, LinearMap.map_smul, sub_self]
     obtain ⟨w, hw⟩ := LinearMap.mem_range.mp
-      ((Submodule.Quotient.mk_eq_zero B).mp hqdiff)
-    have hval : ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f w =
-        t • zA - zB := congrArg Subtype.val hw
+      ((Submodule.Quotient.mk_eq_zero
+        (LinearMap.range
+          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))).mp
+        hqdiff)
     obtain ⟨_, hs⟩ := hsep t (-1) w (by
-      rw [hval, smul_smul, neg_one_smul, sub_neg_eq_add, one_smul])
+      rw [hw, neg_one_smul]
+      abel)
     exact absurd hs (by norm_num)
   obtain ⟨ell, hell0, hellz⟩ := exists_linearFunctional_separating_submodule
-    (Submodule.span ℚ ({q zA} :
-      Set ((singularChainsOf (quadricSpace m)).X (2 * m) ⧸ B))) (q zB) hnotmem
-  refine ⟨(ell (q zB))⁻¹ • (ell.comp q), ?_, ?_, ?_⟩
+    (Submodule.span ℚ ({(Submodule.mkQ
+      (LinearMap.range
+        (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) zA} :
+      Set ((singularChainsOf (quadricSpace m)).X (2 * m) ⧸
+        LinearMap.range
+          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))))
+    ((Submodule.mkQ
+      (LinearMap.range
+        (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) zB)
+    hnotmem
+  refine ⟨(ell ((Submodule.mkQ
+      (LinearMap.range
+        (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) zB))⁻¹ •
+      (ell.comp (Submodule.mkQ
+        (LinearMap.range
+          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f)))), ?_, ?_, ?_⟩
   · intro w
-    have h0 : q (ModuleCat.Hom.hom
-        (chainShortComplex (quadricSpace m) (2 * m)).f w) = 0 :=
-      (Submodule.Quotient.mk_eq_zero B).mpr (LinearMap.mem_range_self _ w)
-    show ((ell (q zB))⁻¹ • (ell.comp q))
-      (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f w) = 0
-    simp only [LinearMap.smul_apply, LinearMap.comp_apply, h0,
-      LinearMap.smul_zero]
-    ring
-  · have h1 : (ell (q zB))⁻¹ * ell (q zB) = 1 := inv_mul_cancel₀ hellz
-    show ((ell (q zB))⁻¹ • (ell.comp q)) zB = 1
-    simp only [LinearMap.smul_apply, LinearMap.comp_apply]
+    have h0 : (Submodule.mkQ
+        (LinearMap.range
+          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f)))
+        (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f w) = 0 :=
+      (Submodule.Quotient.mk_eq_zero
+        (LinearMap.range
+          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))).mpr
+        (LinearMap.mem_range_self _ w)
+    simp only [LinearMap.smul_apply, LinearMap.comp_apply, h0, map_zero,
+      smul_zero]
+  · have h1 : (ell ((Submodule.mkQ
+        (LinearMap.range
+          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) zB))⁻¹ *
+        ell ((Submodule.mkQ
+        (LinearMap.range
+          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) zB) = 1 :=
+      inv_mul_cancel₀ hellz
+    simp only [LinearMap.smul_apply, LinearMap.comp_apply, smul_eq_mul]
     exact h1
-  · have hz : ell (q zA) = 0 :=
-      hell0 (q zA) (Submodule.mem_span_singleton_self (q zA))
-    show ((ell (q zB))⁻¹ • (ell.comp q)) zA = 0
-    simp only [LinearMap.smul_apply, LinearMap.comp_apply, hz,
-      LinearMap.smul_zero]
-    ring
+  · have hz : ell ((Submodule.mkQ
+        (LinearMap.range
+          (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f))) zA) = 0 :=
+      hell0 _ (Submodule.mem_span_singleton_self _)
+    simp only [LinearMap.smul_apply, LinearMap.comp_apply, hz, map_zero,
+      smul_zero]
 
 /-! ## Receipts -/
 
