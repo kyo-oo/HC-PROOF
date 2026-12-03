@@ -147,7 +147,7 @@ theorem quadPairExp_ne_zero (m : ℕ) (i : Fin (m + 1)) : quadPairExp m i ≠ 0 
   rw [h] at hval
   simp at hval
 
-/-- **THE GENERIC SUBTRACTION** is DROPPED: the probe-revealed
+/- **THE GENERIC SUBTRACTION** is DROPPED: the probe-revealed
 `MvPolynomial.coeff_monomial_mul : coeff (s + m) (monomial s r * p) = r * coeff m p`
 is subtraction-free — the §2 antidiagonal chain needs no exponent-subtraction at all. -/
 /-- **THE GENERIC SINGLE-LE** — a single is below the two-single sum. -/
@@ -174,6 +174,44 @@ theorem single_not_le_two_single {m : ℕ} (f : Fin (2 * m + 2) →₀ ℕ)
     if_neg (Ne.symm hkt)] at hread
   omega
 
+/-- **THE ANTIDIAGONAL PRODUCT'S COEFFICIENT** — the paired term `X_head · X_tail`
+reads `1` at its own paired exponent and `0` at every other (the self-reading
+through the subtraction-free `coeff_monomial_mul` chain; the foreign-reading
+through the antidiagonal sum: a nonzero pair forces the pair-equality, which the
+injectivity forbids). -/
+theorem quadPairExp_coeff_pair (m : ℕ) (i j : Fin (m + 1)) :
+    MvPolynomial.coeff (quadPairExp m j)
+      (X (i.castLE (by omega : m + 1 ≤ 2 * m + 2)) *
+        X (Fin.mk (2 * m + 1 - (i : ℕ)) (by omega : 2 * m + 1 - (i : ℕ) < 2 * m + 2))
+        : quadRing m) = if i = j then 1 else 0 := by
+  by_cases hij : i = j
+  · subst hij
+    rw [quadPairExp,
+      show (X (i.castLE (by omega : m + 1 ≤ 2 * m + 2)) : quadRing m) =
+        MvPolynomial.monomial (Finsupp.single (i.castLE (by omega : m + 1 ≤ 2 * m + 2)) 1) 1
+        from rfl,
+      MvPolynomial.coeff_monomial_mul, one_mul,
+      show (X (Fin.mk (2 * m + 1 - (i : ℕ)) (by omega : 2 * m + 1 - (i : ℕ) < 2 * m + 2)) : quadRing m) =
+        MvPolynomial.monomial (Finsupp.single (Fin.mk (2 * m + 1 - (i : ℕ))
+          (by omega : 2 * m + 1 - (i : ℕ) < 2 * m + 2)) 1) 1 from rfl,
+      MvPolynomial.coeff_monomial, if_pos rfl, if_pos rfl]
+  · rw [MvPolynomial.coeff_mul, if_neg hij]
+    refine Finset.sum_eq_zero (fun x hx => ?_)
+    by_contra hnz
+    rw [MvPolynomial.coeff_X, MvPolynomial.coeff_X] at hnz
+    by_cases h1 : Finsupp.single (i.castLE (by omega : m + 1 ≤ 2 * m + 2)) 1 = x.1
+    · by_cases h2 : Finsupp.single (Fin.mk (2 * m + 1 - (i : ℕ))
+          (by omega : 2 * m + 1 - (i : ℕ) < 2 * m + 2)) 1 = x.2
+      · have hadd : x.1 + x.2 = quadPairExp m j :=
+          Finset.HasAntidiagonal.mem_antidiagonal.mp hx
+        have hqi : quadPairExp m i = x.1 + x.2 := by
+          rw [quadPairExp, h1, h2]
+        exact hij (quadPairExp_injective m (hqi.trans hadd))
+      · rw [if_neg h2, mul_zero] at hnz
+        exact hnz rfl
+    · rw [if_neg h1, zero_mul] at hnz
+      exact hnz rfl
+
 -- the §2 probes: the exact Mathlib shapes the antidiagonal-coefficient
 -- battle needs (the CI's info output is the witness for the next slice)
 #check @MvPolynomial.coeff_monomial_mul
@@ -181,6 +219,8 @@ theorem single_not_le_two_single {m : ℕ} (f : Fin (2 * m + 2) →₀ ℕ)
 #check @MvPolynomial.coeff_mul
 #check @MvPolynomial.coeff_X
 #check @Finsupp.le_def
+#check @Finset.HasAntidiagonal.mem_antidiagonal
+#check @MvPolynomial.lcoeff_apply
 
 end GSTHyperbolicPrimality
 
