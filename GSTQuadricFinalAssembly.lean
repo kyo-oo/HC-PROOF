@@ -125,7 +125,7 @@ theorem quadricKappaZero_ne_zero (m : ℕ) (G0 : QuadricPointsGate m) :
       show (componentCohomologyZeroEquiv (quadricAnalytificationOfGate m G0))
         ((componentCohomologyZeroEquiv (quadricAnalytificationOfGate m G0)).symm
           (fun _ => (1 : ℚ))) = _
-      rw [LinearEquiv.symm_apply_apply]
+      rw [LinearEquiv.apply_symm_apply]
     rw [hzero, map_zero] at h1
     exact h1.symm
   have hread : (1 : ℚ) = (0 : ℚ) := congrFun hfun hpoint
