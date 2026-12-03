@@ -106,3 +106,24 @@ condition arguments.
 * `a70d067` — the lane-paths ROOT CAUSE + §1-CORE + probes → RED (4 errors: the stray-docstring syntax, the ite-order flips, the dead probe).
 * `a627fc46` — §1-repair → RED (one stray-docstring syntax error only; the probes delivered).
 * `691888f` — the syntax-fix + §2-MAIN (the antidiagonal coefficient theorem) — **CI PENDING**.
+
+## THE ROUND'S FINAL VERDICTS
+
+* **SEEDS GREEN** — `ff5a314`, run `47077434022` — GATE (Z_A, Z_B, hZAB) DISCHARGED.
+* **PRIMALITY GREEN** — `c2b3eaea`, run `47089262481` — the complete §0-§3 coefficient bookkeeping:
+  * §0: paired exponents + val-facts + head/tail bounds + distinctness + **INJECTIVITY** + degree-two sum.
+  * §1: `quadCastLE_inj` + `quadPairExp_ne_zero` + the generic Finsupp layer (`single_le_two_single`, `single_not_le_two_single`).
+  * §2: **`quadPairExp_coeff_pair`** — the antidiagonal product's coefficient (self-reading through the subtraction-free `coeff_monomial_mul` chain; foreign-reading through the antidiagonal sum — both factors nonzero forces the pair-equality, the injectivity forbids it).
+  * §3: **`quadricForm_coeff_pair`** — the form reads ONE at every paired exponent (the `lcoeff_apply` bridge + `map_sum` + the composed congruence + the indicator-sum collapse).
+
+## The round's elaborator laws (banked)
+
+1. **THE PHANTOM-TRIGGER LAW**: every lane's `paths:` filter must contain its own target file.
+2. **THE lcoeff-R LAW**: `lcoeff`'s first explicit arg is the RING: `↑(lcoeff ℂ d)`.
+3. **THE ite-ORDER LAW**: `Finsupp.single_apply`'s ite is single-point-first (`if h = x`).
+4. **THE COMPOSED-CONGRUENCE LAW**: when `map_sum` leaves a coe-spelling that a later rw's pattern can't match, do the whole chain INSIDE one `Finset.sum_congr` application — pure defeq unification, zero keyed matching.
+5. **THE PROBE-HARVEST METHODOLOGY**: `#check`-probes in the lane file → the CI info-output reveals the exact Mathlib signatures → the next slice writes against the revealed shapes.
+
+## NEXT (the mapped path)
+
+§3-squares (the no-squares law: the form's coefficient at every square exponent is zero — the antidiagonal technique applies: the only decompositions of `single j 2` die against head ≠ tail), §4 (the second-pair kill), §5 (irreducible → prime), the truncation tower, the Z-family, GATE A, the convergence.
