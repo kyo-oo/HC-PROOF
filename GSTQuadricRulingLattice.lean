@@ -90,7 +90,7 @@ theorem quadComap_isPrime (m : ℕ) {q : Ideal
       refine le_antisymm le_top (fun y _ => ?_)
       have hy : y * (1 : MvPolynomial
           {k : Fin (2 * m + 2) // quadSideA m k} ℂ) ∈ q :=
-        Ideal.mul_mem_left hone' y
+        Ideal.mul_mem_left q y hone'
       rwa [mul_one] at hy
     exact hq.1 hqtop
   · intro x y hxy

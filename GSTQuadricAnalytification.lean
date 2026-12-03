@@ -116,7 +116,7 @@ theorem quadricCone_nonempty (m : ℕ) : Nonempty (quadricCone m) := by
     show (if (0 : Fin (2 * m + 2)) = 0 then (1 : ℂ) else 0) = (1 : ℂ)
     rw [if_pos rfl]
   rw [hone] at hread
-  exact zero_ne_one hread
+  exact zero_ne_one hread.symm
 
 /-! ## §2 The scaling setoid and the honest quotient space -/
 
@@ -132,7 +132,7 @@ instance quadricConeSetoid (m : ℕ) : Setoid (quadricCone m) where
   iseqv := by
     constructor
     · intro x
-      exact ⟨1, one_ne_zero, rfl⟩
+      exact ⟨1, one_ne_zero, (one_smul ℂ x.val).symm⟩
     · intro x y ⟨c, hc, hy⟩
       have hinv : c⁻¹ • y.val = x.val := by
         rw [hy]
