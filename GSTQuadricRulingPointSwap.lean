@@ -83,7 +83,14 @@ image, `j ≤ m`) comaps into the A-side ideal: the swap carries `q(X_j)` to
 `q(X_{2m+1-j})` with `2m+1-j > m` (the twin's
 `lineGenericIdeal_le_comap_rotate` at the quadric's plain order flip:
 `Ideal.span_le` + the comap membership + `quadSwapGraded_X`, the index
-arithmetic by `quadSwapEquiv_val` + `omega`). -/
+arithmetic by `quadSwapEquiv_val` + `omega`).
+
+THE COE LAW (run 47258172644, repair 1): the `mem_comap` rewrite's output
+rides the RINGHOM coe `⇑(σ.toRingHom)`, while `quadSwapGraded_X`'s pattern
+rides the GRADED coe `⇑σ` — `rw`'s keyed matching does NOT unfold the one
+into the other (defeq yes, syntax no).  The repair: the Iff's `.mpr` in
+`refine` (defeq-unification, no pattern matching), then the `show`-bridge
+into the graded-coe spelling, then the same-spelling `rw`. -/
 theorem quadSideIdealB_le_comap (m : ℕ) :
     quadSideIdeal m (quadSideB m) ≤
       (quadSideIdeal m (quadSideA m)).comap (quadSwapGraded m).toRingHom := by
@@ -91,7 +98,10 @@ theorem quadSideIdealB_le_comap (m : ℕ) :
   rintro _ ⟨j, rfl⟩
   show quadQuotientMap m (X (j : Fin (2 * m + 2))) ∈
     (quadSideIdeal m (quadSideA m)).comap (quadSwapGraded m).toRingHom
-  rw [Ideal.mem_comap, quadSwapGraded_X]
+  refine (Ideal.mem_comap).mpr ?_
+  show quadSwapGraded m (quadQuotientMap m (X (j : Fin (2 * m + 2)))) ∈
+    quadSideIdeal m (quadSideA m)
+  rw [quadSwapGraded_X]
   refine mem_quadricRulingIdealA m ?_
   have h1 := quadSwapEquiv_val m (j : Fin (2 * m + 2))
   have h2 := j.2
@@ -100,7 +110,7 @@ theorem quadSideIdealB_le_comap (m : ℕ) :
 
 /-- **THE SECOND SPAN RECEIPT** — every A-side generator (a TAIL variable
 image, `j > m`) comaps into the B-side ideal: the swap carries `q(X_j)` to
-`q(X_{2m+1-j})` with `2m+1-j ≤ m`. -/
+`q(X_{2m+1-j})` with `2m+1-j ≤ m` (the coe law of repair 1 applies). -/
 theorem quadSideIdealA_le_comap (m : ℕ) :
     quadSideIdeal m (quadSideA m) ≤
       (quadSideIdeal m (quadSideB m)).comap (quadSwapGraded m).toRingHom := by
@@ -108,7 +118,10 @@ theorem quadSideIdealA_le_comap (m : ℕ) :
   rintro _ ⟨j, rfl⟩
   show quadQuotientMap m (X (j : Fin (2 * m + 2))) ∈
     (quadSideIdeal m (quadSideB m)).comap (quadSwapGraded m).toRingHom
-  rw [Ideal.mem_comap, quadSwapGraded_X]
+  refine (Ideal.mem_comap).mpr ?_
+  show quadSwapGraded m (quadQuotientMap m (X (j : Fin (2 * m + 2)))) ∈
+    quadSideIdeal m (quadSideB m)
+  rw [quadSwapGraded_X]
   refine mem_quadricRulingIdealB m ?_
   have h1 := quadSwapEquiv_val m (j : Fin (2 * m + 2))
   have h2 := j.2
