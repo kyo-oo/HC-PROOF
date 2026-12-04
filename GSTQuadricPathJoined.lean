@@ -494,7 +494,7 @@ noncomputable def tailLand_zero (m : ℕ) [NeZero m] {w : Fin (2 * m + 2) → �
         have ht0 : (t : ℝ) ≠ 0 := by
           intro hc
           exact htne0 (Subtype.ext hc)
-        omega
+        exact ht0 hcoe
   have hpath₁ := quadQuotPath m (quadConeSegPath m
     (a := ⟨w, quadIsTail m hw, hwne⟩)
     (b := ⟨eAt m j₀, quadIsTail m (eAt_tail m hj₀), eAt_ne_zero m j₀⟩)
@@ -536,7 +536,7 @@ noncomputable def tailLand_zero (m : ℕ) [NeZero m] {w : Fin (2 * m + 2) → �
         have ht1 : (t : ℝ) ≠ 1 := by
           intro hc
           exact htne1 (Subtype.ext hc)
-        omega
+        exact ht1 (sub_eq_zero.mp hcoe).symm
   have hpath₂ := quadQuotPath m (quadConeSegPath m
     (a := ⟨eAt m j₀, quadIsTail m (eAt_tail m hj₀), eAt_ne_zero m j₀⟩)
     (b := hubCone m)
@@ -679,7 +679,7 @@ noncomputable def coneToHub (m : ℕ) [NeZero m] (c : quadricCone m) :
       quadPair_congr m hptw (fun _ => rfl)
     have hcvpair : quadPair m c.val v = 0 := by rw [hcp]; exact hvpair
     -- the head witness (a nonzero head coordinate of the cone point)
-    obtain ⟨j, hj⟩ := Function.ne_iff.mp hu0
+    choose j hj using Function.ne_iff.mp hu0
     simp only [Pi.zero_apply] at hj
     have hjhead : (j : ℕ) ≤ m := by
       by_contra hcon
