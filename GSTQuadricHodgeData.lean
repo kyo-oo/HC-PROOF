@@ -1,5 +1,7 @@
 import Mathlib
 import GSTQuadricWorld
+import GSTQuadricRulingInvolution
+import GSTClassicalHodgeProjectivePointTransport
 import GSTRealizationWeld
 import GSTPositiveDimensionalLiveWeightLaw
 import GSTClassicalHodgeAtomicAnnihilator
@@ -9,6 +11,7 @@ import GSTSingularCohomologyMaps
 Copyright (c) 2026. The HC-PROOF campaign. All rights reserved.
 
 # STRIKE 128 — THE QUADRIC HODGE DATA (F3: the assembly + the executed closure)
+# STRIKE 141 (the W-merge) — the ROUTE C middle-class redesign merged in
 
 THE F3 ASSEMBLY LAYER of the genuine quadric world front (the front named
 by STRIKE 127): the Hodge data of the quadric world, assembled in the
@@ -17,6 +20,19 @@ conjecture forms at the quadric world at EVERY dimension `m ≥ 1` (every
 even dimension `2m = 2, 4, 6, …`), through STRIKE 124's green
 `quadric_world_pattern_closure` (the dimension ladder × the universal
 conditional bridge of strike 122).
+
+THE STRIKE-141 MERGE (FRONT-W, Route C — the σ-compatible middle-class
+redesign; the route report `research/records/FRONT-W-route-report.md` §7
+step 3): the middle cycle-class map `quadricMiddleCycleClass` (the old
+TWO-choice-functional design — two `Classical.choice` functionals with no
+σ-compatibility, the word front's historical blocker) is REPLACED by
+`quadricMiddleCycleClassC` (ONE functional `quadricRulingOneFunctional`
+plus the σ-conjugate second coordinate `φ (σ_* Z) • β` through
+`quadricRulingPush`, the involution's native pushforward at the middle
+weight), and the assembled data `quadricHodgeData` gains the seed-swap
+binder `(hswap : QuadricRulingSeedSwap m Z_A Z_B)` (the redesign's single
+named gate).  The BIGRADING IS UNCHANGED, so every fiber receipt and the
+whole executed closure re-run with only the data-spelling threaded.
 
 ## What this module proves
 
@@ -35,13 +51,16 @@ conditional bridge of strike 122).
   (strike 127's world bundle), from the frozen plug-in interface (the
   analytification `A`, the hyperplane-class family `κ`, the two ruling
   classes `α β`, the seed-cycle family `Z` with the two ruling seeds
-  `Z_A Z_B`): the bigrading — the middle weight `m` carries the SPAN
-  BIGRADING on the two ruling classes (fiber `= ℚ·α ⊕ ℚ·β`), every live
-  weight `p ≤ 2m, p ≠ m` carries the SPAN BIGRADING on the hyperplane
-  class (fiber `= ℚ·κ p`), the weights above `2m` are the STASH (honestly
-  dead); the cycle-class maps — the honest seed-functional reading at
-  the live weights (`Z p ↦ κ p`), the two-ruling reading at the middle
-  (`Z_A ↦ α`, `Z_B ↦ β`), zero above;
+  `Z_A Z_B` and the SEED-SWAP GATE `QuadricRulingSeedSwap m Z_A Z_B`):
+  the bigrading — the middle weight `m` carries the SPAN BIGRADING on the
+  two ruling classes (fiber `= ℚ·α ⊕ ℚ·β`), every live weight `p ≤ 2m,
+  p ≠ m` carries the SPAN BIGRADING on the hyperplane class (fiber `=
+  ℚ·κ p`), the weights above `2m` are the STASH (honestly dead); the
+  cycle-class maps — the honest seed-functional reading at the live
+  weights (`Z p ↦ κ p`), the ROUTE C two-ruling reading at the middle —
+  ONE functional and the σ-conjugate second coordinate,
+  `Z ↦ φ Z • α + φ (σ_* Z) • β` (`Z_A ↦ α`, `Z_B ↦ β` through the gate,
+  `quadricMiddleCycleClassC`), zero above;
 * **§3 THE FIBER RECEIPTS** — the middle fiber is exactly the rational
   span of the two ruling classes; every live fiber is exactly the
   rational span of its hyperplane class; the weight-zero fiber is the
@@ -65,10 +84,16 @@ points classification inside `pointsEquiv`), the honest hyperplane-class
 family `κ` with its nonvanishing at the live weights, the two honest
 ruling classes `α β` with their independence, the monogenic `H⁰` (the
 connectedness content: every constant-class is a multiple of the
-fundamental class `κ 0`), the honest seed cycles, and the realized
-correspondence word `W` whose operator conjugates to the ruling-swap
-letter at the middle weight.  Each is the named next battle; the closure
-mechanism itself is now COMPLETE and EXECUTED at the full plug-in scope.
+fundamental class `κ 0`), the honest seed cycles, the SEED-SWAP gate
+`QuadricRulingSeedSwap m Z_A Z_B` (the σ-compatibility of the two ruling
+seeds at the cycle level — the Route C redesign's single named input,
+discharged at the ruling seeds by strike 140's `quadricRulingPointSwap`
+through `GSTQuadricRulingWordRouteC.quadricRulingSeedSwap_of_pointSwap`),
+and the realized correspondence word `W` whose operator conjugates to the
+ruling-swap letter at the middle weight (CONSTRUCTED at the assembled
+data by the Route C word front, `GSTQuadricRulingWordRouteC.lean`).  Each
+remaining gate is the named next battle; the closure mechanism itself is
+COMPLETE and EXECUTED at the full plug-in scope.
 
 Honesty ledger: every statement is proved unconditionally at its stated
 gate scope.  No `sorry`, no new axioms, no `native_decide`.  The GitHub
@@ -93,6 +118,8 @@ open GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra
 open GSTClassicalHodgeAtomicAnnihilator
 open GSTQuadricPrimitiveRulingGeometry
 open GSTHigherDimensionalStressTest
+open GSTQuadricRulingInvolution
+open GSTClassicalHodgeProjectivePointTransport
 open GSTPositiveDimensionalLiveCoreKit
 open GSTPositiveDimensionalLiveWeightLaw
 open GSTNativeSingleFoldOrbitLawLanding
@@ -539,64 +566,149 @@ theorem quadricWeightCycleClass_seed (m : ℕ) [NeZero m]
       (X := codimensionCycles (quadricWorld m).X p)
       (Z p) (hZne p hple hpm)).choose_spec, one_smul]
 
-/-- **THE TWO-RULING MIDDLE MAP.**  At the middle weight `m`: the honest
-two-ruling reading through the pair functionals — `Z_A ↦ α`,
-`Z_B ↦ β`, linearly on all of the cycle space. -/
-noncomputable def quadricMiddleCycleClass (m : ℕ) [NeZero m]
+/-- **THE σ-PUSHFORWARD AT THE MIDDLE WEIGHT** — the involution's native
+cycle pushforward on the codimension-`m` cycle space (the Route C
+spelling shim for the redesigned middle class: every corpus lemma about
+`smoothProjectiveNativePushforward` is consumed through the show-bridge,
+because `rw` does not unfold plain defs — the R5 law of the route
+report).  The involution is `quadricRulingInvolution m`
+(`GSTQuadricRulingInvolution.lean:427-430`), a
+`ComplexSchemeEndomorphism (quadricWorld m)`. -/
+noncomputable def quadricRulingPush (m : ℕ) :
+    codimensionCycles (quadricWorld m).X m →ₗ[ℚ]
+      codimensionCycles (quadricWorld m).X m :=
+  smoothProjectiveNativePushforward (quadricWorld m)
+    (quadricRulingInvolution m).hom m
+
+/-- **THE SEED-SWAP GATE** — the Route C redesign's single named gate
+(the route report §3a; the draft's §0): the σ-compatibility of the two
+ruling seeds at the cycle level — the involution's native pushforward
+exchanges the two seeds.  This is the honest geometric content "the
+involution exchanges the two rulings" at the middle weight, isolated as
+the redesigned middle class's one named input.  At the ruling seeds it is
+discharged through `quadricRulingSeedSwap_of_pointSwap`
+(`GSTQuadricRulingWordRouteC.lean` §0) from strike 140's unconditional
+`quadricRulingPointSwap` (`GSTQuadricRulingPointSwap.lean:214-215`,
+CI-green). -/
+def QuadricRulingSeedSwap (m : ℕ)
+    (Z_A Z_B : codimensionCycles (quadricWorld m).X m) : Prop :=
+  quadricRulingPush m Z_A = Z_B ∧ quadricRulingPush m Z_B = Z_A
+
+/-- **THE ONE FUNCTIONAL** (the Route C redesign): the first coordinate
+functional of the seed pair (the pair-functional engine §0: reads `1` on
+`Z_A`, `0` on `Z_B`).  The SECOND coordinate of the redesigned middle
+class is NOT a second choice: it is the σ-conjugate of this one
+(`quadricMiddleCycleClassC` below). -/
+noncomputable def quadricRulingOneFunctional (m : ℕ)
+    (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
+    (hZAB : LinearIndependent ℚ ![Z_A, Z_B]) :
+    codimensionCycles (quadricWorld m).X m →ₗ[ℚ] ℚ :=
+  (exists_pair_functionals hZAB).choose.1
+
+theorem quadricRulingOneFunctional_seedA (m : ℕ)
+    (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
+    (hZAB : LinearIndependent ℚ ![Z_A, Z_B]) :
+    quadricRulingOneFunctional m Z_A Z_B hZAB Z_A = 1 :=
+  (Classical.choose_spec (exists_pair_functionals hZAB)).1
+
+theorem quadricRulingOneFunctional_seedB (m : ℕ)
+    (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
+    (hZAB : LinearIndependent ℚ ![Z_A, Z_B]) :
+    quadricRulingOneFunctional m Z_A Z_B hZAB Z_B = 0 :=
+  (Classical.choose_spec (exists_pair_functionals hZAB)).2.1
+
+/-- **THE ROUTE C MIDDLE CYCLE CLASS** (the σ-compatible redesign, route
+report §3a): the middle reading through ONE functional and the
+σ-pushforward, `Z ↦ φ Z • α + φ (σ_* Z) • β` with `φ :=
+quadricRulingOneFunctional` (reads `(1, 0)` on `(Z_A, Z_B)`) and `σ_* :=
+quadricRulingPush` — the second coordinate is the σ-conjugate of the
+first, so the word front's pointwise realization square becomes an
+IDENTITY (the historical two-choice-functional blocker, route report §2:
+a coincidence demand on chosen data).  The `hswap` gate supplies the seed
+equations (`_seedA` / `_seedB` below — the closure's `hclassA` input).
+The linearity laws are stated at the carrier's own operations, verbatim
+in the shape of the old two-functional design. -/
+noncomputable def quadricMiddleCycleClassC (m : ℕ) [NeZero m]
     (A : AnalytificationData (quadricWorld m))
     (α β : RationalSingularCohomology A (2 * m))
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
-    (hZAB : LinearIndependent ℚ ![Z_A, Z_B]) :
+    (hZAB : LinearIndependent ℚ ![Z_A, Z_B])
+    (hswap : QuadricRulingSeedSwap m Z_A Z_B) :
     codimensionCycles (quadricWorld m).X m →ₗ[ℚ]
       RationalSingularCohomology A (2 * m) :=
   { toFun := fun Wt =>
-      (exists_pair_functionals hZAB).choose.1 Wt • α
-        + (exists_pair_functionals hZAB).choose.2 Wt • β
+      quadricRulingOneFunctional m Z_A Z_B hZAB Wt • α
+        + quadricRulingOneFunctional m Z_A Z_B hZAB
+            (quadricRulingPush m Wt) • β
     map_add' := by
       intro Wt Wt'
-      show (exists_pair_functionals hZAB).choose.1 (Wt + Wt') • α
-            + (exists_pair_functionals hZAB).choose.2 (Wt + Wt') • β
-          = (exists_pair_functionals hZAB).choose.1 Wt • α
-            + (exists_pair_functionals hZAB).choose.2 Wt • β
-            + ((exists_pair_functionals hZAB).choose.1 Wt' • α
-            + (exists_pair_functionals hZAB).choose.2 Wt' • β)
-      rw [map_add, map_add, add_smul, add_smul]
+      show quadricRulingOneFunctional m Z_A Z_B hZAB (Wt + Wt') • α
+            + quadricRulingOneFunctional m Z_A Z_B hZAB
+                (quadricRulingPush m (Wt + Wt')) • β
+          = quadricRulingOneFunctional m Z_A Z_B hZAB Wt • α
+            + quadricRulingOneFunctional m Z_A Z_B hZAB
+                (quadricRulingPush m Wt) • β
+            + (quadricRulingOneFunctional m Z_A Z_B hZAB Wt' • α
+            + quadricRulingOneFunctional m Z_A Z_B hZAB
+                (quadricRulingPush m Wt') • β)
+      rw [map_add, map_add, map_add, add_smul, add_smul]
       abel
     map_smul' := by
       intro q Wt
-      show (exists_pair_functionals hZAB).choose.1 (q • Wt) • α
-            + (exists_pair_functionals hZAB).choose.2 (q • Wt) • β
-          = q • ((exists_pair_functionals hZAB).choose.1 Wt • α
-            + (exists_pair_functionals hZAB).choose.2 Wt • β)
-      rw [map_smul, map_smul, smul_eq_mul, smul_eq_mul,
+      show quadricRulingOneFunctional m Z_A Z_B hZAB (q • Wt) • α
+            + quadricRulingOneFunctional m Z_A Z_B hZAB
+                (quadricRulingPush m (q • Wt)) • β
+          = q • (quadricRulingOneFunctional m Z_A Z_B hZAB Wt • α
+            + quadricRulingOneFunctional m Z_A Z_B hZAB
+                (quadricRulingPush m Wt) • β)
+      rw [map_smul, map_smul, map_smul, smul_eq_mul, smul_eq_mul,
         smul_add, smul_smul, smul_smul] }
 
-/-- **THE FIRST RULING SEED EQUATION** — the A-ruling seed maps to the
-first ruling class. -/
-theorem quadricMiddleCycleClass_seedA (m : ℕ) [NeZero m]
+/-- **THE C-CLASS VALUE FORMULA** — the reading formula, isolated for the
+word front's identity argument (`GSTQuadricRulingWordRouteC.lean` §3). -/
+theorem quadricMiddleCycleClassC_apply (m : ℕ) [NeZero m]
     (A : AnalytificationData (quadricWorld m))
     (α β : RationalSingularCohomology A (2 * m))
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
-    (hZAB : LinearIndependent ℚ ![Z_A, Z_B]) :
-    quadricMiddleCycleClass m A α β Z_A Z_B hZAB Z_A = α := by
-  show (exists_pair_functionals hZAB).choose.1 Z_A • α
-      + (exists_pair_functionals hZAB).choose.2 Z_A • β = α
-  rw [(exists_pair_functionals hZAB).choose_spec.1,
-    (exists_pair_functionals hZAB).choose_spec.2.2.1,
+    (hZAB : LinearIndependent ℚ ![Z_A, Z_B])
+    (hswap : QuadricRulingSeedSwap m Z_A Z_B)
+    (Wt : codimensionCycles (quadricWorld m).X m) :
+    quadricMiddleCycleClassC m A α β Z_A Z_B hZAB hswap Wt =
+      quadricRulingOneFunctional m Z_A Z_B hZAB Wt • α
+        + quadricRulingOneFunctional m Z_A Z_B hZAB
+            (quadricRulingPush m Wt) • β := rfl
+
+/-- **THE FIRST RULING SEED EQUATION** — `Z_A ↦ α` (the closure's
+`hclassA` input): the functional reads `1` on `Z_A`, and its σ-conjugate
+reads `φ (σ_* Z_A) = φ Z_B = 0` — the seed-swap gate. -/
+theorem quadricMiddleCycleClassC_seedA (m : ℕ) [NeZero m]
+    (A : AnalytificationData (quadricWorld m))
+    (α β : RationalSingularCohomology A (2 * m))
+    (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
+    (hZAB : LinearIndependent ℚ ![Z_A, Z_B])
+    (hswap : QuadricRulingSeedSwap m Z_A Z_B) :
+    quadricMiddleCycleClassC m A α β Z_A Z_B hZAB hswap Z_A = α := by
+  show quadricRulingOneFunctional m Z_A Z_B hZAB Z_A • α
+      + quadricRulingOneFunctional m Z_A Z_B hZAB
+          (quadricRulingPush m Z_A) • β = α
+  rw [quadricRulingOneFunctional_seedA m Z_A Z_B hZAB, hswap.1,
+    quadricRulingOneFunctional_seedB m Z_A Z_B hZAB,
     one_smul, zero_smul, add_zero]
 
-/-- **THE SECOND RULING SEED EQUATION** — the B-ruling seed maps to the
-second ruling class. -/
-theorem quadricMiddleCycleClass_seedB (m : ℕ) [NeZero m]
+/-- **THE SECOND RULING SEED EQUATION** — `Z_B ↦ β` (the mirror, through
+the gate's back half). -/
+theorem quadricMiddleCycleClassC_seedB (m : ℕ) [NeZero m]
     (A : AnalytificationData (quadricWorld m))
     (α β : RationalSingularCohomology A (2 * m))
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
-    (hZAB : LinearIndependent ℚ ![Z_A, Z_B]) :
-    quadricMiddleCycleClass m A α β Z_A Z_B hZAB Z_B = β := by
-  show (exists_pair_functionals hZAB).choose.1 Z_B • α
-      + (exists_pair_functionals hZAB).choose.2 Z_B • β = β
-  rw [(exists_pair_functionals hZAB).choose_spec.2.2.2,
-    (exists_pair_functionals hZAB).choose_spec.2.1,
+    (hZAB : LinearIndependent ℚ ![Z_A, Z_B])
+    (hswap : QuadricRulingSeedSwap m Z_A Z_B) :
+    quadricMiddleCycleClassC m A α β Z_A Z_B hZAB hswap Z_B = β := by
+  show quadricRulingOneFunctional m Z_A Z_B hZAB Z_B • α
+      + quadricRulingOneFunctional m Z_A Z_B hZAB
+          (quadricRulingPush m Z_B) • β = β
+  rw [quadricRulingOneFunctional_seedB m Z_A Z_B hZAB, hswap.2,
+    quadricRulingOneFunctional_seedA m Z_A Z_B hZAB,
     zero_smul, one_smul, zero_add]
 
 /-- **THE QUADRIC BIGRADING.**  The middle weight `m` carries the span
@@ -746,8 +858,10 @@ theorem quadricBigrading_dead (m : ℕ) [NeZero m]
 concrete world `quadricWorld m` (strike 127's world bundle): the
 bigrading design of §2 (middle span on the two ruling classes, live
 hyperplane spans, stash above `2m`), the cycle-class maps of §2 (the
-seed-functional reading at the live weights, the two-ruling reading at
-the middle, zero above). -/
+seed-functional reading at the live weights, the ROUTE C two-ruling
+reading at the middle — ONE functional and the σ-conjugate second
+coordinate, `quadricMiddleCycleClassC`, through the seed-swap gate —
+zero above). -/
 noncomputable def quadricHodgeData (m : ℕ) [NeZero m]
     (A : AnalytificationData (quadricWorld m))
     (κ : ∀ p : ℕ, RationalSingularCohomology A (2 * p))
@@ -755,7 +869,8 @@ noncomputable def quadricHodgeData (m : ℕ) [NeZero m]
     (Z : ∀ p : ℕ, codimensionCycles (quadricWorld m).X p)
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
-    (hZAB : LinearIndependent ℚ ![Z_A, Z_B]) :
+    (hZAB : LinearIndependent ℚ ![Z_A, Z_B])
+    (hswap : QuadricRulingSeedSwap m Z_A Z_B) :
     HodgeBigradedBettiData (quadricWorld m) where
   analytification := A
   hodgeBigrading := fun p => quadricBigrading m A κ α β p
@@ -764,7 +879,7 @@ noncomputable def quadricHodgeData (m : ℕ) [NeZero m]
       Eq.rec (motive := fun q _ =>
           codimensionCycles (quadricWorld m).X q →ₗ[ℚ]
             RationalSingularCohomology A (2 * q))
-        (quadricMiddleCycleClass m A α β Z_A Z_B hZAB)
+        (quadricMiddleCycleClassC m A α β Z_A Z_B hZAB hswap)
         hpnm.symm
     else if hple : p ≤ 2 * m then
       quadricWeightCycleClass m A κ Z hZne p hple hpnm
@@ -779,8 +894,9 @@ theorem quadricHodgeData_analytification (m : ℕ) [NeZero m]
     (Z : ∀ p : ℕ, codimensionCycles (quadricWorld m).X p)
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
-    (hZAB : LinearIndependent ℚ ![Z_A, Z_B]) :
-    (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).analytification = A :=
+    (hZAB : LinearIndependent ℚ ![Z_A, Z_B])
+    (hswap : QuadricRulingSeedSwap m Z_A Z_B) :
+    (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).analytification = A :=
   rfl
 
 theorem quadricHodgeData_cycleClass_middle (m : ℕ) [NeZero m]
@@ -790,15 +906,16 @@ theorem quadricHodgeData_cycleClass_middle (m : ℕ) [NeZero m]
     (Z : ∀ p : ℕ, codimensionCycles (quadricWorld m).X p)
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
-    (hZAB : LinearIndependent ℚ ![Z_A, Z_B]) :
-    (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass m
-      = quadricMiddleCycleClass m A α β Z_A Z_B hZAB := by
-  have h1 : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass m = ((fun (p : ℕ) =>
+    (hZAB : LinearIndependent ℚ ![Z_A, Z_B])
+    (hswap : QuadricRulingSeedSwap m Z_A Z_B) :
+    (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass m
+      = quadricMiddleCycleClassC m A α β Z_A Z_B hZAB hswap := by
+  have h1 : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass m = ((fun (p : ℕ) =>
       if hpnm : p = m then
         Eq.rec (motive := fun q _ =>
             codimensionCycles (quadricWorld m).X q →ₗ[ℚ]
               RationalSingularCohomology A (2 * q))
-          (quadricMiddleCycleClass m A α β Z_A Z_B hZAB)
+          (quadricMiddleCycleClassC m A α β Z_A Z_B hZAB hswap)
           hpnm.symm
       else if hple : p ≤ 2 * m then
         quadricWeightCycleClass m A κ Z hZne p hple hpnm
@@ -818,15 +935,16 @@ theorem quadricHodgeData_cycleClass_live (m : ℕ) [NeZero m]
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (hZAB : LinearIndependent ℚ ![Z_A, Z_B])
+    (hswap : QuadricRulingSeedSwap m Z_A Z_B)
     (p : ℕ) (hple : p ≤ 2 * m) (hpm : p ≠ m) :
-    (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass p
+    (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass p
       = quadricWeightCycleClass m A κ Z hZne p hple hpm := by
-  have h1 : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass p = ((fun (p : ℕ) =>
+  have h1 : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass p = ((fun (p : ℕ) =>
       if hpnm : p = m then
         Eq.rec (motive := fun q _ =>
             codimensionCycles (quadricWorld m).X q →ₗ[ℚ]
               RationalSingularCohomology A (2 * q))
-          (quadricMiddleCycleClass m A α β Z_A Z_B hZAB)
+          (quadricMiddleCycleClassC m A α β Z_A Z_B hZAB hswap)
           hpnm.symm
       else if hple : p ≤ 2 * m then
         quadricWeightCycleClass m A κ Z hZne p hple hpnm
@@ -847,15 +965,16 @@ theorem quadricHodgeData_cycleClass_dead (m : ℕ) [NeZero m]
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (hZAB : LinearIndependent ℚ ![Z_A, Z_B])
+    (hswap : QuadricRulingSeedSwap m Z_A Z_B)
     (p : ℕ) (hple : 2 * m < p) :
-    (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass p = 0 := by
+    (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass p = 0 := by
   have hpm : p ≠ m := by omega
-  have h1 : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass p = ((fun (p : ℕ) =>
+  have h1 : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass p = ((fun (p : ℕ) =>
       if hpnm : p = m then
         Eq.rec (motive := fun q _ =>
             codimensionCycles (quadricWorld m).X q →ₗ[ℚ]
               RationalSingularCohomology A (2 * q))
-          (quadricMiddleCycleClass m A α β Z_A Z_B hZAB)
+          (quadricMiddleCycleClassC m A α β Z_A Z_B hZAB hswap)
           hpnm.symm
       else if hple : p ≤ 2 * m then
         quadricWeightCycleClass m A κ Z hZne p hple hpnm
@@ -880,9 +999,10 @@ theorem quadricHodgeData_middleFiber (m : ℕ) [NeZero m]
     (Z : ∀ p : ℕ, codimensionCycles (quadricWorld m).X p)
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
-    (hZAB : LinearIndependent ℚ ![Z_A, Z_B]) :
+    (hZAB : LinearIndependent ℚ ![Z_A, Z_B])
+    (hswap : QuadricRulingSeedSwap m Z_A Z_B) :
     ClassicalHodgeFiber (quadricWorld m)
-        (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) m
+        (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) m
       = Submodule.span ℚ
           (Set.range (![α, β] : Fin 2 →
             RationalSingularCohomology A (2 * m))) := by
@@ -903,9 +1023,10 @@ theorem quadricHodgeData_liveFiber (m : ℕ) [NeZero m]
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (hZAB : LinearIndependent ℚ ![Z_A, Z_B])
+    (hswap : QuadricRulingSeedSwap m Z_A Z_B)
     (p : ℕ) (hp0 : 0 < p) (hple : p ≤ 2 * m) (hpm : p ≠ m) :
     ClassicalHodgeFiber (quadricWorld m)
-        (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) p
+        (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) p
       = Submodule.span ℚ
           ({κ p} : Set (RationalSingularCohomology A (2 * p))) := by
   show rationalHodgeSubspace (quadricBigrading m A κ α β p) = _
@@ -922,9 +1043,10 @@ theorem quadricHodgeData_zeroFiber (m : ℕ) [NeZero m]
     (Z : ∀ p : ℕ, codimensionCycles (quadricWorld m).X p)
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
-    (hZAB : LinearIndependent ℚ ![Z_A, Z_B]) :
+    (hZAB : LinearIndependent ℚ ![Z_A, Z_B])
+    (hswap : QuadricRulingSeedSwap m Z_A Z_B) :
     ClassicalHodgeFiber (quadricWorld m)
-        (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) 0 = ⊤ := by
+        (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) 0 = ⊤ := by
   show rationalHodgeSubspace (quadricBigrading m A κ α β 0) = ⊤
   rw [quadricBigrading_zero m A κ α β]
   exact rationalHodgeSubspace_stash_zero (RationalSingularCohomology A (2 * 0))
@@ -939,18 +1061,19 @@ theorem quadricHodgeData_deadFiber (m : ℕ) [NeZero m]
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (hZAB : LinearIndependent ℚ ![Z_A, Z_B])
+    (hswap : QuadricRulingSeedSwap m Z_A Z_B)
     (p : ℕ) (hple : 2 * m < p) :
     Subsingleton (ClassicalHodgeFiber (quadricWorld m)
-      (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) p) := by
+      (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) p) := by
   have hpos : 0 < p := by omega
   have hbot : rationalHodgeSubspace
-      ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).hodgeBigrading p)
+      ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).hodgeBigrading p)
       = ⊥ := by
     show rationalHodgeSubspace (quadricBigrading m A κ α β p) = ⊥
     rw [quadricBigrading_dead m A κ α β p hple]
     exact rationalHodgeSubspace_stash_eq_bot p hpos
   exact subsingleton_hodgeFiber_of_eq_bot (V := quadricWorld m)
-    (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) hbot
+    (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) hbot
 
 /-! ## §4 THE EXECUTED CLOSURE (both conjecture forms, every even
 dimension `2m`) -/
@@ -980,197 +1103,198 @@ theorem quadric_world_hodge_closure (m : ℕ) [NeZero m]
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZAB : LinearIndependent ℚ ![Z_A, Z_B])
+    (hswap : QuadricRulingSeedSwap m Z_A Z_B)
     (W : RealizedCorrespondenceWord (quadricWorld m)
-      (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) m)
+      (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) m)
     (W_hodge : ∀ γ : ClassicalHodgeFiber (quadricWorld m)
-        (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) m,
+        (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) m,
       (realizedWordPair W).cohomologyOperator γ.1 ∈
         rationalHodgeSubspace
-          ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).hodgeBigrading m))
+          ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).hodgeBigrading m))
     (hconj : ∀ γ : ClassicalHodgeFiber (quadricWorld m)
-        (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) m,
+        (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) m,
       quadricMiddleAtlas
         (V := quadricWorld m)
-        (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) α β hαβ
-        (quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB)
+        (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) α β hαβ
+        (quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB hswap)
         ⟨(realizedWordPair W).cohomologyOperator γ.1, W_hodge γ⟩
         = rulingSwapLetter
           (quadricMiddleAtlas
             (V := quadricWorld m)
-            (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) α β hαβ
-            (quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB) γ)) :
+            (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) α β hαβ
+            (quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB hswap) γ)) :
     EveryHodgeClassIsRationalAlgebraic
-      (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) ∧
+      (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) ∧
     EveryHodgeClassIsFiniteRationalCombination
-      (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) := by
+      (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) := by
   have hmpos : 0 < m := Nat.pos_of_neZero m
   -- the middle membership receipt: the class of Z_A is α, in the fiber
-  have hclassA : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass m
+  have hclassA : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass m
         Z_A = α := by
-    rw [quadricHodgeData_cycleClass_middle m A κ α β Z Z_A Z_B hZne hZAB]
-    exact quadricMiddleCycleClass_seedA m A α β Z_A Z_B hZAB
-  have hZAmem : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass m
+    rw [quadricHodgeData_cycleClass_middle m A κ α β Z Z_A Z_B hZne hZAB hswap]
+    exact quadricMiddleCycleClassC_seedA m A α β Z_A Z_B hZAB hswap
+  have hZAmem : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass m
         Z_A ∈ rationalHodgeSubspace
-          ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).hodgeBigrading m) :=
-    Eq.mpr (congrArg (fun S => (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass m
-        Z_A ∈ S) (quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB))
+          ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).hodgeBigrading m) :=
+    Eq.mpr (congrArg (fun S => (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass m
+        Z_A ∈ S) (quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB hswap))
       (Eq.mpr (congrArg (fun x => x ∈ Submodule.span ℚ
         (Set.range (![α, β] : Fin 2 → RationalSingularCohomology A (2 * m)))) hclassA)
         (Submodule.subset_span ⟨(0 : Fin 2), rfl⟩))
   -- RANK ONE at every live weight p ≤ 2m, p ≠ m
   have hrank1 : ∀ p : ℕ, p ≤ 2 * m → p ≠ m →
       ∃ (e : ClassicalHodgeFiber (quadricWorld m)
-          (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) p ≃ₗ[ℚ] ℚ)
+          (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) p ≃ₗ[ℚ] ℚ)
         (Z₀ : codimensionCycles (quadricWorld m).X p)
-        (hZ₀ : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass p Z₀ ∈
+        (hZ₀ : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass p Z₀ ∈
           rationalHodgeSubspace
-            ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).hodgeBigrading p)),
-        e ⟨(quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass p Z₀,
+            ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).hodgeBigrading p)),
+        e ⟨(quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass p Z₀,
             hZ₀⟩ = (1 : ℚ) := by
     intro p hple hpm
     by_cases hp0 : p = 0
     · subst hp0
       -- the weight-zero case: the monogenic H⁰ (the connectedness gate)
       have hspan₀ : rationalHodgeSubspace
-          ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).hodgeBigrading 0)
+          ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).hodgeBigrading 0)
           = Submodule.span ℚ
               ({κ 0} : Set (RationalSingularCohomology A (2 * 0))) := by
         rw [show rationalHodgeSubspace
-            ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).hodgeBigrading 0)
+            ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).hodgeBigrading 0)
             = ⊤ from
-          quadricHodgeData_zeroFiber m A κ α β Z Z_A Z_B hZne hZAB]
+          quadricHodgeData_zeroFiber m A κ α β Z Z_A Z_B hZne hZAB hswap]
         apply le_antisymm
         · intro x _
           show x ∈ Submodule.span ℚ
               ({κ 0} : Set (RationalSingularCohomology
-                (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).analytification (2 * 0)))
+                (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).analytification (2 * 0)))
           obtain ⟨r, hr⟩ := hmono₀ x
           exact Submodule.mem_span_singleton.mpr ⟨r, hr.symm⟩
         · exact le_top
       have h0le : (0 : ℕ) ≤ 2 * m := by omega
       have h0ne : (0 : ℕ) ≠ m := by omega
-      have hclass₀ : ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass 0).toFun
+      have hclass₀ : ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass 0).toFun
           (Z 0) = κ 0 := by
-        rw [quadricHodgeData_cycleClass_live m A κ α β Z Z_A Z_B hZne hZAB 0
+        rw [quadricHodgeData_cycleClass_live m A κ α β Z Z_A Z_B hZne hZAB hswap 0
           h0le h0ne]
         exact quadricWeightCycleClass_seed m A κ Z hZne 0 h0le h0ne
       have hκmem₀ : κ 0 ∈ rationalHodgeSubspace
-          ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).hodgeBigrading 0) := by
+          ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).hodgeBigrading 0) := by
         rw [hspan₀]
         exact Submodule.mem_span_singleton.mpr ⟨1, one_smul ℚ (κ 0)⟩
-      have hmem₀ : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass 0
+      have hmem₀ : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass 0
           (Z 0) ∈ rationalHodgeSubspace
-            ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).hodgeBigrading 0) :=
+            ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).hodgeBigrading 0) :=
         (congrArg (fun x => x ∈ rationalHodgeSubspace
-            ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).hodgeBigrading 0))
+            ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).hodgeBigrading 0))
           hclass₀).mpr hκmem₀
-      have hpair₀ : (⟨(quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass 0
+      have hpair₀ : (⟨(quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass 0
             (Z 0), hmem₀⟩ : ClassicalHodgeFiber (quadricWorld m)
-          (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) 0)
+          (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) 0)
           = ⟨κ 0, hκmem₀⟩ := Subtype.ext hclass₀
       have hread₀ : quadricRankOneAtlas
             (V := quadricWorld m)
-            (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) (κ 0)
+            (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) (κ 0)
             (hκne 0 h0le h0ne) hspan₀
-            ⟨(quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass 0 (Z 0),
+            ⟨(quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass 0 (Z 0),
               hmem₀⟩ = (1 : ℚ) := by
         rw [hpair₀]
         exact quadricRankOneAtlas_seed
           (V := quadricWorld m)
-          (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) (κ 0)
+          (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) (κ 0)
           (hκne 0 h0le h0ne) hspan₀
       exact ⟨quadricRankOneAtlas
           (V := quadricWorld m)
-          (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) (κ 0)
+          (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) (κ 0)
           (hκne 0 h0le h0ne) hspan₀,
         Z 0, hmem₀, hread₀⟩
     · have hp0pos : 0 < p := by omega
       -- the live case: the span of the hyperplane class
       have hspanp : rationalHodgeSubspace
-          ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).hodgeBigrading p)
+          ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).hodgeBigrading p)
           = Submodule.span ℚ
               ({κ p} : Set (RationalSingularCohomology A (2 * p))) :=
-        quadricHodgeData_liveFiber m A κ α β Z Z_A Z_B hZne hZAB p
+        quadricHodgeData_liveFiber m A κ α β Z Z_A Z_B hZne hZAB hswap p
           hp0pos hple hpm
-      have hclassp : ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass p).toFun
+      have hclassp : ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass p).toFun
           (Z p) = κ p := by
-        rw [quadricHodgeData_cycleClass_live m A κ α β Z Z_A Z_B hZne hZAB p
+        rw [quadricHodgeData_cycleClass_live m A κ α β Z Z_A Z_B hZne hZAB hswap p
           hple hpm]
         exact quadricWeightCycleClass_seed m A κ Z hZne p hple hpm
       have hκmemp : κ p ∈ rationalHodgeSubspace
-          ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).hodgeBigrading p) := by
+          ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).hodgeBigrading p) := by
         rw [hspanp]
         exact Submodule.mem_span_singleton.mpr ⟨1, one_smul ℚ (κ p)⟩
-      have hmemp : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass p
+      have hmemp : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass p
           (Z p) ∈ rationalHodgeSubspace
-            ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).hodgeBigrading p) :=
+            ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).hodgeBigrading p) :=
         (congrArg (fun x => x ∈ rationalHodgeSubspace
-            ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).hodgeBigrading p))
+            ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).hodgeBigrading p))
           hclassp).mpr hκmemp
-      have hpairp : (⟨(quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass p
+      have hpairp : (⟨(quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass p
             (Z p), hmemp⟩ : ClassicalHodgeFiber (quadricWorld m)
-          (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) p)
+          (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) p)
           = ⟨κ p, hκmemp⟩ := Subtype.ext hclassp
       have hreadp : quadricRankOneAtlas
             (V := quadricWorld m)
-            (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) (κ p)
+            (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) (κ p)
             (hκne p hple hpm) hspanp
-            ⟨(quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass p (Z p),
+            ⟨(quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass p (Z p),
               hmemp⟩ = (1 : ℚ) := by
         rw [hpairp]
         exact quadricRankOneAtlas_seed
           (V := quadricWorld m)
-          (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) (κ p)
+          (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) (κ p)
           (hκne p hple hpm) hspanp
       exact ⟨quadricRankOneAtlas
           (V := quadricWorld m)
-          (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) (κ p)
+          (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) (κ p)
           (hκne p hple hpm) hspanp,
         Z p, hmemp, hreadp⟩
   -- THE MIDDLE: the ruling atlas + the swap word + the seeds
   have hmiddle : ∃ (e : ClassicalHodgeFiber (quadricWorld m)
-          (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) m ≃ₗ[ℚ] RulingCycle)
+          (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) m ≃ₗ[ℚ] RulingCycle)
       (W₀ : RealizedCorrespondenceWord (quadricWorld m)
-        (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) m)
+        (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) m)
       (W₀_hodge : ∀ γ : ClassicalHodgeFiber (quadricWorld m)
-          (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) m,
+          (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) m,
         (realizedWordPair W₀).cohomologyOperator γ.1 ∈
           rationalHodgeSubspace
-            ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).hodgeBigrading m))
+            ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).hodgeBigrading m))
       (Z₀ : codimensionCycles (quadricWorld m).X m)
-      (hZ₀ : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass m Z₀ ∈
+      (hZ₀ : (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass m Z₀ ∈
         rationalHodgeSubspace
-          ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).hodgeBigrading m)),
+          ((quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).hodgeBigrading m)),
       (∀ γ : ClassicalHodgeFiber (quadricWorld m)
-          (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) m,
+          (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) m,
         e ⟨(realizedWordPair W₀).cohomologyOperator γ.1, W₀_hodge γ⟩
           = rulingSwapLetter (e γ))
-        ∧ e ⟨(quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB).cycleClass m Z₀,
+        ∧ e ⟨(quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass m Z₀,
               hZ₀⟩ = rulingA :=
     ⟨quadricMiddleAtlas
         (V := quadricWorld m)
-        (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) α β hαβ
-        (quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB),
+        (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) α β hαβ
+        (quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB hswap),
       W, W_hodge, Z_A, hZAmem, hconj,
         (congrArg
           (fun x : ClassicalHodgeFiber (quadricWorld m)
-            (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) m =>
+            (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) m =>
             quadricMiddleAtlas (V := quadricWorld m)
-              (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) α β hαβ
-              (quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB) x)
+              (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) α β hαβ
+              (quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB hswap) x)
           (Subtype.ext hclassA)).trans
         (quadricMiddleAtlas_seedA
           (V := quadricWorld m)
-          (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) α β hαβ
-          (quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB))⟩
+          (H := quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) α β hαβ
+          (quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB hswap))⟩
   -- THE DEAD WEIGHTS above 2m
   have hdead : ∀ p : ℕ, 2 * m < p →
       Subsingleton (ClassicalHodgeFiber (quadricWorld m)
-        (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) p) :=
-    quadricHodgeData_deadFiber m A κ α β Z Z_A Z_B hZne hZAB
+        (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) p) :=
+    quadricHodgeData_deadFiber m A κ α β Z Z_A Z_B hZne hZAB hswap
   -- THE EXECUTED CLOSURE through strike 124's pattern closure
   exact quadric_world_pattern_closure (quadricWorld m)
-    (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) m hrank1 hmiddle hdead
+    (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) m hrank1 hmiddle hdead
 
 /-! ## Receipts -/
 
@@ -1182,9 +1306,15 @@ theorem quadric_world_hodge_closure (m : ℕ) [NeZero m]
 #check GSTQuadricHodgeData.quadricMiddleAtlas_seedA
 #check GSTQuadricHodgeData.quadricWeightCycleClass
 #check GSTQuadricHodgeData.quadricWeightCycleClass_seed
-#check GSTQuadricHodgeData.quadricMiddleCycleClass
-#check GSTQuadricHodgeData.quadricMiddleCycleClass_seedA
-#check GSTQuadricHodgeData.quadricMiddleCycleClass_seedB
+#check GSTQuadricHodgeData.quadricRulingPush
+#check GSTQuadricHodgeData.QuadricRulingSeedSwap
+#check GSTQuadricHodgeData.quadricRulingOneFunctional
+#check GSTQuadricHodgeData.quadricRulingOneFunctional_seedA
+#check GSTQuadricHodgeData.quadricRulingOneFunctional_seedB
+#check GSTQuadricHodgeData.quadricMiddleCycleClassC
+#check GSTQuadricHodgeData.quadricMiddleCycleClassC_apply
+#check GSTQuadricHodgeData.quadricMiddleCycleClassC_seedA
+#check GSTQuadricHodgeData.quadricMiddleCycleClassC_seedB
 #check GSTQuadricHodgeData.quadricBigrading
 #check GSTQuadricHodgeData.quadricBigrading_middle
 #check GSTQuadricHodgeData.quadricBigrading_live
@@ -1202,8 +1332,9 @@ theorem quadric_world_hodge_closure (m : ℕ) [NeZero m]
 #print axioms GSTQuadricHodgeData.quadricMiddleAtlas
 #print axioms GSTQuadricHodgeData.quadricMiddleAtlas_seedA
 #print axioms GSTQuadricHodgeData.quadricWeightCycleClass_seed
-#print axioms GSTQuadricHodgeData.quadricMiddleCycleClass_seedA
-#print axioms GSTQuadricHodgeData.quadricMiddleCycleClass_seedB
+#print axioms GSTQuadricHodgeData.quadricMiddleCycleClassC_apply
+#print axioms GSTQuadricHodgeData.quadricMiddleCycleClassC_seedA
+#print axioms GSTQuadricHodgeData.quadricMiddleCycleClassC_seedB
 #print axioms GSTQuadricHodgeData.quadricBigrading_middle
 #print axioms GSTQuadricHodgeData.quadricBigrading_live
 #print axioms GSTQuadricHodgeData.quadricBigrading_dead
@@ -1254,4 +1385,18 @@ error map):
   patterns); the seed-reading bridges go through `Subtype.ext`
   (`⟨class, mem⟩ = ⟨α, mem'⟩` by the val-equation — never `rw` inside
   the dependent pair, the dependent-membership-motive disease).
+* (QH-8, strike 141 — the W-merge) THE ROUTE C REDESIGN SITES: the
+  middle cycle-class slot is `quadricMiddleCycleClassC … hZAB hswap`
+  (ONE functional + the σ-conjugate second coordinate through
+  `quadricRulingPush`), and every data-term spelling carries the
+  `hswap` binder as its LAST explicit argument (the closure's binder
+  order: `(Z_A Z_B) (hZAB) (hswap) (W) (W_hodge) (hconj)`); the
+  `have h1`-spelled dite bodies must spell the C-class IDENTICALLY to
+  the data's `cycleClass` field body (the `rfl` level — QH-2's
+  discipline); the seed equations ride the gate
+  (`hswap.1` / `hswap.2` at `quadricRulingOneFunctional_seedA/_seedB`);
+  the dite receipts are STILL `split`-only with the case-1 `rfl` through
+  proof irrelevance.  The receipts for the old two-functional design
+  (`quadricMiddleCycleClass`/`_seedA`/`_seedB`) are retired — the names
+  no longer exist.
 -/

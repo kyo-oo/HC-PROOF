@@ -7,6 +7,7 @@ import GSTQuadricClassScaffold
 import GSTQuadricRulingInvolution
 import GSTQuadricRulingAction
 import GSTQuadricRulingPointSwap
+import GSTPositiveDimensionalLiveCoreKit
 import GSTQuadricHodgeData
 import GSTQuadricRulingWord
 import GSTClassicalHodgeProjectivePointTransport
@@ -512,8 +513,7 @@ theorem quadricRulingSwapLetter_realizes (m : ℕ) [NeZero m]
       (quadricSwapOperator m A α β hαβ) := by
   intro x
   rw [FiniteClosedCorrespondence.graphCorrespondence_nativePointImage_eq]
-  rw [quadricHodgeDataC_cycleClass_middle m A κ α β Z Z_A Z_B hZne hZAB hswap,
-    quadricHodgeDataC_cycleClass_middle m A κ α β Z Z_A Z_B hZne hZAB hswap]
+  rw [quadricHodgeDataC_cycleClass_middle m A κ α β Z Z_A Z_B hZne hZAB hswap]
   -- the point-level image is the σ-pushforward of the point cycle
   have himg : nativePointPushforward (quadricRulingInvolution m).hom m x =
       quadricRulingPush m (codimensionPointCycle (quadricWorld m).X m x) :=
@@ -716,7 +716,7 @@ theorem quadricRulingSwapWordC_hconj (m : ℕ) [NeZero m]
     exact quadricSwapOperator_swap m A α β hαβ u.1 u.2
   -- the swapped fiber element is the middle line at the swapped ruling cycle
   have hpair : (⟨u.2 • α + u.1 • β,
-      quadricRulingSwapWordC_hodge m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap γ⟩ :
+      hop ▸ quadricRulingSwapWordC_hodge m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap γ⟩ :
       ClassicalHodgeFiber (quadricWorld m)
         (quadricHodgeDataC m A κ α β Z Z_A Z_B hZne hZAB hswap) m) =
       quadricMiddleLine (V := quadricWorld m)
