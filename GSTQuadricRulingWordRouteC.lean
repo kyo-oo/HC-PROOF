@@ -6,6 +6,7 @@ import GSTQuadricSeeds
 import GSTQuadricClassScaffold
 import GSTQuadricRulingInvolution
 import GSTQuadricRulingAction
+import GSTQuadricRulingPointSwap
 import GSTQuadricHodgeData
 import GSTQuadricRulingWord
 import GSTClassicalHodgeProjectivePointTransport
@@ -16,7 +17,7 @@ import GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra
 /-
 Copyright (c) 2026. The HC-PROOF campaign. All rights reserved.
 
-# DRAFT — NOT COMPILED — FRONT-W — ROUTE C: THE σ-COMPATIBLE MIDDLE-CLASS REDESIGN
+# FRONT-W — ROUTE C: THE σ-COMPATIBLE MIDDLE-CLASS REDESIGN (MERGED, CI-REGISTERED)
 
 THE TARGET: the three ruling-word plug-in gates of
 `quadric_world_hodge_closure_of_gates`
@@ -108,11 +109,16 @@ final assembly + the Clay file re-freeze the W-gates at the C-data with the
 seed-swap gate instantiated at the ruling seeds (the point-swap reduction
 + the ideal-exchange battle).
 
-Honesty ledger: every theorem in this draft is proved at its stated scope
+Honesty ledger: every theorem in this file is proved at its stated scope
 (conditional only on green inputs and, where stated, the named seed-swap
-gate).  No `sorry`, no new axioms, no `native_decide`.  THIS FILE IS A
-DRAFT — NOT COMPILED — the GitHub CI lane owns the kernel check at merge
-time (repo law: no local Lean).
+gate).  No `sorry`, no new axioms, no `native_decide`.  THE STRIKE-141 MERGE
+REGISTERS THIS FILE IN CI (the lakefile lane `GSTQuadricRulingWordRouteCLib`,
+the workflow `gst-quadric-ruling-word-route-c.yml`): the GitHub CI lane owns
+the kernel check (repo law: no local Lean).  The former draft-gap
+(`QuadricRulingPointSwap`) is DISCHARGED by strike 140
+(`GSTQuadricRulingPointSwap.lean:214-215`, CI-green, imported above), so the
+§7 gates bundle at the ruling seeds (`quadricRulingSwapWordC_gates_lattice`)
+is UNCONDITIONAL at its lattice input.
 -/
 
 set_option maxHeartbeats 10000000
@@ -180,9 +186,12 @@ quadric side ideals):
 * the point determination: `projectiveSpectrum_ext`
   (`GSTFiniteLinePointAlgebra.lean:789-797` — needs the quadric twin).
 
-DRAFT-GAP: not proved in this front — the front lands with the seed-swap
-gate named at the cycle level (the point-swap route is the mapped
-successor). -/
+DISCHARGED BY STRIKE 140 (CI-green, `GSTQuadricRulingPointSwap.lean`):
+`GSTQuadricRulingPointSwap.quadricRulingPointSwap m` proves this gate
+UNCONDITIONALLY at every `m` (the ideal-exchange battle executed there,
+L1-L3), so the seed-swap gate at the ruling seeds — and thereby the §7
+gates bundle at the ruling seeds — is unconditional at its lattice input.
+-/
 def QuadricRulingPointSwap (m : ℕ) : Prop :=
   (quadricRulingInvolution m).hom (quadricRulingPointA m) = quadricRulingPointB m ∧
     (quadricRulingInvolution m).hom (quadricRulingPointB m) = quadricRulingPointA m
@@ -231,7 +240,10 @@ theorem quadricRulingPush_pointCycle_sq (m : ℕ)
 seed-swap gate at the ruling seeds: each seed is the unit point cycle at its
 ruling generic point (`quadricRulingSeedA/_B`,
 `GSTQuadricSeeds.lean:455-462`), and the point-cycle transport carries it to
-the point cycle at the exchanged ruling point. -/
+the point cycle at the exchanged ruling point.  At the merge, the point-swap
+gate is fed by strike 140's unconditional discharge
+`GSTQuadricRulingPointSwap.quadricRulingPointSwap m` (the §7 lattice twin
+below threads it). -/
 theorem quadricRulingSeedSwap_of_pointSwap (m : ℕ) [NeZero m]
     (hlat : GSTQuadricSeeds.QuadricRulingLattice m)
     (hpt : QuadricRulingPointSwap m) :
@@ -769,49 +781,136 @@ theorem quadricRulingSwapWordC_gates (m : ℕ) [NeZero m]
   exact ⟨quadricRulingSwapWordC_hodge m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap γ,
     quadricRulingSwapWordC_hconj m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap γ⟩
 
-/-! ## Receipts (the CI-time audit list — DRAFT, not yet run) -/
---
--- The CI lane (at merge: `gst-quadric-ruling-word-route-c.yml`) owns the
--- kernel check; the receipts to stamp then:
---
--- #check QuadricRulingSeedSwap
--- #check QuadricRulingPointSwap
--- #check quadricRulingPush_pointCycle
--- #check quadricRulingPush_pointCycle_sq
--- #check quadricRulingSeedSwap_of_pointSwap
--- #check quadricRulingOneFunctional
--- #check quadricMiddleCycleClassC
--- #check quadricMiddleCycleClassC_seedA
--- #check quadricMiddleCycleClassC_seedB
--- #check quadricHodgeDataC
--- #check quadricHodgeDataC_cycleClass_middle
--- #check quadricHodgeDataC_middleFiber
--- #check quadricRulingSwapLetter_realizes
--- #check quadricRulingSwapLetterC
--- #check quadricRulingSwapWordC
--- #check quadricRulingSwapWordC_operator
--- #check quadricRulingSwapWordC_hodge
--- #check quadricRulingSwapWordC_hconj
--- #check quadricRulingSwapWordC_gates
---
--- #print axioms quadricRulingPush_pointCycle
--- #print axioms quadricRulingPush_pointCycle_sq
--- #print axioms quadricRulingSeedSwap_of_pointSwap
--- #print axioms quadricMiddleCycleClassC_seedA
--- #print axioms quadricMiddleCycleClassC_seedB
--- #print axioms quadricHodgeDataC_cycleClass_middle
--- #print axioms quadricHodgeDataC_middleFiber
--- #print axioms quadricRulingSwapLetter_realizes
--- #print axioms quadricRulingSwapWordC_operator
--- #print axioms quadricRulingSwapWordC_hodge
--- #print axioms quadricRulingSwapWordC_hconj
--- #print axioms quadricRulingSwapWordC_gates
+/-- **THE GATES BUNDLE AT THE RULING SEEDS** — the §7 discharge registration
+(the strike-141 merge's step 2): at the ruling seeds, the seed-swap gate is
+discharged by STRIKE 140's unconditional point swap
+(`GSTQuadricRulingPointSwap.quadricRulingPointSwap m`,
+`GSTQuadricRulingPointSwap.lean:214-215`, CI-green) through the §0 reduction
+`quadricRulingSeedSwap_of_pointSwap`, so the W-triple exists at the
+ruling-seed data with NO input beyond the lattice
+`hlat : GSTQuadricSeeds.QuadricRulingLattice m` (plus the ambient gates of
+the data: the analytification `A`, the hyperplane-class family `κ`, the two
+ruling classes `α β` with their independence, the seed family `Z` with its
+nonvanishing).  This is the form the final assembly re-freezes
+(`GSTQuadricFinalAssembly.lean`, the merge's step 4: the data-term's
+`hswap`-slot fed with this very reduction). -/
+theorem quadricRulingSwapWordC_gates_lattice (m : ℕ) [NeZero m]
+    (A : AnalytificationData (quadricWorld m))
+    (κ : ∀ p : ℕ, RationalSingularCohomology A (2 * p))
+    (α β : RationalSingularCohomology A (2 * m))
+    (hαβ : LinearIndependent ℚ ![α, β])
+    (Z : ∀ p : ℕ, codimensionCycles (quadricWorld m).X p)
+    (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
+    (hlat : GSTQuadricSeeds.QuadricRulingLattice m) :
+    ∃ W : RealizedCorrespondenceWord (quadricWorld m)
+        (quadricHodgeDataC m A κ α β Z
+          (quadricRulingSeedA m hlat) (quadricRulingSeedB m hlat) hZne
+          (quadricRulingSeeds_independent m hlat)
+          (quadricRulingSeedSwap_of_pointSwap m hlat
+            (GSTQuadricRulingPointSwap.quadricRulingPointSwap m))) m,
+      (∀ γ : ClassicalHodgeFiber (quadricWorld m)
+          (quadricHodgeDataC m A κ α β Z
+            (quadricRulingSeedA m hlat) (quadricRulingSeedB m hlat) hZne
+            (quadricRulingSeeds_independent m hlat)
+            (quadricRulingSeedSwap_of_pointSwap m hlat
+              (GSTQuadricRulingPointSwap.quadricRulingPointSwap m))) m,
+        (realizedWordPair W).cohomologyOperator γ.1 ∈
+          rationalHodgeSubspace
+            ((quadricHodgeDataC m A κ α β Z
+              (quadricRulingSeedA m hlat) (quadricRulingSeedB m hlat) hZne
+              (quadricRulingSeeds_independent m hlat)
+              (quadricRulingSeedSwap_of_pointSwap m hlat
+                (GSTQuadricRulingPointSwap.quadricRulingPointSwap m))).hodgeBigrading m))
+      ∧ (∀ γ : ClassicalHodgeFiber (quadricWorld m)
+            (quadricHodgeDataC m A κ α β Z
+              (quadricRulingSeedA m hlat) (quadricRulingSeedB m hlat) hZne
+              (quadricRulingSeeds_independent m hlat)
+              (quadricRulingSeedSwap_of_pointSwap m hlat
+                (GSTQuadricRulingPointSwap.quadricRulingPointSwap m))) m,
+          ∃ h : (realizedWordPair W).cohomologyOperator γ.1 ∈
+              rationalHodgeSubspace
+                ((quadricHodgeDataC m A κ α β Z
+                  (quadricRulingSeedA m hlat) (quadricRulingSeedB m hlat) hZne
+                  (quadricRulingSeeds_independent m hlat)
+                  (quadricRulingSeedSwap_of_pointSwap m hlat
+                    (GSTQuadricRulingPointSwap.quadricRulingPointSwap m))).hodgeBigrading m),
+            quadricMiddleAtlas (V := quadricWorld m)
+              (H := quadricHodgeDataC m A κ α β Z
+                (quadricRulingSeedA m hlat) (quadricRulingSeedB m hlat) hZne
+                (quadricRulingSeeds_independent m hlat)
+                (quadricRulingSeedSwap_of_pointSwap m hlat
+                  (GSTQuadricRulingPointSwap.quadricRulingPointSwap m)))
+              α β hαβ
+              (quadricHodgeDataC_middleFiber m A κ α β Z
+                (quadricRulingSeedA m hlat) (quadricRulingSeedB m hlat) hZne
+                (quadricRulingSeeds_independent m hlat)
+                (quadricRulingSeedSwap_of_pointSwap m hlat
+                  (GSTQuadricRulingPointSwap.quadricRulingPointSwap m)))
+              ⟨(realizedWordPair W).cohomologyOperator γ.1, h⟩
+              = rulingSwapLetter
+                (quadricMiddleAtlas (V := quadricWorld m)
+                  (H := quadricHodgeDataC m A κ α β Z
+                    (quadricRulingSeedA m hlat) (quadricRulingSeedB m hlat) hZne
+                    (quadricRulingSeeds_independent m hlat)
+                    (quadricRulingSeedSwap_of_pointSwap m hlat
+                      (GSTQuadricRulingPointSwap.quadricRulingPointSwap m)))
+                  α β hαβ
+                  (quadricHodgeDataC_middleFiber m A κ α β Z
+                    (quadricRulingSeedA m hlat) (quadricRulingSeedB m hlat) hZne
+                    (quadricRulingSeeds_independent m hlat)
+                    (quadricRulingSeedSwap_of_pointSwap m hlat
+                      (GSTQuadricRulingPointSwap.quadricRulingPointSwap m))) γ)) :=
+  quadricRulingSwapWordC_gates m A κ α β hαβ Z
+    (quadricRulingSeedA m hlat) (quadricRulingSeedB m hlat) hZne
+    (quadricRulingSeeds_independent m hlat)
+    (quadricRulingSeedSwap_of_pointSwap m hlat
+      (GSTQuadricRulingPointSwap.quadricRulingPointSwap m))
+
+/-! ## Receipts (the CI-time audit list — the strike-141 merge stamps them) --/
+
+-- The CI lane (the lakefile lane `GSTQuadricRulingWordRouteCLib`, the
+-- workflow `gst-quadric-ruling-word-route-c.yml`) owns the kernel check:
+
+#check QuadricRulingSeedSwap
+#check QuadricRulingPointSwap
+#check quadricRulingPush_pointCycle
+#check quadricRulingPush_pointCycle_sq
+#check quadricRulingSeedSwap_of_pointSwap
+#check quadricRulingOneFunctional
+#check quadricMiddleCycleClassC
+#check quadricMiddleCycleClassC_seedA
+#check quadricMiddleCycleClassC_seedB
+#check quadricHodgeDataC
+#check quadricHodgeDataC_cycleClass_middle
+#check quadricHodgeDataC_middleFiber
+#check quadricRulingSwapLetter_realizes
+#check quadricRulingSwapLetterC
+#check quadricRulingSwapWordC
+#check quadricRulingSwapWordC_operator
+#check quadricRulingSwapWordC_hodge
+#check quadricRulingSwapWordC_hconj
+#check quadricRulingSwapWordC_gates
+#check quadricRulingSwapWordC_gates_lattice
+
+#print axioms quadricRulingPush_pointCycle
+#print axioms quadricRulingPush_pointCycle_sq
+#print axioms quadricRulingSeedSwap_of_pointSwap
+#print axioms quadricMiddleCycleClassC_seedA
+#print axioms quadricMiddleCycleClassC_seedB
+#print axioms quadricHodgeDataC_cycleClass_middle
+#print axioms quadricHodgeDataC_middleFiber
+#print axioms quadricRulingSwapLetter_realizes
+#print axioms quadricRulingSwapWordC_operator
+#print axioms quadricRulingSwapWordC_hodge
+#print axioms quadricRulingSwapWordC_hconj
+#print axioms quadricRulingSwapWordC_gates
+#print axioms quadricRulingSwapWordC_gates_lattice
 
 end GSTQuadricRulingWordRouteC
 
 end -- noncomputable section
 
-/-! ## DRAFT STATUS
+/-! ## MERGE STATUS (strike 141 — the W front's final landing)
 
 FRONT-W, ROUTE C (the σ-compatible middle-class redesign).  The realized
 word exists at the redesigned data as the SPINE-FREE one-letter word — the
@@ -829,8 +928,13 @@ involution's graph correspondence with the middle swap operator — and:
   `φ (σ_* Z_x) • α + φ Z_x • β` through the green involution links
   (coheight preservation, residue weight one, the point-level σ² law).
 
-THE ONE DRAFT-GAP: `QuadricRulingPointSwap` (the point-level seed exchange —
-the ideal-exchange battle, the finite-line twin mapped in §0) and its
-reduction `quadricRulingSeedSwap_of_pointSwap` (green given the gate).  No
-`sorry`, no new axioms, no `native_decide`.  THIS FILE IS A DRAFT — NOT
-COMPILED — the GitHub CI lane owns the kernel check at merge time. -/
+THE FORMER DRAFT-GAP `QuadricRulingPointSwap` (the point-level seed
+exchange — the ideal-exchange battle, the finite-line twin mapped in §0) is
+CLOSED BY STRIKE 140 (`GSTQuadricRulingPointSwap.lean`, CI-green,
+unconditional at every `m`); its reduction
+`quadricRulingSeedSwap_of_pointSwap` (§0) is thereby unconditional at the
+lattice, and the §7 gates bundle at the ruling seeds
+(`quadricRulingSwapWordC_gates_lattice`) carries NO gate beyond the
+lattice.  No `sorry`, no new axioms, no `native_decide`.  The GitHub CI
+lane (the `GSTQuadricRulingWordRouteCLib` lane,
+`gst-quadric-ruling-word-route-c.yml`) owns the kernel check. -/

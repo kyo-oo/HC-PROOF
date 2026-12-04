@@ -2119,3 +2119,13 @@ name = "GSTQuadricPointsGateDischargeLib"
 roots = [
   "GSTQuadricPointsGateDischarge",
 ]
+
+# GSTQuadricRulingWordRouteCLib - STRIKE 142a: the Route C word construction —
+# the σ-compatible middle-class redesign's W-triple (the spine-free swap
+# letter, the word, W_hodge, hconj, the gates bundle at the C-data, the
+# lattice bundle threading strike 140's unconditional point swap).
+[[lean_lib]]
+name = "GSTQuadricRulingWordRouteCLib"
+roots = [
+  "GSTQuadricRulingWordRouteC",
+]
