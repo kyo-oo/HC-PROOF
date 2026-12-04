@@ -49,7 +49,7 @@ open AlgebraicGeometry
 open GSTQuadricRing GSTQuadricWorldCarrier GSTQuadricWorld
 open GSTQuadricAnalytification
 open MvPolynomial
-open scoped UnitInterval
+open unitInterval
 
 namespace GSTQuadricPathJoined
 
@@ -137,7 +137,7 @@ theorem quadPolarized (m : ℕ) {u w : Fin (2 * m + 2) → ℂ}
       rw [hw _ (quadHead_le m i), add_zero]
     have h2 : (t • u + w) (quadPartner m i) = w (quadPartner m i) := by
       show t * u (quadPartner m i) + w (quadPartner m i) = w (quadPartner m i)
-      rw [hu _ (quadPartner_gt m i), zero_add]
+      rw [hu _ (quadPartner_gt m i), mul_zero, zero_add]
     rw [h1, h2]
     ring
   calc MvPolynomial.aeval (t • u + w) (quadricForm m)
@@ -160,7 +160,7 @@ theorem quadIsTail (m : ℕ) {w : Fin (2 * m + 2) → ℂ}
     MvPolynomial.aeval w (quadricForm m) = 0 := by
   have hkey := quadPolarized m
     (u := (0 : Fin (2 * m + 2) → ℂ)) (w := w) (t := (0 : ℂ))
-    (fun j _ => rfl) hw (0 : ℂ)
+    (fun j _ => rfl) hw
   have hw' : (0 : ℂ) • (0 : Fin (2 * m + 2) → ℂ) + w = w := by
     funext j; simp
   rw [hw', zero_mul] at hkey
@@ -175,7 +175,7 @@ theorem quadPairing_of_isotropic (m : ℕ) {u w : Fin (2 * m + 2) → ℂ}
   have hkey := quadPolarized m hu hw (1 : ℂ)
   have huw : (1 : ℂ) • u + w = u + w := by funext j; simp
   rw [huw, one_mul, hiso] at hkey
-  exact hkey
+  exact hkey.symm
 
 /-! ## §3 The indicator vectors -/
 
@@ -191,7 +191,7 @@ theorem eAt_ne_zero (m : ℕ) (j₀ : Fin (2 * m + 2)) : eAt m j₀ ≠ 0 := by
   intro hzero
   have hread : eAt m j₀ j₀ = (0 : ℂ) := by rw [hzero]; rfl
   rw [eAt_self] at hread
-  exact zero_ne_one hread
+  exact zero_ne_one hread.symm
 
 /-- **THE TAIL-SUPPORT RECEIPT** — the indicator at a tail coordinate is
 pure tail. -/
@@ -200,7 +200,6 @@ theorem eAt_tail (m : ℕ) {j₀ : Fin (2 * m + 2)} (hj₀ : m < (j₀ : ℕ)) :
   intro j hj
   exact eAt_ne m (fun h => by
     have hv := congrArg Fin.val h
-    rw [show (j₀ : ℕ) = (j : ℕ) from hv.symm] at hj
     omega)
 
 /-- **THE LAST COORDINATE** — `2m+1`. -/
@@ -233,7 +232,7 @@ theorem eLast_ne_zero (m : ℕ) : eLast m ≠ 0 := by
   intro hzero
   have hread : eLast m (lastC m) = (0 : ℂ) := by rw [hzero]; rfl
   rw [eLast_last] at hread
-  exact zero_ne_one hread
+  exact zero_ne_one hread.symm
 
 /-! ## §4 The tail-orthogonal vector -/
 
@@ -242,12 +241,14 @@ head coordinate of `u` vanishes, `eLast` pairs to zero with `u`. -/
 theorem quadELast_pair (m : ℕ) {u : Fin (2 * m + 2) → ℂ}
     (h0 : u (quadHead m (0 : Fin (m + 1))) = 0) :
     quadPair m u (eLast m) = 0 := by
-  have hp0 : quadPartner m (0 : Fin (m + 1)) = lastC m :=
-    Fin.ext (by simp [quadPartner_val, lastC_val])
+  have hp0 : quadPartner m (0 : Fin (m + 1)) = lastC m := by
+    refine Fin.ext ?_
+    have hco : ((0 : Fin (m + 1)) : ℕ) = 0 := rfl
+    rw [quadPartner_val, lastC_val, hco, Nat.sub_zero]
   unfold quadPair
   have h1 : ∑ i : Fin (m + 1), u (quadHead m i) * eLast m (quadPartner m i)
       = u (quadHead m (0 : Fin (m + 1))) * eLast m (quadPartner m (0 : Fin (m + 1))) :=
-    Finset.sum_eq_single (0 : Fin (m + 1)) (Finset.mem_univ _)
+    Finset.sum_eq_single (0 : Fin (m + 1))
       (fun b _ hb => by
         have hb0 : (b : ℕ) ≠ 0 := fun hc => hb (Fin.ext hc)
         have hblt := b.isLt
@@ -316,11 +317,17 @@ theorem quadOrthVec_ne_zero (m : ℕ) [NeZero m] (u : Fin (2 * m + 2) → ℂ)
 theorem quadOrthVec_pair (m : ℕ) [NeZero m] (u : Fin (2 * m + 2) → ℂ) :
     quadPair m u (quadOrthVec m u) = 0 := by
   have hm : 0 < m := Nat.pos_of_neZero m
-  have hp0 : quadPartner m (0 : Fin (m + 1)) = lastC m :=
-    Fin.ext (by simp [quadPartner_val, lastC_val])
+  have hp0 : quadPartner m (0 : Fin (m + 1)) = lastC m := by
+    refine Fin.ext ?_
+    have hco : ((0 : Fin (m + 1)) : ℕ) = 0 := rfl
+    rw [quadPartner_val, lastC_val, hco, Nat.sub_zero]
   have hp1 : quadPartner m (Fin.mk 1 (by have hm : 0 < m := Nat.pos_of_neZero m; omega))
-      = bridgeC m :=
-    Fin.ext (by simp [quadPartner_val, bridgeC_val])
+      = bridgeC m := by
+    refine Fin.ext ?_
+    have hco : ((Fin.mk 1 (by have hm : 0 < m := Nat.pos_of_neZero m; omega) :
+        Fin (m + 1)) : ℕ) = 1 := rfl
+    rw [quadPartner_val, bridgeC_val, hco]
+    omega
   unfold quadPair
   have h2 : ∑ i : Fin (m + 1), u (quadHead m i) * quadOrthVec m u (quadPartner m i)
       = u (quadHead m (0 : Fin (m + 1))) * quadOrthVec m u (quadPartner m (0 : Fin (m + 1)))
@@ -333,7 +340,8 @@ theorem quadOrthVec_pair (m : ℕ) [NeZero m] (u : Fin (2 * m + 2) → ℂ) :
     · intro h
       have hv := congrArg Fin.val h
       simp at hv
-    · intro b _ hb0 hb1
+    · intro b _ hb
+      obtain ⟨hb0, hb1⟩ := hb
       have hb0v : (b : ℕ) ≠ 0 := fun hc => hb0 (Fin.ext hc)
       have hb1v : (b : ℕ) ≠ 1 := fun hc => hb1 (Fin.ext hc)
       have hblt := b.isLt
@@ -394,11 +402,15 @@ theorem quadSeg_one (m : ℕ) (A B : Fin (2 * m + 2) → ℂ) : quadSeg m A B 1 
 
 theorem quadSeg_continuous (m : ℕ) (A B : Fin (2 * m + 2) → ℂ) :
     Continuous (quadSeg m A B) := by
-  refine continuous_pi_iff.mpr fun k => ?_
-  have h1 : Continuous fun t : I => Complex.ofReal (1 - (t : ℝ)) :=
-    Complex.continuous_ofReal.comp (continuous_const.sub continuous_subtype_val)
-  have h2 : Continuous fun t : I => Complex.ofReal (t : ℝ) :=
-    Complex.continuous_ofReal.comp continuous_subtype_val
+  refine continuous_pi fun k => ?_
+  have h1 : Continuous fun t : I => Complex.ofReal (1 - (t : ℝ)) := by
+    first
+    | exact Complex.continuous_ofReal.comp (continuous_const.sub continuous_subtype_val)
+    | fun_prop
+  have h2 : Continuous fun t : I => Complex.ofReal (t : ℝ) := by
+    first
+    | exact Complex.continuous_ofReal.comp continuous_subtype_val
+    | fun_prop
   exact (h1.mul continuous_const).add (h2.mul continuous_const)
 
 /-- **THE SEGMENT FAMILY OF TWO TAIL FUNCTIONS IS TAIL-SUPPORTED** — hence
@@ -418,22 +430,18 @@ equations are the segment family's own). -/
 noncomputable def quadConeSegPath (m : ℕ) {a b : quadricCone m}
     (hiso : ∀ t : I, MvPolynomial.aeval (quadSeg m a.val b.val t) (quadricForm m) = 0)
     (hne : ∀ t : I, quadSeg m a.val b.val t ≠ 0) : Path a b where
-  toContinuousMap :=
-    ⟨fun t => ⟨quadSeg m a.val b.val t, hiso t, hne t⟩,
-      by first
-        | exact continuous_subtype_mk.2 (quadSeg_continuous m a.val b.val)
-        | exact continuous_subtype_mk (quadSeg_continuous m a.val b.val)⟩
-  source := Subtype.ext (quadSeg_zero m a.val b.val)
-  target := Subtype.ext (quadSeg_one m a.val b.val)
+  toFun := fun t => ⟨quadSeg m a.val b.val t, hiso t, hne t⟩
+  continuous_toFun := by
+    refine Continuous.subtype_mk (quadSeg_continuous m a.val b.val)
+      (fun t => ⟨hiso t, hne t⟩)
+  source' := Subtype.ext (quadSeg_zero m a.val b.val)
+  target' := Subtype.ext (quadSeg_one m a.val b.val)
 
 /-- **THE QUOTIENT MAP IS CONTINUOUS** — the cone-quotient's topology is
 coinduced along `Quotient.mk`, so the quotient map is continuous. -/
 theorem quadMk_continuous (m : ℕ) :
-    Continuous (Quotient.mk (quadricConeSetoid m) : quadricCone m → QuadricSpace m) := by
-  first
-  | exact continuous_quot_mk
-  | exact continuous_coinduced rfl
-  | exact (quotientMap_quotient _).continuous
+    Continuous (Quotient.mk (quadricConeSetoid m) : quadricCone m → QuadricSpace m) :=
+  continuous_quot_mk
 
 /-- **THE QUOTIENT PATH** — the image of a cone path in the honest
 cone-quotient space. -/
@@ -454,7 +462,7 @@ def hubPt (m : ℕ) : QuadricSpace m :=
 /-- **THE ZERO-COORDINATE TAIL LAND (CASE A)** — a nonzero tail-supported `w`
 with a zero tail coordinate `j₀` reaches the hub: the `j₀`-indicator segment
 (the `j₀`-coordinate reads `t` in the interior), then the connector. -/
-theorem tailLand_zero (m : ℕ) [NeZero m] {w : Fin (2 * m + 2) → ℂ}
+noncomputable def tailLand_zero (m : ℕ) [NeZero m] {w : Fin (2 * m + 2) → ℂ}
     (hw : QuadTailSupported m w) (hwne : w ≠ 0)
     {j₀ : Fin (2 * m + 2)} (hj₀ : m < (j₀ : ℕ)) (hwj₀ : w j₀ = 0) :
     Path (Quotient.mk (quadricConeSetoid m) ⟨w, quadIsTail m hw, hwne⟩) (hubPt m) := by
@@ -477,12 +485,14 @@ theorem tailLand_zero (m : ℕ) [NeZero m] {w : Fin (2 * m + 2) → ℂ}
         have hzero' : quadSeg m w (eAt m j₀) t j₀ = (0 : ℂ) := by
           rw [show quadSeg m w (eAt m j₀) t = (0 : Fin (2 * m + 2) → ℂ) from htzero]; rfl
         rw [hzero'] at hread
-        -- alt: (by exact_mod_cast hread : (t : ℝ) = 0)
-        have hcoe : (t : ℝ) = 0 := Complex.ofReal_eq_zero.mp hread
+        have hcoe : (t : ℝ) = 0 := by
+          first
+          | exact Complex.ofReal_eq_zero.mp hread
+          | exact_mod_cast hread
         have hb := Set.mem_Icc.mp t.property
         have ht0 : (t : ℝ) ≠ 0 := by
           intro hc
-          exact ht (Subtype.ext (by rw [UnitInterval.coe_zero]; exact hc))
+          exact ht (Subtype.ext hc)
         omega
   have hpath₁ := quadQuotPath m (quadConeSegPath m
     (a := ⟨w, quadIsTail m hw, hwne⟩)
@@ -512,17 +522,19 @@ theorem tailLand_zero (m : ℕ) [NeZero m] {w : Fin (2 * m + 2) → ℂ}
           show Complex.ofReal (1 - (t : ℝ)) * eAt m j₀ j₀
               + Complex.ofReal (t : ℝ) * eLast m j₀
             = Complex.ofReal (1 - (t : ℝ))
-          rw [eAt_self, eLast_ne m (fun hc => hj hc.symm), mul_one, mul_zero, add_zero]
+          rw [eAt_self, eLast_ne m hj, mul_one, mul_zero, add_zero]
         have hzero' : quadSeg m (eAt m j₀) (eLast m) t j₀ = (0 : ℂ) := by
           rw [show quadSeg m (eAt m j₀) (eLast m) t
               = (0 : Fin (2 * m + 2) → ℂ) from htzero]; rfl
         rw [hzero'] at hread
-        have hcoe : (t : ℝ) = 0 := Complex.ofReal_eq_zero.mp hread
+        have hcoe : 1 - (t : ℝ) = 0 := by
+          first
+          | exact Complex.ofReal_eq_zero.mp hread
+          | exact_mod_cast hread
         have hb := Set.mem_Icc.mp t.property
         have ht1 : (t : ℝ) ≠ 1 := by
           intro hc
-          exact ht (Subtype.ext (by rw [UnitInterval.coe_one]; exact hc))
-        have : (t : ℝ) < 1 := by omega
+          exact ht (Subtype.ext hc)
         omega
   have hpath₂ := quadQuotPath m (quadConeSegPath m
     (a := ⟨eAt m j₀, quadIsTail m (eAt_tail m hj₀), eAt_ne_zero m j₀⟩)
@@ -531,7 +543,7 @@ theorem tailLand_zero (m : ℕ) [NeZero m] {w : Fin (2 * m + 2) → ℂ}
   exact hpath₁.trans hpath₂
 
 /-- **THE TAIL LAND** — every nonzero tail-supported `w` reaches the hub. -/
-theorem tailLand (m : ℕ) [NeZero m] {w : Fin (2 * m + 2) → ℂ}
+noncomputable def tailLand (m : ℕ) [NeZero m] {w : Fin (2 * m + 2) → ℂ}
     (hw : QuadTailSupported m w) (hwne : w ≠ 0) :
     Path (Quotient.mk (quadricConeSetoid m) ⟨w, quadIsTail m hw, hwne⟩) (hubPt m) := by
   by_cases hzero : ∃ j : Fin (2 * m + 2), m < (j : ℕ) ∧ w j = 0
@@ -624,7 +636,7 @@ theorem quadHead_add_tail (m : ℕ) (x : Fin (2 * m + 2) → ℂ) :
 /-- **THE CONE-TO-HUB PATH** — every cone point reaches the hub: the
 head/tail split decides the route (pure head: the orthogonal chain; mixed:
 the isotropy segment; pure tail: the tail land). -/
-theorem coneToHub (m : ℕ) [NeZero m] (c : quadricCone m) :
+noncomputable def coneToHub (m : ℕ) [NeZero m] (c : quadricCone m) :
     Path (Quotient.mk (quadricConeSetoid m) c) (hubPt m) := by
   have hu : QuadHeadSupported m (quadHeadPart m c.val) := quadHeadPart_supported m c.val
   have hw : QuadTailSupported m (quadTailPart m c.val) := quadTailPart_supported m c.val
@@ -635,7 +647,7 @@ theorem coneToHub (m : ℕ) [NeZero m] (c : quadricCone m) :
     have hu0 : quadHeadPart m c.val ≠ 0 := by
       intro hz
       have hc0 : c.val = (0 : Fin (2 * m + 2) → ℂ) := by
-        rw [← hsum, hz, hw0]
+        rw [← hsum, hz, hw0, add_zero]
       exact c.property.2 hc0
     obtain ⟨v, hv, hvne, hvpair⟩ := quadTailOrthogonal m (quadHeadPart m c.val)
     have habof : ∀ t : I,
@@ -763,7 +775,7 @@ theorem coneToHub (m : ℕ) [NeZero m] (c : quadricCone m) :
       have hctail : QuadTailSupported m c.val := by
         intro j hj
         have h := congrFun hsum j
-        rw [hhp0, Pi.zero_apply, zero_add] at h
+        rw [hhp0, Pi.add_apply, Pi.zero_apply, zero_add] at h
         exact h.symm.trans (hw j hj)
       exact tailLand m hctail c.property.2
     · -- MIXED: the isotropy segment [u + w] → [w], then the tail land
@@ -809,7 +821,7 @@ theorem coneToHub (m : ℕ) [NeZero m] (c : quadricCone m) :
         have hhk : quadHeadPart m c.val k = 0 := hu k hktail
         have hck : c.val k = quadTailPart m c.val k := by
           have h := congrFun hsum k
-          rw [hhk, zero_add] at h
+          rw [Pi.add_apply, hhk, zero_add] at h
           exact h.symm
         have hread : quadSeg m c.val (quadTailPart m c.val) t k
             = quadTailPart m c.val k := by
@@ -822,7 +834,7 @@ theorem coneToHub (m : ℕ) [NeZero m] (c : quadricCone m) :
           rw [show quadSeg m c.val (quadTailPart m c.val) t
               = (0 : Fin (2 * m + 2) → ℂ) from hz]; rfl
         rw [hzero'] at hread
-        exact hk hread
+        exact hk hread.symm
       have hp1 := quadQuotPath m (quadConeSegPath m (a := c)
         (b := ⟨quadTailPart m c.val, quadIsTail m hw, hw0⟩) hsegiso hsegne)
       have hp2 := tailLand m hw hw0
@@ -835,7 +847,7 @@ is path-joined at every `m ≥ 1`: any two ℂ*-lines of the isotropic cone are
 connected through the hub `[e_{2m+1}]`.  (The G2 gate
 `GSTQuadricFinalAssembly.QuadricSpacePathJoined m` is definitionally this
 statement.) -/
-theorem quadricSpacePathJoined (m : ℕ) [NeZero m] :
+noncomputable def quadricSpacePathJoined (m : ℕ) [NeZero m] :
     ∀ x y : QuadricSpace m, Path x y := by
   intro x y
   obtain ⟨a, rfl⟩ := Quotient.exists_rep x
