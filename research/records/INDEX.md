@@ -579,3 +579,7 @@
   (GSTHyperbolicPrimality: the paired exponents, the injectivity — the
   hyperbolic form's primality battle begins; the Z-family's critical path).
 - [2026-12-03 — Strike 137: THE CONVERGENCE REPAIR ROUND](2026-12-03-strike137-the-convergence-repair-round.md) — the capstone `quadric_world_hodge_closure_of_gates` GREEN (run 47171647477) + the word packaging GREEN (`quadricRulingWordOfSpine` — the W-gate reduces to the spine) + ML-3 part 1 pushed (the named homology gate + the boundary-quotient separator pair; lane `gst-quadric-middle-pair`); the V-type namespace law, the equiv-direction law, the Path-type law, the hZne-slot law, the gate-body cascade law banked.
+## 2026-12-04 — STRIKE 140 + THE TOTAL COMPREHENSION: the ruling point swap (the W front's named gap CLOSED — L1 the comapFun point-action receipt, L2 the ideal exchange at the plain order flip, L3 the CARRIER-GENERIC projectiveSpectrum_ext; unconditional at every m) + THE CORPUS COMPANION (BOSS's mandate: ALL 1050 Lean files read in detail — the 24-agent sweep, every digest banked, the master map + the tool inventory; the corpus-composition law: no classical re-derivation ever again)
+- Record: 2026-12-04-strike140-the-ruling-point-swap.md
+- Record: THE-CORPUS-COMPANION-total-comprehension.md
+- Digests: SWEEP-Q1-quadric-front.md, SWEEP-F1-finite-templates.md, SWEEP-MV-engine.md, SWEEP-C1-clay-spine.md, SWEEP-M2-hamsandwich.md, SWEEP-B00.md … SWEEP-B17.md (the 18 bulk batches)

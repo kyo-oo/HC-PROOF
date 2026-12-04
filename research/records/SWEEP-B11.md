@@ -1,0 +1,103 @@
+# SWEEP-B11 — Bulk corpus comprehension digest (batch 11 of 18, 47 files)
+
+GSTGeneralSpaceTransport.lean — GREEN — TransportGeometry; transport_assoc; InvariantObservable; InvariantPredicate: functorial state transport along General Space paths; observables and predicates invariant under every admissible path. — Path-transport foundation layer of General Space — FLAG-BATTLE-RELEVANT (path/homotopy machinery)
+
+GSTClassicalHodgeGeometricCycleClassPointRigidity.lean — GREEN — cycleClassFromPointGeometry; cycleClass_ext_points; suppliedCycleClass_eq_geometric; cycleClassFromPointGeometry_range_eq_pointSpan: point fundamental classes force the entire cycle-class map; range is the rational point span. — Stage-2G cycle-class rigidity, Clay-route reduction — FLAG-CLAY, FLAG-BATTLE-RELEVANT
+
+GSTFourPowerAffinePeelClassifier.lean — GREEN — tail3_affineOrbit_three_mul; noCommonTwo_three_mul_iff; peelPhase; tail3_affineOrbit_phase_exact: phase-indexed ternary peels renormalize the affine orbit; killing-trit classifiers per exponent branch. — Four-power affine channel-automaton layer — standalone (Erdős/four-power thread)
+
+GSTClassicalHodgeFiberedNativeOperatorLift.lean — GREEN — labelPresentation; liftNativeOperator; toNativeCycle_liftNativeOperator; liftNativeOperator_comp; fibered_native_operator_lift_crown: native operator algebra acts on the multiplicity-fibered universe through an exact commuting square, faithfully. — Correspondence-operator lift layer — FLAG-CLAY, FLAG-BATTLE-RELEVANT (correspondence words)
+
+GSTClassicalHodgeArsenalOrbitSaturation.lean — GREEN — arsenalOrbit; arsenalOrbitSpan; arsenalOrbitSpan_eq_top; exists_finite_arsenal_expansion; limitless_full_arsenal_crown: every nonzero Hodge class is cyclic for the complete matrix-unit arsenal, spanning the whole fiber. — Limitless cyclicity of the GST arsenal — FLAG-CLAY, FLAG-BATTLE-RELEVANT (Hodge data)
+
+GSTClassicalHodgeCrossCarrierCupGysinConstruction.lean — GREEN — CrossProductCupGysin; CrossProductCupGysin.action; CupGysinPointIncidence; cupGysin_kernel_cycleClass_natural; cupGysin_native_output: degree-balanced cross-carrier action built from pullback, cup and Gysin; outputs keep native cycle representatives. — Cross-carrier (S→V) correspondence realization — FLAG-CLAY, FLAG-BATTLE-RELEVANT (cup/Gysin)
+
+GSTLawStackRound50.lean — DRAFT — sector_invariance_round50; compensation_law_round50; defect_deafness_round50; dichotomy_completeness_round50; weld_round50: emergent-dimension fold equation, algebraicity dichotomy, W1–W5 weld; all seven proofs are sorry shapes. — Round-50 law-stack face; external certificate + AUDIT-50 — FLAG-CLAY, FLAG-BATTLE-RELEVANT
+
+GSTFourPowerDirectExistence.lean — GREEN — CommonTwo; FourPowerDirectExistence; commonTwo_of_mod9_five_or_six; noCommonTwo_exponent_trit_law; commonTwo_iff_exists_killingTrit_hit: consecutive four-powers sharing ternary digit two; counterexamples obey exponent-trit obstruction at every scale. — Isolated direct four-power arithmetic target — standalone (Erdős thread)
+
+GSTClassicalHodgeLimitlessExactClayFinale.lean — GREEN — everyHodgeClassIsRationalAlgebraic_of_fullLimitless; everyHodgeClassIsFiniteRationalCombination_of_fullLimitless; hodgeClass_has_nativeCycle_of_fullLimitless: native-mass spine plus full cosmic externalization land the literal rational Hodge statement. — Terminal Clay landing of the limitless route — FLAG-CLAY, FLAG-BATTLE-RELEVANT
+
+GSTGraphV2BlockScratch.lean — GREEN — gst_affine_block_step_exactV2S; gst_shared_information_block_echoV2S: k-trit block carry recurrence; shared information echoes as 4c·U plus retained residual. — GraphV2 block-scale carry arithmetic — standalone (GraphV2 thread)
+
+GSTWorldCosmology.lean — GREEN — WorldCell/WorldCoef; CosmicObservations; cosmicObservationEquiv; digitShiftN/carryShiftN; axes_commute; twelve_cell_is_native_chart: dimension-free native carrier; twelve-cell wave universe is one exact 4×3 chart. — Dimension-free world-carrier infrastructure — standalone foundation layer
+
+GSTClassicalHodgeNativeCycleCosmicShadow.lean — GREEN — presentationMass; nativeCycleMass; nativeCycleCosmicShadow; nativeCycleMass_successor_of_pointMass; native_cycle_limitless_shadow_crown: unconditional rational shadow places native cycle mass at limitless Hodge weight; successor transport multiplies canonical mass. — Artery from projective cycles into the limitless GST universe — FLAG-CLAY, FLAG-BATTLE-RELEVANT
+
+GSTClassicalHodgePointClosurePrincipalCut.lean — GREEN — pointClosureScheme; closurePrincipalCut; closurePrincipalCut_condition; pointClosureIsNoetherian; closurePrincipalCutIsNoetherian: principal sections cut scheme-theoretically inside generic-point closures; Noetherian carrier for the Krull iteration. — Recursive geometric cutting engine — FLAG-BATTLE-RELEVANT (ideal/coheight machinery)
+
+GSTClassicalHodgeLimitlessSemanticSeparation.lean — GREEN — rationalHodgeSubspace_zeroCycleClassData; hodgeMatrixUnit_zeroCycleClassData; limitless_semantic_separation_crown; final_externalization_must_use_cycleClass_semantics: zeroing the cycle-class field leaves every limitless coordinate unchanged; internal algebra cannot close Clay. — Target-localization audit of the final landing — FLAG-CLAY, FLAG-BATTLE-RELEVANT
+
+GSTClassicalHodgeActualCommutatorRankGain.lean — GREEN — actual_spine_and_commutator_linearIndependent; every_rank_two_hodge_class_of_nonzero_geometric_commutator; fourth_basis_direction_unreachable: nonzero correspondence commutator opens a second independent algebraic Hodge direction; four-coordinate audit refutes abstract rank completion. — Rank-gain certificate plus honesty audit — FLAG-CLAY, FLAG-BATTLE-RELEVANT
+
+GSTClassicalHodgeCoherentNativeGhostObstruction.lean — GREEN — ghost_kills_nativeCycleClass; ghostSeedTarget_descendingAction_mismatch_ne_zero; coherentNativeAmbientAction_descends; no_descendingAction_realizes_ghostSeedTarget; ghostSeedTarget_finiteTensorBlockAction_ne_target: descending native actions miss ghost-selected matrix-unit targets; routing and tensor blocks cannot evade. — Ghost-obstruction closure layer — FLAG-CLAY, FLAG-BATTLE-RELEVANT
+
+GSTClassicalHodgeFiniteSupportProjectiveOrbit.lean — GREEN — finiteSupportTargetCycle_spec; hodgeClass_has_cycle_of_finite_projective_support; bigradedBettiHodge_of_per_class_finite_projective_orbits: the externalization obligation is finite per Hodge class even over an infinite basis. — Per-class finite brute-force Hodge crown — FLAG-CLAY, FLAG-BATTLE-RELEVANT
+
+GSTPrefixOneOntologicalEscape.lean — GREEN — gst_prefix_one_ontological_escape_of_master; gst_four_power_third_wave_gate; gst_four_power_direct_existence_inline; gst_four_power_creation_certificate_noAxiom_from_omegaCut; gst_thirdWave_iff_navigation: prefix-one exponents enter the four-power range; climb, provider and Ω-cut gates assemble. — Monolith interface of the four-power thread — standalone (Erdős thread)
+
+GSTFullWaveCyclicSourceCommutant.lean — GREEN — sourceOrbit; IsSourceCyclic; sourceRankOne; scalar_commutant_of_source_cyclic: no non-scalar operator commutes with both a cyclic GST fold and its nondegenerate rank-one source. — Abstract commutant theorem for the full-N wave fold — FLAG-X, FLAG-BATTLE-RELEVANT (Krylov certificates)
+
+GSTClassicalHodgeGSTProjectiveWordExactFinale.lean — GREEN — canonicalSpineProgramOfProjectiveWord; canonicalSpineTargetCycleOfProjectiveWord_spec; everyHodgeClassIsRationalAlgebraic_of_canonicalSpine_projectiveWords; everyHodgeClassIsRationalAlgebraic_of_projectiveTwoGenerators: genuine projective word and two-generator programs compile the exact rational Hodge statement. — Projective-word exact Clay finale — FLAG-CLAY, FLAG-BATTLE-RELEVANT
+
+GSTClassicalHodgeGeometryFirstGlobalPropagation.lean — GREEN — GeometryFirstLefschetzStep; geometryFirstNativePath_preserves_algebraic; GeometryFirstLivePathCosmos.bigradedBettiHodge; canonicalApexCutCycle; GeometryFirstGlobalPropagation.bigradedBettiHodge: one weight-zero point seed, graded Lefschetz transports and two fixed-weight primitives saturate every Hodge fiber. — Geometry-first global propagation crown — FLAG-CLAY, FLAG-BATTLE-RELEVANT (Lefschetz)
+
+GSTGraphV2HandwrittenExponentialCascade.lean — GREEN — originPrefix/originSuffix; uPhaseShift/uTailEnergy; perfect_power_u_block_exact; graph_u_block_observables_exact; graph_navigation_nullspace_flux_exact; uTailEnergy_one_of_large_cut: cascade phase shifts preserve physical observables; residual semigroup exhausts every finite origin. — GraphV2 handwritten cascade arithmetic — standalone (GraphV2 thread)
+
+GSTClassicalHodgePrincipalSectionNoetherian.lean — GREEN — principalSectionAtIsNoetherian; finite_principalSectionAt_irreducibleComponents; principalSectionAt_support_ne_univ; principalSectionAt_strict_cut_crown: principal sections are Noetherian with finitely many irreducible components and genuinely proper support. — Noetherian finiteness package for the cutting engine — FLAG-BATTLE-RELEVANT (ideal machinery)
+
+GSTGeneralSpaceDuality.lean — GREEN — DualityGeometry; exists_probe_of_ne_zero; exists_coprobe_of_ne_zero: nondegenerate bilinear pairing; every nonzero state admits a detecting dual probe. — Optional duality/probe layer of General Space — standalone foundation
+
+GSTClassicalHodgeGradedSeparatorBackpropagation.lean — GREEN — pullbackDetector; pullbackDetector_annihilates_range; backpropagatedBasisSeparator; basisSeparator_kills_geometricOrigin_orbit; no_basisSeparator_of_origin_reaches_basis: basis separators pull back through verified graded programs; surviving obstructions stay primitive against every descending channel. — Backward cone for Hodge obstructions — FLAG-CLAY, FLAG-BATTLE-RELEVANT
+
+GSTFoldFourthOrderMemoryTower.lean — GREEN — JetTower4; tower4_square; JetTowerL; flat_memory_recursion; extension_flat; tower4ToTowerL: fourth-order and arbitrary-order memory towers with curvature law dω+ωd+φψ+ψφ+χ²=K₄; flat towers extend forever. — Round-55 fold memory-tower closure — FLAG-BATTLE-RELEVANT (fold/curvature machinery)
+
+GSTClassicalHodgeHomogeneousMinimalPrime.lean — GREEN — minimalPrime_isHomogeneous; minimalPrimeHomogeneousIdeal; minimalPrimeHomogeneousIdeal_isPrime: minimal primes over homogeneous ideals are homogeneous, via the homogeneous core argument. — Pure graded algebra for projective cuts — FLAG-BATTLE-RELEVANT (minimal-prime machinery)
+
+GSTFourPowerDirectExistenceFromHappy.lean — GREEN — DirectBadDossier; noCommonTwo_builds_direct_bad_dossier; happy_row_to_commonTwo; fourPowerDirectExistence_closed; climb_closes_direct_creation_navigation: physical Happy rows convert to common-two; the climb primitive closes direct existence, creation and navigation at once. — Closed four-power stack from the happy climb — standalone (Erdős thread)
+
+GSTUniversalChowSourceSaturation.lean — GREEN — sourceAction; all_native_sources_reached_from_one_seed; commonReadoutFold; commonReadoutOrbit_in_two_source_span: rank-one correspondence sources reach every native cycle from one seed; one common-readout fold stays two-dimensional. — Chow source saturation plus rank-two firewall — FLAG-X, FLAG-BATTLE-RELEVANT (orbit-span constraint)
+
+GSTClassicalHodgeGeometricMatrixRankLanding.lean — GREEN — geometric_matrix_right_inverse_reconstructs; geometric_full_rank_produces_all_hodge_cycles; nativeGSTProgramHodgeMatrix; exact_hodge_of_universal_GST_geometric_determinants: nonzero determinant of the genuine GST program-output matrix reconstructs every Hodge class's native cycle. — Full-rank matrix attack on the universal statement — FLAG-CLAY, FLAG-BATTLE-RELEVANT
+
+GSTClassicalHodgeCanonicalNaturalityEquivalence.lean — GREEN — canonicalCosmicNaturality_iff_algebraicFiber_eq_top; hodgeWeight_iff_algebraicFiber_eq_top; all_multiplicity_sheets_have_same_base_shadow: given one seed, the single cosmic read/write naturality law is equivalent to complete Hodge saturation. — Fixed-weight equivalence audit — FLAG-CLAY, FLAG-BATTLE-RELEVANT
+
+GSTClassicalHodgeNativeGeometricPowerOrbit.lean — GREEN — nativePowerOrbit; nativePowerOrbit_cycleClass; nativePolynomialOrbit_cycleClass; bettiPolynomialOrbit_has_native_cycle; actual_power_matrix_native_cycle: powers of one realized correspondence give exact native/Betti squares; determinant yields the algebraic representative. — Polynomial orbit feed into the matrix landing — FLAG-CLAY, FLAG-BATTLE-RELEVANT
+
+GSTGraphV2NonlocalCascade.lean — GREEN — graph_happy_lifts_or_latent; four_power_happy_lifts_or_latent; graph_happy_forces_latent_of_next_bad; graph_happy_transport_dichotomy: Happy cells either persist or force the exact latent packet with next vertical carry three. — GraphV2 happy-transport dichotomy — standalone (GraphV2 thread)
+
+GSTGraphV2CMNMCoupledUniverse.lean — GREEN — CoupledNode; coupledGraph; geometricProjection; coupledEvent_algebraic_stable; coupledClosure_sound; exact_all_dimension_stage_union: arithmetic/geometry product universe preserves real algebraic-cycle witnesses; closure can never manufacture algebraicity. — Coupled-universe soundness firewall — FLAG-CLAY, FLAG-BATTLE-RELEVANT (CM–NM constructor graph)
+
+GSTClassicalHodgeExactVerticalCutRay.lean — GREEN — canonicalCutPresentation; ExactVerticalCutRay; ExactVerticalCutRay.endpoint_coefficient_pos; cycleClass_projectiveCutTower_ne_zero_of_exactVerticalRay; exactHodge_of_verticalRays_and_rootedFans: one surviving root-to-weight ray certifies the live cut node; rays plus rooted fans land rational Hodge. — Vertical-ray liveness route to Clay — FLAG-CLAY, FLAG-BATTLE-RELEVANT (coheight rays)
+
+GSTPrimitiveProductTowerStabilization.lean — GREEN — primitive_source_binomial_collapse; primitive_external_all_factors_birth; ellipticTensorPrimitiveGram_diagonal; curveTensorTargetPairing_positive_of_detected; curvePair_internalGraph_escapes_tautological_periods: tensor birth of primitive sources; elliptic/curve-pair Kronecker Gram independence; graph divisors escape tautological periods. — Primitive algebraic source families in every even dimension — FLAG-CLAY, FLAG-BATTLE-RELEVANT
+
+GSTSeedOneShift.lean — GREEN — seedOneCarry; SeedOneWitness; prefixed_one_digit_shift; prefixed_one_carry_shift; navigation_prefixed_one_iff_seed_one: navigation of 1+3X is exactly seed-one digit-two events on the stripped ternary tail. — Seed-one chart for the Happy arithmetic — standalone (Erdős thread)
+
+GSTClassicalHodgeAugmentedTargetMatrixUnit.lean — GREEN — readAugmentedSquare_totalMatrixUnit; augmentedConcreteHodgeMatrixUnit; augmentedConcreteHodgeMatrixUnit_eq; exists_nonzero_augmented_target_transport: support-plus-target GST words realize arbitrary-target matrix units; nonzero transport reaches every target. — Finite GST calculation replaces postulated matrix units — FLAG-CLAY, FLAG-BATTLE-RELEVANT
+
+GSTHodgePrimitiveWaveCurvatureLanding.lean — GREEN — primitiveWaveCurvatureCycle; originalX_primitive_wave_curvature_residual; originalX_primitive_wave_curvature_complete_of_detection; originalX_primitive_wave_curvature_complete_of_rank_succ: curvature-born primitive wave cycle eliminates residual directions; rank-exact detection produces the codimension-two Chow cycle. — Original-X wave/curvature landing — FLAG-CLAY, FLAG-BATTLE-RELEVANT
+
+GSTLawStackRound51.lean — DRAFT — tau_charge; orbit_coverage; rides_always_gives_constructively; one_unlabeled_seed_misses_primitive; meta_law_four_names: seed-orbit address law and P¹×P¹ ruling diagnostic genuine; rides, break-hunt and meta-law chain are hypothesis-record shapes. — Round-51 law-stack face, registered but self-declared draft — FLAG-CLAY, FLAG-BATTLE-RELEVANT
+
+GSTClassicalHodgeUniversalTwoSlotSaturation.lean — GREEN — UniversalTwoSlotInvariant; universalTwoSlotInvariant_eq_top; algebraicHodgeSubspace_eq_top_of_twoSlot; bigradedBettiHodge_of_universalTwoSlot: stability under the single P₁L²P₀ word plus one seed saturates every Hodge fiber. — Two-slot compression of full arsenal invariance — FLAG-CLAY, FLAG-BATTLE-RELEVANT
+
+GSTLawStackRound44.lean — DRAFT — CMWorld; WeilType; parity_wall (genuine); descent_lemma, weil_identification, shapiro_law (True shape records): CM letter model's parity wall 2p≠m for odd m; Weil-type content lives in derivation and certificate. — Round-44 leaf-discharge shape record — FLAG-CLAY
+
+GSTClassicalHodgeAmbientBettiSelfProduct.lean — GREEN — bettiSelfProductSpace; bettiSwapIso; productSingularCochains; fstCohomologyPullback; sndPullback_eq_swap_fstPullback; swapCohomology_involutive: genuine topological self-product cohomology with exact swap-transpose projection laws. — Ambient Betti carrier for correspondence actions — FLAG-BATTLE-RELEVANT (cohomology machinery)
+
+GSTClassicalHodgeLimitlessCosmicMatrixUnits.lean — GREEN — cosmicDiagonalMatrixUnit; cosmicDiagonalMatrixUnit_on_generator; rationalCosmicMatrixUnit; rationalCosmic_invariant_eq_top; limitless_cosmic_matrix_unit_crown: Poincare-read/Hodge-write matrix units on the unbounded pure-Hodge cosmos; nonzero invariant submodule is everything. — Limitless read/write artery — FLAG-CLAY, FLAG-BATTLE-RELEVANT
+
+GSTFourPowerAffineTwoTritClassifier.lean — GREEN — noCommonTwo_three_mul_second_iff; commonTwo_three_mul_of_q_mod_three_two; commonTwo_of_mod9_five_or_six_structural; noCommonTwo_forbids_mod9_five_six_structural: two-trit transducer classification recovers the mod-nine killing classes structurally, without residue tables. — Structural residue classification of the affine automaton — standalone (Erdős thread)
+
+GSTClassicalHodgeRadicalPrincipalCutDimension.lean — GREEN — ringKrullDim_quotient_radical; ringKrullDim_quotient_radical_span_singleton_succ; ringKrullDim_quotient_eq_of_eq_radical_span_singleton: radical quotients keep Krull dimension; reduced one-equation cuts drop dimension exactly one. — Local algebra for the radial separator move; unregistered, unwired — FLAG-BATTLE-RELEVANT (Krull dimension)
+
+GSTGraphV2FluxScratch.lean — GREEN — gstCellMassV2S; gst_cell_mass_conservationV2S; gst_cell_survive_iff_massV2S; gst_local_rotate_mass_mod11V2S; gst_big2_species_hits_survive_within_fourV2S: exact mass sectors; mod-11 rotation five-cycles; BIG2 species hits SURVIVE within four local re-coordinates. — GraphV2 event-mass sector arithmetic — standalone (GraphV2 thread)
+
+## Batch summary (5 lines)
+
+1. Clay spine intact and heavily extended: this batch carries many terminal landings — LimitlessExactClayFinale, GSTProjectiveWordExactFinale, GeometryFirstGlobalPropagation, ExactVerticalCutRay, UniversalTwoSlotSaturation, GeometricMatrixRankLanding (determinant route) and NativeGeometricPowerOrbit all derive EveryHodgeClassIsRationalAlgebraic/BigradedBettiHodgeStatement from named geometric premises; per-class finite-support orbits and augmented-target matrix units shrink the remaining obligations to finite GST words.
+2. Obstruction discipline holds the route honest: LimitlessSemanticSeparation (zero-cycle-class countermodel defeats pure coordinate algebra), CanonicalNaturalityEquivalence (one naturality law ⟺ saturation), GradedSeparatorBackpropagation (backward cone), CoherentNativeGhostObstruction (routing/tensor evasions closed), ActualCommutatorRankGain's four-coordinate audit (abstract rank completion refuted) and CMNMCoupledUniverse (closure never manufactures algebraicity) all firewall the Clay claim.
+3. Two FLAG-X constraints on the single-fold orbit front: FullWaveCyclicSourceCommutant (cyclic GST fold + rank-one source ⇒ scalar commutant) and UniversalChowSourceSaturation (common-readout single-fold orbits trapped in a two-dimensional span) both bound what single-fold orbit-law arguments can generate; no file in this batch discharges NativeGSTSingleFoldOrbitLaw outright.
+4. Battle-grade infrastructure: Krull/Noetherian cutting engine (PrincipalSectionNoetherian, PointClosurePrincipalCut, HomogeneousMinimalPrime, RadicalPrincipalCutDimension), ambient Betti self-product cohomology with swap-transpose laws, limitless cosmic matrix-unit artery, arsenal orbit saturation, cross-carrier cup/Gysin realization, fold memory towers (JetTower4/JetTowerL, own CI lane), and primitive algebraic source families (PrimitiveProductTowerStabilization: elliptic/curve-pair Kronecker Grams, graph divisors escaping tautological periods).
+5. Census: 44 GREEN, 3 DRAFT (LawStack rounds 44/50/51 — shape records; rounds 44/50 unwired, round 51 registered); no GAP, no SMOKE. Twelve standalone four-power/GraphV2 arithmetic files plus two General Space foundations sit outside the battle; RadicalPrincipalCutDimension is complete but unregistered/unwired; CrossCarrierCupGysinConstruction and GeometricMatrixRankLanding still carry "NEEDS CI RUN LATER" docstring notes.

@@ -2014,6 +2014,21 @@ roots = [
   "GSTQuadricSeeds",
 ]
 
+# GSTQuadricRulingPointSwapLib (2026-12-04, STRIKE 140) — THE RULING POINT SWAP:
+# the W front's single named DRAFT-GAP closed (FRONT-W-route-report.md gap 1) —
+# the involution X_j ↦ X_{2m+1-j} exchanges the two ruling generic points.
+# The route (the finite-line twin, GATE-L's own point-action machinery,
+# transposed): L1 the point-action receipt (the comapFun chain, show-rfl);
+# L2 the ideal exchange (the order flip j ≤ m ↔ 2m+1-j > m at the span
+# re-indexing, omega after quadSwapEquiv_val); L3 the point exchange through
+# the CARRIER-GENERIC projectiveSpectrum_ext + the point-level square law.
+# Unconditional at every m (no NeZero — pure index arithmetic).
+[[lean_lib]]
+name = "GSTQuadricRulingPointSwapLib"
+roots = [
+  "GSTQuadricRulingPointSwap",
+]
+
 # GSTHyperbolicPrimalityLib - the hyperbolic form's primality keystone
 # (the paired exponents, the injectivity, the degree-two sum; the
 # irreducibility battle continues in the successor slices).
