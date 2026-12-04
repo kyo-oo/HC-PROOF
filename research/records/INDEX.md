@@ -583,3 +583,4 @@
 - Record: 2026-12-04-strike140-the-ruling-point-swap.md
 - Record: THE-CORPUS-COMPANION-total-comprehension.md
 - Digests: SWEEP-Q1-quadric-front.md, SWEEP-F1-finite-templates.md, SWEEP-MV-engine.md, SWEEP-C1-clay-spine.md, SWEEP-M2-hamsandwich.md, SWEEP-B00.md … SWEEP-B17.md (the 18 bulk batches)
+## 2026-12-04 — STRIKE 140 GREEN KERNEL-STAMPED (run 47259184007 at fadfbc0a) — QuadricRulingPointSwap m discharged UNCONDITIONALLY (the standard three; zero sorryAx; + THE COE LAW repair 1: the RingHom-coe vs graded-coe keyed-matching law — the .mpr-in-refine + show-bridge repair pattern)

@@ -78,3 +78,31 @@ file's own `map_mem` pattern); the two `change`-at-hypothesis order flips
 Ideal.span_le]` double-rewrite (the Seeds file's own `rw [quadSideIdeal,
 Ideal.span_le]` pattern, doubled for the two occurrences); the defeq middle in
 `h1.trans h2` (the twin's own `Eq.trans` composition).
+
+---
+
+# STRIKE 140 FINAL — **GREEN, KERNEL-STAMPED** (run 47259184007 at `fadfbc0a`, 2026-12-04T03:28Z)
+
+**`GSTQuadricRulingPointSwap.quadricRulingPointSwap (m : ℕ) :
+QuadricRulingPointSwap m`** — KERNEL-STAMPED: depends on axioms
+`[propext, Classical.choice, Quot.sound]` (the standard three).  Same stamp
+for quadSwapGraded_X, quadSideIdealB_le_comap, quadSideIdealA_le_comap,
+quadricRulingIdealA_comap_swap, quadricRulingInvolution_apply_ideal,
+quadricRulingInvolution_pointA, quadricRulingInvolution_pointB.  Zero
+errors, zero sorryAx (the lane's audit grep clean).
+
+THE W FRONT'S SINGLE NAMED DRAFT-GAP IS CLOSED — unconditionally at every
+`m`.  QuadricRulingSeedSwap now follows at every lattice `m ≥ 1` via the
+Route C draft's `quadricRulingSeedSwap_of_pointSwap` (green given this
+gate); the W-triple (W, W_hodge, hconj) is unconditional at the C-data.
+
+## THE COE LAW (repair 1, run 47258172644 → 47259184007 — banked for every future file)
+
+17. **THE RINGHOM-COE vs GRADED-COE LAW**: `rw [Ideal.mem_comap]`'s output
+    rides the RINGHOM coe `⇑(σ.toRingHom)`, while a graded-hom action lemma's
+    pattern rides the GRADED coe `⇑σ` — `rw`'s keyed matching does NOT unfold
+    the one into the other (defeq yes, syntax no).  THE REPAIR PATTERN: (i)
+    the Iff's `.mpr` inside `refine` (defeq-unification — no pattern matching
+    at all), (ii) the `show`-bridge into the target coe spelling, (iii) then
+    the same-spelling `rw`.  This law supersedes raw `rw`-chains at every
+    graded-hom membership site.
