@@ -703,7 +703,11 @@ noncomputable def coneToHub (m : ℕ) [NeZero m] (c : quadricCone m) :
           = 1 * c.val k + Complex.ofReal (t : ℝ) * v k
         linear_combination (c.val k) * habof t
       rw [hrew]
-      have hp := quadPolarized m hchead hv (1 : ℂ)
+      have hvv : QuadTailSupported m (Complex.ofReal (t : ℝ) • v) := by
+        intro j hj
+        show Complex.ofReal (t : ℝ) * v j = 0
+        rw [hv j hj, mul_zero]
+      have hp := quadPolarized m (w := Complex.ofReal (t : ℝ) • v) hchead hvv (1 : ℂ)
       rw [one_mul, quadPair_smul, hcvpair, mul_zero] at hp
       exact hp
     have hseg1ne : ∀ t : I, quadSeg m c.val (c.val + v) t ≠ 0 := by
@@ -717,7 +721,7 @@ noncomputable def coneToHub (m : ℕ) [NeZero m] (c : quadricCone m) :
       have hzero' : quadSeg m c.val (c.val + v) t j = (0 : ℂ) := by
         rw [show quadSeg m c.val (c.val + v) t = (0 : Fin (2 * m + 2) → ℂ) from hz]; rfl
       rw [hzero'] at hread
-      exact hcvj hread
+      exact hcvj hread.symm
     have hb1iso : MvPolynomial.aeval (c.val + v) (quadricForm m) = 0 := by
       have hone : (1 : ℂ) • c.val + v = c.val + v := by funext k; simp
       have hp := quadPolarized m hchead hv (1 : ℂ)
@@ -763,7 +767,7 @@ noncomputable def coneToHub (m : ℕ) [NeZero m] (c : quadricCone m) :
       have hzero' : quadSeg m (c.val + v) v t k = (0 : ℂ) := by
         rw [show quadSeg m (c.val + v) v t = (0 : Fin (2 * m + 2) → ℂ) from hz]; rfl
       rw [hzero'] at hread
-      exact hk hread
+      exact hk hread.symm
     -- the chain
     have hp1 := quadQuotPath m (quadConeSegPath m (a := c)
       (b := ⟨c.val + v, hb1iso, hb1ne⟩) hseg1iso hseg1ne)
