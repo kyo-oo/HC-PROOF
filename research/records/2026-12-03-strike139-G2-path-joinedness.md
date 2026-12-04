@@ -88,3 +88,39 @@ The pinned Mathlib (`51e6992`, Lean `v4.33.0-rc2`, the 2025 module-system era):
 * **FRONT-G0 / FRONT-G5Z agents (3 attempts each — ALL context-deadline
   failures)**: the sub-agent pool is degraded this round; the fronts return
   to the orchestrator.
+
+---
+
+# STRIKE 139 FINAL — **G2 IS GREEN** (run for `da19bb8`, 2026-12-04, lane GREEN)
+
+**`GSTQuadricPathJoined.quadricSpacePathJoined (m : ℕ) [NeZero m] :
+∀ x y : QuadricSpace m, Path x y`** — KERNEL-STAMPED:
+`'GSTQuadricPathJoined.quadricSpacePathJoined' depends on axioms:
+[propext, Classical.choice, Quot.sound]` (the standard three; zero errors,
+zero sorryAx; the m=3 receipt `quadricSpacePathJoined 3` displays clean).
+Same stamp for the polarized identity, quadIsTail, quadPairing_of_isotropic,
+quadELast_pair, quadOrthVec_pair, quadTailOrthogonal, tailLand_zero,
+tailLand, coneToHub.
+
+The G2 gate (`QuadricSpacePathJoined m`, definitionally this statement) of
+`quadric_world_hodge_closure_of_gates` is DISCHARGED at every `m ≥ 1`.
+
+## THE REPAIR-WAR LAWS (the 5-push CI battle, 54 → 14 → 12 → 5 → 3 → 0 errors)
+
+11. **THE CHOOSE-DATA LAW**: `obtain` on an `∃`-term at a Type-valued goal is
+    FORBIDDEN (`Exists.casesOn` eliminates into Prop only), and `Exists.elim`'s
+    motive cannot be inferred from a `?_` in data position — THE `choose`
+    TACTIC (Classical) is the legal data extractor (works at Type goals).
+12. **`Quotient.inductionOn` is Prop-only in core** — quotient reps at data
+    goals: `choose a ha using Quotient.exists_rep x` + `rw [← ha]`.
+13. **THE RCASES-SHADOWING LAW** (the round's sneakiest): nested `rcases ...
+    with ht | ht` reuses `ht` — the inner binding SHADOWS the outer; the
+    symptom was a mysterious expected-`↑1` in a `↑0`-site.
+14. **omega cannot digest ℝ-valued hypotheses** — the final unit-interval
+    contradictions are DIRECT applications (`exact ht0 hcoe`,
+    `exact ht1 (sub_eq_zero.mp hcoe).symm`).
+15. **THE POLARIZED w-INSTANTIATION LAW**: the scaled second factor needs its
+    own tail-support `have` + the named `(w := Complex.ofReal (t : ℝ) • v)`
+    instantiation of the polarized identity.
+16. The reversed-read audit: every `rw [hzero'] at hread` reverses hread —
+    close with `.symm`.
