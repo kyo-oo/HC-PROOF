@@ -2108,3 +2108,14 @@ name = "GSTQuadricPathJoinedLib"
 roots = [
   "GSTQuadricPathJoined",
 ]
+
+# GSTQuadricPointsGateDischargeLib - STRIKE 141: G0 DISCHARGED — the
+# points-classification equiv of the quadric world, constructed for every m
+# (the assembly: the minimal covering chart forward, the ratios backward, the
+# reconstruction key lemma, LAW-L/LAW-R, the gate + the unconditional
+# analytification).
+[[lean_lib]]
+name = "GSTQuadricPointsGateDischargeLib"
+roots = [
+  "GSTQuadricPointsGateDischarge",
+]
