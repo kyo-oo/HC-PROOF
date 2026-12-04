@@ -226,7 +226,7 @@ theorem eLast_last (m : ℕ) : eLast m (lastC m) = 1 := if_pos rfl
 
 theorem eLast_ne (m : ℕ) {j : Fin (2 * m + 2)} (h : j ≠ lastC m) : eLast m j = 0 := eAt_ne m h
 
-theorem eLast_tail (m : ℕ) : QuadTailSupported m (eLast m) := eAt_tail m (by omega)
+theorem eLast_tail (m : ℕ) : QuadTailSupported m (eLast m) := eAt_tail m (by rw [lastC_val]; omega)
 
 theorem eLast_ne_zero (m : ℕ) : eLast m ≠ 0 := by
   intro hzero
@@ -258,6 +258,7 @@ theorem quadELast_pair (m : ℕ) {u : Fin (2 * m + 2) → ℂ}
           rw [quadPartner_val, lastC_val] at hv
           omega
         rw [eLast_ne m hbp, mul_zero])
+      (fun hnotin => absurd (Finset.mem_univ 0) hnotin)
   rw [h1, hp0, eLast_last, mul_one]
   exact h0
 
@@ -472,11 +473,11 @@ noncomputable def tailLand_zero (m : ℕ) [NeZero m] {w : Fin (2 * m + 2) → �
     fun t => quadIsTail m (quadSeg_tail_supported m hw (eAt_tail m hj₀) t)
   have hne₁ : ∀ t : I, quadSeg m w (eAt m j₀) t ≠ 0 := by
     intro t htzero
-    rcases eq_or_ne t 0 with ht | ht
-    · rw [ht, quadSeg_zero] at htzero
+    rcases eq_or_ne t 0 with hteq0 | htne0
+    · rw [hteq0, quadSeg_zero] at htzero
       exact hwne htzero
-    · rcases eq_or_ne t 1 with ht | ht
-      · rw [ht, quadSeg_one] at htzero
+    · rcases eq_or_ne t 1 with hteq1 | htne1
+      · rw [hteq1, quadSeg_one] at htzero
         exact eAt_ne_zero m j₀ htzero
       · have hread : quadSeg m w (eAt m j₀) t j₀ = Complex.ofReal (t : ℝ) := by
           show Complex.ofReal (1 - (t : ℝ)) * w j₀ + Complex.ofReal (t : ℝ) * eAt m j₀ j₀
@@ -486,13 +487,13 @@ noncomputable def tailLand_zero (m : ℕ) [NeZero m] {w : Fin (2 * m + 2) → �
           rw [show quadSeg m w (eAt m j₀) t = (0 : Fin (2 * m + 2) → ℂ) from htzero]; rfl
         rw [hzero'] at hread
         have hcoe : (t : ℝ) = 0 := by
-          first
-          | exact Complex.ofReal_eq_zero.mp hread
-          | exact_mod_cast hread
+          have h1 := congrArg Complex.re hread
+          rw [Complex.zero_re, Complex.ofReal_re] at h1
+          exact h1.symm
         have hb := Set.mem_Icc.mp t.property
         have ht0 : (t : ℝ) ≠ 0 := by
           intro hc
-          exact ht (Subtype.ext hc)
+          exact htne0 (unitInterval.coe_eq_zero.mp hc)
         omega
   have hpath₁ := quadQuotPath m (quadConeSegPath m
     (a := ⟨w, quadIsTail m hw, hwne⟩)
@@ -504,8 +505,8 @@ noncomputable def tailLand_zero (m : ℕ) [NeZero m] {w : Fin (2 * m + 2) → �
     fun t => quadIsTail m (quadSeg_tail_supported m (eAt_tail m hj₀) (eLast_tail m) t)
   have hne₂ : ∀ t : I, quadSeg m (eAt m j₀) (eLast m) t ≠ 0 := by
     intro t htzero
-    rcases eq_or_ne t 1 with ht | ht
-    · rw [ht, quadSeg_one] at htzero
+    rcases eq_or_ne t 1 with hteq1 | htne1
+    · rw [hteq1, quadSeg_one] at htzero
       exact eLast_ne_zero m htzero
     · by_cases hj : j₀ = lastC m
       · have hconst : quadSeg m (eAt m j₀) (eLast m) t = eLast m := by
@@ -528,13 +529,13 @@ noncomputable def tailLand_zero (m : ℕ) [NeZero m] {w : Fin (2 * m + 2) → �
               = (0 : Fin (2 * m + 2) → ℂ) from htzero]; rfl
         rw [hzero'] at hread
         have hcoe : 1 - (t : ℝ) = 0 := by
-          first
-          | exact Complex.ofReal_eq_zero.mp hread
-          | exact_mod_cast hread
+          have h1 := congrArg Complex.re hread
+          rw [Complex.zero_re, Complex.ofReal_re] at h1
+          exact h1.symm
         have hb := Set.mem_Icc.mp t.property
         have ht1 : (t : ℝ) ≠ 1 := by
           intro hc
-          exact ht (Subtype.ext hc)
+          exact htne1 (unitInterval.coe_eq_one.mp hc)
         omega
   have hpath₂ := quadQuotPath m (quadConeSegPath m
     (a := ⟨eAt m j₀, quadIsTail m (eAt_tail m hj₀), eAt_ne_zero m j₀⟩)
@@ -547,7 +548,8 @@ noncomputable def tailLand (m : ℕ) [NeZero m] {w : Fin (2 * m + 2) → ℂ}
     (hw : QuadTailSupported m w) (hwne : w ≠ 0) :
     Path (Quotient.mk (quadricConeSetoid m) ⟨w, quadIsTail m hw, hwne⟩) (hubPt m) := by
   by_cases hzero : ∃ j : Fin (2 * m + 2), m < (j : ℕ) ∧ w j = 0
-  · obtain ⟨j₀, hj₀, hwj₀⟩ := hzero
+  · refine Exists.elim hzero (fun j₀ hjw => ?_)
+    obtain ⟨hj₀, hwj₀⟩ := hjw
     exact tailLand_zero m hw hwne hj₀ hwj₀
   · -- CASE B: full support — bridge to a zero-coordinate tail at 2m
     have hfull : ∀ j : Fin (2 * m + 2), m < (j : ℕ) → w j ≠ 0 := by
@@ -555,8 +557,8 @@ noncomputable def tailLand (m : ℕ) [NeZero m] {w : Fin (2 * m + 2) → ℂ}
       by_contra hc
       exact hzero ⟨j, hj, hc⟩
     have hm : 0 < m := Nat.pos_of_neZero m
-    obtain ⟨w', hw'def⟩ : ∃ w' : Fin (2 * m + 2) → ℂ,
-        w' = fun j => w j - w (bridgeC m) * eAt m (bridgeC m) j := ⟨_, rfl⟩
+    let w' : Fin (2 * m + 2) → ℂ := fun j => w j - w (bridgeC m) * eAt m (bridgeC m) j
+    have hw'def : w' = fun j => w j - w (bridgeC m) * eAt m (bridgeC m) j := rfl
     have hw'bridge : w' (bridgeC m) = 0 := by
       rw [hw'def]
       show w (bridgeC m) - w (bridgeC m) * eAt m (bridgeC m) (bridgeC m) = 0
@@ -649,7 +651,9 @@ noncomputable def coneToHub (m : ℕ) [NeZero m] (c : quadricCone m) :
       have hc0 : c.val = (0 : Fin (2 * m + 2) → ℂ) := by
         rw [← hsum, hz, hw0, add_zero]
       exact c.property.2 hc0
-    obtain ⟨v, hv, hvne, hvpair⟩ := quadTailOrthogonal m (quadHeadPart m c.val)
+    obtain ⟨v, hv, hvne, hvpair⟩ :=
+      Exists.elim (quadTailOrthogonal m (quadHeadPart m c.val))
+        (fun v hvv => ⟨v, hvv.1, hvv.2.1, hvv.2.2⟩)
     have habof : ∀ t : I,
         Complex.ofReal (1 - (t : ℝ)) + Complex.ofReal (t : ℝ) = 1 := by
       intro t
@@ -849,9 +853,11 @@ connected through the hub `[e_{2m+1}]`.  (The G2 gate
 statement.) -/
 noncomputable def quadricSpacePathJoined (m : ℕ) [NeZero m] :
     ∀ x y : QuadricSpace m, Path x y := by
-  intro x y
-  obtain ⟨a, rfl⟩ := Quotient.exists_rep x
-  obtain ⟨b, rfl⟩ := Quotient.exists_rep y
+  intro x
+  refine Quotient.inductionOn x ?_
+  intro a y
+  refine Quotient.inductionOn y ?_
+  intro b
   exact (coneToHub m a).trans (coneToHub m b).symm
 
 /-! ## Receipts -/
