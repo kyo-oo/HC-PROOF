@@ -493,7 +493,7 @@ noncomputable def tailLand_zero (m : ℕ) [NeZero m] {w : Fin (2 * m + 2) → �
         have hb := Set.mem_Icc.mp t.property
         have ht0 : (t : ℝ) ≠ 0 := by
           intro hc
-          exact htne0 (unitInterval.coe_eq_zero.mp hc)
+          exact htne0 (Subtype.ext hc)
         omega
   have hpath₁ := quadQuotPath m (quadConeSegPath m
     (a := ⟨w, quadIsTail m hw, hwne⟩)
@@ -535,7 +535,7 @@ noncomputable def tailLand_zero (m : ℕ) [NeZero m] {w : Fin (2 * m + 2) → �
         have hb := Set.mem_Icc.mp t.property
         have ht1 : (t : ℝ) ≠ 1 := by
           intro hc
-          exact htne1 (unitInterval.coe_eq_one.mp hc)
+          exact htne1 (Subtype.ext hc)
         omega
   have hpath₂ := quadQuotPath m (quadConeSegPath m
     (a := ⟨eAt m j₀, quadIsTail m (eAt_tail m hj₀), eAt_ne_zero m j₀⟩)
@@ -548,8 +548,7 @@ noncomputable def tailLand (m : ℕ) [NeZero m] {w : Fin (2 * m + 2) → ℂ}
     (hw : QuadTailSupported m w) (hwne : w ≠ 0) :
     Path (Quotient.mk (quadricConeSetoid m) ⟨w, quadIsTail m hw, hwne⟩) (hubPt m) := by
   by_cases hzero : ∃ j : Fin (2 * m + 2), m < (j : ℕ) ∧ w j = 0
-  · refine Exists.elim hzero (fun j₀ hjw => ?_)
-    obtain ⟨hj₀, hwj₀⟩ := hjw
+  · choose j₀ hj₀ hwj₀ using hzero
     exact tailLand_zero m hw hwne hj₀ hwj₀
   · -- CASE B: full support — bridge to a zero-coordinate tail at 2m
     have hfull : ∀ j : Fin (2 * m + 2), m < (j : ℕ) → w j ≠ 0 := by
@@ -596,7 +595,7 @@ noncomputable def tailLand (m : ℕ) [NeZero m] {w : Fin (2 * m + 2) → ℂ}
       have hzero' : quadSeg m w w' t (lastC m) = (0 : ℂ) := by
         rw [show quadSeg m w w' t = (0 : Fin (2 * m + 2) → ℂ) from hz]; rfl
       rw [hzero'] at hread
-      exact hfull (lastC m) (by rw [lastC_val]; omega) hread
+      exact hfull (lastC m) (by rw [lastC_val]; omega) hread.symm
     have hbridge := quadQuotPath m (quadConeSegPath m
       (a := ⟨w, quadIsTail m hw, hwne⟩)
       (b := ⟨w', quadIsTail m hw'tail, hw'ne⟩)
@@ -651,9 +650,8 @@ noncomputable def coneToHub (m : ℕ) [NeZero m] (c : quadricCone m) :
       have hc0 : c.val = (0 : Fin (2 * m + 2) → ℂ) := by
         rw [← hsum, hz, hw0, add_zero]
       exact c.property.2 hc0
-    obtain ⟨v, hv, hvne, hvpair⟩ :=
-      Exists.elim (quadTailOrthogonal m (quadHeadPart m c.val))
-        (fun v hvv => ⟨v, hvv.1, hvv.2.1, hvv.2.2⟩)
+    choose v hv hvne hvpair using
+      quadTailOrthogonal m (quadHeadPart m c.val)
     have habof : ∀ t : I,
         Complex.ofReal (1 - (t : ℝ)) + Complex.ofReal (t : ℝ) = 1 := by
       intro t
@@ -853,11 +851,10 @@ connected through the hub `[e_{2m+1}]`.  (The G2 gate
 statement.) -/
 noncomputable def quadricSpacePathJoined (m : ℕ) [NeZero m] :
     ∀ x y : QuadricSpace m, Path x y := by
-  intro x
-  refine Quotient.inductionOn x ?_
-  intro a y
-  refine Quotient.inductionOn y ?_
-  intro b
+  intro x y
+  choose a ha using Quotient.exists_rep x
+  choose b hb using Quotient.exists_rep y
+  rw [← ha, ← hb]
   exact (coneToHub m a).trans (coneToHub m b).symm
 
 /-! ## Receipts -/
