@@ -88,6 +88,44 @@ already established by the extraction theorem.
 Standalone check: `lake env lean GSTQuadraticBlockOrbit.lean`.
 This arithmetic module is not yet wired into the active integration target.
 
+## Forward graph instead of native transpose
+
+The native rule in `GSTClassicalHodgeFiniteClosedCorrespondence` enumerates
+the reduced left fibre and attaches only the right residue weight. In contrast,
+`strictGraphTransposeBettiTrace` identifies the analytical transfer for the
+transposed graph with the pullback; it does not compare multiplicities with
+the native rule. In particular, `finiteGraphPointCycleCompatibility` takes
+the point-class equality as an input, not an output of graph construction.
+
+Use the original isogeny's **forward** graph instead. The existing
+`RealizedFiniteClosedCorrespondence.graphRealized` gives exactly the
+canonical pushforward of the geometric spine, without any transpose
+point-class comparison. Write T for Betti pullback, S for this forward action
+and D for the positive degree. With ST = D·id on the same Hodge fibre:
+- T b = λ b ⇒ S b = (D/λ)b.
+- T²e = uTe + ve ⇒ S²e = −uD/v·Se + D²/v·e.
+- D·Te = uD·e + v·Se, so the two proposed channel spans coincide.
+- The forward separation scalar is
+  −D²/(λ²v) times the pullback separation scalar. It cannot vanish under
+  the same gap test when D, λ and v are nonzero.
+
+For this fourfold D=q⁴ and v=−q⁴, so the forward and pullback quadratic
+coefficients are identical, and D/λ=q². Exact Wolfram calculation checked
+the coefficient and gap identities, including 1600 for [2+i].
+
+The degree law in `GeometricFiniteDominantMap` is an input. It must be
+instantiated for the **same** pushforward furnished by the geometric spine
+and the actual analytical CM pullback; a freestanding degree packet does not
+establish this comparison. Separate this smaller compatibility test from the
+source problem: the older secant route gives a candidate at a seed period,
+but the ordinary sheaf at the requested nonsplit period is not obtained by
+`projectiveBundleSecantSheaf_birthOnOriginalFourfold`. The fallback internal
+GST cross-support surgery in the 70-node record cancels only three local
+diagonal obstructions; its next test is the full coupled
+`D_(δ70)h=−At(F70)κ` system, including off-diagonals, not another local
+rank calculation. Neither geometry obligation is implied by this spectral
+transfer or a green build.
+
 ## Import map (includes historical lanes for comparison)
 Lean modules inventoried: **1059**. Counts exclude Mathlib and other external packages.
 

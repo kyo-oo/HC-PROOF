@@ -1,6 +1,7 @@
 import Mathlib.Algebra.Field.Rat
 import Mathlib.Algebra.Module.LinearMap.End
 import Mathlib.LinearAlgebra.Span.Basic
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -88,7 +89,77 @@ theorem weil_ambient_quadratic_pos {m d : ℚ} (hm : 0 < m) (hd : 0 < d) :
   rw [weil_ambient_quadratic_value]
   positivity
 
+/-- Transfer the three-channel calculation to the *forward* GST letter.
+The reverse map T is used only on Betti classes. If S ∘ T is the nonzero
+degree scalar there, no native transpose or pullback realization is needed
+to obtain a cyclic orbit for the forward map S. -/
+theorem span_of_forward_degree_dual
+    (S T : Module.End ℚ F) (orbit : ℕ → F) (b e : F) (D l u v : ℚ)
+    (hD : D ≠ 0) (hl : l ≠ 0) (hv : v ≠ 0)
+    (hST : ∀ x, S (T x) = D • x)
+    (horbit : ∀ n, orbit (n + 1) = S (orbit n))
+    (hseed : orbit 0 = b + e)
+    (hb : T b = l • b)
+    (he : T (T e) = u • T e + v • e)
+    (hgap : l * l - u * l - v ≠ 0)
+    (hcover : Submodule.span ℚ ({b, e, T e} : Set F) = ⊤) :
+    Submodule.span ℚ (Set.range orbit) = ⊤ := by
+  have hrec : D • T e = (u * D) • e + v • S e := by
+    calc
+      _ = S (T (T e)) := (hST (T e)).symm
+      _ = _ := by rw [he, map_add, map_smul, map_smul, hST, smul_smul]
+  have ht : T e = D⁻¹ • ((u * D) • e + v • S e) := by
+    rw [← hrec, smul_smul, inv_mul_cancel₀ hD, one_smul]
+  have hbe : S b = (D / l) • b := by
+    have hh := hST b
+    rw [hb, map_smul] at hh
+    calc
+      S b = l⁻¹ • (l • S b) := by rw [smul_smul, inv_mul_cancel₀ hl, one_smul]
+      _ = (D / l) • b := by rw [hh, smul_smul, div_eq_mul_inv, mul_comm]
+  have hse : S (S e) = (-(u * D) / v) • S e + (D * D / v) • e := by
+    have hh := congrArg S hrec
+    rw [map_smul, hST, map_add, map_smul, map_smul, smul_smul] at hh
+    have hh' : v • S (S e) = (D * D) • e - (u * D) • S e := by
+      rw [hh, add_sub_cancel_left]
+    calc
+      S (S e) = v⁻¹ • (v • S (S e)) := by
+        rw [smul_smul, inv_mul_cancel₀ hv, one_smul]
+      _ = (-(u * D) / v) • S e + (D * D / v) • e := by
+        rw [hh', smul_sub, smul_smul, smul_smul]
+        simp only [div_eq_mul_inv, neg_mul, mul_comm (v⁻¹)]
+        module
+  have hfactor :
+      (D / l) * (D / l) - (-(u * D) / v) * (D / l) - D * D / v =
+        (-(D * D) / (l * l * v)) * (l * l - u * l - v) := by
+    field_simp
+    ring
+  have hgapS :
+      (D / l) * (D / l) - (-(u * D) / v) * (D / l) - D * D / v ≠ 0 := by
+    rw [hfactor]
+    exact mul_ne_zero (div_ne_zero (neg_ne_zero.mpr (mul_ne_zero hD hD))
+      (mul_ne_zero (mul_ne_zero hl hl) hv)) hgap
+  have hcoverS : Submodule.span ℚ ({b, e, S e} : Set F) = ⊤ := by
+    let U := Submodule.span ℚ ({b, e, S e} : Set F)
+    have hbU : b ∈ U := Submodule.subset_span (by simp)
+    have heU : e ∈ U := Submodule.subset_span (by simp)
+    have hsU : S e ∈ U := Submodule.subset_span (by simp)
+    have htU : T e ∈ U := by
+      rw [ht]
+      exact U.smul_mem _ (U.add_mem (U.smul_mem _ heU) (U.smul_mem _ hsU))
+    have hle : Submodule.span ℚ ({b, e, T e} : Set F) ≤ U := by
+      apply Submodule.span_le.mpr
+      intro x hx
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
+      rcases hx with rfl | rfl | rfl
+      · exact hbU
+      · exact heU
+      · exact htU
+    exact top_unique (hcover ▸ hle)
+  exact span_of_eigen_quadratic_blocks S orbit b e _ _ _
+    horbit hseed hbe hse hgapS hcoverS
+
 #print axioms span_of_eigen_quadratic_blocks
+#print axioms span_of_forward_degree_dual
 #print axioms span_of_weil_discriminator
 #print axioms weil_ambient_quadratic_pos
 
