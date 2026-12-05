@@ -261,3 +261,167 @@ theorem actual_native_sources_of_approximate_residual_frame
 #print axioms not_cyclic_of_missing_channel
 
 end GSTHodgeProofSpine
+
+/-! ## Classical representation-span compiler
+
+A graph representation can be irreducible without containing a single
+matrix with simple spectrum (weight multiplicities are possible). The exact
+GST word is a *finite rational sum* of individually realized letters.
+This compiler makes the passage from a representation span to such a word.
+No aggregate-only or multiplicity-corrected letters are used. -/
+
+open GSTClassicalHodgeCycleOperatorNaturality
+open GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra
+
+namespace GSTHodgeProofSpine
+
+variable {V : SmoothProjectiveComplexScheme} {H : HodgeBigradedBettiData V} {p : ℕ}
+
+theorem realizedWordPair_append_cohomology
+    (A B : RealizedCorrespondenceWord V H p) :
+    (realizedWordPair (A ++ B)).cohomologyOperator =
+      (realizedWordPair A).cohomologyOperator +
+      (realizedWordPair B).cohomologyOperator := by
+  induction A with
+  | nil => simp [realizedWordPair, CycleClassOperatorPair.zero]
+  | cons a A ih =>
+    rcases a with ⟨q, R⟩
+    simp only [List.cons_append, realizedWordPair, CycleClassOperatorPair.add,
+      CycleClassOperatorPair.smul] at ih ⊢
+    rw [ih, add_assoc]
+
+/-- Multiply all coefficients, leaving each geometric letter unchanged. -/
+def scaleRealizedWord (q : ℚ)
+    (A : RealizedCorrespondenceWord V H p) : RealizedCorrespondenceWord V H p :=
+  A.map (fun a => (q * a.1, a.2))
+
+theorem scaleRealizedWord_cohomology
+    (q : ℚ) (A : RealizedCorrespondenceWord V H p) :
+    (realizedWordPair (scaleRealizedWord q A)).cohomologyOperator =
+      q • (realizedWordPair A).cohomologyOperator := by
+  induction A with
+  | nil => simp [scaleRealizedWord, realizedWordPair, CycleClassOperatorPair.zero]
+  | cons a A ih =>
+    rcases a with ⟨r, R⟩
+    change (realizedWordPair ((q * r, R) :: scaleRealizedWord q A)).cohomologyOperator = _
+    simp only [realizedWordPair, CycleClassOperatorPair.add, CycleClassOperatorPair.smul]
+    rw [ih, smul_add, mul_smul]
+
+/-- Every operator in the rational span of individually Hodge-compatible
+realized letters has an actual word in the ORIGINAL target type. In
+particular this applies to a representation of genuine endomorphism graphs. -/
+theorem word_of_mem_realized_span
+    {ι : Type*} (R : ι → RealizedFiniteClosedCorrespondence V H p)
+    (hR : ∀ i, (R i).HodgeCompatible)
+    (T : Module.End ℚ (ClassicalHodgeFiber V H p))
+    (hT : T ∈ Submodule.span ℚ
+      (Set.range (fun i => (R i).hodgeOperator (hR i)))) :
+    ∃ W : RealizedCorrespondenceWord V H p, ∀ x : ClassicalHodgeFiber V H p,
+      (realizedWordPair W).cohomologyOperator x.1 = (T x).1 := by
+  classical
+  refine Submodule.span_induction ?_ ?_ ?_ ?_ hT
+  · intro A hA
+    obtain ⟨i, rfl⟩ := hA
+    refine ⟨[(1, R i)], ?_⟩
+    intro x
+    simp [realizedWordPair, CycleClassOperatorPair.add, CycleClassOperatorPair.smul,
+      CycleClassOperatorPair.zero, RealizedFiniteClosedCorrespondence.hodgeOperator]
+  · refine ⟨[], ?_⟩
+    intro x
+    rfl
+  · intro A B _ _ hA hB
+    obtain ⟨W, hW⟩ := hA
+    obtain ⟨Y, hY⟩ := hB
+    refine ⟨W ++ Y, ?_⟩
+    intro x
+    rw [realizedWordPair_append_cohomology, LinearMap.add_apply, hW, hY] <;> rfl
+  · intro q A _ hA
+    obtain ⟨W, hW⟩ := hA
+    refine ⟨scaleRealizedWord q W, ?_⟩
+    intro x
+    rw [scaleRealizedWord_cohomology, LinearMap.smul_apply, hW] <;> rfl
+
+/-- Compile a cyclic fold in the realized representation span, preserving
+the same independently supplied native seed and exact cohomological orbit. -/
+theorem weight_of_realized_span_cyclic_fold
+    {ι : Type*} (R : ι → RealizedFiniteClosedCorrespondence V H p)
+    (hR : ∀ i, (R i).HodgeCompatible)
+    (Z : codimensionCycles V.X p)
+    (hZ : H.cycleClass p Z ∈ rationalHodgeSubspace (H.hodgeBigrading p))
+    (T : Module.End ℚ (ClassicalHodgeFiber V H p))
+    (hT : T ∈ Submodule.span ℚ (Set.range (fun i => (R i).hodgeOperator (hR i))))
+    (v : ℕ → ClassicalHodgeFiber V H p)
+    (hzero : v 0 = ⟨H.cycleClass p Z, hZ⟩)
+    (hstep : ∀ n, v (n + 1) = T (v n))
+    (hspan : Submodule.span ℚ (Set.range v) = ⊤) :
+    ∃ C : RealizedCorrespondenceKrylovCertificate V H p, C.IsKrylovCyclic := by
+  obtain ⟨W, hW⟩ := word_of_mem_realized_span R hR T hT
+  let C : RealizedCorrespondenceKrylovCertificate V H p :=
+    { word := W
+      word_hodge := by
+        intro x
+        rw [hW]
+        exact (T x).2
+      seedCycle := Z
+      seed_hodge := hZ }
+  have hOp : ∀ x, C.hodgeOperator x = T x := by
+    intro x
+    apply Subtype.ext
+    exact hW x
+  have heq : ∀ n, C.hodgeOrbit n = v n := by
+    intro n
+    induction n with
+    | zero => exact hzero.symm
+    | succ n ih =>
+      change C.hodgeOperator (C.hodgeOrbit n) = v (n + 1)
+      rw [hOp, ih, hstep]
+  refine ⟨C, ?_⟩
+  unfold RealizedCorrespondenceKrylovCertificate.IsKrylovCyclic
+  rw [funext heq]
+  exact hspan
+
+/-- Full realized endomorphism span gives a single GST shift from any
+native seed that is the first vector of a finite Hodge basis. The other
+basis vectors are NOT assumed algebraic. -/
+theorem weight_of_full_realized_span
+    {ι : Type*} (R : ι → RealizedFiniteClosedCorrespondence V H p)
+    (hR : ∀ i, (R i).HodgeCompatible)
+    (hfull : Submodule.span ℚ (Set.range (fun i => (R i).hodgeOperator (hR i))) = ⊤)
+    (Z : codimensionCycles V.X p)
+    (hZ : H.cycleClass p Z ∈ rationalHodgeSubspace (H.hodgeBigrading p))
+    (d : ℕ) (b : Module.Basis (Fin (d + 1)) ℚ (ClassicalHodgeFiber V H p))
+    (hseed : b 0 = ⟨H.cycleClass p Z, hZ⟩) :
+    ∃ C : RealizedCorrespondenceKrylovCertificate V H p, C.IsKrylovCyclic := by
+  classical
+  let T : Module.End ℚ (ClassicalHodgeFiber V H p) :=
+    b.constr ℚ (fun i => if h : i.val + 1 < d + 1 then b ⟨i.val + 1, h⟩ else 0)
+  have hT : T ∈ Submodule.span ℚ (Set.range (fun i => (R i).hodgeOperator (hR i))) := by
+    rw [hfull]
+    exact Submodule.mem_top
+  let v : ℕ → ClassicalHodgeFiber V H p := fun n => (T ^ n) (b 0)
+  have hzero : v 0 = ⟨H.cycleClass p Z, hZ⟩ := by
+    simpa [v] using hseed
+  have hstep : ∀ n, v (n + 1) = T (v n) := by
+    intro n
+    simp only [v, pow_succ', Module.End.mul_apply]
+  have hb : ∀ n (h : n < d + 1), v n = b ⟨n, h⟩ := by
+    intro n
+    induction n with
+    | zero => intro h; simp [v]
+    | succ n ih =>
+      intro h
+      rw [hstep, ih (by omega)]
+      simp [T, h]
+  have hspan : Submodule.span ℚ (Set.range v) = ⊤ := by
+    apply top_unique
+    rw [← b.span_eq]
+    apply Submodule.span_mono
+    rintro _ ⟨i, rfl⟩
+    exact ⟨i.val, hb i.val i.isLt⟩
+  exact weight_of_realized_span_cyclic_fold R hR Z hZ T hT v hzero hstep hspan
+
+#print axioms word_of_mem_realized_span
+#print axioms weight_of_realized_span_cyclic_fold
+#print axioms weight_of_full_realized_span
+
+end GSTHodgeProofSpine

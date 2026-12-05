@@ -107,3 +107,17 @@ word type and GST target declarations are unchanged. See
 and [classical Weil graph closure](classical-weil-graph.md).
 The corrected aggregate category is NOT substituted for the original
 strict target, and scoped classical algebraicity is NOT universal source birth.
+
+## Classical graph representation and strict fibration phase
+
+The prior classical-Weil assembly is Lean-green (run 47580014014).
+[classical-graph-representation-fold.md](classical-graph-representation-fold.md)
+proves original strict-word mathematics for all powers of full-symplectic
+abelian varieties and all CM elliptic powers, and gives the special-unitary
+extension with independently supplied Weil source. It uses genuine
+isogeny graphs, the classical invariant decomposition, and one cyclic
+GST fold with native seed. The abstract Lean word compiler is in
+GSTHodgeOrbitFrontier.lean. [strict-fibration-readout.md](strict-fibration-readout.md)
+gives an independent exact reduced-fiber rank-one correspondence for
+actual morphisms X -> P^(n-p), with no multiplicity correction. Neither
+asserts a universal primitive source on arbitrary X.
