@@ -171,7 +171,9 @@ The [calibrated-background test](calibrated-background-peel.md) quantifies
 the exact geometric cancellation cost when removing growing ample cuts.
 A generic transverse sheet cannot be used as a common carrier. This is
 why small relative calibration error does not certify an original-X
-cycle after the proposed subtraction.
+cycle after the proposed subtraction. A smooth transverse ambient
+component also consumes the entire shift by the normal top Chern
+identity, at any determinant rank. Controlled excess is a separate test.
 
 ## Import map (includes historical lanes for comparison)
 Lean modules inventoried: **1063**. Counts exclude Mathlib and other external packages.

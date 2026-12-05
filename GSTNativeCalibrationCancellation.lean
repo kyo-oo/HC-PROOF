@@ -1,4 +1,7 @@
 import Mathlib.Algebra.Field.Rat
+import Mathlib.Data.Nat.Choose.Basic
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Lean.Elab.Tactic.Omega
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -97,6 +100,82 @@ theorem normal_degree_bound
   rw [hdet] at hscaled
   linarith
 
+/-- The two Chern moments of a transverse equal-degree cut rule out
+several candidates that pass the determinant-degree check alone. -/
+theorem normal_second_moment
+    (p r d t k : ℚ)
+    (h₁ : p * (d + k) - k = r * t)
+    (h₂ : p * (d + k)^2 - k^2 = r * t^2) :
+    p * d^2 = r * (r - p + 1) * t^2 := by
+  have h : (p * (d + k) - k)^2 - p * d^2 =
+      (p - 1) * (p * (d + k)^2 - k^2) := by ring
+  rw [h₁, h₂] at h
+  nlinarith only [h]
+
+/-- In codimension two the second moment forces the transverse
+background to use the entire ample contribution, at every rank. -/
+theorem codim_two_uses_entire_background
+    (r d t k : ℚ)
+    (h₁ : 2 * (d + k) - k = r * t)
+    (h₂ : 2 * (d + k)^2 - k^2 = r * t^2) :
+    d^2 = (r * (r - 1) / 2) * t^2 := by
+  have h := normal_second_moment 2 r d t k h₁ h₂
+  nlinarith only [h]
+
+/-- If the third Chern moment is also pure, the two normal roots can
+match the twist moments only at minimal rank. -/
+theorem pure_three_moments_force_minimal_rank
+    (p r x y t : ℚ) (hr : 0 < r) (ht : 0 < t) (hpr : p ≤ r) (hy : y ≤ 0)
+    (h₁ : p * x - y = r * t)
+    (h₂ : p * x^2 - y^2 = r * t^2)
+    (h₃ : p * x^3 - y^3 = r * t^3) :
+    x = t ∧ y = 0 ∧ r = p := by
+  have hrec : p * x^3 - y^3 =
+      (x + y) * (p * x^2 - y^2) - x * y * (p * x - y) := by ring
+  rw [h₁, h₂, h₃] at hrec
+  have hzero : (r * t) * ((t - x) * (t - y)) = 0 := by nlinarith only [hrec]
+  have hx0 : t - x = 0 :=
+    (mul_eq_zero.mp ((mul_eq_zero.mp hzero).resolve_left
+      (mul_ne_zero hr.ne' ht.ne'))).resolve_right (sub_pos.mpr (hy.trans_lt ht)).ne'
+  have hx := (sub_eq_zero.mp hx0).symm
+  subst x
+  have hsmall : p * t^2 ≤ r * t^2 := mul_le_mul_of_nonneg_right hpr (sq_nonneg _)
+  have hy2 : y^2 = 0 := by nlinarith only [hsmall, h₂, sq_nonneg y]
+  have hy0 : y = 0 := by simpa using hy2
+  subst y
+  have hrt : (r - p) * t = 0 := by nlinarith only [h₁]
+  exact ⟨rfl, rfl, sub_eq_zero.mp ((mul_eq_zero.mp hrt).resolve_right ht.ne')⟩
+
+open scoped BigOperators in
+/-- At virtual rank p-1 every lower term in the degree-p Chern twist
+vanishes. The final top coefficient has its separate coefficient one. -/
+theorem twist_at_pred_rank (p : ℕ) (c : ℕ → ℚ) (l : ℚ) :
+    c p + ∑ i ∈ Finset.range p,
+      ((p - 1 - i).choose (p - i) : ℚ) * c i * l^(p - i) = c p := by
+  have hs : (∑ i ∈ Finset.range p,
+      ((p - 1 - i).choose (p - i) : ℚ) * c i * l^(p - i)) = 0 := by
+    apply Finset.sum_eq_zero
+    intro i hi
+    have hlt : i < p := Finset.mem_range.mp hi
+    have hc : p - 1 - i < p - i := by omega
+    simp [Nat.choose_eq_zero_of_lt hc]
+  rw [hs, add_zero]
+
+/-- If the transverse normal top Chern comparison holds for an
+ambient-class background, its ambient contribution is the entire budget. -/
+theorem normal_top_consumes_ambient_budget
+    (background total degree : ℚ)
+    (hback : background ≠ 0) (hdegree : degree ≠ 0)
+    (h : background * background * degree = background * total * degree) :
+    background = total := by
+  have hz : (background * degree) * (background - total) = 0 := by nlinarith only [h]
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_left (mul_ne_zero hback hdegree))
+
+#print axioms twist_at_pred_rank
+#print axioms normal_top_consumes_ambient_budget
+#print axioms normal_second_moment
+#print axioms codim_two_uses_entire_background
+#print axioms pure_three_moments_force_minimal_rank
 #print axioms normal_degree_bound
 #print axioms peel_density
 #print axioms absolute_le_of_relative
