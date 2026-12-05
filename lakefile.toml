@@ -2139,3 +2139,7 @@ roots = ["GSTHodgeProofSpine", "GSTHodgeProofTransport", "GSTHodgeProofScope"]
 [[lean_lib]]
 name = "GSTHodgeProofReceiptsLib"
 roots = ["GSTHodgeProofReceipts"]
+
+[[lean_lib]]
+name = "GSTTriangularOrbitLib"
+roots = ["GSTTriangularNativeOrbit", "GSTHodgeTriangularDischarge"]

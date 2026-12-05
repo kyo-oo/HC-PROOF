@@ -12,12 +12,24 @@ LANES = {
     "implication": "GSTHodgeProofSpine",
     "readout": "GSTHodgeProofTransport",
     "scope check": "GSTHodgeProofScope",
+    "triangular elimination": "GSTTriangularNativeOrbit",
+    "original-X triangular discharge": "GSTHodgeTriangularDischarge",
     "receipts": "GSTHodgeProofReceipts",
     "original twelve-cell": "GSTHypothesisSpanningProof",
     "finite line": "GSTFiniteLinePointsGateDischarge",
     "quadric": "GSTQuadricFinalAssembly",
     "original X": "GSTActualXHodgeResidualProjection",
 }
+
+
+# Freeze the proof cone, not the historical corpus. The historical lanes
+# remain inspectable, but none may become an import of the active assembly.
+ACTIVE = {
+    "implication", "readout", "scope check", "triangular elimination",
+    "original-X triangular discharge", "receipts",
+}
+LEGACY_SUFFIXES = ("GSTHypothesisComplete", "GSTHypothesisSpanningProof",
+                   "GSTHypothesisSpanningCompilerFace")
 
 
 def uncomment(text):
@@ -75,7 +87,14 @@ def main():
     graph = {name: set(imports(path)) & files.keys() for name, path in sorted(files.items())}
     registered = Counter(root for lib in tomllib.loads((ROOT / "lakefile.toml").read_text())["lean_lib"]
                          for root in lib.get("roots", []))
-    for name in list(LANES.values())[:4]:
+    for lane in sorted(ACTIVE):
+        name = LANES[lane]
+        banned = sorted(
+            dep for dep in closure(graph, name)
+            if dep.startswith("GSTTwelvePoint") or dep in LEGACY_SUFFIXES
+        )
+        if banned:
+            parser.error(f"{name} imports fixed-model proof modules: {', '.join(banned)}")
         if registered[name] != 1:
             parser.error(f"{name} must be registered exactly once, found {registered[name]}")
     selected = {args.lane: LANES[args.lane]} if args.lane else LANES

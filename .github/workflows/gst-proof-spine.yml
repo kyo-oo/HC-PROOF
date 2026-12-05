@@ -6,6 +6,8 @@ on:
       - 'integration/gst-hodge-proof-spine'
     paths:
       - 'GSTHodgeProof*.lean'
+      - 'GSTHodgeTriangularDischarge.lean'
+      - 'GSTTriangularNativeOrbit.lean'
       - 'GSTHodgeSingleHypothesis*.lean'
       - 'lakefile.toml'
       - 'lake-manifest.json'
@@ -47,6 +49,8 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           export PATH="$HOME/.elan/bin:$PATH"
           lake exe cache get
+      - name: Build isolated triangular elimination
+        run: lake build GSTTriangularNativeOrbit
       - name: Restore GST build cache
         uses: actions/cache/restore@v4
         with:
@@ -59,7 +63,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          lake build GSTHodgeProofSpineLib GSTHodgeProofReceiptsLib 2>&1 | tee gst-proof-spine.log
+          lake build GSTHodgeProofSpineLib GSTTriangularOrbitLib GSTHodgeProofReceiptsLib 2>&1 | tee gst-proof-spine.log
           if grep -nE 'error:|sorryAx|declaration uses .sorry.' gst-proof-spine.log; then
             exit 1
           fi
