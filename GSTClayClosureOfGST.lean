@@ -1,3 +1,4 @@
+import GSTHodgeProofSpine
 import GSTUniversalHodgeClosureLaw
 import GSTFiniteLinePointsGateDischarge
 import GSTQuadricRulingPointSwap
@@ -131,7 +132,7 @@ theorem clay_closed_of_gst
     ∀ (V : SmoothProjectiveComplexScheme) (H : HodgeBigradedBettiData V),
       EveryHodgeClassIsRationalAlgebraic H ∧
       EveryHodgeClassIsFiniteRationalCombination H :=
-  fun V H => the_universal_gst_hodge_closure_law.1 V H (hX V H)
+  fun V H => GSTHodgeProofSpine.closeAt (hX V H)
 
 /-- **THE ELEMENTWISE FORM** — for any single world and any single datum,
 the GST law at that pair closes both conjecture forms there.  This is the
@@ -142,7 +143,7 @@ theorem clay_elementwise_of_gst
     (hVH : NativeGSTSingleFoldOrbitLaw V H) :
     EveryHodgeClassIsRationalAlgebraic H ∧
     EveryHodgeClassIsFiniteRationalCombination H :=
-  the_universal_gst_hodge_closure_law.1 V H hVH
+  GSTHodgeProofSpine.closeAt hVH
 
 /-! ## §2 THE EXECUTED RECEIPTS (where the forms already hold) -/
 

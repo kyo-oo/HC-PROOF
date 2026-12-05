@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Generate a reproducible import map for the published GST proof lanes."""
+import argparse
+import re
+import subprocess
+import tomllib
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+LANES = {
+    "implication": "GSTHodgeProofSpine",
+    "readout": "GSTHodgeProofTransport",
+    "scope check": "GSTHodgeProofScope",
+    "receipts": "GSTHodgeProofReceipts",
+    "original twelve-cell": "GSTHypothesisSpanningProof",
+    "finite line": "GSTFiniteLinePointsGateDischarge",
+    "quadric": "GSTQuadricFinalAssembly",
+    "original X": "GSTActualXHodgeResidualProjection",
+}
+
+
+def uncomment(text):
+    out, i, depth = [], 0, 0
+    while i < len(text):
+        if text.startswith("/-", i):
+            depth, i = depth + 1, i + 2
+        elif depth and text.startswith("-/", i):
+            depth, i = depth - 1, i + 2
+        elif not depth and text.startswith("--", i):
+            end = text.find("\n", i)
+            i = end if end >= 0 else len(text)
+        else:
+            if not depth or text[i] == "\n":
+                out.append(text[i])
+            i += 1
+    return "".join(out)
+
+
+def imports(path):
+    # Lean imports must occur in the header. Do not scan declarations or strings.
+    for line in uncomment(path.read_text().partition("\nset_option")[0]).splitlines():
+        line = line.strip()
+        if line == "prelude" or not line:
+            continue
+        match = re.fullmatch(r"(?:(?:public|private|meta|all)\s+)*import\s+(.+)", line)
+        if not match:
+            if line == "module":
+                continue
+            break
+        yield from match[1].split()
+
+
+def closure(graph, entry):
+    visited, stack = set(), [entry]
+    while stack:
+        name = stack.pop()
+        if name not in visited:
+            visited.add(name)
+            stack.extend(graph[name] - visited)
+    return visited
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--format", choices=["markdown", "dot"], default="markdown")
+    parser.add_argument("--lane", choices=LANES)
+    args = parser.parse_args()
+    raw = subprocess.check_output(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", "*.lean"],
+        cwd=ROOT,
+    )
+    files = {name.removesuffix(".lean").replace("/", "."): ROOT / name
+             for name in raw.decode().split("\0") if name and (ROOT / name).is_file()}
+    graph = {name: set(imports(path)) & files.keys() for name, path in sorted(files.items())}
+    registered = Counter(root for lib in tomllib.loads((ROOT / "lakefile.toml").read_text())["lean_lib"]
+                         for root in lib.get("roots", []))
+    for name in list(LANES.values())[:4]:
+        if registered[name] != 1:
+            parser.error(f"{name} must be registered exactly once, found {registered[name]}")
+    selected = {args.lane: LANES[args.lane]} if args.lane else LANES
+    scopes = {label: closure(graph, name) for label, name in selected.items()}
+    if args.format == "dot":
+        print('digraph GST {\n  rankdir=LR;')
+        for name in sorted(set.union(*scopes.values())):
+            print(f'  "{name}";')
+            for dep in sorted(graph[name]):
+                print(f'  "{name}" -> "{dep}";')
+        print("}")
+    else:
+        print(f"Lean modules inventoried: **{len(graph)}**. Counts exclude Mathlib and other external packages.\n")
+        print("| Lane | Entry module | Direct local imports | Transitive local dependencies |")
+        print("|---|---|---:|---:|")
+        for label, name in selected.items():
+            print(f"| {label} | [{name}](../../{name}.lean) | {len(graph[name])} | {len(scopes[label]) - 1} |")
+
+
+if __name__ == "__main__":
+    main()

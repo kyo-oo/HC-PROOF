@@ -931,6 +931,7 @@ roots = [
 name = "GSTNativeOrbitLawUpgrade"
 roots = [
   "GSTNativeSingleFoldOrbitLawLanding",
+  "GSTHodgeSingleHypothesisOrbitCore",
   "GSTHodgeSingleHypothesisConditional",
 ]
 
@@ -2129,3 +2130,12 @@ name = "GSTQuadricRulingWordRouteCLib"
 roots = [
   "GSTQuadricRulingWordRouteC",
 ]
+
+# GST proof entry point, separate from the family-specific research targets.
+[[lean_lib]]
+name = "GSTHodgeProofSpineLib"
+roots = ["GSTHodgeProofSpine", "GSTHodgeProofTransport", "GSTHodgeProofScope"]
+
+[[lean_lib]]
+name = "GSTHodgeProofReceiptsLib"
+roots = ["GSTHodgeProofReceipts"]

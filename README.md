@@ -1,3 +1,5 @@
+> **Looking for the exact GST Hypothesis → Hodge proof chain?** Start at [GST proof assembly](research/proof-assembly/README.md). It separates the implication, geometric transport and scoped receipts.
+
 ## The GST hypothesis spanning proof — the campaign's final assault, restored — 2026-11-14
 
 [Proof and exact evidence](research/records/2026-11-14-gst-hypothesis-spanning-proof-owner-world-complete.md):
