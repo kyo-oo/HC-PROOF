@@ -92,10 +92,11 @@ noncomputable def quadricRulingWordOfSpine (m : ℕ) [NeZero m]
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZAB : LinearIndependent ℚ ![Z_A, Z_B])
+    (hswap : QuadricRulingSeedSwap m Z_A Z_B)
     (G : GeometricCycleClassSpine (quadricWorld m)
-      (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB)) :
+      (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap)) :
     RealizedCorrespondenceWord (quadricWorld m)
-      (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB) m :=
+      (quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) m :=
   quadricOneLetterWord
     (RealizedFiniteClosedCorrespondence.graphRealized (p := m) G
       (quadricRulingInvolution m))
