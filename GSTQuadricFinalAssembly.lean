@@ -84,6 +84,7 @@ open GSTQuadricRing GSTQuadricWorldCarrier GSTQuadricWorld
 open GSTQuadricSeeds GSTQuadricClassScaffold
 open GSTQuadricRulingLattice GSTQuadricTruncationTower
 open GSTQuadricAnalytification GSTQuadricRulingWord
+open GSTQuadricRulingAction
 open GSTQuadricHodgeData
 open GSTSingularCohomologyMaps
 open MvPolynomial
@@ -544,8 +545,11 @@ theorem quadricRulingSwapWord_hconj (m : ℕ) [NeZero m]
       = u.2 • α + u.1 • β := by
     rw [quadricRulingSwapWord_operator m G0 G3 α β hαβ G5 Z hZne, hval]
     exact quadricSwapOperator_swap m (quadricAnalytificationOfGate m G0) α β hαβ u.1 u.2
-  -- the swapped fiber element is the middle line at the swapped ruling cycle
-  have hpair : (⟨u.2 • α + u.1 • β,
+  -- the goal's pair atomically equals the middle line at the swapped
+  -- ruling cycle (the component rewrite's motive dies on the dependent
+  -- second slot — the pair is rewritten WHOLE: the resolved-pair law)
+  have hpair : (⟨(realizedWordPair
+        (quadricRulingSwapWord m G0 G3 α β hαβ G5 Z hZne)).cohomologyOperator γ.1,
       quadricRulingSwapWord_hodge m G0 G3 α β hαβ G5 Z hZne γ⟩ :
       ClassicalHodgeFiber (quadricWorld m)
         (quadricHodgeData m (quadricAnalytificationOfGate m G0)
@@ -572,25 +576,28 @@ theorem quadricRulingSwapWord_hconj (m : ℕ) [NeZero m]
             (GSTQuadricRulingPointSwap.quadricRulingPointSwap m)))
         (rulingSwapLetter u) := by
     apply Subtype.ext
-    show (rulingSwapLetter u).1 • α + (rulingSwapLetter u).2 • β = u.2 • α + u.1 • β
-    exact GSTQuadricRulingWordRouteC.rulingSwapLetter_coord
-      (V := quadricWorld m)
-      (H := quadricHodgeData m (quadricAnalytificationOfGate m G0)
-        (quadricKappa m G0 G3) α β Z
-        (quadricRulingSeedA m G5) (quadricRulingSeedB m G5)
-        hZne
-        (quadricRulingSeeds_independent m G5)
-        (GSTQuadricRulingWordRouteC.quadricRulingSeedSwap_of_pointSwap m G5
-          (GSTQuadricRulingPointSwap.quadricRulingPointSwap m))) α β
-      (quadricHodgeData_middleFiber m (quadricAnalytificationOfGate m G0)
-        (quadricKappa m G0 G3) α β Z
-        (quadricRulingSeedA m G5) (quadricRulingSeedB m G5)
-        hZne
-        (quadricRulingSeeds_independent m G5)
-        (GSTQuadricRulingWordRouteC.quadricRulingSeedSwap_of_pointSwap m G5
-          (GSTQuadricRulingPointSwap.quadricRulingPointSwap m))) u
-  -- the conjugation identity
-  rw [hop, hpair, hatlas]
+    show (realizedWordPair
+        (quadricRulingSwapWord m G0 G3 α β hαβ G5 Z hZne)).cohomologyOperator γ.1
+        = (rulingSwapLetter u).1 • α + (rulingSwapLetter u).2 • β
+    exact hop.trans
+      (GSTQuadricRulingWordRouteC.rulingSwapLetter_coord
+        (V := quadricWorld m)
+        (H := quadricHodgeData m (quadricAnalytificationOfGate m G0)
+          (quadricKappa m G0 G3) α β Z
+          (quadricRulingSeedA m G5) (quadricRulingSeedB m G5)
+          hZne
+          (quadricRulingSeeds_independent m G5)
+          (GSTQuadricRulingWordRouteC.quadricRulingSeedSwap_of_pointSwap m G5
+            (GSTQuadricRulingPointSwap.quadricRulingPointSwap m))) α β
+        (quadricHodgeData_middleFiber m (quadricAnalytificationOfGate m G0)
+          (quadricKappa m G0 G3) α β Z
+          (quadricRulingSeedA m G5) (quadricRulingSeedB m G5)
+          hZne
+          (quadricRulingSeeds_independent m G5)
+          (GSTQuadricRulingWordRouteC.quadricRulingSeedSwap_of_pointSwap m G5
+            (GSTQuadricRulingPointSwap.quadricRulingPointSwap m))) u).symm
+  -- the conjugation identity (the pair rewritten whole, then the atlas read)
+  rw [hpair, hatlas]
   exact LinearEquiv.symm_apply_apply _ (rulingSwapLetter u)
 
 /-- **THE W-TRIPLE AT THE ASSEMBLED DATA** — the three ruling-word plug-in
