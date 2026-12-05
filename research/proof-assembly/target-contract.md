@@ -121,3 +121,11 @@ GSTHodgeOrbitFrontier.lean. [strict-fibration-readout.md](strict-fibration-reado
 gives an independent exact reduced-fiber rank-one correspondence for
 actual morphisms X -> P^(n-p), with no multiplicity correction. Neither
 asserts a universal primitive source on arbitrary X.
+
+[CM Hilbert-basis source reduction](cm-hilbert-basis-source-reduction.md)
+further proves a finite characterization of all powers of a fixed
+simple CM abelian variety: only the indecomposable nonnegative
+relations of its actual Hodge-group characters require primitive
+geometric sources. The finite source test is equivalent to the
+original strict GST law on those powers, with a bounded rational
+graph-word search once those sources exist.
