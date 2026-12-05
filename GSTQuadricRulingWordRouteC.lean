@@ -471,7 +471,7 @@ theorem quadricHodgeDataC_middleFiber (m : ℕ) [NeZero m]
             RationalSingularCohomology A (2 * m))) := by
   show rationalHodgeSubspace (quadricBigrading m A κ α β m) = _
   rw [quadricBigrading_middle m A κ α β]
-  exact rationalHodgeSubspace_span_eq
+  exact GSTPositiveDimensionalLiveCoreKit.rationalHodgeSubspace_span_eq
     (![α, β] : Fin 2 → RationalSingularCohomology A (2 * m)) m
     (Nat.pos_of_neZero m)
 
@@ -520,12 +520,20 @@ theorem quadricRulingSwapLetter_realizes (m : ℕ) [NeZero m]
     (smoothProjectiveNativePushforward_point (quadricWorld m)
       (quadricRulingInvolution m).hom m x).symm
   rw [himg]
-  -- the reading formula on both sides (the one-hypothesis law: the two
-  -- value rewrites run against the goal, at their own explicit cycles)
-  rw [quadricMiddleCycleClassC_apply m A α β Z_A Z_B hZAB hswap
-      (quadricRulingPush m (codimensionPointCycle (quadricWorld m).X m x)),
-    quadricMiddleCycleClassC_apply m A α β Z_A Z_B hZAB hswap
-      (codimensionPointCycle (quadricWorld m).X m x)]
+  -- the reading formula on both sides (the one-hypothesis law, spelled as a
+  -- DEFEQ show — the keyed-matching trap bypassed: the LinearMap's own
+  -- toFun IS the reading formula, so `quadricMiddleCycleClassC_apply`'s
+  -- `rfl` closes the unfold definitionally)
+  show quadricRulingOneFunctional m Z_A Z_B hZAB
+      (quadricRulingPush m (codimensionPointCycle (quadricWorld m).X m x)) • α
+    + quadricRulingOneFunctional m Z_A Z_B hZAB
+      (quadricRulingPush m (quadricRulingPush m
+        (codimensionPointCycle (quadricWorld m).X m x))) • β
+    = quadricSwapOperator m A α β hαβ
+      (quadricRulingOneFunctional m Z_A Z_B hZAB
+        (codimensionPointCycle (quadricWorld m).X m x) • α
+      + quadricRulingOneFunctional m Z_A Z_B hZAB
+        (quadricRulingPush m (codimensionPointCycle (quadricWorld m).X m x)) • β)
   -- the σ² receipt: the double pushforward dies (the identity half)
   rw [quadricRulingPush_pointCycle_sq m x]
   -- the swap formula: the exchange (the conjugation half) — the identity
@@ -714,9 +722,12 @@ theorem quadricRulingSwapWordC_hconj (m : ℕ) [NeZero m]
     rw [quadricRulingSwapWordC_operator m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap,
       hval]
     exact quadricSwapOperator_swap m A α β hαβ u.1 u.2
-  -- the swapped fiber element is the middle line at the swapped ruling cycle
-  have hpair : (⟨u.2 • α + u.1 • β,
-      hop ▸ quadricRulingSwapWordC_hodge m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap γ⟩ :
+  -- the goal's pair atomically equals the middle line at the swapped
+  -- ruling cycle (the component rewrite's motive dies on the dependent
+  -- second slot — the pair is rewritten WHOLE: the resolved-pair law)
+  have hpair : (⟨(realizedWordPair
+        (quadricRulingSwapWordC m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap)).cohomologyOperator γ.1,
+      quadricRulingSwapWordC_hodge m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap γ⟩ :
       ClassicalHodgeFiber (quadricWorld m)
         (quadricHodgeDataC m A κ α β Z Z_A Z_B hZne hZAB hswap) m) =
       quadricMiddleLine (V := quadricWorld m)
@@ -724,12 +735,15 @@ theorem quadricRulingSwapWordC_hconj (m : ℕ) [NeZero m]
         (quadricHodgeDataC_middleFiber m A κ α β Z Z_A Z_B hZne hZAB hswap)
         (rulingSwapLetter u) := by
     apply Subtype.ext
-    show (rulingSwapLetter u).1 • α + (rulingSwapLetter u).2 • β = u.2 • α + u.1 • β
-    exact rulingSwapLetter_coord (V := quadricWorld m)
-      (H := quadricHodgeDataC m A κ α β Z Z_A Z_B hZne hZAB hswap) α β
-      (quadricHodgeDataC_middleFiber m A κ α β Z Z_A Z_B hZne hZAB hswap) u
-  -- the conjugation identity
-  rw [hop, hpair, hatlas]
+    show (realizedWordPair
+        (quadricRulingSwapWordC m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap)).cohomologyOperator γ.1
+        = (rulingSwapLetter u).1 • α + (rulingSwapLetter u).2 • β
+    exact hop.trans
+      (rulingSwapLetter_coord (V := quadricWorld m)
+        (H := quadricHodgeDataC m A κ α β Z Z_A Z_B hZne hZAB hswap) α β
+        (quadricHodgeDataC_middleFiber m A κ α β Z Z_A Z_B hZne hZAB hswap) u).symm
+  -- the conjugation identity (the pair rewritten whole, then the atlas read)
+  rw [hpair, hatlas]
   exact LinearEquiv.symm_apply_apply _ (rulingSwapLetter u)
 
 /-! ## §7 The gate-form discharge (the W-triple at the C-data) -/
