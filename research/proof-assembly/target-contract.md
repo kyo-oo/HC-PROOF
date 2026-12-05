@@ -129,3 +129,16 @@ relations of its actual Hodge-group characters require primitive
 geometric sources. The finite source test is equivalent to the
 original strict GST law on those powers, with a bounded rational
 graph-word search once those sources exist.
+
+
+## Corank-one probe compilation in the original graph category
+
+[The strict plane-blowup pencil fold](strict-plane-blowup-pencil-fold.md)
+closes every weight of the original GST law on the blowup of P² at any
+finite set of distinct points. A last channel in the common kernel of
+the probes needs no own readout. Every letter is the graph of an actual
+morphism factoring through its resolved pencil, including the signed
+last-channel combination. The Lean companion checks the successor and
+span implications, not the geometric instantiation. The common-kernel
+rank bound rules out the same pencil-plus-scalar lane at corank ≥ 2;
+the all-variety primitive source and strict realization remain open.
