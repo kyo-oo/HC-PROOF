@@ -126,8 +126,14 @@ theorem span_eq_top_of_approximate_frame
     rw [hSzero, mul_zero] at h
     exact abs_eq_zero.mp (le_antisymm h (abs_nonneg _))
   apply hdetect
-  conv_lhs => rw [← b.sum_repr x]
-  simp [map_sum, map_smul, hzBasis]
+  calc
+    ell x = ell (∑ i : ι, b.repr x i • b i) :=
+      congrArg ell (b.sum_repr x).symm
+    _ = 0 := by
+      rw [map_sum]
+      apply Finset.sum_eq_zero
+      intro i hi
+      rw [map_smul, hzBasis i, smul_zero]
 
 /-- Work only in the still-missing GST residual directions. The old
 source subspace W is already present inside U; an approximate frame in
