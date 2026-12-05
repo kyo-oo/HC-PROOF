@@ -2151,3 +2151,14 @@ roots = ["GSTHodgeOneSidedOrbitBridge"]
 [[lean_lib]]
 name = "GSTHodgeWeilForwardOrbitLib"
 roots = ["GSTHodgeWeilForwardOrbit", "GSTQuadraticBlockOrbit"]
+
+# Auditable original-X frontier, not an unconditional existence theorem.
+[[lean_lib]]
+name = "GSTHodgeOrbitFrontierLib"
+roots = ["GSTHodgeOrbitFrontier"]
+
+# Isolated arithmetic/local tests. No universal geometric witness is asserted.
+[[lean_lib]]
+name = "GSTNativeSourceDiagnosticsLib"
+roots = ["GSTNativeEffectiveChowBudget", "GSTNativeCalibrationCancellation",
+         "GSTNativeLocalExcessBranch", "GSTWeilSeedDiscriminator"]

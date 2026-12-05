@@ -5,6 +5,7 @@ on:
     branches:
       - 'integration/gst-hodge-proof-spine'
     paths:
+      - '**/*.lean'
       - 'GSTHodgeProof*.lean'
       - 'GSTHodgeTriangularDischarge.lean'
       - 'GSTHodgeOneSidedOrbitBridge.lean'
@@ -12,6 +13,12 @@ on:
       - 'GSTQuadraticBlockOrbit.lean'
       - 'GSTTriangularNativeOrbit.lean'
       - 'GSTHodgeSingleHypothesis*.lean'
+      - 'GSTHodgeOrbitFrontier.lean'
+      - 'GSTNativeEffectiveChowBudget.lean'
+      - 'GSTNativeCalibrationCancellation.lean'
+      - 'GSTNativeLocalExcessBranch.lean'
+      - 'GSTWeilSeedDiscriminator.lean'
+      - 'research/proof-assembly/**'
       - 'lakefile.toml'
       - 'lake-manifest.json'
       - 'lean-toolchain'
@@ -33,7 +40,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Check proof entry points and import registry
-        run: python3 scripts/gst-proof/import-map.py
+        run: |
+          python3 scripts/gst-proof/import-map.py
+          python3 scripts/gst-proof/import-map.py --format inventory > /tmp/gst-module-inventory.md
+          diff -u research/proof-assembly/module-inventory.md /tmp/gst-module-inventory.md
       - name: Restore pinned Lean toolchain
         uses: actions/cache/restore@v4
         with:
@@ -54,6 +64,8 @@ jobs:
           lake exe cache get
       - name: Build isolated triangular elimination
         run: lake build GSTTriangularNativeOrbit
+      - name: Build independent source diagnostics
+        run: lake build GSTNativeSourceDiagnosticsLib
       - name: Restore GST build cache
         uses: actions/cache/restore@v4
         with:
@@ -66,7 +78,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          lake build GSTHodgeProofSpineLib GSTTriangularOrbitLib GSTHodgeProofReceiptsLib GSTHodgeOneSidedOrbitBridgeLib GSTHodgeWeilForwardOrbitLib 2>&1 | tee gst-proof-spine.log
+          lake build GSTHodgeProofSpineLib GSTTriangularOrbitLib GSTHodgeProofReceiptsLib GSTHodgeOneSidedOrbitBridgeLib GSTHodgeWeilForwardOrbitLib GSTHodgeOrbitFrontierLib 2>&1 | tee gst-proof-spine.log
           if grep -nE 'error:|sorryAx|declaration uses .sorry.' gst-proof-spine.log; then
             exit 1
           fi

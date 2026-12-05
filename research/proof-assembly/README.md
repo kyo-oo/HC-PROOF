@@ -179,8 +179,18 @@ cycle after the proposed subtraction. A smooth transverse ambient
 component also consumes the entire shift by the normal top Chern
 identity, at any determinant rank. Controlled excess is a separate test.
 
+## Single live status and complete inventory
+
+- [Target contract and dependency gates](target-contract.md): the only
+  completion definition, with the universal proof input separate from diagnostics.
+- [Complete Lean module inventory](module-inventory.md): every module classified by
+  its reachable proof lane, retaining the historical paths and citations.
+- The active invariant-seed criterion rejects any orbit trapped in a proper
+  invariant channel. The Weil seed discriminator is an isolated arithmetic test.
+
 ## Import map (includes historical lanes for comparison)
-Lean modules inventoried: **1064**. Counts exclude Mathlib and other external packages.
+
+Lean modules inventoried: **1066**. Counts exclude Mathlib and other external packages.
 
 | Lane | Entry module | Direct local imports | Transitive local dependencies |
 |---|---|---:|---:|
@@ -193,6 +203,11 @@ Lean modules inventoried: **1064**. Counts exclude Mathlib and other external pa
 | one-sided orbit bridge | [GSTHodgeOneSidedOrbitBridge](../../GSTHodgeOneSidedOrbitBridge.lean) | 2 | 216 |
 | Weil degree-dual arithmetic | [GSTQuadraticBlockOrbit](../../GSTQuadraticBlockOrbit.lean) | 0 | 0 |
 | original-X forward graph | [GSTHodgeWeilForwardOrbit](../../GSTHodgeWeilForwardOrbit.lean) | 2 | 218 |
+| invariant seed frontier | [GSTHodgeOrbitFrontier](../../GSTHodgeOrbitFrontier.lean) | 1 | 215 |
+| effective Chow budget | [GSTNativeEffectiveChowBudget](../../GSTNativeEffectiveChowBudget.lean) | 0 | 0 |
+| calibration cancellation | [GSTNativeCalibrationCancellation](../../GSTNativeCalibrationCancellation.lean) | 0 | 0 |
+| local excess branch | [GSTNativeLocalExcessBranch](../../GSTNativeLocalExcessBranch.lean) | 0 | 0 |
+| Weil seed discriminator | [GSTWeilSeedDiscriminator](../../GSTWeilSeedDiscriminator.lean) | 1 | 1 |
 | original twelve-cell | [GSTHypothesisSpanningProof](../../GSTHypothesisSpanningProof.lean) | 2 | 3 |
 | finite line | [GSTFiniteLinePointsGateDischarge](../../GSTFiniteLinePointsGateDischarge.lean) | 3 | 316 |
 | quadric | [GSTQuadricFinalAssembly](../../GSTQuadricFinalAssembly.lean) | 17 | 381 |

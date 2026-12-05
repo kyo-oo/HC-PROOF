@@ -1,0 +1,65 @@
+# GST hypothesis: one acceptance contract
+
+Base integration commit: acebccbff47f3ec639e2a35e9d8a821614728439.
+Only existing GST mathematics and deductions from it are admitted.
+No twelve-cell seed, no surrogate carrier, no new geometric axioms.
+
+## Exact implications, never interchangeable
+
+| Gate | Exact declaration / required witness | Scope |
+|---|---|---|
+| G0 | Independently justified canonical `HodgeBigradedBettiData V` family | The Stage-2G structure alone permits arbitrary cycle-class maps. |
+| G1 | `GSTHodgeSingleHypothesisConditional.NativeGSTSingleFoldOrbitLaw V H` | Every codimension p, one realized word and native seed whose orbit is cyclic. |
+| G2 | `GSTHodgeProofSpine.GSTHypothesis data` | G1 for **every** smooth projective complex scheme V, same canonical family. |
+| Landing | `GSTHodgeProofSpine.stage2G_of_GST data` | Proven implication G2 → Stage-2G. |
+| Exact wording | `GSTHodgeProofSpine.closeFamily data` | Same G2 implies both elementwise rational algebraicity and finite rational combinations. |
+
+Modus ponens is mandatory: once G2 is actually proved for G0, apply the
+existing landing immediately. A theorem proving G2 for one model, or a
+theorem with G2 as a premise, is not a proof of G2. No new definition of
+GSTHypothesis is permitted in the active proof.
+
+## Route tree
+
+* Zero Hodge fiber: `GSTTriangularAt.native` supplies the zero-word case.
+* Nonzero fiber: obtain a genuine same-X native seed and realized word.
+  - Triangular route: nonzero successive pivots and coverage.
+  - Readout route: same target, intertwining, surjectivity, source spanning.
+  - Forward graph route: actual geometric graph, canonical degree comparison,
+    actual native seed; spectral arithmetic then gives conditional cyclicity.
+* Source birth: effective Chow return / controlled excess / integrable
+  bundle. These are independent construction attempts, not assumptions
+  that may be silently fed to the landing.
+
+## New exact discriminator
+
+For a realized word C, let O be the span of its actual orbit.
+O is invariant and contains the seed. Conversely every invariant channel U
+containing the seed contains O by induction and linear span closure.
+Thus O = top iff no proper invariant seed channel exists. Use
+`GSTHodgeOrbitFrontier.lean` to reject candidate words independent of finite rank.
+
+For the existing three-channel [2+i] discriminator, the fold matrix in
+the branch's ordered basis (ambient b, exceptional e, T e) is
+`{{25,0,0},{0,0,-625},{0,1,-14}}`. Wolfram's exact determinant of the
+three orbit columns of a general seed (a,b,c) is
+`1600 a (b² - 14bc + 625c²) = 1600 a ((b-7c)² + 576c²)`.
+Consequently a nonzero determinant over Q is equivalent to a ≠ 0 and
+(b ≠ 0 or c ≠ 0). The explicit coordinate seeds (1,0,0), (0,1,0) and
+(1,1,0) have ranks 1, 2 and 3. The arithmetic companion is
+`GSTWeilSeedDiscriminator.lean`; this computation does not construct
+an algebraic cycle realizing the mixed seed.
+
+The graph has two disconnected invariant blocks. No number of iterations
+of the same block-diagonal fold creates an exceptional component from
+an ambient seed. Attack the source birth directly rather than repeating
+rank computations.
+
+## Verification
+
+One active import cone; diagnostic library checked separately. Historical
+files are retained with stable import paths and classified by the generated
+inventory. Green CI for the conditional spine or diagnostics is not an
+unconditional theorem certificate. For completion require a closed Lean
+term of exactly `GSTHypothesis data` for the justified canonical family,
+plus the landing and its axiom receipt.
