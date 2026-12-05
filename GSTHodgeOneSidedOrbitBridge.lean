@@ -82,7 +82,7 @@ theorem no_realization_of_equal_class_pair
     (heq : H.cycleClass p (codimensionPointCycle V.X p x) =
       H.cycleClass p (codimensionPointCycle V.X p y))
     (hneq : H.cycleClass p (K.nativePointImage p x) ≠ H.cycleClass p (K.nativePointImage p y)) :
-    ¬ ∃ T, K.RealizesAmbientOnPoints (H := H) T := by
+    ¬ ∃ T, K.RealizesAmbientOnPoints (H := H) (p := p) T := by
   rintro ⟨T, hT⟩
   exact hneq ((hT x).trans ((congrArg (fun a => T a) heq).trans (hT y).symm))
 

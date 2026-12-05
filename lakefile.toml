@@ -2147,3 +2147,7 @@ roots = ["GSTTriangularNativeOrbit", "GSTHodgeTriangularDischarge"]
 [[lean_lib]]
 name = "GSTHodgeOneSidedOrbitBridgeLib"
 roots = ["GSTHodgeOneSidedOrbitBridge"]
+
+[[lean_lib]]
+name = "GSTHodgeWeilForwardOrbitLib"
+roots = ["GSTHodgeWeilForwardOrbit", "GSTQuadraticBlockOrbit"]

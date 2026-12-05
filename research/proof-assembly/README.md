@@ -86,7 +86,7 @@ character and the graph naturality as inputs; they are obligations, not
 already established by the extraction theorem.
 
 Standalone check: `lake env lean GSTQuadraticBlockOrbit.lean`.
-This arithmetic module is not yet wired into the active integration target.
+The block calculation and adapter are registered in the integration workflow.
 
 ## Forward graph instead of native transpose
 
@@ -127,9 +127,9 @@ naturality on **already realized** cycle classes is not a proof of
 adjointness on the full Hodge fibre: using its range to test every class
 would assume the missing geometry.
 
-The [forward graph adapter draft](drafts/forward-graph-adapter.lean.txt)
-is deliberately not a proof input until its build is checked. Register
-and enable its CI after the current bridge build, not by cancelling it.
+The [forward graph adapter](../../GSTHodgeWeilForwardOrbit.lean) is now
+under the same import guard as the original-X proof; check the integration
+workflow at the exact commit before treating the combined graph proof as verified.
 
 Separate this smaller compatibility test from the source problem: the older secant route gives a candidate at a seed period,
 but the ordinary sheaf at the requested nonsplit period is not obtained by
@@ -158,7 +158,7 @@ their invariant algebraic image. A successful special seed may enter
 the graph proof above, but must not change this global obligation.
 
 ## Import map (includes historical lanes for comparison)
-Lean modules inventoried: **1059**. Counts exclude Mathlib and other external packages.
+Lean modules inventoried: **1061**. Counts exclude Mathlib and other external packages.
 
 | Lane | Entry module | Direct local imports | Transitive local dependencies |
 |---|---|---:|---:|
@@ -169,6 +169,8 @@ Lean modules inventoried: **1059**. Counts exclude Mathlib and other external pa
 | original-X triangular discharge | [GSTHodgeTriangularDischarge](../../GSTHodgeTriangularDischarge.lean) | 2 | 214 |
 | receipts | [GSTHodgeProofReceipts](../../GSTHodgeProofReceipts.lean) | 2 | 216 |
 | one-sided orbit bridge | [GSTHodgeOneSidedOrbitBridge](../../GSTHodgeOneSidedOrbitBridge.lean) | 2 | 216 |
+| Weil degree-dual arithmetic | [GSTQuadraticBlockOrbit](../../GSTQuadraticBlockOrbit.lean) | 0 | 0 |
+| original-X forward graph | [GSTHodgeWeilForwardOrbit](../../GSTHodgeWeilForwardOrbit.lean) | 2 | 218 |
 | original twelve-cell | [GSTHypothesisSpanningProof](../../GSTHypothesisSpanningProof.lean) | 2 | 3 |
 | finite line | [GSTFiniteLinePointsGateDischarge](../../GSTFiniteLinePointsGateDischarge.lean) | 3 | 316 |
 | quadric | [GSTQuadricFinalAssembly](../../GSTQuadricFinalAssembly.lean) | 17 | 381 |

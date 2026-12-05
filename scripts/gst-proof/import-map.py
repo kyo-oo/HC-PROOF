@@ -16,6 +16,8 @@ LANES = {
     "original-X triangular discharge": "GSTHodgeTriangularDischarge",
     "receipts": "GSTHodgeProofReceipts",
     "one-sided orbit bridge": "GSTHodgeOneSidedOrbitBridge",
+    "Weil degree-dual arithmetic": "GSTQuadraticBlockOrbit",
+    "original-X forward graph": "GSTHodgeWeilForwardOrbit",
     "original twelve-cell": "GSTHypothesisSpanningProof",
     "finite line": "GSTFiniteLinePointsGateDischarge",
     "quadric": "GSTQuadricFinalAssembly",
@@ -28,6 +30,7 @@ LANES = {
 ACTIVE = {
     "implication", "readout", "scope check", "triangular elimination",
     "original-X triangular discharge", "receipts", "one-sided orbit bridge",
+    "Weil degree-dual arithmetic", "original-X forward graph",
 }
 LEGACY_SUFFIXES = ("GSTHypothesisComplete", "GSTHypothesisSpanningProof",
                    "GSTHypothesisSpanningCompilerFace")

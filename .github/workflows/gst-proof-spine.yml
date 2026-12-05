@@ -8,6 +8,8 @@ on:
       - 'GSTHodgeProof*.lean'
       - 'GSTHodgeTriangularDischarge.lean'
       - 'GSTHodgeOneSidedOrbitBridge.lean'
+      - 'GSTHodgeWeilForwardOrbit.lean'
+      - 'GSTQuadraticBlockOrbit.lean'
       - 'GSTTriangularNativeOrbit.lean'
       - 'GSTHodgeSingleHypothesis*.lean'
       - 'lakefile.toml'
@@ -64,7 +66,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          lake build GSTHodgeProofSpineLib GSTTriangularOrbitLib GSTHodgeProofReceiptsLib GSTHodgeOneSidedOrbitBridgeLib 2>&1 | tee gst-proof-spine.log
+          lake build GSTHodgeProofSpineLib GSTTriangularOrbitLib GSTHodgeProofReceiptsLib GSTHodgeOneSidedOrbitBridgeLib GSTHodgeWeilForwardOrbitLib 2>&1 | tee gst-proof-spine.log
           if grep -nE 'error:|sorryAx|declaration uses .sorry.' gst-proof-spine.log; then
             exit 1
           fi
