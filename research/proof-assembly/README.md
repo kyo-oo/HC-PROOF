@@ -167,8 +167,14 @@ quantization. The same note gives the compact-current alternative and the
 precise determinantal fold input to try. Neither constructs universal
 effective numerators or supplies the separate finite-left cyclic action.
 
+The [calibrated-background test](calibrated-background-peel.md) quantifies
+the exact geometric cancellation cost when removing growing ample cuts.
+A generic transverse sheet cannot be used as a common carrier. This is
+why small relative calibration error does not certify an original-X
+cycle after the proposed subtraction.
+
 ## Import map (includes historical lanes for comparison)
-Lean modules inventoried: **1062**. Counts exclude Mathlib and other external packages.
+Lean modules inventoried: **1063**. Counts exclude Mathlib and other external packages.
 
 | Lane | Entry module | Direct local imports | Transitive local dependencies |
 |---|---|---:|---:|
