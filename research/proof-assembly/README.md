@@ -5,6 +5,10 @@ Krylov table, or the finite-line and quadric receipts that depend on them.
 Those results remain in the research corpus, not in this proof's imports.
 The CI import guard rejects reintroducing the fixed-model dependencies.
 
+[GST-only proof acceptance](gst-only-proof-scope.md) lists the exact
+Lean declarations that may enter the proof and separates arithmetic
+tests from unformalized geometric claims.
+
 ## Proof order
 
 1. [Rank-free GST hypothesis](../../GSTHodgeSingleHypothesisOrbitCore.lean):
@@ -176,7 +180,7 @@ component also consumes the entire shift by the normal top Chern
 identity, at any determinant rank. Controlled excess is a separate test.
 
 ## Import map (includes historical lanes for comparison)
-Lean modules inventoried: **1063**. Counts exclude Mathlib and other external packages.
+Lean modules inventoried: **1064**. Counts exclude Mathlib and other external packages.
 
 | Lane | Entry module | Direct local imports | Transitive local dependencies |
 |---|---|---:|---:|
