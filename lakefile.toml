@@ -2143,3 +2143,7 @@ roots = ["GSTHodgeProofReceipts"]
 [[lean_lib]]
 name = "GSTTriangularOrbitLib"
 roots = ["GSTTriangularNativeOrbit", "GSTHodgeTriangularDischarge"]
+
+[[lean_lib]]
+name = "GSTHodgeOneSidedOrbitBridgeLib"
+roots = ["GSTHodgeOneSidedOrbitBridge"]

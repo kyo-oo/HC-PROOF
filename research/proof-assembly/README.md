@@ -46,8 +46,25 @@ python3 scripts/gst-proof/import-map.py
 The [Wolfram twelve-cell computation](twelve-cell-krylov.wl) is an archival
 reproduction, not a proof input or CI requirement.
 
+## Original-X geometric route under test
+
+The [one-sided orbit bridge](../../GSTHodgeOneSidedOrbitBridge.lean) embeds a
+single realized finite-left GST correspondence into the exact current native
+word, preserving its orbit. This only applies once the original-X correspondence,
+its cycle-class realization, and its seed have been built.
+
+Use the two rejection tests before any orbit computation. A carrier with an
+infinite family of distinct points over the same left point cannot be used as a
+finite-left letter; this is why simply using an external product of an
+intersection probe and a positive-dimensional source is not an automatic
+realization of the matrix-unit fold. Also reject a proposed point action if it
+takes two equal input cycle classes to unequal output classes. Neither test
+rules out a different genuine finite-left correspondence with the desired
+action. Next mathematical test: find such a concrete correspondence with a
+nonzero primitive transition on an original-X test case.
+
 ## Import map (includes historical lanes for comparison)
-Lean modules inventoried: **1058**. Counts exclude Mathlib and other external packages.
+Lean modules inventoried: **1059**. Counts exclude Mathlib and other external packages.
 
 | Lane | Entry module | Direct local imports | Transitive local dependencies |
 |---|---|---:|---:|
@@ -57,6 +74,7 @@ Lean modules inventoried: **1058**. Counts exclude Mathlib and other external pa
 | triangular elimination | [GSTTriangularNativeOrbit](../../GSTTriangularNativeOrbit.lean) | 0 | 0 |
 | original-X triangular discharge | [GSTHodgeTriangularDischarge](../../GSTHodgeTriangularDischarge.lean) | 2 | 214 |
 | receipts | [GSTHodgeProofReceipts](../../GSTHodgeProofReceipts.lean) | 2 | 216 |
+| one-sided orbit bridge | [GSTHodgeOneSidedOrbitBridge](../../GSTHodgeOneSidedOrbitBridge.lean) | 2 | 216 |
 | original twelve-cell | [GSTHypothesisSpanningProof](../../GSTHypothesisSpanningProof.lean) | 2 | 3 |
 | finite line | [GSTFiniteLinePointsGateDischarge](../../GSTFiniteLinePointsGateDischarge.lean) | 3 | 316 |
 | quadric | [GSTQuadricFinalAssembly](../../GSTQuadricFinalAssembly.lean) | 17 | 381 |

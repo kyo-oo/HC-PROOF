@@ -15,6 +15,7 @@ LANES = {
     "triangular elimination": "GSTTriangularNativeOrbit",
     "original-X triangular discharge": "GSTHodgeTriangularDischarge",
     "receipts": "GSTHodgeProofReceipts",
+    "one-sided orbit bridge": "GSTHodgeOneSidedOrbitBridge",
     "original twelve-cell": "GSTHypothesisSpanningProof",
     "finite line": "GSTFiniteLinePointsGateDischarge",
     "quadric": "GSTQuadricFinalAssembly",
@@ -26,7 +27,7 @@ LANES = {
 # remain inspectable, but none may become an import of the active assembly.
 ACTIVE = {
     "implication", "readout", "scope check", "triangular elimination",
-    "original-X triangular discharge", "receipts",
+    "original-X triangular discharge", "receipts", "one-sided orbit bridge",
 }
 LEGACY_SUFFIXES = ("GSTHypothesisComplete", "GSTHypothesisSpanningProof",
                    "GSTHypothesisSpanningCompilerFace")
