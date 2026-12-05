@@ -63,6 +63,31 @@ rules out a different genuine finite-left correspondence with the desired
 action. Next mathematical test: find such a concrete correspondence with a
 nonzero primitive transition on an original-X test case.
 
+## First verified Weil block step
+
+[GSTQuadraticBlockOrbit.lean](../../GSTQuadraticBlockOrbit.lean) checks a
+single-fold assembly with both the polarization-square line and the
+exceptional two-plane present. If the seed is b + e, T b = λ b and the
+quadratic factor q annihilates the exceptional component e, then q(T)(b+e)
+extracts q(λ)b. When that scalar is nonzero, the orbit span contains b, e
+and T e. This handles the full three-channel span, not merely the
+exceptional two-plane.
+
+For the existing GST [2+i] discriminator the scalar is 1600. For the
+repo's all-d projector with m = d+1 it is
+16 d m² (m²+d)², which is strictly positive. Both are checked in Lean
+using the repo's GST spectral data. These checks do **not** construct the
+geometric input. On the actual original Weil fourfold the next tests are:
+construct the nonzero exceptional cycle on the original variety, then
+match the strict transpose-isogeny graph action to the canonical
+cycle-class map and the specified quadratic action. The secant extraction
+in GSTWeilFourfoldAuxiliaryExtraction takes the actual ordinary-sheaf
+character and the graph naturality as inputs; they are obligations, not
+already established by the extraction theorem.
+
+Standalone check: `lake env lean GSTQuadraticBlockOrbit.lean`.
+This arithmetic module is not yet wired into the active integration target.
+
 ## Import map (includes historical lanes for comparison)
 Lean modules inventoried: **1059**. Counts exclude Mathlib and other external packages.
 
