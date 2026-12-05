@@ -79,3 +79,15 @@ inventory. Green CI for the conditional spine or diagnostics is not an
 unconditional theorem certificate. For completion require a closed Lean
 term of exactly `GSTHypothesis data` for the justified canonical family,
 plus the landing and its axiom receipt.
+
+## Finite period-error return
+
+`GSTHodgeOrbitFrontier.lean` also contains the finite error-budget route.
+For a genuine Hodge basis of n directions, actual source classes spanning
+a subspace U need only have coordinate errors bounded by epsilon with
+n*epsilon < 1; the existing GST separator then proves U = top.
+Taking U to be the orbit span gives precisely IsKrylovCyclic; taking it
+to be the full native image gives native Hodge representatives without
+the extra single-word conclusion. See [the derivation](finite-period-error-return.md).
+The actual-X source/orbit family must still be constructed; arithmetic
+approximation on a synthetic carrier is not accepted.

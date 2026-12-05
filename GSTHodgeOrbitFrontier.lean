@@ -1,4 +1,5 @@
 import GSTHodgeTriangularDischarge
+import GSTClassicalHodgeAtomicAnnihilator
 
 /-! Exact rank-free invariant test for the original GST orbit. This uses
 only the existing realized orbit and triangular span mathematics, not
@@ -6,6 +7,8 @@ a replacement model or a new geometric assumption. -/
 
 open GSTProjectiveOverC GSTGeometricRealizationStage2G
 open GSTClassicalHodgeFiberedCosmology
+open GSTGeometricRealizationStage2D GSTGeometricRealizationStage2F
+open GSTClassicalHodgeRankFreeArsenalIrreducibility GSTClassicalHodgeAtomicSpan
 open GSTClassicalHodgeRealizedCorrespondenceKrylovFinale
 
 namespace GSTHodgeProofSpine
@@ -65,6 +68,112 @@ theorem not_cyclic_of_missing_channel
   intro hc
   have hU := (cyclic_iff_no_invariant_seed_channel C).mp hc U hs hstable
   exact ha (hU.symm ▸ Submodule.mem_top)
+
+/-- Finite period-error budget for an actual source subspace. No exact
+basis-vector matches, denominator cap, or determinant witness is required.
+This is the quantitative finite version of the GST residual separation:
+a detector annihilating all the sources would have to contract its entire
+coordinate mass by a factor strictly smaller than one. -/
+theorem span_eq_top_of_approximate_frame
+    {M : Type*} [AddCommGroup M] [Module ℚ M]
+    {ι : Type*} [Fintype ι]
+    (b : Module.Basis ι ℚ M) (U : Submodule ℚ M)
+    (z : ι → M) (hz : ∀ i, z i ∈ U) (ε : ℚ)
+    (hbudget : (Fintype.card ι : ℚ) * ε < 1)
+    (herror : ∀ i j, |b.repr (b i - z i) j| ≤ ε) :
+    U = ⊤ := by
+  classical
+  apply top_unique
+  intro x _
+  by_contra hx
+  obtain ⟨ell, hell, hdetect⟩ :=
+    GSTClassicalHodgeAtomicAnnihilator.exists_linearFunctional_separating_submodule U x hx
+  let S : ℚ := ∑ j : ι, |ell (b j)|
+  have hS : 0 ≤ S := Finset.sum_nonneg (fun _ _ => abs_nonneg _)
+  have hle : ∀ i : ι, |ell (b i)| ≤ ε * S := by
+    intro i
+    have heq : ell (b i) = ∑ j : ι, b.repr (b i - z i) j * ell (b j) := by
+      calc
+        ell (b i) = ell (b i - z i) := by
+          rw [map_sub, hell _ (hz i), sub_zero]
+        _ = _ := by
+          conv_lhs => rw [← b.sum_repr (b i - z i)]
+          simp only [map_sum, map_smul, smul_eq_mul]
+    rw [heq]
+    calc
+      |∑ j : ι, b.repr (b i - z i) j * ell (b j)| ≤
+          ∑ j : ι, |b.repr (b i - z i) j * ell (b j)| :=
+        Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ j : ι, ε * |ell (b j)| := by
+        apply Finset.sum_le_sum
+        intro j hj
+        rw [abs_mul]
+        exact mul_le_mul_of_nonneg_right (herror i j) (abs_nonneg _)
+      _ = ε * S := by rw [Finset.mul_sum]
+  have htotal : S ≤ (Fintype.card ι : ℚ) * ε * S := by
+    calc
+      S ≤ ∑ _ : ι, ε * S := Finset.sum_le_sum (fun i _ => hle i)
+      _ = _ := by simp [nsmul_eq_mul, mul_assoc]
+  have hSzero : S = 0 := by
+    by_contra hne
+    have hp : 0 < S := lt_of_le_of_ne hS (Ne.symm hne)
+    have hstrict := mul_lt_mul_of_pos_right hbudget hp
+    rw [one_mul] at hstrict
+    exact (not_lt_of_ge htotal) hstrict
+  have hzBasis : ∀ i : ι, ell (b i) = 0 := by
+    intro i
+    have h := hle i
+    rw [hSzero, mul_zero] at h
+    exact abs_eq_zero.mp (le_antisymm h (abs_nonneg _))
+  apply hdetect
+  conv_lhs => rw [← b.sum_repr x]
+  simp [map_sum, map_smul, hzBasis]
+
+/-- The actual single-fold orbit needs only a finite approximate frame
+inside its span. The return is to the UNCHANGED original-X certificate,
+not a new model, and no arithmetic assumption on Chow denominators
+is needed. -/
+theorem cyclic_of_approximate_orbit_frame
+    {ι : Type*} [Fintype ι]
+    (C : RealizedCorrespondenceKrylovCertificate V H p)
+    (b : Module.Basis ι ℚ (ClassicalHodgeFiber V H p))
+    (z : ι → ClassicalHodgeFiber V H p)
+    (hz : ∀ i, z i ∈ Submodule.span ℚ (Set.range C.hodgeOrbit))
+    (ε : ℚ) (hbudget : (Fintype.card ι : ℚ) * ε < 1)
+    (herror : ∀ i j, |b.repr (b i - z i) j| ≤ ε) :
+    C.IsKrylovCyclic :=
+  span_eq_top_of_approximate_frame b _ z hz ε hbudget herror
+
+/-- A finite family of independently produced actual native cycles can be
+tested by the same GST budget, even if the cycles are not themselves orbit
+outputs. This gives exact native representatives on X; a single realized
+word still requires the stronger orbit-frame test above. -/
+theorem actual_native_sources_of_approximate_frame
+    {ι : Type*} [Fintype ι]
+    (b : Module.Basis ι ℚ (ClassicalHodgeFiber V H p))
+    (Z : ι → codimensionCycles V.X p)
+    (hZ : ∀ i, H.cycleClass p (Z i) ∈ rationalHodgeSubspace (H.hodgeBigrading p))
+    (ε : ℚ) (hbudget : (Fintype.card ι : ℚ) * ε < 1)
+    (herror : ∀ i j, |b.repr (b i - ⟨H.cycleClass p (Z i), hZ i⟩) j| ≤ ε)
+    (alpha : ClassicalHodgeFiber V H p) :
+    ∃ Y : codimensionCycles V.X p,
+      H.cycleClass p Y = alpha.1 := by
+  let z : ι → ClassicalHodgeFiber V H p := fun i => ⟨H.cycleClass p (Z i), hZ i⟩
+  have hz : ∀ i, z i ∈ AlgebraicHodgeSubspace V H p := by
+    intro i
+    rw [mem_AlgebraicHodgeSubspace_iff, ← smoothProjective_cycleClass_range_eq_atomic_span V H p]
+    exact ⟨Z i, rfl⟩
+  have htop := span_eq_top_of_approximate_frame b _ z hz ε hbudget herror
+  have hmem : alpha ∈ AlgebraicHodgeSubspace V H p := by
+    rw [htop]
+    exact Submodule.mem_top
+  rw [mem_AlgebraicHodgeSubspace_iff, ← smoothProjective_cycleClass_range_eq_atomic_span V H p] at hmem
+  exact hmem
+
+#print axioms actual_native_sources_of_approximate_frame
+
+#print axioms span_eq_top_of_approximate_frame
+#print axioms cyclic_of_approximate_orbit_frame
 
 #print axioms orbit_le_invariant_channel
 #print axioms cyclic_iff_no_invariant_seed_channel
