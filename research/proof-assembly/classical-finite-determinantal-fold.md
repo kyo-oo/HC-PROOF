@@ -1,0 +1,197 @@
+# Classical–GST synthesis: finite-left determinantal matrix units
+
+Checkpoint: ea8f745c04b0a4fed8d5d95c0abe3009ed6fe521.
+The owner now authorizes classical mathematics alongside GST. No existing
+target declaration is altered. This is a mathematical derivation, not a
+Lean formalization of Thom–Porteous, resolution or Gysin.
+
+## Exact problem
+
+For a smooth projective connected complex variety X of dimension n, put
+W_p = H^{2p}(X,Q) intersect H^{p,p}(X), and A_p = cl(CH^p(X)_Q).
+The original target asks for a single word of individually realized closed
+left-finite correspondences (with the reduced point rule) and a native
+seed Z whose orbit spans W_p. Any such orbit lies in A_p.
+
+The ordinary rank-one Chow action of a product Y × Z with codim(Y)=n-p
+and codim(Z)=p is alpha -> (integral alpha cl(Y)) cl(Z). But Y × Z fails
+finite-leftness. We eliminate positive-dimensional left fibers for arbitrary
+complementary algebraic readouts, rather than just powers of a polarization.
+
+## Finite determinantal replacement lemma
+
+Let m=n-p > 0. Specify any irreducible algebraic codimension-p subvariety
+Z in X. Take a smooth projective resolution g:S -> Z -> X; dim S=m,
+g_*[S]=[Z]. Take any globally generated vector bundle E on X of rank r >= m
+and a very ample line bundle L on S. For k sufficiently large choose
+r-m+1 global sections of F = pr_X^* E tensor pr_S^* L^k.
+
+The drop-rank locus D of O^(r-m+1) -> F (maximal minors) is a closed
+subscheme of X × S. We claim the sections can be chosen so that D -> X
+is finite flat.
+
+**Uniform finiteness, including special fibers.** Fix N>n. Choose Nm
+hyperplanes on S in general position, so no point lies on more than m of
+them. Any positive-dimensional projective fiber locus contains an integral
+curve, which meets every hyperplane. Greedily choose N distinct points of
+the curve lying on N distinct selected hyperplanes: after choosing one
+point at most m hyperplanes are used up. This also works if the curve is
+contained in some hyperplane.
+
+Global sections of F simultaneously surject on the fibers at any N
+distinct points of a fixed {x}×S for large k, uniformly in the points.
+Indeed products of at most N-1 hyperplane sections separating one point
+from every other provide interpolation for L^k, and E is generated at x.
+In the affine parameter space P of all section tuples, each of the N
+rank-drop conditions imposes m independent codimensions: the locus of
+r by (r-m+1) matrices of rank < r-m+1 has codimension m.
+For a fixed choice of N hyperplanes the point parameters have dimension
+at most N(m-1), plus n for x. Hence the incidence of such tuples has
+dimension at most
+
+    dim P + n + N(m-1) - Nm = dim P + n - N < dim P.
+
+There are finitely many hyperplane choices. A general tuple avoids the
+incidence closures, excluding every positive-dimensional fiber.
+Proper + quasi-finite implies finite.
+
+**Expected codimension and flatness.** The maximal-minor locus, where
+nonempty, has codimension at most m by the determinantal height bound;
+finiteness over X forces codimension at least m for every component.
+Thus its expected codimension is attained. Eagon–Northcott gives that D
+is Cohen–Macaulay of pure dimension n. Its projection to the regular X
+is flat by miracle flatness. The top Chern class on each S fiber is
+binomial(r,m) k^m c1(L)^m of nonzero degree; a tuple with no rank drop
+would yield a trivial subbundle with quotient rank m-1, contradicting
+that class. So all fibers are nonempty. Thom–Porteous gives
+
+    [D] = c_m(F) cap [X × S].
+
+The map h=(id_X,g)|_D : D -> X×X is proper and quasi-finite because D is
+finite over X, hence finite. Its reduced closed image C is finite over X.
+
+## Exact action
+
+Write l=c1(L). The splitting principle gives
+
+    c_m(E boxtimes L^k)
+      = sum_(j=0)^m binomial(r-j,m-j) k^(m-j)
+          pr_X^* c_j(E) pr_S^* l^(m-j).
+
+For alpha of degree 2p, integration along X kills every term except
+j=m, since p+m=n. Push along g. The cycle Gamma=h_*[D] on X×X has action
+
+    R_(E,Z)(alpha) = (integral_X alpha c_m(E)) cl_X(Z).
+
+For every genuine codimension-p cycle A, the native operation is flat
+pullback to D followed by proper pushforward under D -> S -> X.
+Flat pullback and Gysin compatibility give the same Betti action on all
+native classes. This is an honest multiplicity-corrected finite correspondence.
+
+## All complementary algebraic readouts, not just ample powers
+
+The Q-span of c_m(E) for globally generated E of rank at least m is A_m.
+
+* For every irreducible codimension-m subvariety Y of smooth X, O_Y has
+  a finite locally free resolution. Its K-class has ch_j=0 for j<m and
+  ch_m(O_Y)=cl(Y), by the support filtration / leading GRR term.
+* For an actual bundle B and ample H, ch_m(B tensor H^t) is polynomial
+  in t of degree at most m, with constant ch_m(B). Evaluate at m+1
+  distinct sufficiently large integer t; these twists are globally
+  generated by Serre's theorem. Rational interpolation gives ch_m(B).
+* For globally generated B, c_m(B^{direct sum s}) is polynomial in s
+  of degree at most m. The coefficient of s is
+  (-1)^(m-1)(m-1)! ch_m(B), since the total Chern series satisfies
+  c_z(B^{direct sum s}) = exp(s log c_z(B)).
+  Extract via evaluation at m+1 distinct positive integers s chosen
+  large enough that all ranks are >=m.
+
+Consequently every product-Chow rank-one map
+alpha -> (integral alpha y) z, with y in A_m, z in A_p, is a rational
+sum of these finite-flat determinantal operators. This replaces the
+positive-dimensional product carriers for arbitrary ALREADY algebraic
+sources and readouts, not merely divisor-generated ones.
+
+## GST curvature fold in the corrected category
+
+If A_p=W_p and A_m=W_m, Poincare duality restricted to rational Hodge
+classes is perfect by polarizability and semisimplicity. Choose actual
+algebraic basis z_i and complementary algebraic duals y_i with
+integral z_j y_i=delta_ij. We have all matrix units, so take the GST
+curvature chain
+
+    K z_i = z_(i+1) - z_(i-1), z_(-1)=z_N=0,
+    T = sum_(i=0)^(N-2) (R_(y_i,z_(i+1)) - R_(y_(i+1),z_i)).
+
+Start at an actual representative C_0 of z_0 and C_-1=0. Then native
+C_(i+1)=T C_i+C_(i-1) has class z_(i+1) by induction. This realizes the
+all-N GST curvature recurrence on finite correspondences, with no
+restriction to 12 cells.
+
+For p=0,n use a fundamental or point seed and zero word. For p=1,n-1,
+Lefschetz (1,1) and hard Lefschetz furnish both source and readout bases.
+The corrected-category theorem holds in all these weights and every
+weight if n<=3. For p>n the zero group has the zero seed.
+For arbitrary p, algebraicity of W_p and W_(n-p) is NOT proved here.
+
+Thus the universal GST hypothesis in the multiplicity-corrected finite
+correspondence category is equivalent to rational Hodge algebraicity for
+all smooth projective varieties. Its implication to Hodge is the GST
+conservation argument; the new converse is the finite determinantal geometry.
+
+## Audit of ORIGINAL Lean category: individual-letter realization
+
+The existing FiniteClosedCorrespondence.transition counts every reduced
+left-fiber point once, weighting only by the right residue degree.
+A finite flat D weights each point by the local length of its fiber,
+then by its right residue degree.
+
+We can encode these multiplicities using a finite signed sum of reduced
+closed left-finite correspondences BEFORE requiring naturality.
+For c in C, put
+
+    w(c) = sum_(d in h^(-1)(c))
+            length(O_(D_x,d)) [kappa(d):kappa(c)],  x=pr_X(c).
+
+Here length is the Artinian length measured in copies of kappa(d).
+It is a constructible integer-valued function: stratify the reduced base
+into locally closed loci on which the reduced finite maps are finite
+étale and ranks of the local nilpotent thickenings constant (generic
+freeness, separability over C, Noetherian induction). For the push along
+h apply the same stratification on C, weighting each reduced branch by
+its residue degree. A constructible function on finite-type C is a
+finite Z-linear combination of indicators of reduced closed subsets:
+write each locally closed piece as closed minus its closed complement.
+Each subset is a legitimate left-finite closed carrier in X×X; its
+residue fields at the points do not change.
+
+Their signed aggregate has exactly the scheme-length-weighted native
+action at every source atom, with canonical Betti realization.
+
+BUT RealizedCorrespondenceWord requires each constituent letter to have
+its OWN realization. The stratum pieces need not separately descend.
+For example the older P^1 square-map ramification correction supported
+at one point has nonzero action there and zero action on a different
+point of the same class. Neither the main uncorrected carrier nor that
+correction is individually realized. Aggregate realization is NOT a
+proof of this requirement.
+
+The derivation repairs finite fibers and multiplicities at the
+aggregate geometric level without silently changing the original
+target. Higher primitive source existence and individual-letter
+realization remain open in the original strict category.
+
+## Independent self-audit
+
+* Uniformity: all x covered, including discriminant loci.
+* Rank m arbitrary: maximal minors, not a claim all cycles are complete
+  intersections of divisors.
+* Degree: only j=m contributes, no mixed degree terms.
+* Resolution: finite image need not be a closed immersion of D; weighted
+  image addresses this.
+* Rationality: two finite polynomial interpolations, no bound on Hodge
+  denominators required.
+* Classical results invoked as mathematical theorems, not asserted proved
+  in Lean. Wolfram checks polynomial arithmetic only, not geometry.
+* The strict graph route in classical-weil-graph.md avoids the entire
+  per-letter issue for the indicated benchmark.

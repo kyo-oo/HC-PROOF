@@ -97,3 +97,13 @@ removing an already reached subspace W. With actual sources in U,
 coordinate error epsilon and r*epsilon < 1 in the quotient, the entire
 original fiber is U: lift the quotient cover and add W. This is not a
 change to the acceptance contract.
+
+## Owner-authorized classical–GST phase
+
+The earlier GST-only restriction is historical. Classical mathematics
+is now authorized alongside GST. The exact original individually realized
+word type and GST target declarations are unchanged. See
+[classical finite determinantal fold](classical-finite-determinantal-fold.md)
+and [classical Weil graph closure](classical-weil-graph.md).
+The corrected aggregate category is NOT substituted for the original
+strict target, and scoped classical algebraicity is NOT universal source birth.

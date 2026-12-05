@@ -109,3 +109,77 @@ theorem forwardGraph_weight_discharge_mixed_seed
 #print axioms forwardGraph_weight_discharge
 
 end GSTHodgeProofSpine
+
+namespace GSTHodgeProofSpine
+
+variable {V : SmoothProjectiveComplexScheme} {H : HodgeBigradedBettiData V} {p : ℕ}
+
+/-- Rank-one (or zero) native Hodge weights need no nontrivial correspondence.
+The zero word already has a spanning orbit when its initial native class
+spans. This constructs the exact existing certificate, not a Chow analogue. -/
+theorem weight_of_spanning_native_seed
+    (Z : codimensionCycles V.X p)
+    (hZ : H.cycleClass p Z ∈ rationalHodgeSubspace (H.hodgeBigrading p))
+    (hspan : Submodule.span ℚ
+      ({⟨H.cycleClass p Z, hZ⟩} : Set (ClassicalHodgeFiber V H p)) = ⊤) :
+    ∃ C : RealizedCorrespondenceKrylovCertificate V H p, C.IsKrylovCyclic := by
+  let C : RealizedCorrespondenceKrylovCertificate V H p :=
+    { zeroWordCertificate V H p with seedCycle := Z, seed_hodge := hZ }
+  refine ⟨C, ?_⟩
+  unfold RealizedCorrespondenceKrylovCertificate.IsKrylovCyclic
+  apply top_unique
+  rw [← hspan]
+  apply Submodule.span_mono
+  intro x hx
+  have hx' : x = (⟨H.cycleClass p Z, hZ⟩ : ClassicalHodgeFiber V H p) :=
+    Set.mem_singleton_iff.mp hx
+  exact ⟨0, hx'.symm⟩
+
+/-- Classical algebraic source closure of the middle Weil block, followed
+by the original GST forward-graph cyclicity. The source theorem is deliberately
+a separate input: this lemma does not assert Floccari--Fu on arbitrary X. -/
+theorem forwardGraph_weight_of_algebraic_weil_pair
+    (G : GeometricCycleClassSpine V H) (f : ComplexSchemeEndomorphism V)
+    (Zb Ze : codimensionCycles V.X p)
+    (T : Module.End ℚ (ClassicalHodgeFiber V H p))
+    (b e : ClassicalHodgeFiber V H p)
+    (hZb : H.cycleClass p Zb = b.1)
+    (hZe : H.cycleClass p Ze = e.1)
+    (hdegree : ∀ x : ClassicalHodgeFiber V H p,
+      (RealizedFiniteClosedCorrespondence.graphRealized (p := p) G f).cohomologyOperator
+        (T x).1 = (625 : ℚ) • x.1)
+    (hb : T b = (25 : ℚ) • b)
+    (he : T (T e) = (-14 : ℚ) • T e + (-625 : ℚ) • e)
+    (hcover : Submodule.span ℚ ({b, e, T e} : Set (ClassicalHodgeFiber V H p)) = ⊤) :
+    ∃ C : RealizedCorrespondenceKrylovCertificate V H p, C.IsKrylovCyclic := by
+  apply forwardGraph_weight_discharge G f (Zb + Ze) T b e
+    625 25 (-14) (-625) (by norm_num) (by norm_num) (by norm_num) hdegree
+  · rw [map_add, hZb, hZe] <;> rfl
+  · exact hb
+  · exact he
+  · norm_num
+  · exact hcover
+
+/-- On a fourfold with the three-channel middle spectrum, close ALL weights
+using independently constructed rank-one extremal seeds and a single
+exceptional cycle. This lands the unchanged original GST law. -/
+theorem gst_of_weil_middle_and_extremal_seeds
+    (hMid : ∃ C : RealizedCorrespondenceKrylovCertificate V H 2, C.IsKrylovCyclic)
+    (hExt : ∀ p : ℕ, p ≠ 2 →
+      ∃ (Z : codimensionCycles V.X p)
+        (hZ : H.cycleClass p Z ∈ rationalHodgeSubspace (H.hodgeBigrading p)),
+        Submodule.span ℚ
+          ({⟨H.cycleClass p Z, hZ⟩} : Set (ClassicalHodgeFiber V H p)) = ⊤) :
+    GSTHodgeSingleHypothesisConditional.NativeGSTSingleFoldOrbitLaw V H := by
+  intro p
+  by_cases hp : p = 2
+  · subst p
+    exact hMid
+  · obtain ⟨Z, hZ, hspan⟩ := hExt p hp
+    exact weight_of_spanning_native_seed Z hZ hspan
+
+#print axioms weight_of_spanning_native_seed
+#print axioms forwardGraph_weight_of_algebraic_weil_pair
+#print axioms gst_of_weil_middle_and_extremal_seeds
+
+end GSTHodgeProofSpine
