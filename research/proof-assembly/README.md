@@ -186,7 +186,7 @@ identity, at any determinant rank. Controlled excess is a separate test.
 - [Complete Lean module inventory](module-inventory.md): every module classified by
   its reachable proof lane, retaining the historical paths and citations.
 - The active invariant-seed criterion rejects any orbit trapped in a proper
-  invariant channel. The Weil seed discriminator is an isolated arithmetic test.
+  invariant channel. The Weil seed discriminator supplies the mixed-seed forward-graph adapter; its numerical rank alone is not a geometric witness.
 
 ## Import map (includes historical lanes for comparison)
 
@@ -202,7 +202,7 @@ Lean modules inventoried: **1066**. Counts exclude Mathlib and other external pa
 | receipts | [GSTHodgeProofReceipts](../../GSTHodgeProofReceipts.lean) | 2 | 216 |
 | one-sided orbit bridge | [GSTHodgeOneSidedOrbitBridge](../../GSTHodgeOneSidedOrbitBridge.lean) | 2 | 216 |
 | Weil degree-dual arithmetic | [GSTQuadraticBlockOrbit](../../GSTQuadraticBlockOrbit.lean) | 0 | 0 |
-| original-X forward graph | [GSTHodgeWeilForwardOrbit](../../GSTHodgeWeilForwardOrbit.lean) | 2 | 218 |
+| original-X forward graph | [GSTHodgeWeilForwardOrbit](../../GSTHodgeWeilForwardOrbit.lean) | 3 | 219 |
 | invariant seed frontier | [GSTHodgeOrbitFrontier](../../GSTHodgeOrbitFrontier.lean) | 1 | 215 |
 | effective Chow budget | [GSTNativeEffectiveChowBudget](../../GSTNativeEffectiveChowBudget.lean) | 0 | 0 |
 | calibration cancellation | [GSTNativeCalibrationCancellation](../../GSTNativeCalibrationCancellation.lean) | 0 | 0 |

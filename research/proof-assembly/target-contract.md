@@ -50,6 +50,22 @@ Consequently a nonzero determinant over Q is equivalent to a ≠ 0 and
 `GSTWeilSeedDiscriminator.lean`; this computation does not construct
 an algebraic cycle realizing the mixed seed.
 
+The pinned Lean toolchain has now checked `exceptional_pair_spans`,
+`mixed_channel_cover`, and `span_of_arbitrary_mixed_weil_seed`.
+For x=b e+c Te, the exact two-channel inversion is
+```
+d = b²−14bc+625c²
+d e  = (b−14c)x − c Tx
+d Te = b Tx + 625c x
+```
+When (b,c) ≠ (0,0), d is nonzero, so no particular exceptional basis
+vector must be realized as a native seed. The original-X forward graph
+adapter `forwardGraph_weight_discharge_mixed_seed` takes any such actual
+mixed seed, with the existing canonical degree comparison; it is in CI.
+This narrows the required geometric construction to finding any
+nonzero exceptional component in an actual source on this fourfold.
+It does not supply the source or extend the three-channel block to all X.
+
 The graph has two disconnected invariant blocks. No number of iterations
 of the same block-diagonal fold creates an exceptional component from
 an ambient seed. Attack the source birth directly rather than repeating

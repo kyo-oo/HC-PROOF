@@ -1,5 +1,6 @@
 import GSTHodgeOneSidedOrbitBridge
 import GSTQuadraticBlockOrbit
+import GSTWeilSeedDiscriminator
 
 /-! On the actual variety the forward graph is already realized by the
 GST geometric cycle-class spine. The analytic pullback is used only to
@@ -75,6 +76,36 @@ theorem forwardGraph_weight_discharge
       (fun _ => rfl) hKZ hb he hgap hcover
   exact ⟨singletonCertificate K, (singleton_cyclic_iff K).mpr hcyclic⟩
 
+/-- Original-X forward graph with an arbitrary nonzero exceptional
+component in the seed, rather than the preselected vector e. The source
+and canonical graph degree comparison must still be constructed on X. -/
+theorem forwardGraph_weight_discharge_mixed_seed
+    (G : GeometricCycleClassSpine V H) (f : ComplexSchemeEndomorphism V)
+    (Z : codimensionCycles V.X p)
+    (T : Module.End ℚ (ClassicalHodgeFiber V H p))
+    (ambient e : ClassicalHodgeFiber V H p) (a b c : ℚ)
+    (ha : a ≠ 0) (hbc : b ≠ 0 ∨ c ≠ 0)
+    (hdegree : ∀ x : ClassicalHodgeFiber V H p,
+      (RealizedFiniteClosedCorrespondence.graphRealized (p := p) G f).cohomologyOperator
+        (T x).1 = (625 : ℚ) • x.1)
+    (hseed : H.cycleClass p Z = (a • ambient + (b • e + c • T e)).1)
+    (hambient : T ambient = (25 : ℚ) • ambient)
+    (he : T (T e) = (-14 : ℚ) • T e + (-625 : ℚ) • e)
+    (hcover : Submodule.span ℚ ({ambient, e, T e} : Set
+      (ClassicalHodgeFiber V H p)) = ⊤) :
+    ∃ C : RealizedCorrespondenceKrylovCertificate V H p, C.IsKrylovCyclic := by
+  let x := b • e + c • T e
+  have hambient' : T (a • ambient) = (25 : ℚ) • (a • ambient) := by
+    rw [map_smul, hambient, smul_smul, smul_smul, mul_comm a]
+  have hx : T (T x) = (-14 : ℚ) • T x + (-625 : ℚ) • x := by
+    simp only [x, map_add, map_smul, he]
+    module
+  exact forwardGraph_weight_discharge G f Z T (a • ambient) x
+    625 25 (-14) (-625) (by norm_num) (by norm_num) (by norm_num)
+    hdegree hseed hambient' hx (by norm_num)
+    (GSTWeilSeedDiscriminator.mixed_channel_cover T ambient e a b c ha hbc he hcover)
+
+#print axioms forwardGraph_weight_discharge_mixed_seed
 #print axioms forwardGraph_weight_discharge
 
 end GSTHodgeProofSpine

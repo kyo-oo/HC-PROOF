@@ -44,6 +44,140 @@ theorem krylovDet_ne_zero_iff (a b c : ℚ) :
     · exact hbc hb
     · exact hbc hc
 
+section AbstractSeed
+
+variable {F : Type*} [AddCommGroup F] [Module ℚ F]
+
+/-- The exceptional source need not be a preselected basis vector.
+Any nonzero rational pair of its two coordinates supplies the same
+two-channel span, by the exact GST quadratic recurrence. -/
+theorem exceptional_pair_spans
+    (T : Module.End ℚ F) (e : F) (b c : ℚ)
+    (he : T (T e) = (-14 : ℚ) • T e + (-625 : ℚ) • e)
+    (hbc : b ≠ 0 ∨ c ≠ 0) :
+    Submodule.span ℚ ({b • e + c • T e, T (b • e + c • T e)} : Set F) =
+      Submodule.span ℚ ({e, T e} : Set F) := by
+  let x := b • e + c • T e
+  let d : ℚ := b*b - 14*b*c + 625*c*c
+  have hd : d ≠ 0 := by
+    intro hz
+    have hk := (krylovDet_ne_zero_iff 1 b c).mpr ⟨one_ne_zero, hbc⟩
+    apply hk
+    rw [krylovDet_factor]
+    have hz' : (b-7*c)^2 + 576*c^2 = d := by dsimp [d]; ring
+    rw [hz', hz]
+    ring
+  have hTx : T x = (-625*c) • e + (b-14*c) • T e := by
+    simp only [x, map_add, map_smul, he]
+    module
+  let U := Submodule.span ℚ ({x, T x} : Set F)
+  let W := Submodule.span ℚ ({e, T e} : Set F)
+  have hx : x ∈ U := Submodule.subset_span (by simp)
+  have htx : T x ∈ U := Submodule.subset_span (by simp)
+  have heW : e ∈ W := Submodule.subset_span (by simp)
+  have hteW : T e ∈ W := Submodule.subset_span (by simp)
+  have heq : (b-14*c) • x - c • T x = d • e := by
+    rw [hTx]
+    dsimp only [x, d]
+    module
+  have hteq : b • T x + (625*c) • x = d • T e := by
+    rw [hTx]
+    dsimp only [x, d]
+    module
+  have heU : e ∈ U := by
+    have hs : d • e ∈ U := by
+      rw [← heq]
+      exact U.sub_mem (U.smul_mem _ hx) (U.smul_mem _ htx)
+    have ht := U.smul_mem d⁻¹ hs
+    rwa [smul_smul, inv_mul_cancel₀ hd, one_smul] at ht
+  have hteU : T e ∈ U := by
+    have hs : d • T e ∈ U := by
+      rw [← hteq]
+      exact U.add_mem (U.smul_mem _ htx) (U.smul_mem _ hx)
+    have ht := U.smul_mem d⁻¹ hs
+    rwa [smul_smul, inv_mul_cancel₀ hd, one_smul] at ht
+  change U = W
+  apply le_antisymm
+  · apply Submodule.span_le.mpr
+    intro z hz
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
+    rcases hz with rfl | rfl
+    · exact W.add_mem (W.smul_mem _ heW) (W.smul_mem _ hteW)
+    · rw [hTx]
+      exact W.add_mem (W.smul_mem _ heW) (W.smul_mem _ hteW)
+  · apply Submodule.span_le.mpr
+    intro z hz
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
+    rcases hz with rfl | rfl
+    · exact heU
+    · exact hteU
+
+/-- Coverage is independent of the exact coordinates of the exceptional
+seed, provided its two coordinates do not both vanish. -/
+theorem mixed_channel_cover
+    (T : Module.End ℚ F) (ambient e : F) (a b c : ℚ)
+    (ha : a ≠ 0) (hbc : b ≠ 0 ∨ c ≠ 0)
+    (he : T (T e) = (-14 : ℚ) • T e + (-625 : ℚ) • e)
+    (hcover : Submodule.span ℚ ({ambient, e, T e} : Set F) = ⊤) :
+    Submodule.span ℚ ({a • ambient, b • e + c • T e,
+      T (b • e + c • T e)} : Set F) = ⊤ := by
+  let x := b • e + c • T e
+  have hpair := exceptional_pair_spans T e b c he hbc
+  let U := Submodule.span ℚ ({a • ambient, x, T x} : Set F)
+  have hxU : x ∈ U := Submodule.subset_span (by simp)
+  have htxU : T x ∈ U := Submodule.subset_span (by simp)
+  have hpairU : Submodule.span ℚ ({x, T x} : Set F) ≤ U := by
+    apply Submodule.span_le.mpr
+    intro z hz
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
+    rcases hz with rfl | rfl
+    · exact hxU
+    · exact htxU
+  change Submodule.span ℚ ({x, T x} : Set F) =
+    Submodule.span ℚ ({e, T e} : Set F) at hpair
+  rw [hpair] at hpairU
+  have hambientU : ambient ∈ U := by
+    have hscaled : a • ambient ∈ U := Submodule.subset_span (by simp)
+    have h := U.smul_mem a⁻¹ hscaled
+    rwa [smul_smul, inv_mul_cancel₀ ha, one_smul] at h
+  have hspan : Submodule.span ℚ ({ambient, e, T e} : Set F) ≤ U := by
+    apply Submodule.span_le.mpr
+    intro z hz
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
+    rcases hz with rfl | rfl | rfl
+    · exact hambientU
+    · exact hpairU (Submodule.subset_span (by simp))
+    · exact hpairU (Submodule.subset_span (by simp))
+  exact top_unique (hcover ▸ hspan)
+
+/-- Replacement for the fixed mixed seed: any nonzero ambient coordinate
+and any nonzero exceptional coordinate pair suffice. The input T and
+orbit are the same ones used by the original native GST certificate. -/
+theorem span_of_arbitrary_mixed_weil_seed
+    (T : Module.End ℚ F) (orbit : ℕ → F)
+    (ambient e : F) (a b c : ℚ)
+    (horbit : ∀ n, orbit (n + 1) = T (orbit n))
+    (hseed : orbit 0 = a • ambient + (b • e + c • T e))
+    (ha : a ≠ 0) (hbc : b ≠ 0 ∨ c ≠ 0)
+    (hambient : T ambient = (25 : ℚ) • ambient)
+    (he : T (T e) = (-14 : ℚ) • T e + (-625 : ℚ) • e)
+    (hcover : Submodule.span ℚ ({ambient, e, T e} : Set F) = ⊤) :
+    Submodule.span ℚ (Set.range orbit) = ⊤ := by
+  let x := b • e + c • T e
+  have hax : T (a • ambient) = (25 : ℚ) • (a • ambient) := by
+    rw [map_smul, hambient, smul_smul, smul_smul, mul_comm a]
+  have hx : T (T x) = (-14 : ℚ) • T x + (-625 : ℚ) • x := by
+    simp only [x, map_add, map_smul, he]
+    module
+  exact GSTQuadraticBlockOrbit.span_of_weil_discriminator
+    T orbit (a • ambient) x horbit hseed hax hx
+      (mixed_channel_cover T ambient e a b c ha hbc he hcover)
+
+end AbstractSeed
+
+#print axioms span_of_arbitrary_mixed_weil_seed
+#print axioms mixed_channel_cover
+#print axioms exceptional_pair_spans
 #print axioms krylovDet_factor
 #print axioms krylovDet_ne_zero_iff
 
