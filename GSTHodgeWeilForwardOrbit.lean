@@ -44,8 +44,8 @@ theorem forwardGraph_weight_discharge
     (b e : ClassicalHodgeFiber V H p) (D l u v : ℚ)
     (hD : D ≠ 0) (hl : l ≠ 0) (hv : v ≠ 0)
     (hdegree : ∀ a : ClassicalHodgeFiber V H p,
-      (RealizedFiniteClosedCorrespondence.graphRealized (p := p) G f)
-        .cohomologyOperator (T a).1 = D • a.1)
+      (RealizedFiniteClosedCorrespondence.graphRealized (p := p) G f).cohomologyOperator
+        (T a).1 = D • a.1)
     (hseed : H.cycleClass p Z = (b + e).1)
     (hb : T b = l • b)
     (he : T (T e) = u • T e + v • e)
@@ -57,7 +57,11 @@ theorem forwardGraph_weight_discharge
   have hpush : (RealizedFiniteClosedCorrespondence.graphRealized (p := p) G f).HodgeCompatible := by
     intro a
     obtain ⟨z, hz⟩ := hT a
-    rw [← hz, hdegree]
+    change (RealizedFiniteClosedCorrespondence.graphRealized (p := p) G f).cohomologyOperator
+      a.1 ∈ rationalHodgeSubspace (H.hodgeBigrading p)
+    have hz' := congrArg (fun w : ClassicalHodgeFiber V H p =>
+      (RealizedFiniteClosedCorrespondence.graphRealized (p := p) G f).cohomologyOperator w.1) hz
+    rw [← hz', hdegree z]
     exact (rationalHodgeSubspace (H.hodgeBigrading p)).smul_mem D z.2
   let K := forwardGraphCertificate G f hpush Z
   have hKS : ∀ a, K.hodgeOperator (T a) = D • a := by
