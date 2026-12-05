@@ -89,6 +89,50 @@ theorem weil_ambient_quadratic_pos {m d : ℚ} (hm : 0 < m) (hd : 0 < d) :
   rw [weil_ambient_quadratic_value]
   positivity
 
+/-- A nonzero eigenvalue and nonzero constant term make the pullback
+surjective on the three channels. In geometry this lets the degree
+identity imply that the forward map preserves this Hodge fibre. -/
+theorem surjective_of_eigen_quadratic_blocks
+    (T : Module.End ℚ F) (b e : F) (l u v : ℚ)
+    (hl : l ≠ 0) (hv : v ≠ 0)
+    (hb : T b = l • b)
+    (he : T (T e) = u • T e + v • e)
+    (hcover : Submodule.span ℚ ({b, e, T e} : Set F) = ⊤) :
+    Function.Surjective T := by
+  have hbR : b ∈ T.range := by
+    refine ⟨l⁻¹ • b, ?_⟩
+    rw [map_smul, hb, smul_smul, inv_mul_cancel₀ hl, one_smul]
+  have heR : e ∈ T.range := by
+    refine ⟨v⁻¹ • (T e - u • e), ?_⟩
+    rw [map_smul, map_sub, map_smul, he, add_sub_cancel_left,
+      smul_smul, inv_mul_cancel₀ hv, one_smul]
+  have hle : Submodule.span ℚ ({b, e, T e} : Set F) ≤ T.range := by
+    apply Submodule.span_le.mpr
+    intro x hx
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
+    rcases hx with rfl | rfl | rfl
+    · exact hbR
+    · exact heR
+    · exact ⟨e, rfl⟩
+  intro x
+  have hx : x ∈ T.range := hle (hcover.symm ▸ Submodule.mem_top)
+  exact hx
+
+/-- Compare the exact Betti map attached to the forward letter using the
+original GST top pairing. Adjointness and the top-degree similitude force
+the degree identity even if the pairing is not symmetric. -/
+theorem push_pull_eq_degree_of_top_pairing
+    (S T : Module.End ℚ F) (D : ℚ) (B : F →ₗ[ℚ] F →ₗ[ℚ] ℚ)
+    (hsep : Function.Injective B)
+    (hadj : ∀ x y, B (S x) y = B x (T y))
+    (hsimilitude : ∀ x y, B (T x) (T y) = D * B x y) :
+    ∀ x, S (T x) = D • x := by
+  intro x
+  apply hsep
+  ext y
+  rw [hadj, hsimilitude, map_smul]
+  rfl
+
 /-- Transfer the three-channel calculation to the *forward* GST letter.
 The reverse map T is used only on Betti classes. If S ∘ T is the nonzero
 degree scalar there, no native transpose or pullback realization is needed
@@ -159,6 +203,8 @@ theorem span_of_forward_degree_dual
     horbit hseed hbe hse hgapS hcoverS
 
 #print axioms span_of_eigen_quadratic_blocks
+#print axioms surjective_of_eigen_quadratic_blocks
+#print axioms push_pull_eq_degree_of_top_pairing
 #print axioms span_of_forward_degree_dual
 #print axioms span_of_weil_discriminator
 #print axioms weil_ambient_quadratic_pos

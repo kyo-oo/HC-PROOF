@@ -116,8 +116,22 @@ the coefficient and gap identities, including 1600 for [2+i].
 The degree law in `GeometricFiniteDominantMap` is an input. It must be
 instantiated for the **same** pushforward furnished by the geometric spine
 and the actual analytical CM pullback; a freestanding degree packet does not
-establish this comparison. Separate this smaller compatibility test from the
-source problem: the older secant route gives a candidate at a seed period,
+establish this comparison. Use the actual GST top pairing: if the given
+forward map is adjoint to T and T rescales the pairing by D, then
+B(STx,y)=B(Tx,Ty)=D·B(x,y), so injectivity of B on the first factor forces
+ST=D·id. Also T is surjective on the three channels under the nonzero
+eigenvalue and constant-term tests; hence the ambient degree comparison
+forces the forward map to preserve the Hodge fibre in this case. Lean
+checks both implications in GSTQuadraticBlockOrbit. The graph spine's
+naturality on **already realized** cycle classes is not a proof of
+adjointness on the full Hodge fibre: using its range to test every class
+would assume the missing geometry.
+
+The [forward graph adapter draft](drafts/forward-graph-adapter.lean.txt)
+is deliberately not a proof input until its build is checked. Register
+and enable its CI after the current bridge build, not by cancelling it.
+
+Separate this smaller compatibility test from the source problem: the older secant route gives a candidate at a seed period,
 but the ordinary sheaf at the requested nonsplit period is not obtained by
 `projectiveBundleSecantSheaf_birthOnOriginalFourfold`. The fallback internal
 GST cross-support surgery in the 70-node record cancels only three local
@@ -125,6 +139,23 @@ diagonal obstructions; its next test is the full coupled
 `D_(δ70)h=−At(F70)κ` system, including off-diagonals, not another local
 rank calculation. Neither geometry obligation is implied by this spectral
 transfer or a green build.
+
+## The universal construction, not a fourfold shortcut
+
+The fourfold is a discriminator for mechanisms, not the universal proof.
+The main original-X lane is the bounded-complexity relative Chow return,
+and the repo's quantized approximation theorem already makes its class
+matching exact once the strict error and denominator bound are satisfied.
+The unresolved mathematical input is to manufacture genuine effective
+Chow cycle pairs on fibers accumulating at the original X with a profile
+bound, or manufacture a new class directly on X. The alpha-marked period
+gate exhibits a prescribed class with an isolated admissible period:
+generic motion, even with canonical transport, is not universally
+available. Keep a same-X construction for isolated periods. Reject any
+GST source initially given as a fixed linear combination of already
+available algebraic classes if it is claimed to create a class outside
+their invariant algebraic image. A successful special seed may enter
+the graph proof above, but must not change this global obligation.
 
 ## Import map (includes historical lanes for comparison)
 Lean modules inventoried: **1059**. Counts exclude Mathlib and other external packages.
