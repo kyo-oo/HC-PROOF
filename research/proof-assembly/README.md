@@ -157,8 +157,18 @@ available algebraic classes if it is claimed to create a class outside
 their invariant algebraic image. A successful special seed may enter
 the graph proof above, but must not change this global obligation.
 
+### Current arbitrary-X source test
+
+The [effective Chow return](effective-chow-return.md) combines the existing
+GST quantized approximation with the actual projective degree trace.
+For one effective numerator approaching the fixed ample shift of alpha,
+the denominator bound supplies the degree and support budget after exact
+quantization. The same note gives the compact-current alternative and the
+precise determinantal fold input to try. Neither constructs universal
+effective numerators or supplies the separate finite-left cyclic action.
+
 ## Import map (includes historical lanes for comparison)
-Lean modules inventoried: **1061**. Counts exclude Mathlib and other external packages.
+Lean modules inventoried: **1062**. Counts exclude Mathlib and other external packages.
 
 | Lane | Entry module | Direct local imports | Transitive local dependencies |
 |---|---|---:|---:|
