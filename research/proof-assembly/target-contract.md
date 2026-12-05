@@ -91,3 +91,9 @@ to be the full native image gives native Hodge representatives without
 the extra single-word conclusion. See [the derivation](finite-period-error-return.md).
 The actual-X source/orbit family must still be constructed; arithmetic
 approximation on a synthetic carrier is not accepted.
+
+The quotient upgrade only tests the missing residual dimension r after
+removing an already reached subspace W. With actual sources in U,
+coordinate error epsilon and r*epsilon < 1 in the quotient, the entire
+original fiber is U: lift the quotient cover and add W. This is not a
+change to the acceptance contract.

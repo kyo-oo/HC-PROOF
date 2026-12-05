@@ -129,6 +129,53 @@ theorem span_eq_top_of_approximate_frame
   conv_lhs => rw [← b.sum_repr x]
   simp [map_sum, map_smul, hzBasis]
 
+/-- Work only in the still-missing GST residual directions. The old
+source subspace W is already present inside U; an approximate frame in
+the quotient by W then forces U to be the entire original fiber. -/
+theorem span_eq_top_of_approximate_residual_frame
+    {M : Type*} [AddCommGroup M] [Module ℚ M]
+    {ι : Type*} [Fintype ι]
+    (W U : Submodule ℚ M) (hWU : W ≤ U)
+    (b : Module.Basis ι ℚ (M ⧸ W))
+    (z : ι → M) (hz : ∀ i, z i ∈ U) (ε : ℚ)
+    (hbudget : (Fintype.card ι : ℚ) * ε < 1)
+    (herror : ∀ i j, |b.repr (b i - W.mkQ (z i)) j| ≤ ε) :
+    U = ⊤ := by
+  have hmap : U.map W.mkQ = ⊤ :=
+    span_eq_top_of_approximate_frame b _ (fun i => W.mkQ (z i))
+      (fun i => Submodule.mem_map.mpr ⟨z i, hz i, rfl⟩) ε hbudget herror
+  apply top_unique
+  intro x _
+  have hx : W.mkQ x ∈ U.map W.mkQ := by
+    rw [hmap]
+    exact Submodule.mem_top
+  obtain ⟨y, hy, heq⟩ := Submodule.mem_map.mp hx
+  have hxy : x - y ∈ W := by
+    apply (Submodule.Quotient.mk_eq_zero W).mp
+    change W.mkQ (x - y) = 0
+    rw [map_sub, heq, sub_self]
+  have hsum := U.add_mem (hWU hxy) hy
+  simpa only [sub_add_cancel] using hsum
+
+/-- It suffices to obtain a finite approximate frame in the residual
+quotient after the already reached orbit channels have been removed.
+The budget depends on the residual dimension, not the full Hodge rank. -/
+theorem cyclic_of_approximate_residual_orbit_frame
+    {ι : Type*} [Fintype ι]
+    (C : RealizedCorrespondenceKrylovCertificate V H p)
+    (W : Submodule ℚ (ClassicalHodgeFiber V H p))
+    (hW : W ≤ Submodule.span ℚ (Set.range C.hodgeOrbit))
+    (b : Module.Basis ι ℚ (ClassicalHodgeFiber V H p ⧸ W))
+    (z : ι → ClassicalHodgeFiber V H p)
+    (hz : ∀ i, z i ∈ Submodule.span ℚ (Set.range C.hodgeOrbit))
+    (ε : ℚ) (hbudget : (Fintype.card ι : ℚ) * ε < 1)
+    (herror : ∀ i j, |b.repr (b i - W.mkQ (z i)) j| ≤ ε) :
+    C.IsKrylovCyclic :=
+  span_eq_top_of_approximate_residual_frame W _ hW b z hz ε hbudget herror
+
+#print axioms span_eq_top_of_approximate_residual_frame
+#print axioms cyclic_of_approximate_residual_orbit_frame
+
 /-- The actual single-fold orbit needs only a finite approximate frame
 inside its span. The return is to the UNCHANGED original-X certificate,
 not a new model, and no arithmetic assumption on Chow denominators
@@ -169,6 +216,34 @@ theorem actual_native_sources_of_approximate_frame
     exact Submodule.mem_top
   rw [mem_AlgebraicHodgeSubspace_iff, ← smoothProjective_cycleClass_range_eq_atomic_span V H p] at hmem
   exact hmem
+
+/-- Native birth is tested only on the missing residual quotient of a
+known algebraic span. Existing sources can be reused without perturbing
+their exact classes. -/
+theorem actual_native_sources_of_approximate_residual_frame
+    {ι : Type*} [Fintype ι]
+    (W : Submodule ℚ (ClassicalHodgeFiber V H p))
+    (hW : W ≤ AlgebraicHodgeSubspace V H p)
+    (b : Module.Basis ι ℚ (ClassicalHodgeFiber V H p ⧸ W))
+    (Z : ι → codimensionCycles V.X p)
+    (hZ : ∀ i, H.cycleClass p (Z i) ∈ rationalHodgeSubspace (H.hodgeBigrading p))
+    (ε : ℚ) (hbudget : (Fintype.card ι : ℚ) * ε < 1)
+    (herror : ∀ i j, |b.repr (b i - W.mkQ ⟨H.cycleClass p (Z i), hZ i⟩) j| ≤ ε)
+    (alpha : ClassicalHodgeFiber V H p) :
+    ∃ Y : codimensionCycles V.X p, H.cycleClass p Y = alpha.1 := by
+  let z : ι → ClassicalHodgeFiber V H p := fun i => ⟨H.cycleClass p (Z i), hZ i⟩
+  have hz : ∀ i, z i ∈ AlgebraicHodgeSubspace V H p := by
+    intro i
+    rw [mem_AlgebraicHodgeSubspace_iff, ← smoothProjective_cycleClass_range_eq_atomic_span V H p]
+    exact ⟨Z i, rfl⟩
+  have htop := span_eq_top_of_approximate_residual_frame W _ hW b z hz ε hbudget herror
+  have hmem : alpha ∈ AlgebraicHodgeSubspace V H p := by
+    rw [htop]
+    exact Submodule.mem_top
+  rw [mem_AlgebraicHodgeSubspace_iff, ← smoothProjective_cycleClass_range_eq_atomic_span V H p] at hmem
+  exact hmem
+
+#print axioms actual_native_sources_of_approximate_residual_frame
 
 #print axioms actual_native_sources_of_approximate_frame
 

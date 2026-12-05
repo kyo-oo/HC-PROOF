@@ -69,3 +69,18 @@ annihilator cannot pass the strict budget.
 The finite error-return theorem relaxes the required output of a native
 geometric construction; it does not discharge the universal geometric
 input. No axiom or hypothesis was renamed or weakened.
+
+## Residual-dimension upgrade
+
+Let W be any already reached subspace of U. Work in the quotient H/W
+with residual dimension r. The same theorem applied to the images
+q(z_i) in q(U) proves q(U)=H/W when their coordinate errors are
+bounded by epsilon and r epsilon < 1. For any x in H select y in U
+with q(y)=q(x); then x-y belongs to W, hence x belongs to U.
+
+This upgrade means that existing ambient directions do not consume
+the error budget. For the previous Weil case, if the ambient direction
+is already reached, only the two-dimensional exceptional quotient
+needs a frame. It is not necessary to solve all directions again.
+The quotient must be of the genuine original-X fiber; the actual orbit
+membership of the z_i is still required for the strict GST target.
