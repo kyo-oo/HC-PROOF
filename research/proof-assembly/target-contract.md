@@ -400,3 +400,13 @@ It does not produce an algebraic bundle for every unknown primitive
 Hodge residual. The actual GST target and original implication are
 unchanged; the universal existence question is now restricted correctly.
 
+
+The same continuation proves a uniform diagonal tensor detector on
+X x X, and the stronger simultaneous recovery theorem on original X:
+one integral nodal cut in every sufficiently high degree recovers a
+transversely intersecting union of smooth degeneracy-source centers
+whose classes span the whole algebraic middle cohomology. Its exact
+kernel on the primitive space is the algebraic annihilator. Thus
+the maximal minimal-center detector rank equals the actual algebraic
+pairing rank. The diagonal tensor norm alone cannot remove this
+annihilator by factorwise algebraic contractions.
