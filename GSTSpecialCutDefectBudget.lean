@@ -1,3 +1,5 @@
+import Mathlib.FieldTheory.IntermediateField.Algebraic
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Algebra.Field.Rat
 import Mathlib.Algebra.Module.LinearMap.Basic
 import Mathlib.Tactic.Ring
@@ -131,3 +133,122 @@ theorem picard_one_threshold : (21 : ℕ) * 22 / 2 = 231 := by decide
 #print axioms inherited_span_cannot_detect
 
 end GSTSpecialCutDefectBudget
+
+namespace GSTCMNormOneSource
+
+variable {E : Type*} [Field E] [CharZero E]
+
+/-- The norm-one subgroup, viewed as a multiplicatively closed source set. -/
+def normOne (σ : E ≃+* E) : Submonoid E where
+  carrier := {x | x * σ x = 1}
+  one_mem' := by simp
+  mul_mem' := by
+    intro x y hx hy
+    change x * σ x = 1 at hx
+    change y * σ y = 1 at hy
+    change (x * y) * σ (x * y) = 1
+    rw [map_mul]
+    calc
+      (x * y) * (σ x * σ y) = (x * σ x) * (y * σ y) := by ring
+      _ = 1 := by rw [hx, hy, mul_one]
+
+/-- Cayley transformation: anti-invariant elements produce norm-one sources. -/
+theorem cayley_norm_one (σ : E ≃+* E) (b : E) (hb : σ b = -b) :
+    (1 + b) / (1 - b) ∈ normOne σ := by
+  have hne : b ≠ 1 := by
+    intro h
+    rw [h, map_one] at hb
+    norm_num at hb
+  have hnneg : b ≠ -1 := by
+    intro h
+    rw [h, map_neg, map_one] at hb
+    norm_num at hb
+  have hd : 1 - b ≠ 0 := sub_ne_zero.mpr hne.symm
+  have hn : 1 + b ≠ 0 := by
+    intro h
+    apply hnneg
+    linear_combination h
+  change ((1 + b) / (1 - b)) * σ ((1 + b) / (1 - b)) = 1
+  rw [map_div₀, map_add, map_sub, map_one, hb]
+  simp only [add_neg_eq_sub, sub_neg_eq_add]
+  field_simp <;> ring
+
+/-- A rational field of geometric endomorphisms containing every norm-one
+source must contain every anti-invariant element, by inverse Cayley. -/
+theorem anti_mem (σ : E ≃+* E) (S : IntermediateField ℚ E)
+    (hS : ∀ u ∈ normOne σ, u ∈ S) (b : E) (hb : σ b = -b) : b ∈ S := by
+  let u := (1+b)/(1-b)
+  have hu : u ∈ S := hS u (cayley_norm_one σ b hb)
+  have hd : 1-b ≠ 0 := by
+    apply sub_ne_zero.mpr
+    intro h
+    rw [← h, map_one] at hb
+    norm_num at hb
+  have hv : u+1 ≠ 0 := by
+    intro h
+    dsimp [u] at h
+    have he : (2 : E) = 0 := by
+      field_simp [hd] at h
+      linear_combination h
+    exact (by norm_num : (2 : E) ≠ 0) he
+  have he : (u-1)/(u+1) = b := by
+    apply (div_eq_iff hv).mpr
+    dsimp [u]
+    field_simp [hd] <;> ring
+  rw [← he]
+  exact S.div_mem (S.sub_mem hu S.one_mem) (S.add_mem hu S.one_mem)
+
+/-- One nonzero anti-invariant direction, together with norm-one sources,
+generates the entire field. No geometry is asserted by this field lemma. -/
+theorem norm_one_field_top (σ : E ≃+* E) (hσ : ∀ x, σ (σ x) = x)
+    (b : E) (hb : σ b = -b) (hbne : b ≠ 0)
+    (S : IntermediateField ℚ E) (hS : ∀ u ∈ normOne σ, u ∈ S) :
+    S = ⊤ := by
+  apply eq_top_iff.mpr
+  intro x _
+  have ha : x - σ x ∈ S := anti_mem σ S hS _ (by rw [map_sub, hσ]; ring)
+  have hc : (x + σ x) * b ∈ S := anti_mem σ S hS _ (by
+    rw [map_mul, map_add, hσ, hb]
+    ring)
+  have hsum : x + σ x ∈ S := by
+    have h := S.div_mem hc (anti_mem σ S hS b hb)
+    rwa [mul_div_cancel_right₀ _ hbne] at h
+  have htwo : (2 : E) ∈ S := by
+    simpa only [one_add_one_eq_two] using S.add_mem S.one_mem S.one_mem
+  have hx := S.div_mem (S.add_mem hsum ha) htwo
+  have he : (x + σ x + (x - σ x)) / 2 = x := by ring
+  rwa [he] at hx
+
+/-- In an algebraic extension, the rational linear span of norm-one
+elements already is a field: its generators are multiplicatively closed.
+Consequently the actual norm-one isometry sources span the whole CM field. -/
+theorem norm_one_span_top [Algebra.IsAlgebraic ℚ E]
+    (σ : E ≃+* E) (hσ : ∀ x, σ (σ x) = x)
+    (b : E) (hb : σ b = -b) (hbne : b ≠ 0) :
+    Submodule.span ℚ (normOne σ : Set E) = ⊤ := by
+  let A := Algebra.adjoin ℚ (normOne σ : Set E)
+  have hA : A.IsAlgebraic := fun x _ => Algebra.IsAlgebraic.isAlgebraic x
+  let S : IntermediateField ℚ E := hA.toIntermediateField
+  have hS : ∀ u ∈ normOne σ, u ∈ S := by
+    intro u hu
+    exact Algebra.subset_adjoin hu
+  have ht := norm_one_field_top σ hσ b hb hbne S hS
+  have he : A = ⊤ := congrArg IntermediateField.toSubalgebra ht
+  have hspan : A.toSubmodule = Submodule.span ℚ (normOne σ : Set E) := by
+    rw [Algebra.adjoin_eq_span, (normOne σ).closure_eq]
+  rw [← hspan, he] <;> rfl
+
+/-- The totally-real (identity involution) isometry route collapses to signs. -/
+theorem selfadjoint_isometry_sign (a : E) (h : a*a = 1) : a = 1 ∨ a = -1 := by
+  have hz : (a-1)*(a+1) = 0 := by linear_combination h
+  rcases mul_eq_zero.mp hz with hl | hr
+  · left
+    exact sub_eq_zero.mp hl
+  · right
+    linear_combination hr
+
+#print axioms norm_one_span_top
+#print axioms norm_one_field_top
+#print axioms selfadjoint_isometry_sign
+
+end GSTCMNormOneSource
