@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Algebra.Rat
 import Mathlib.FieldTheory.IntermediateField.Algebraic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Algebra.Field.Rat
@@ -170,7 +171,7 @@ theorem cayley_norm_one (σ : E ≃+* E) (b : E) (hb : σ b = -b) :
     linear_combination h
   change ((1 + b) / (1 - b)) * σ ((1 + b) / (1 - b)) = 1
   rw [map_div₀, map_add, map_sub, map_one, hb]
-  simp only [add_neg_eq_sub, sub_neg_eq_add]
+  rw [sub_neg_eq_add, ← sub_eq_add_neg]
   field_simp <;> ring
 
 /-- A rational field of geometric endomorphisms containing every norm-one
@@ -238,6 +239,35 @@ theorem norm_one_span_top [Algebra.IsAlgebraic ℚ E]
     rw [Algebra.adjoin_eq_span, (normOne σ).closure_eq]
   rw [← hspan, he] <;> rfl
 
+/-- The norm-one generation theorem discharges the endomorphism readout
+of a native cycle-class map. When its kernel is already covered by native
+cycles (e.g. divisor words on K3 x K3), actual sources for norm-one
+isometries suffice for the entire Hodge fiber. -/
+theorem norm_one_native_cover [Algebra.IsAlgebraic ℚ E]
+    (σ : E ≃+* E) (hσ : ∀ x, σ (σ x) = x)
+    (b : E) (hb : σ b = -b) (hbne : b ≠ 0)
+    {C V : Type*} [AddCommGroup C] [Module ℚ C]
+    [AddCommGroup V] [Module ℚ V]
+    (cl : C →ₗ[ℚ] V) (read : V →ₗ[ℚ] E)
+    (hker : LinearMap.ker read ≤ LinearMap.range cl)
+    (hsource : ∀ u ∈ normOne σ, ∃ c : C, read (cl c) = u) :
+    ∀ v : V, ∃ c : C, cl c = v := by
+  have hle : Submodule.span ℚ (normOne σ : Set E) ≤
+      LinearMap.range (read.comp cl) :=
+    Submodule.span_le.mpr fun u hu => by
+      obtain ⟨c, hc⟩ := hsource u hu
+      exact ⟨c, hc⟩
+  rw [norm_one_span_top σ hσ b hb hbne] at hle
+  intro v
+  obtain ⟨c, hc⟩ := hle (show read v ∈ (⊤ : Submodule ℚ E) from trivial)
+  change read (cl c) = read v at hc
+  have hz : v - cl c ∈ LinearMap.ker read := by
+    apply LinearMap.mem_ker.mpr
+    rw [map_sub, hc, sub_self]
+  obtain ⟨d, hd⟩ := hker hz
+  refine ⟨d+c, ?_⟩
+  rw [map_add, hd, sub_add_cancel]
+
 /-- The totally-real (identity involution) isometry route collapses to signs. -/
 theorem selfadjoint_isometry_sign (a : E) (h : a*a = 1) : a = 1 ∨ a = -1 := by
   have hz : (a-1)*(a+1) = 0 := by linear_combination h
@@ -247,6 +277,7 @@ theorem selfadjoint_isometry_sign (a : E) (h : a*a = 1) : a = 1 ∨ a = -1 := by
   · right
     linear_combination hr
 
+#print axioms norm_one_native_cover
 #print axioms norm_one_span_top
 #print axioms norm_one_field_top
 #print axioms selfadjoint_isometry_sign
