@@ -256,3 +256,8 @@ adds the rational sign separation, line extraction and triangular
 budget lemmas to that diagnostic lane; their own CI must be checked
 separately. The full classical K3 geometry remains mathematical
 rather than formally implemented in Lean.
+
+
+## Sharp nodal completion through purified K0
+
+[smooth-determinantal-nodal-completion.md](smooth-determinantal-nodal-completion.md) proves smooth effective source replacement in middle and near-middle degrees for an existing algebraic direction, simultaneous sharp isolated nodal cuts on middle-degree X, and one controlled modification with a sharp nodal cut detecting the entire available original primitive image in arbitrary dimension. The exact final universal source-existence implication is unchanged. Lean run 47611153472 verifies the five GSTSharpNodalCompletion diagnostics and original landing; the classical geometry is documented separately.

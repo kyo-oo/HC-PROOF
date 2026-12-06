@@ -237,3 +237,54 @@ N_D(m)=2 m^p-1. For p=2,3,4 and m=3 this is 17,53,161 respectively.
 Polynomial interpolation from p+1 consecutive evaluations recovers
 2 x^p-1 for p=2,...,10. See smooth-determinantal-nodal-check.wl.
 The check is numerical/symbolic, not a universal source construction.
+
+## 6. A single controlled modification detects the entire available primitive image in all n
+
+This unifies sections 2 and 3, with no bound n<=2p+1.
+Fix a finite basis of A modulo inherited classes in codimension p and
+let W be the reduced union of all irreducible supports of its
+representatives (discard repeated supports). Thus W is pure of
+dimension n-p. Its singular locus, including pairwise intersections,
+has dimension at most n-p-1. Resolve the embedded reduced W by a
+single sequence of smooth blowups over W_sing, obtaining X' and a
+smooth strict transform W' which is a disjoint union of the smooth
+strict transforms of the irreducible components. The same map pi
+and ample H' in section 3 work for EVERY alpha in the original
+complementary primitive space, not only a selected target; this is
+because the dimension vanishing on W_sing holds uniformly in that
+whole degree. In particular pi^* identifies the original space
+with a subspace of the complementary primitive space for H'.
+
+Take one general high-multiple D' containing the disjoint W'.
+At each component the normal derivative evaluation is surjective
+and generic transverse; thus its zeros give disjoint smooth
+transverse nodal strata of dimension r. If the available primitive
+image has positive rank, at least one stratum is nonempty: otherwise
+the smooth hyperplane would annihilate the entire transported
+primitive space. If a component has no derivative zeros it supplies
+no primitive detection under this polarization. The same Bertini
+conditions of section 3 ensure D' integral normal.
+
+The restrictions to the W' components yield every original basis
+period by proper pushforward. Consequently the map
+
+    P -> H^(2n-2p)(D',Q), alpha |-> i'^* pi^* alpha
+
+has kernel contained in P intersect A^ann, for the ORIGINAL A.
+Assuming codimension-(p-1) Hodge algebraicity on all smooth projective
+varieties, the opposite containment follows by the resolved-cut
+return on X' and proper push to X. Hence its rank is exactly the
+dimension of the original primitive projection of A. This is an
+all-n simultaneous sharp nodal criterion for original algebraicity:
+under the lower-codimension assumption, existence of a single such
+modification and cut with injective restriction on P is equivalent
+to full primitive algebraicity on original X. Every actual detected
+direction is returned by proper pushforward; no substitute carrier
+is accepted by the GST word compiler.
+
+Note on scopes: GSTUniversalResolvedSupportHodge.lean houses the
+existing Newton theorem in namespace
+GSTUniversalResolvedSupportHodge.GSTNativeSmoothIncidenceCenter.
+The new geometry above uses that native arithmetic, not a formal
+Mathlib implementation of embedded resolution or the conormal
+Bertini argument.
