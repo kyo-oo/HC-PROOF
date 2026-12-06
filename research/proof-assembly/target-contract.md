@@ -358,3 +358,24 @@ were verified at 220e7d34a8c8087d71970a8bddae29e333965602, workflow
 47668166936, with only standard axioms; this checks the trace readout,
 not the geometric existence. Wolfram verifies the two symbolic matrix
 fixtures and exact anchor coefficient.
+
+
+## Stable base locus localization and polynomial detector complexity
+
+[The stable-base continuation](gst-stable-base-locus-localization.md)
+establishes a free-divisor restriction kernel for all globally generated
+line bundles, then identifies the restriction kernel of a smooth divisor
+on classes killed by its Chern class with the restriction kernel of every
+power's base locus. Applied to nodal special cuts, the actual center is
+the image of the stable base of the double-point system. It gives direct
+cycle extraction in minimal support dimension, a target-bearing null
+center in the nef-and-big case, asymptotic recovery of any prescribed
+smooth middle-dimensional center, and polynomial lower bounds for
+target-bearing packets via tangent spans and powers of simpler sections.
+Arbitrary singularities admit a joint kernel formula with the singular
+locus and the resolution valuation ideal. No universal existence of these
+detectors is claimed. The original GST hypothesis and implication remain
+unchanged. Companion Wolfram checks validate exact finite formulas;
+three new Lean diagnostics check rank capacity and density arithmetic,
+not the geometric theorems.
+

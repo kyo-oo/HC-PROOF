@@ -489,3 +489,41 @@ theorem primitive_spread_power {R : Type*} [CommRing R]
 #print axioms primitive_spread_power
 
 end GSTRelativeThimbleControl
+
+
+namespace GSTStableBaseLocus
+
+/-- A restriction readout factoring through the jet quotient cannot
+exceed its actual finite-dimensional capacity. Geometry is separate. -/
+theorem packet_capacity
+    {V J W : Type*} [AddCommGroup V] [Module ℚ V] [FiniteDimensional ℚ V]
+    [AddCommGroup J] [Module ℚ J] [FiniteDimensional ℚ J]
+    [AddCommGroup W] [Module ℚ W]
+    (jet : V →ₗ[ℚ] J) (res : V →ₗ[ℚ] W) (lower q s : ℕ)
+    (h : LinearMap.ker jet ≤ LinearMap.ker res)
+    (hmin : lower ≤ Module.finrank ℚ (LinearMap.range res))
+    (hcap : Module.finrank ℚ J ≤ q * s) :
+    lower ≤ q * s :=
+  hmin.trans ((GSTGlobalSingularDefect.defect_rank_bound jet res h).trans hcap)
+
+/-- A strict incidence density gap forbids an effective restriction
+for every positive tensor power. -/
+theorem all_power_density_contradiction (k budget nodes mult : ℚ)
+    (hk : 0 < k) (hgap : budget < 2 * nodes)
+    (hbound : 2 * k * nodes ≤ mult)
+    (heff : 0 ≤ k * budget - mult) : False := by
+  have h := mul_lt_mul_of_pos_left hgap hk
+  nlinarith only [h, hbound, heff]
+
+/-- Exact plane-in-fourfold calibration for the nodal density gap. -/
+theorem codim_two_density_gap (a b : ℚ) (ha : 0 ≤ a) (hb : 1 ≤ b) :
+    0 < 2*(a^2+a*b+b^2)-(a+1)*(a+b) := by
+  have h₁ : 0 ≤ a*(a+b-1) := mul_nonneg ha (by linarith)
+  have h₂ : 0 < b*(2*b-1) := mul_pos (by linarith) (by linarith)
+  nlinarith only [h₁, h₂]
+
+#print axioms packet_capacity
+#print axioms all_power_density_contradiction
+#print axioms codim_two_density_gap
+
+end GSTStableBaseLocus
