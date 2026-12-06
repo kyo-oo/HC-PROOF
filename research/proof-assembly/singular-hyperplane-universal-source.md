@@ -249,3 +249,108 @@ of the input X alone. Finite-stratum testing and eventual
 stabilization cannot convert an unknown stopping degree to a
 universal proof. They do replace an infinite search within each
 fixed degree with a finite rank criterion.
+
+## 6. The sharp singular-locus dimension budget
+
+Let 2<=p<=n/2, r=n-2p, d=n-1, and
+alpha=L^r gamma for a primitive gamma. Thus L alpha=0.
+If an integral normal hypersurface D detects alpha, then
+
+    dim Sing(D) >= r.
+
+Proof, using the intersection complex with the usual perverse
+normalization. Since D is a pure local complete intersection,
+Q_D[d] is perverse. The canonical map Q_D[d] -> IC_D restricts
+to the identity on its regular part; it is epimorphic in the
+perverse category since IC_D is simple for integral D.
+Write K for the perverse kernel. It is supported on Sing(D).
+If s=dim Sing(D), then proper cohomology of K vanishes outside
+degrees [-s,s], by the cohomological bounds for a perverse sheaf
+with support of dimension s. The exact triangle gives
+
+    H^(j-d)(D,K) -> H^j(D,Q) -> IH^j(D,Q)
+                      -> H^(j-d+1)(D,K).
+
+Consequently ordinary and intersection cohomology agree in
+both complementary degrees
+
+    k=2n-2p=d+1+r,  l=2p-2=d-1-r
+
+whenever s<r: both adjacent K groups are then outside [-s,s].
+For smooth D they agree in all degrees.
+
+By weak Lefschetz for a projective ample lci hypersurface in
+smooth X, H^l(X,Q)->H^l(D,Q) is an isomorphism since l<d.
+Intersection Poincare duality pairs IH^k(D) perfectly with
+IH^l(D). Under the above comparison isomorphisms its pairing
+on ordinary classes is evaluation of the ordinary cup product
+on the fundamental class of D. This compatibility follows from
+the canonical constant-complex to intersection-complex map
+and its Verdier dual (the fundamental class morphism).
+Thus for every beta in H^l(X,Q),
+
+    pair_IH(i^*alpha,i^*beta)=integral_D i^*(alpha beta)
+        = integral_X alpha beta [D] = 0,
+
+since [D] is a multiple of h and L alpha=0.
+These i^*beta span the entire complementary IH^l(D),
+so nondegeneracy makes the IH image of i^*alpha zero.
+The comparison in degree k is injective, so i^*alpha=0.
+Contradiction.
+
+In particular isolated nodal hyperplanes cannot be the required
+universal mechanism for nonmiddle codimension p<n/2. Their
+singular-locus dimension is 0, whereas r>0. The original middle
+thimble route may use nodes when r=0, but the codimension
+induction needs higher-dimensional singular strata in general.
+This proof uses lci perversity and intersection duality, not
+a conjectural inverse Lefschetz correspondence.
+
+## 7. Sharpness with an explicit genuine variety and source
+
+For EACH n>=2p and p>=2 take X=P^p x P^(n-p), write a,b for
+the two hyperplane classes and h=a+b. Let Z={point} x P^(n-p),
+so cl(Z)=a^p. Set
+
+    alpha=sum_(j=0)^p (-1)^j a^j b^(n-p-j).
+
+Every term is rational algebraic Hodge. Multiplication
+telescopes to b^(n-p+1)+(-1)^p a^(p+1)b^(n-2p)=0.
+Thus alpha is a nonzero complementary primitive class, of the
+form h^r gamma by hard Lefschetz. Its actual period is
+
+    integral_X alpha a^p = integral_X a^p b^(n-p) = 1.
+
+For every sufficiently large k, take a general divisor D of
+bidegree (k,k) containing Z. It is smooth off Z and integral by
+Bertini. Along Z its first normal derivative is a general
+section of N*_(Z/X) tensor O_X(k,k)|Z = O_Z(k)^p, because
+the fiber's conormal is trivial and the full system of such
+sections is available from the bidegree equations.
+
+Consequently its singular locus is the transverse common zero
+locus of p general degree-k forms on P^(n-p), of pure dimension
+n-2p=r and degree k^p. It is nonempty and smooth as a complete
+intersection (a finite reduced set when n=2p). Since it has
+codimension 2p-1>=3 on D, D is normal by R1+S2.
+Locally use p normal coordinates u_i and p independent
+derivative coordinates v_i at the singular stratum. The equation
+can be written sum_i u_i v_i=0, taking v_i as the actual local
+coefficients of an expression in the ideal (u_1,...,u_p).
+The Jacobian of these 2p local coordinates has full rank
+by transversality. Hence the transverse singularity is an ordinary
+double point of complex dimension 2p-1, times a smooth r-stratum.
+
+Since Z is contained in D, zero restriction of alpha to D would
+force integral_Z alpha=0, contradicting the explicit period 1.
+Thus this construction attains exactly the lower bound on singular
+locus dimension in every allowed pair (n,p). For instance n=7,p=2,
+k=3 gives a transverse threefold node along a smooth
+3-dimensional complete intersection of degree 9.
+
+The calculation identifies the right singularity dimension and
+a realizable normal geometry. In arbitrary X the same construction
+through a known smooth codimension-p source has expected singular
+dimension r, but it cannot be invoked without finding that source
+or an independently justified singular hyperplane. The example
+does not assume an unknown algebraic primitive class.
