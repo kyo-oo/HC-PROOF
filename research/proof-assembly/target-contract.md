@@ -154,3 +154,20 @@ is assumed. The equidistributed P¹×P¹ fibers show zero defect and
 exact normalized class do not force concentration. The next source
 test is a uniform lower normalized mass density on controlled
 same-X residual branches at arbitrarily small fixed scales.
+
+
+## Strict realization of deficient fibers
+
+[The homogeneous padding theorem](strict-homogeneous-multiplicity-realization.md)
+replaces a whole finite-flat weighted push/pull action by one original
+individually realized left-finite letter. Weight layers are closed,
+right translations make collisions finite, and actual added points
+repair the remaining exceptional fibers. With the earlier determinantal
+construction this proves the strict GST converse to rational Hodge
+algebraicity for each abelian variety, and unconditional strict GST
+for all abelian fourfolds using Markman. This does not supply unknown
+sources on arbitrary X. In a separate nonhomogeneous test,
+[curve padding](strict-curve-fiber-padding.md) gives every power of a
+curve with full symplectic Hodge group and a genuine graph-only
+multiplicity obstruction in weight 2 on C^6. The Lean companion verifies
+the arithmetic and projector equations, not the classical geometry.
