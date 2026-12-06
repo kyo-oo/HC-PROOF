@@ -261,3 +261,14 @@ rather than formally implemented in Lean.
 ## Sharp nodal completion through purified K0
 
 [smooth-determinantal-nodal-completion.md](smooth-determinantal-nodal-completion.md) proves smooth effective source replacement in middle and near-middle degrees for an existing algebraic direction, simultaneous sharp isolated nodal cuts on middle-degree X, and one controlled modification with a sharp nodal cut detecting the entire available original primitive image in arbitrary dimension. The exact final universal source-existence implication is unchanged. Lean run 47611153472 verifies the five GSTSharpNodalCompletion diagnostics and original landing; the classical geometry is documented separately.
+
+## Ample cyclic cover audit
+
+[The ample-cover trace barrier](ample-cover-source-barrier.md) shows why
+moving middle-degree classes from smooth cyclic covers, or towers of
+such covers, cannot give a new original primitive class by multiplication
+and trace. Base defect is a direct summand of cover defect. The owner
+Chow-square head d2a2c391 was also checked: its green universal Clay
+bridge explicitly takes the full GST orbit law as an input. The next
+cover test would need genuine low-degree moving ramification or an
+independently constructed non-equivariant correspondence.
