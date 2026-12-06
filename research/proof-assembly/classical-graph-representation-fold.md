@@ -311,3 +311,111 @@ nonzero rational scalar and so preserves the graph action span.
 Use the actual polarization F^*theta on X. The graph theorem
 applies to X with the transported nonzero projections.
 This is an all-dimensions, all-weights strict GST family result.
+
+## Products of projective spaces and the quadric test
+
+Let X be a product of projective spaces of positive dimensions m_i. Write
+u_i for the hyperplane divisor on the i-th factor and h=sum u_i. Choose
+pairwise distinct primes q_i. On the i-th factor raise all homogeneous
+coordinates to the q_i-th power. The product f is finite and its forward
+graph is a single strict GST letter. On the canonical cohomology basis
+u^a (0<=a_i<=m_i, sum a_i=p), pullback multiplies by prod q_i^{a_i}.
+The push-pull formula for a finite map therefore gives the pushforward
+eigenvalue e_a=prod q_i^{m_i-a_i}. Unique factorization separates all e_a.
+
+The native seed is a general complete intersection of p divisors of
+class h. Its coefficient at u^a is the positive multinomial c_a=p!/prod a_i!.
+For every prescribed alpha=sum t_a u^a, interpolate the rational polynomial
+P of degree less than the number of indices a with P(e_a)=t_a/c_a.
+Then P(f_*) applied to the seed is an explicit rational cycle of class
+alpha. The seed is cyclic under the single graph in every nonzero
+weight, and the zero weights admit the zero seed. This constructs the
+original single-word law for the canonical geometry of these X.
+For X=(P^1)^6 and p=3, Wolfram computed the rank of the matrix
+(6 e_a^j), 0<=j<=19, as 20 for q=(2,3,5,7,11,13).
+
+On a smooth quadric fourfold the two middle plane classes a,b satisfy
+h^2=a+b. Every self-morphism preserves Q h^2 by pushforward. Indeed a
+nonconstant endomorphism has pullback h=d h for d>0 by Picard rank one,
+is finite by ampleness, and multiplies h^2 by deg(f)/d^2 under pushforward.
+A constant endomorphism kills this degree. Thus the hyperplane-square seed
+misses a-b for every word in self-map graphs. A plane in one ruling and
+an orthogonal automorphism interchanging the two rulings give the two
+basis vectors as successive orbit terms. The primitive source is explicit.
+
+## Smooth quadric bundles and extraction of the ruling coefficient
+
+Let B be smooth connected complex projective. Let f:Y->B be a smooth
+bundle of quadrics of dimension 2m, m>=1, cut out in the projectivization
+of a rank 2m+2 vector bundle by a fiberwise nondegenerate quadratic form
+with values in a line bundle. Write h=c1(O_Y(1)). The two components of
+the Fano space of maximal planes form an etale double cover S->B,
+possibly disconnected. Put Y'=Y x_B S, let g:Y'->S be its projection,
+let pi:Y'->Y be the cover, and let tau denote its deck involution.
+Locally the quadratic bundle is orthogonally trivial in the etale topology.
+Over S one component F of the relative space of maximal planes is selected.
+Its fiber has dimension d=m(m+1)/2. Its universal incidence I->F is a
+projective m-plane bundle with proper evaluation e:I->Y'. Let eta be the
+relative Pluecker class and t its positive d-th power degree on a fiber
+of F->S. Pull eta back to I. The rational algebraic class
+a=e_*(eta^d cap [I])/t in codimension m restricts to the class of a
+plane in the selected ruling. This follows by integration along the
+parameter space on each fiber, where all planes of a ruling are
+homologous. The opposite ruling is represented by tau^*a. Put v=a-tau^*a.
+
+The classical cell decomposition of a smooth even quadric gives the
+fiber basis 1,h,...,h^{2m},v. In middle degree, writing a,b for the two
+plane classes, h^m=a+b and integral a h^m=1. The normal sequence of a
+plane in a quadric gives c(N)=(1+h)^{m+1}/(1+2h), whose top coefficient
+is (1+(-1)^m)/2. Therefore integral (a-b)^2=2(-1)^m.
+Leray-Hirsch applied with the global classes above makes H*(Y',Q)
+a free H*(S,Q)-module on this fiber basis.
+
+Here is an explicit extraction that accounts for twisting of the bundle.
+For 0<=i,j<=2m form the matrix M_ij=g_*(h^{i+j}) in H*(S,Q). It is
+zero below the degree threshold i+j=2m, with 2 on the anti-diagonal.
+After reversing columns it is triangular with invertible diagonal, so
+M^{-1} has rational algebraic entries given by finite triangular
+substitution. Write b_i=g_*(h^i v), c=M^{-1}b and set
+v0=v-sum_j h^j g^*c_j. All these operations are on algebraic cycles
+or their rational classes. Each c_j has codimension m-j, is
+anti-invariant, and has zero restriction at a point (in degree zero use
+the fiber identity integral h^m v=0). Thus v0 has the same fiber
+restriction as v. By projection formula g_*(h^i v0)=0 for all i and
+g_*(v0^2)=2(-1)^m in H^0(S,Q).
+
+For any prescribed rational (p,p) class alpha on Y, set x=pi^*alpha.
+The following equalities compute its unique coefficients in the
+adjusted Leray-Hirsch basis:
+
+    (b'_j)_j = M^{-1}(g_*(h^i x))_i,
+    w = (-1)^m g_*(v0 x)/2,
+    x = sum_j h^j g^* b'_j + v0 g^*w.
+
+Indeed multiplying by each h^i and pushing gives the first equation.
+Multiplying by v0 and pushing gives the second. Together these equations
+uniquely recover the coefficients by the basis theorem. The b'_j are
+deck invariant of Hodge type (p-j,p-j). The class w is anti-invariant
+of type (p-m,p-m). Negative or out-of-range degrees give zero.
+
+If dim B<=3 then every such coefficient on the smooth projective S
+has a rational algebraic representative. In degrees zero and top this
+follows componentwise, and in degree two it follows by Lefschetz (1,1).
+The other case is codimension two on a threefold: hard Lefschetz
+identifies it with an ample class times a rational (1,1) class.
+Use representatives in the displayed sum, multiply by the actual
+algebraic h,v0 and push to Y by pi_*/2. The resulting rational cycle
+has class alpha since pi_*pi^*=2. This produces all prescribed classes
+in all weights, including on a bundle with monodromy swapping its rulings.
+The branch's classical arbitrary-X strict converse then supplies the
+single-word GST law for canonical data on each such total space.
+
+For arbitrary base B the invariant coefficient b'_0 can already be
+any Hodge class on B, pulled to S. In fact for alpha=f^*gamma the
+coefficient formula reads b'_0=gamma|S, b'_j=0 for j>0, w=0.
+An algebraic realization of this pullback would recover gamma by
+f_*(h^{2m} f^*gamma)/2. Taking quadric bundles over an arbitrary target
+therefore preserves the original source question in that summand.
+The family construction and this test are classical derivations. The
+Lean orbit transport and implication are recorded in GSTHodgeProofTransport.lean
+and GSTHodgeProofSpine.lean.
