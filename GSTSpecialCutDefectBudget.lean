@@ -1,3 +1,5 @@
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.Tactic.Linarith
 import Mathlib.Algebra.Algebra.Rat
 import Mathlib.FieldTheory.IntermediateField.Algebraic
 import Mathlib.Tactic.LinearCombination
@@ -282,3 +284,63 @@ theorem selfadjoint_isometry_sign (a : E) (h : a*a = 1) : a = 1 ∨ a = -1 := by
 #print axioms selfadjoint_isometry_sign
 
 end GSTCMNormOneSource
+
+namespace GSTGlobalSingularDefect
+
+variable {A B C P : Type*}
+  [AddCommGroup A] [Module ℚ A]
+  [AddCommGroup B] [Module ℚ B]
+  [AddCommGroup C] [Module ℚ C]
+  [AddCommGroup P] [Module ℚ P]
+
+/-- The complementary period readout factors through the genuine global
+defect when the inherited channel is its exact kernel. This is a linear
+statement, not an assertion of geometric existence of the defect. -/
+theorem defect_kernel_le_period_kernel
+    (inc : A →ₗ[ℚ] B) (δ : B →ₗ[ℚ] C) (period : B →ₗ[ℚ] P)
+    (hexact : LinearMap.ker δ ≤ LinearMap.range inc)
+    (hvanish : ∀ a, period (inc a) = 0) :
+    LinearMap.ker δ ≤ LinearMap.ker period := by
+  intro b hb
+  obtain ⟨a, ha⟩ := hexact hb
+  apply LinearMap.mem_ker.mpr
+  rw [← ha]
+  exact hvanish a
+
+/-- Rank-nullity makes the exact defect a bound on the period rank. -/
+theorem defect_rank_bound [FiniteDimensional ℚ B] [FiniteDimensional ℚ C]
+    (δ : B →ₗ[ℚ] C) (period : B →ₗ[ℚ] P)
+    (h : LinearMap.ker δ ≤ LinearMap.ker period) :
+    Module.finrank ℚ (LinearMap.range period) ≤ Module.finrank ℚ C := by
+  have hk := Submodule.finrank_mono h
+  have hd := δ.finrank_range_add_finrank_ker
+  have hr := period.finrank_range_add_finrank_ker
+  have hb := Submodule.finrank_mono (show LinearMap.range δ ≤ (⊤ : Submodule ℚ C) from le_top)
+  rw [Submodule.finrank_top] at hb
+  omega
+
+/-- Negative orientation monodromy kills the rational invariant line. -/
+theorem sign_loop_forces_zero (a : ℚ) (h : -a = a) : a = 0 := by
+  linarith
+
+/-- At a split transverse node the determinant degree is twice the
+normal determinant degree, equal to the rank times twist degree. -/
+theorem normal_hessian_degree (p m h c : ℚ)
+    (hh : h ≠ 0) (hp : p ≠ 0) (he : 2*c = 2*p*m*h) :
+    m = c / (p*h) := by
+  apply (eq_div_iff (mul_ne_zero hp hh)).2
+  linear_combination -he / 2
+
+/-- The sharp model exhibits a negative strict-transform curve degree. -/
+theorem nonnef_sharp_model (m : ℚ) (p : ℕ) (hm : 0 < m) :
+    m * m^p - 2 * m^(p+1) < 0 := by
+  rw [pow_succ]
+  nlinarith [pow_pos hm p, mul_pos hm (pow_pos hm p)]
+
+#print axioms defect_kernel_le_period_kernel
+#print axioms defect_rank_bound
+#print axioms sign_loop_forces_zero
+#print axioms normal_hessian_degree
+#print axioms nonnef_sharp_model
+
+end GSTGlobalSingularDefect
