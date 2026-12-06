@@ -287,3 +287,109 @@ sections gives the inherited zero-period complete
 intersection of section 5.
 
 Exact Wolfram cofactor check with rank-four 4 by 5 matrix gave kernel coordinates (17,8,24,15,-22), t-map output (24,15,-22), and exact zero under the original matrix. This is only a linear fixture; the geometric result follows from the global-generation and transversality proof.
+
+## 7. Exact base-ideal power formula in one fixed ample linear system
+
+The moving-fiber route also has a direct description using only
+scalar sections of O_X(mH), without introducing a vector bundle
+in the target statement. Let a dominant rational map F:X dashrightarrow
+P^p be represented by p+1 sections of O_X(mH), with their common
+base ideal I. Any rational map admits such a presentation for
+some m: clear denominators to get sections of a line bundle,
+then multiply all by one nonzero section of its inverse
+twisted by sufficiently large mH. Common fixed factors are
+allowed and do not change the map.
+
+Take a projective smooth resolution mu:M->X of the blowup of
+I, with I O_M=O_M(-E) for the resulting effective Cartier
+exceptional/fixed divisor E. The same tuple of sections now
+generates the line bundle L=m mu^*H-E, and defines a morphism
+f:M->P^p with f^*O(1)=L. Let W be its smooth general fiber.
+The canonical class of the pushforward of W to X is
+
+    cl(mu_*[W]) = mu_* (m mu^*h-[E])^p.
+
+By the binomial expansion and projection formula, for a
+primitive middle alpha (h alpha=0) every term involving a
+positive power of h vanishes on pairing. Consequently
+
+    int_X alpha cl(mu_*[W])
+       = (-1)^p int_X alpha mu_*[E]^p.
+
+The quantity on the right is independent of the chosen smooth
+resolution because the left is the canonical general moving
+fiber period. This identifies the exact base-ideal power
+required to achieve a non-Lefschetz primitive direction.
+It also explains why maps whose base supports have dimension
+less than p cannot detect anything: E^p cap[M] is a
+p-dimensional cycle supported over the base, so its pushforward
+is zero when every base component has dimension <p.
+
+There is a particularly simple positive construction from
+ANY existing integral codimension-p source Z subset X,
+even singular. Let I=I_Z be its reduced ideal, blow it up,
+and resolve as above. Over the generic smooth point of Z,
+the blowup is the ordinary smooth-center blowup, and the
+exceptional divisor has fiber P^(p-1) with normal O(-1).
+It follows that
+
+    mu_* ([E]^p cap[M]) = (-1)^(p-1) [Z] in CH_p(X).
+
+Indeed the left is supported over Z, so its p-dimensional
+pushforward has only the coefficient of [Z]; the coefficient
+is obtained by the generic fiber integral of
+c1(O(E)|_(P^(p-1)))^(p-1)=(-1)^(p-1).
+Modifications over a proper closed subset of Z have images
+of dimension <p and contribute no p-dimensional pushforward.
+Equivalently this is the leading component of the Segre
+class of the reduced ideal. The resolution may be taken
+an isomorphism where the blowup is already smooth.
+
+For sufficiently large m the pullback of I_Z(mH) is the
+globally generated line bundle L on the blowup, and it is
+ample there because O(-E) is relatively ample and mH is
+sufficiently positive (on the smooth resolution the
+pullback may only be semiample). Its map has image
+dimension 2p; taking p+1 general sections yields a dominant
+rational map to P^p. Alternatively, the general p-fold
+intersection has nonzero class by ampleness on the blowup
+and hence meets the complement of the fixed exceptional
+locus generically. Resolve the additional base ideal of
+these p+1 sections if needed. The additional fixed locus on
+the blowup has codimension p+1 by genericity and
+basepoint-free transversality in its smooth locus;
+the map of the blowup defined by the generated subsystem
+is finite because L is ample, so the inverse image of a
+general codimension-(p+1) linear subspace has dimension
+at most p-1. Use the intersection cycle on the blowup
+directly: the p independent combinations of the tuple are
+general divisors and no p-dimensional component is
+supported in their common base locus or exceptional divisor.
+Resolution components over the nongeneric part of Z have
+image dimension less than p and contribute zero on X.
+The proper push of their general moving intersection is
+
+    m^p h^p - [Z]       in CH_p(X),
+
+because mu_* E^j=0 for j<p by the support dimension
+bound, and mu_* E^p has the coefficient just computed.
+Thus every primitive alpha has the exact period
+
+    int_X alpha cl(general fiber) = - int_X alpha cl(Z).
+
+The argument is an even more elementary route to (A)->(B)
+of section 4: select any integral component of an actual
+rational source with nonzero period and use its ideal.
+The vector-bundle route of sections 1-6 is stronger in the
+separate sense that it represents the Chern probe itself
+with no ample shift or negative sign.
+
+In particular the source can be stated either by a
+primitive detecting nodal cut, by an actual algebraic
+cycle, by a target-sensitive determinant rational map,
+or by a special ample linear system whose base-ideal
+top power has nonzero primitive evaluation. These are
+not independent hypotheses. The positive constructions
+prove actual return maps for each; the existence for
+an arbitrary unknown rational Hodge direction remains
+the mathematical source problem.

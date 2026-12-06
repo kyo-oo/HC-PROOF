@@ -410,3 +410,40 @@ kernel on the primitive space is the algebraic annihilator. Thus
 the maximal minimal-center detector rank equals the actual algebraic
 pairing rank. The diagonal tensor norm alone cannot remove this
 annihilator by factorwise algebraic contractions.
+
+
+## Signed local word compression, higher singularities, and moving-fiber sources
+
+[Signed local words](gst-signed-local-word.md) show every vector in the
+actual nodal relation space is replayed by one signed integer local
+monodromy word, whereas each positive holomorphic smoothing arc has
+an invariant lift over Q for every target. The exact diagonal-radical
+criterion governs all-target rank of an individual word; a long-circuit
+countermodel rules out automatic simultaneous compression. Lean checks
+signed coefficient replay and positive weighted kernel, both green at
+0702c7ae (run 47700128244), with only standard axioms.
+
+[Ordinary multiple points](gst-ordinary-multiple-point-source.md) extend
+the exact period kernel to primitive tangent-cone extension spaces.
+An explicit curve-fibration construction on every X gives unbounded
+rational Tate rank of the actual globally extending space but zero
+original primitive period rank. The positive general fibration theorem
+returns a genuine Chow cycle whenever the lower-dimensional Gysin
+pushforward of alpha is nonzero, using only lower codimension Hodge
+algebraicity. It does not infer nonzero pushforward from extension rank.
+
+[Birational moving fibers](gst-birational-moving-fiber-source.md) give
+an exact alternative source contract: an actual algebraic primitive
+period is equivalent to one dominant rational map X to P^p whose
+general moving fiber has nonzero period. Every globally generated
+Chern probe reduces to rank <=2p and is the exact Chow push of a
+rank-p kernel incidence on a smooth birational modification. The
+cofactor determinants define a direct map on original X, with smooth
+general fiber closure of class c_p(E). The base-ideal formula is
+(-1)^p <alpha,mu_* E^p>; blowing up any existing integral codimension-p
+source returns an ample-shifted moving fiber with its negative
+primitive period. These are positive geometric constructions for
+existing sources, not universal existence on the residual annihilator.
+The new classical geometry is not kernel formalized; exact Wolfram
+coefficient and matrix fixtures test the arithmetic only. The original
+GSTHypothesis, target quantifiers, and proved implication are unchanged.
