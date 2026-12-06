@@ -527,3 +527,49 @@ theorem codim_two_density_gap (a b : ℚ) (ha : 0 ≤ a) (hb : 1 ≤ b) :
 #print axioms codim_two_density_gap
 
 end GSTStableBaseLocus
+
+
+namespace GSTSmoothDegeneracySource
+
+/-- Exact finite source extraction: a nonzero readout of a rational
+combination forces a nonzero readout on an actual contributing source. -/
+theorem finite_readout_nonzero {V ι : Type*}
+    [AddCommGroup V] [Module ℚ V]
+    (read : V →ₗ[ℚ] ℚ) (s : Finset ι) (w : ι → ℚ) (z : ι → V)
+    (h : read (∑ i ∈ s, w i • z i) ≠ 0) :
+    ∃ i ∈ s, read (z i) ≠ 0 := by
+  classical
+  by_cases hx : ∃ i ∈ s, read (z i) ≠ 0
+  · exact hx
+  · exfalso
+    apply h
+    rw [map_sum]
+    apply Finset.sum_eq_zero
+    intro i hi
+    have hz : read (z i) = 0 := by
+      by_contra hn
+      exact hx ⟨i, hi, hn⟩
+    rw [map_smul, hz, smul_zero]
+
+/-- Twists differing by an ample-factor term preserve primitive pairing. -/
+theorem primitive_twist_mod_ample {R : Type*} [CommRing R]
+    (alpha h u v : R) (hprim : alpha * h = 0) :
+    alpha * (u + h*v) = alpha*u := by
+  rw [mul_add, ← mul_assoc, hprim, zero_mul, add_zero]
+
+/-- Second degeneracy stratum cannot occur in dimension <= 2p+1
+when transverse to the rank stratification. This is arithmetic only. -/
+theorem next_rank_stratum_excluded (n p : ℕ) (hn : n ≤ 2*p+1) :
+    n < 2*(p+1) := by omega
+
+/-- Exact degree-two virtual Chern extrapolation at -1. -/
+theorem virtual_second_chern (a b c d : ℚ) :
+    3*b - 3*(b+a*c+d) + (b+2*a*c+2*d+c^2) =
+      b-a*c-d+c^2 := by ring
+
+#print axioms finite_readout_nonzero
+#print axioms primitive_twist_mod_ample
+#print axioms next_rank_stratum_excluded
+#print axioms virtual_second_chern
+
+end GSTSmoothDegeneracySource

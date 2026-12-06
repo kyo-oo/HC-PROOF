@@ -512,9 +512,13 @@ relation rank is therefore the rank of restriction to that intrinsic
 center. If this center has the minimal possible dimension n−p, one
 gets native cycles directly from its irreducible components. A global
 meridian packet or a small polynomial approximation does not yet
-produce that center. For arbitrary rational primitive Hodge targets,
-one must construct node configurations whose double-point stable
-base image has nonzero target restriction. Equations (4)–(6) supply
+produce that center. For middle primitive rational Hodge targets in dimension 2p with p>=2,
+one must construct integral nodal configurations whose double-point stable
+base image has nonzero target restriction. The unqualified p=1 integral
+version is false: on P^1 x P^1, alpha=h1-h2 restricts to zero on every
+integral divisor of class m(h1+h2). The surface case is handled by
+Lefschetz (1,1), or by reducible nodal cuts. See the [corrected target
+and smooth degeneracy-source theorem](gst-smooth-degeneracy-source.md). Equations (4)–(6) supply
 an exact geometry and a uniform asymptotic test of such a construction.
 They do not assert its universal existence. The original GST conditional
 landing is unchanged. No claim of Lean formalization of the geometric

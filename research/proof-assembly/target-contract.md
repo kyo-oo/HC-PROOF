@@ -379,3 +379,24 @@ unchanged. Companion Wolfram checks validate exact finite formulas;
 three new Lean diagnostics check rank capacity and density arithmetic,
 not the geometric theorems.
 
+
+
+## Corrected middle detector and smooth degeneracy-source construction
+
+[The corrected continuation](gst-smooth-degeneracy-source.md) records
+the P^1 x P^1 counterexample to an unrestricted integral nodal target.
+Require p>=2 for integral middle-dimensional cuts; for p=1, reducible
+cuts give every primitive Hodge target, with an explicit all-power
+stable base recovery, and Lefschetz (1,1) already covers the case.
+For n<=2p+1 the rational codimension-p Chow group is spanned by smooth
+integral degeneracy loci of globally generated bundles, proved using
+virtual Chern interpolation and avoidance of the next rank stratum.
+Thus on original X of dimension 2p, p>=2, nonzero algebraic pairing
+with a primitive target is equivalent to a nonzero period on an
+integral nodal cut's exactly p-dimensional stable base image. This
+removes the prior smooth-center restriction on known algebraic source
+classes and provides detectors for all primitive algebraic directions.
+It does not produce an algebraic bundle for every unknown primitive
+Hodge residual. The actual GST target and original implication are
+unchanged; the universal existence question is now restricted correctly.
+
