@@ -200,3 +200,115 @@ GSTSignedLocalWord in GSTSpecialCutDefectBudget.lean.
 No new field of the universal hypothesis is weakened or
 assumed. The classical topological and Hodge geometry is
 mathematical reasoning, not formalized in that Lean namespace.
+
+## 5. Optimal simultaneous-word criterion (diagonal radical)
+
+This subsection distinguishes one word for each prescribed direction
+from one word for ALL directions. It provides a finite, exact
+all-direction test without changing the quantifiers of the original
+native GST orbit law.
+
+Use the coefficient space Q^s with the usual nondegenerate dot product
+and K=ker B. The image of w -> (<w,v_i>)_i is K^perp: symplectic
+duality identifies V with V*, and the image of the dual B is exactly
+the annihilator of its kernel. For any signed vector k, put
+J={i:k_i!=0}. Restrict B,T to its columns in J and let K_J=ker B_J.
+The same argument gives the image of one local word as
+T_J diag(k_J) K_J^perp. Therefore
+
+    R_(g(k)) = T_J ( K_J intersect diag(k_J) K_J^perp ).
+
+Since diag(k_J) is invertible, the parenthesized space is exactly
+the radical of the symmetric bilinear form on K_J
+
+    C_k(c,d)=sum_(i in J) c_i*d_i/k_i.
+
+Indeed c is in that intersection iff c is in K_J and
+diag(1/k_J)c is orthogonal to every d in K_J.
+No positivity, genericity, or linear independence of thimbles
+is used in this exact formula.
+
+Let A be any specified primitive rational Hodge target subspace,
+and q:K->A* the period map c -> (alpha -> alpha(Tc)).
+For a word the detected rank is the rank of q on the radical
+above (extend by zero outside J). In particular the rank is
+bounded by rank B_J, because its radical is contained in
+diag(k_J) K_J^perp. Thus even if the entire local relation space
+detects rank d, a single word need not detect rank d.
+
+For the full-support case, with C a matrix whose columns form
+a basis of K, and L the period matrix in this basis, the exact
+word test for maximal possible target rank is
+
+    rank ( L restricted to ker(C^t diag(1/k) C) ) = rank L.
+
+Equivalently ker of the displayed Gram matrix plus ker L
+must equal the entire coefficient space Q^(dim K).
+If L is injective, this condition reduces to the LINEAR equations
+
+    C^t diag(e) C = 0,     every e_i != 0,
+
+in e_i=1/k_i. They admit a full-support rational solution iff
+their solution vector space is not contained in any coordinate
+hyperplane. To prove the latter criterion, a finite union of
+proper subspaces cannot cover a vector space over Q. Given
+such e, put k_i=1/e_i and multiply all k_i by a positive
+common denominator to obtain integer powers; scaling the
+Gram form does not change its radical. Thus the simultaneous
+problem in this injective case is exactly a finite linear
+system, not a search over unbounded words.
+
+Even without a single word of maximal rank, at most d=rank q
+actual signed local words suffice to detect the full local
+target quotient. Start with zero span of detected functionals
+in A*. If its span is still smaller than im q, choose alpha
+in A annihilating that span but not im q. Section 1 produces
+a word whose variation contains a relation with nonzero
+alpha-evaluation. Its detected functionals increase the span
+by at least one. Repeat at most d times. This is a finite
+construction at a GENUINE nodal divisor, not the proof that
+such a divisor has rank d equal to dim A.
+
+### Arbitrarily long-circuit obstruction to a single simultaneous word
+
+To test the distinction against a toy example with the
+small-support objection removed, fix any r>=2, take s=2r+1,
+and let B be the r by s rational Vandermonde matrix with columns
+(1,i,...,i^(r-1)), i=1,...,s. Realize its columns in an isotropic
+half of a symplectic space V of dimension 2r. Every r columns
+are independent by the Vandermonde determinant; hence the
+minimum nonzero relation support in K is exactly r+1.
+Let T=(A0,B) where A0 selects the last s-r coordinates into
+P=Q^(s-r). The first r columns of B are independent, so
+T is injective and A0 restricts to an isomorphism K->P.
+The full relation space has rank r+1 on P*; each individual
+word has detected rank at most r by the diagonal radical
+formula, no matter how large or signed its integer powers.
+This gives arbitrarily long minimum support and a strict
+single-word rank shortfall. It concerns an abstract packet,
+not a claim of realization by a nodal hypersurface.
+
+The exact signed-compression theorem of Section 1 remains
+valid for every particular direction in this packet. This
+counterexample is to an additional simultaneous-local-word
+claim, not to GSTHypothesis. The branch's eventual native
+single cyclic orbit still follows from the strict compiler
+AFTER actual algebraic source spanning, so there is no new
+logical dependence in that compiler.
+
+## 6. Verification receipt
+
+GitHub Actions run 47700128244 at 0702c7ae87546cd2800a390d0fdab51f5bedf6be
+completed successfully. The independent source diagnostics
+and original GST implication builds passed. Lean reported only
+[propext, Classical.choice, Quot.sound] for both new lemmas
+GSTSignedLocalWord.signed_relation_replay and positive_weight_kernel,
+and for GSTHodgeProofSpine.closeFamily. No sorryAx or project axiom
+was introduced. The geometric argument is not a kernel-formalized
+universal source theorem.
+
+Wolfram checked the Vandermonde example with r=4, s=9:
+boundary rank 4, kernel dimension 5, target rank 5,
+all 126 four-column minors nonzero, lifted rank 9.
+This verifies the stated finite model; the general statement
+follows from the Vandermonde determinant proof above.
