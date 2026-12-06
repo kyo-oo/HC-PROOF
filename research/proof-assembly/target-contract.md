@@ -171,3 +171,19 @@ sources on arbitrary X. In a separate nonhomogeneous test,
 curve with full symplectic Hodge group and a genuine graph-only
 multiplicity obstruction in weight 2 on C^6. The Lean companion verifies
 the arithmetic and projector equations, not the classical geometry.
+
+
+## Arbitrary-X strict converse
+
+[Projective collision recycling](universal-strict-converse.md) closes
+the per-letter obstruction for algebraic rank-one operators on ANY
+smooth projective X. Work over an auxiliary P^(dim X−p), recycle
+reduced overlaps as closed carriers of strictly decreasing dimension,
+and base change the final carrier to the actual target subvariety.
+This is a mathematical proof of the converse to the original GST
+implication for canonical data: within the exact original geometric
+word category all-weight GST is equivalent to rational Hodge
+algebraicity. The compiler recurrence is Lean checked; the
+classical geometry is not yet formalized. Treat the universal primitive
+source construction as the central open mathematical step, not
+ramification or the inability to find a cyclic graph.
