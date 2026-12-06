@@ -194,3 +194,17 @@ middle-primitive, and proper projection returns the original class.
 Thus the remaining universal source theorem need only be attacked
 in primitive middle degree of even-dimensional varieties; its
 solution yields actual sources back on X before GST word assembly.
+
+## Actual middle sources from supported low Chow groups
+
+[The small-Chow support construction](small-chow-middle-source.md)
+gives actual original-X primitive sources via a two-sided diagonal
+decomposition, and yields the strict GST law for every smooth cubic
+sixfold and eightfold using established low Chow results. The
+eightfold covering input is independently checked by an exact
+Grassmannian degree calculation. The new test also works for a
+verified self-transpose symmetry idempotent with supported low Chow
+image, without requiring small Chow groups on the complementary
+sector. Smooth ample complete-intersection support cannot detect
+a primitive middle class. Next: a special support with new divisors
+on its resolution, or an independently supported symmetry sector.
