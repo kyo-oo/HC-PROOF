@@ -475,3 +475,15 @@ it is a nonzero primitive period of the effective captured cycle.
 Neither a positive degree nor a nonzero generic algebraic rank is
 sufficient unless the rank sees the prescribed residual. No universal
 source existence or new geometric axiom is asserted in this round.
+
+Further atlas execution:
+[uniform family source budget](gst-relative-source-budget.md) derives
+bounded integral detector degree, fixed moving-system degree, and
+lattice-denominator return from a dominant Hilbert profile.
+[Prime-degree Fermat graph closure](gst-fermat-prime-degree-graph-closure.md)
+extends the owner's cubic plane Fourier source to all prime degrees
+and degree four using classical Dirichlet nonvanishing and actual
+diagonal graphs. It supplies a mathematical canonical-data original
+GST word on that explicitly scoped family. Composite-degree maximal
+plane deficiency is measured by an exact Galois imbalance matrix;
+it is not a failure of Hodge algebraicity.

@@ -106,7 +106,7 @@ theorem gram_range_eq_span {ι V : Type*} [Fintype ι]
       have hmem : f y ∈ (LinearMap.range (gramOperator z)).map f :=
         ⟨y, hy, rfl⟩
       rw [hmap] at hmem
-      exact Submodule.mem_bot.mp hmem
+      simpa using hmem
     have hzero : f (gramOperator z f) = 0 := hkill _ ⟨f, rfl⟩
     have hall : ∀ i, f (z i) = 0 := by
       intro i
