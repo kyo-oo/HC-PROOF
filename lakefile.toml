@@ -2161,4 +2161,7 @@ roots = ["GSTHodgeOrbitFrontier"]
 [[lean_lib]]
 name = "GSTNativeSourceDiagnosticsLib"
 roots = ["GSTNativeEffectiveChowBudget", "GSTNativeCalibrationCancellation",
-         "GSTNativeLocalExcessBranch", "GSTWeilSeedDiscriminator"]
+         "GSTNativeLocalExcessBranch", "GSTWeilSeedDiscriminator",
+         "GSTCodimensionOneReadoutShift", "GSTConcentrationBudget",
+         "GSTMiddleChowSupportBudget", "GSTMiddlePrimitiveTelescoping",
+         "GSTSpecialCutDefectBudget", "GSTStrictCollisionRecursion", "GSTStrictFiberPadding"]

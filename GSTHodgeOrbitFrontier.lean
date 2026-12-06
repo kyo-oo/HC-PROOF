@@ -411,7 +411,8 @@ theorem weight_of_full_realized_span
     | succ n ih =>
       intro h
       rw [hstep, ih (by omega)]
-      simp [T, h]
+      simp only [T, Module.Basis.constr_basis]
+      exact dif_pos h
   have hspan : Submodule.span ℚ (Set.range v) = ⊤ := by
     apply top_unique
     rw [← b.span_eq]

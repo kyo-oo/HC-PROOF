@@ -23,6 +23,13 @@ LANES = {
     "calibration cancellation": "GSTNativeCalibrationCancellation",
     "local excess branch": "GSTNativeLocalExcessBranch",
     "Weil seed discriminator": "GSTWeilSeedDiscriminator",
+    "codimension-one readout": "GSTCodimensionOneReadoutShift",
+    "concentration budget": "GSTConcentrationBudget",
+    "middle Chow support": "GSTMiddleChowSupportBudget",
+    "middle telescoping": "GSTMiddlePrimitiveTelescoping",
+    "special cut defect": "GSTSpecialCutDefectBudget",
+    "collision recursion": "GSTStrictCollisionRecursion",
+    "strict fiber padding": "GSTStrictFiberPadding",
     "original twelve-cell": "GSTHypothesisSpanningProof",
     "finite line": "GSTFiniteLinePointsGateDischarge",
     "quadric": "GSTQuadricFinalAssembly",
@@ -39,7 +46,9 @@ ACTIVE = {
     "invariant seed frontier",
 }
 DIAGNOSTICS = {"effective Chow budget", "calibration cancellation",
-               "local excess branch", "Weil seed discriminator"}
+               "local excess branch", "Weil seed discriminator",
+               "codimension-one readout", "concentration budget", "middle Chow support",
+               "middle telescoping", "special cut defect", "collision recursion", "strict fiber padding"}
 LEGACY = {"original twelve-cell", "finite line", "quadric", "original X"}
 LEGACY_SUFFIXES = ("GSTHypothesisComplete", "GSTHypothesisSpanningProof",
                    "GSTHypothesisSpanningCompilerFace")
