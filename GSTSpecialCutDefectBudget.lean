@@ -316,7 +316,7 @@ theorem defect_rank_bound [FiniteDimensional ℚ B] [FiniteDimensional ℚ C]
   have hd := δ.finrank_range_add_finrank_ker
   have hr := period.finrank_range_add_finrank_ker
   have hb := Submodule.finrank_mono (show LinearMap.range δ ≤ (⊤ : Submodule ℚ C) from le_top)
-  rw [Submodule.finrank_top] at hb
+  rw [finrank_top] at hb
   omega
 
 /-- Negative orientation monodromy kills the rational invariant line. -/
@@ -337,6 +337,19 @@ theorem nonnef_sharp_model (m : ℚ) (p : ℕ) (hm : 0 < m) :
   rw [pow_succ]
   nlinarith [pow_pos hm p, mul_pos hm (pow_pos hm p)]
 
+/-- Affine Leray terms fit the semismall defect budget. -/
+theorem semismall_leray_budget (a j s t n δ : ℕ)
+    (ha : a ≤ s) (hj : j ≤ 2*t) (hδ : 2*t+s ≤ n+δ) :
+    a+j ≤ n+δ := by omega
+
+/-- The complementary degree is strictly inside the weak-Lefschetz range
+when the contraction defect is at most the primitive carry length. -/
+theorem semismall_restriction_budget (n p δ : ℕ)
+    (hp : 2 ≤ p) (hn : 2*p ≤ n) (hδ : δ ≤ n-2*p) :
+    2*p-2 < n-δ-1 := by omega
+
+#print axioms semismall_leray_budget
+#print axioms semismall_restriction_budget
 #print axioms defect_kernel_le_period_kernel
 #print axioms defect_rank_bound
 #print axioms sign_loop_forces_zero

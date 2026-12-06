@@ -163,3 +163,51 @@ Routes executed: minimal-stratum global exact sequence (rank bound);
 normal-Hessian construction (degree and orientation obstruction);
 fixed-center blowup (vanishing and sharp nonnef boundary).
 The universal source construction is still open.
+
+## 6. Stronger obstruction: semiample strict transforms and map defect
+
+This extends section 3 beyond ampleness. Suppose the strict transform T is
+smooth and its divisor line bundle is semiample. Taking a basepoint-free
+power yields a projective map g:B->Y, where Y is the image; the divisor
+T need not itself be a hyperplane pullback for that power, but a positive
+multiple a'T is the pullback of a hyperplane H_Y (take the section
+defining T raised to the same power). Thus B minus T maps properly
+to the affine Y minus H_Y. Define the semismall defect
+
+    delta(g)=max_{t>=0,Y_t nonempty} (2t+dim Y_t-n),
+    Y_t={y : dim g^{-1}(y)>=t}.
+
+The dimension of B is n and Y_t is closed by upper semicontinuity.
+For U=B minus T and V=Y minus H_Y, proper base change places the support
+of R^j g_* Q on V intersect Y_{ceil(j/2)}, since a complex fiber of
+dimension t has no cohomology above degree 2t. A constructible sheaf on
+an affine variety with support dimension s has ordinary cohomology
+zero above s (Artin affine vanishing, or its perverse form).
+Thus each possibly nonzero Leray term H^a(V,R^j g_* Q) has
+
+    a+j <= dim Y_{ceil(j/2)}+j <= n+delta(g).
+
+Hence H^u(U,Q)=0 for u>n+delta(g). Poincare duality on smooth U gives
+H_c^v(U,Q)=0 for v<n-delta(g), so the localization sequence gives
+H^l(B)->H^l(T) an isomorphism for l<n-delta(g)-1.
+In particular if delta(g)<=r=n-2p then l=2p-2 satisfies the strict
+inequality. The identical intersection calculation of section 3 gives
+f^*alpha=0 whenever the blowup center has codimension c>p.
+
+Therefore a detecting semiample strict transform must have
+delta(g)>=r+1. In particular semismall maps (delta=0) do not work,
+including birational morphisms with small fibers satisfying the
+semismall dimension inequality. If all fibers have dimension <=q,
+then dim Y_t<=n-t, so delta(g)<=q; detecting then requires some
+fiber of dimension at least r+1.
+
+This is a sufficient vanishing criterion even when the divisor
+is not ample. It does not assert every nonsemiample strict transform
+has nonzero defect. The needed geometric mechanism must violate the
+bound or leave the semiample chamber. The sharp example of section 4
+does the latter, since negative curve degree precludes nefness.
+
+A useful contrast: local transverse singularity dimension r and
+semiample contraction defect >=r+1 are DIFFERENT numerical constraints.
+They come from different maps (D->X versus B->Y) and neither implies
+an actual nonzero primitive Hodge period.
