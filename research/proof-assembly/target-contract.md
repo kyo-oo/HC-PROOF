@@ -334,3 +334,27 @@ primitive evaluation matrix. This is not simultaneous localization
 on one singular member. A detector must also have a nonample strict
 transform and a high-multiplicity incidence center. The new geometry
 is mathematical; the previous green Lean proof spine is unchanged.
+
+
+## Quadratic spectral anchor and coniveau-one detector
+
+[The quadratic anchor continuation](gst-quadratic-spectral-anchor.md)
+proves an exact nonsplit scalar-square certificate equivalent to actual
+prescribed-class Chow realization on arbitrary X. The external P^n
+anchor recovers alpha from the nonlinear finite double-cover trace,
+without selecting an analytic sheet as an algebraic cycle. Coupled
+polynomial spectral factors give the same certificate by CRT; automatic
+companion/dilation constructions have trivial eigenspace and fail.
+The one-function quadratic world's anti-cohomology image is exactly the
+support kernel of the chosen (possibly singular) divisor. Via pure
+Hodge dimension descent, even an arbitrary topological anti-class
+with nonzero polarization coupling to a missing Hodge residual suffices
+inductively; codimension two requires only Lefschetz (1,1). The universal
+existence of such a divisor detector or the algebraic scalar-square
+certificate is not proved. The actual-GST target and implication are
+unchanged. Lean arithmetic `quadratic_anchor_exact` and
+`quadratic_anchor_normalized` in `GSTNativeEffectiveChowBudget.lean`
+were verified at 220e7d34a8c8087d71970a8bddae29e333965602, workflow
+47668166936, with only standard axioms; this checks the trace readout,
+not the geometric existence. Wolfram verifies the two symbolic matrix
+fixtures and exact anchor coefficient.

@@ -470,8 +470,11 @@ established by the comparison or by the known affine thimble ranks.
 The prescribed-class holomorphic matrix in §10 can be weakened even
 further. Fix X of dimension n, 1<=p<=n/2, and the rational Hodge space
 H_p. Set B(a,b)=integral_X a b h_X^{n−2p} for an ample h_X.
-This pairing is nondegenerate on H_p by Hard Lefschetz, Poincare duality
-and the Hodge decomposition. Let A_p be the actual algebraic subspace.
+This pairing is nondegenerate on H_p by the rational Lefschetz
+decomposition: its primitive rational (p-j,p-j) summands (multiplied
+by h_X^j) are mutually orthogonal and each restricted form is definite
+up to its Hodge–Riemann sign. The Lefschetz decomposition respects
+the rational Hodge subspace. Let A_p be the actual algebraic subspace.
 If A_p is proper, its B-orthogonal in H_p contains a nonzero alpha
 (no positive-definiteness of A_p is needed).
 
