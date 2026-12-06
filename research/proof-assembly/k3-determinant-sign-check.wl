@@ -33,3 +33,9 @@ inv[d_,k_]:=Module[{tuples,idx,pairs,mat,rows,reflection},
       Length[tuples]-MatrixRank[Join[rows,reflection]]}];
 {inv[3,2],inv[3,3],inv[3,4],inv[4,4]}
 (* dimension SO, dimension O: {{3,2,1,1},{3,3,1,0},{3,4,3,3},{4,4,4,3}} *)
+
+(* Exact triangular incidence threshold; do not enumerate partitions
+   at huge n, the minimum sum of distinct positive sizes is symbolic. *)
+MaxDistinct[n_]:=Floor[(Sqrt[8 n+1]-1)/2];
+Table[{d,d(d+1)/2-1,MaxDistinct[d(d+1)/2-1],
+  MaxDistinct[d(d+1)/2]},{d,{2,3,4,5,10,21}}]

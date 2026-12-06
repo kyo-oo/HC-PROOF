@@ -271,3 +271,88 @@ elliptic isolated-locus example. The remaining issue in this
 particular deformation route is a dominating algebraic cycle family,
 or the bounded-degree witness test of section 7, not preservation of
 the Hodge type or the rational target.
+
+## 10. Substantial extension of the owner's Hilbert-incidence theorem:
+the SHARP triangular threshold
+
+The existing October record
+research/derivations/GST_K3_primitive_Chow_projector_and_nonsplit_quotient_source_2026-10-21.tex
+sections 9 and 11 already proved pair-contraction algebraicity for S^r
+with r<d and algebraicity for Hilbert scheme S^[n] with n<d. We retain
+that construction and strengthen its actual source range using the
+new determinant analysis, not merely rederive the earlier small-power
+case.
+
+Let S have the same exact SO(T,q) Hodge group. Set D=d(d+1)/2.
+**Theorem.**
+  (i) If 1<=n<D, every rational Hodge class, in EVERY codimension,
+      on the actual smooth projective Hilbert scheme S^[n] is algebraic.
+      The arbitrary-X strict converse then gives the original GST law.
+  (ii) For every n>=D, the all-weight GST law on S^[n] is equivalent
+       to existence of the determinant source epsilon on S^d.
+Thus D is the sharp length at which this particular exceptional
+Hodge channel survives the incidence symmetry. It is not a
+counterexample to algebraicity at or above D.
+
+Proof. Use the actual de Cataldo--Migliorini incidence motive
+decomposition already established as external geometry in the October
+record (11.2). For a partition lambda of n, write m_j for the multiplicity
+of size j, ell=sum m_j, and s(lambda)=#{j:m_j>0}. The summand is the
+permutation-invariant part of the smooth product S^ell under
+G_lambda=product_j Sym(m_j), with Tate twist n-ell. Explicit algebraic
+extraction and return correspondences identify the canonical Hodge
+spaces and preserve actual rational Chow classes.
+
+Consider a tensor Hodge class in the product. The SO FFT of section 3
+gives pair tensors, Tate factors, and volume tensors. Two volume
+factors may be eliminated using the determinant-of-pairings identity:
+in orthonormal coordinates this is the usual product of two
+Levi-Civita symbols as a determinant of Kronecker deltas, and an
+arbitrary rational Gram matrix introduces only a nonzero scalar.
+Consequently it suffices to examine (a) pair/Tate tensors, or
+(b) a single epsilon on d disjoint slots, with pair/Tate tensors on
+the other slots. Multidegree one ensures the d epsilon slots are not
+used by any other factor. All cohomological degrees on S are even,
+so transposing slots carries no Koszul sign.
+
+If s(lambda)<d, two of the epsilon slots lie in the same block of
+equal-sized partition parts. Their transposition tau belongs to
+G_lambda. It negates that tensor, fixing every other tensor slot.
+The finite averaging projector Av_lambda satisfies
+Av_lambda tau=Av_lambda; hence Av_lambda applied to the tensor is
+zero. This kills every type-(b) contribution. Type-(a) contributions
+are genuine classes of products of P_T, divisors, points and
+fundamental cycles. The permutation average is again an actual
+rational algebraic cycle. By rational descent this generates the
+whole rational Hodge space of the incidence summand, not just its
+complex fixed space.
+
+For any partition with s distinct positive sizes, n>=1+2+...+s.
+Therefore n<D forces s(lambda)<d for every partition. Every incidence
+summand is then algebraic by the preceding argument. Applying the
+actual incidence return maps from the user's October formula (11.5)
+to each rational cycle and summing proves (i), in all degrees and on
+the ORIGINAL S^[n]. The strict converse supplies the exact GST
+single word there.
+
+For n>=D use the partition with d distinct sizes
+    (1,2,...,d-1,d+n-D).
+Its multiplicities are all 1 and ell=d. Thus its incidence summand
+is the ENTIRE S^d motive with shift n-d, without symmetrization.
+The nonzero epsilon in H^(2d)(S^d) becomes a nonzero Hodge class in
+H^(2n)(S^[n]), the middle degree. If GST holds for S^[n], its original
+implication gives an algebraic cycle representing that returned
+class. The algebraic extraction correspondence of the same partition
+pulls it back to epsilon, proving determinant source existence.
+Conversely if epsilon is algebraic, section 3 produces every Hodge
+class on every S^ell, and the actual incidence decomposition supplies
+all weights for S^[n]. The original strict word follows by collision
+recycling. This proves (ii).
+
+Concrete rank-one-polarized K3 benchmark: d=21, D=231.
+The older source range length n<=20 (complex dimension <=40) expands
+to length n<=230, complex dimension <=460, under exactly the same
+orthogonal Hodge-group hypothesis. No new geometric source assumption
+enters this range. At n=231 the partition (1,2,...,21) exhibits the
+first potentially missing determinant direction. This is an exact
+symmetry improvement; it does not prove that direction algebraic.

@@ -234,3 +234,14 @@ are settled under the explicit group hypothesis, and an actual finite
 Kummer quotient transfers all-power algebraicity from the solved abelian
 families. The remaining determinant period on arbitrary such K3 is not
 constructed and is not a substitute for the general source problem.
+
+The same K3 determinant note §10 upgrades the October Hilbert-incidence
+source theorem from lengths n<d to the sharp triangular range
+n<d(d+1)/2, d=rank T: symmetrization of equal-sized partition blocks
+kills every determinant tensor until d distinct sizes are available.
+For Picard rank one with the specified SO Hodge group this gives
+every length n<=230 rather than n<=20, in all codimensions. At and
+above length 231 the all-weight GST law on each Hilbert scheme is
+equivalent to the one determinant source, via the distinct-parts
+incidence summand. This is a strict scope improvement, not universal
+primitive source existence.
