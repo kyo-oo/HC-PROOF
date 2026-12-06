@@ -142,3 +142,15 @@ last-channel combination. The Lean companion checks the successor and
 span implications, not the geometric instantiation. The common-kernel
 rank bound rules out the same pencil-plus-scalar lane at corank ≥ 2;
 the all-variety primitive source and strict realization remain open.
+
+## Same-X GST calibration concentration return
+
+[The Siu concentration return](gst-siu-concentration-return.md)
+identifies exactly which mass of a calibrated limit is captured by
+O(r^(-2m)) metric balls of radius r, for m=dim X−p. This permits
+unbounded normalizing denominators if the concentrated mass suffices
+to retain a missing primitive period; no integrality of the limit
+is assumed. The equidistributed P¹×P¹ fibers show zero defect and
+exact normalized class do not force concentration. The next source
+test is a uniform lower normalized mass density on controlled
+same-X residual branches at arbitrarily small fixed scales.
