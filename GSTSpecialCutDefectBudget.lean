@@ -410,3 +410,82 @@ theorem shifted_center_self_period
 #print axioms shifted_center_self_period
 
 end GSTSharpNodalCompletion
+
+namespace GSTRelativeThimbleControl
+
+variable {ι V : Type*} [AddCommGroup V] [Module ℚ V]
+
+/-- Composition of the rank-one relative Picard–Lefschetz differences
+along a nonempty sequence. The genuine geometric identities are proved
+separately; this checks the exact scalar and path normalization. -/
+def pathAction (t : ι → V) (φ : ι → V →ₗ[ℚ] ℚ)
+    (i : ι) (l : List ι) (x : V) : V :=
+  match l with
+  | [] => φ i x • t i
+  | j :: js => φ i (pathAction t φ j js x) • t i
+
+def pathCoeff (t : ι → V) (φ : ι → V →ₗ[ℚ] ℚ)
+    (i : ι) (l : List ι) : ℚ :=
+  match l with
+  | [] => 1
+  | j :: js => φ i (t j) * pathCoeff t φ j js
+
+def pathEnd (i : ι) (l : List ι) : ι :=
+  match l with
+  | [] => i
+  | j :: js => pathEnd j js
+
+def pathNonzero (t : ι → V) (φ : ι → V →ₗ[ℚ] ℚ)
+    (i : ι) (l : List ι) : Prop :=
+  match l with
+  | [] => True
+  | j :: js => φ i (t j) ≠ 0 ∧ pathNonzero t φ j js
+
+theorem pathAction_formula (t : ι → V) (φ : ι → V →ₗ[ℚ] ℚ)
+    (i : ι) (l : List ι) (x : V) :
+    pathAction t φ i l x = (pathCoeff t φ i l * φ (pathEnd i l) x) • t i := by
+  induction l generalizing i with
+  | nil => simp [pathAction, pathCoeff, pathEnd]
+  | cons j js ih =>
+    rw [pathAction, pathCoeff, pathEnd, ih j, map_smul, smul_eq_mul]
+    congr 1 <;> ring
+
+theorem pathCoeff_ne_zero (t : ι → V) (φ : ι → V →ₗ[ℚ] ℚ)
+    (i : ι) (l : List ι) (h : pathNonzero t φ i l) :
+    pathCoeff t φ i l ≠ 0 := by
+  induction l generalizing i with
+  | nil => simp [pathCoeff]
+  | cons j js ih =>
+    change φ i (t j) ≠ 0 ∧ pathNonzero t φ j js at h
+    rw [pathCoeff]
+    exact mul_ne_zero h.1 (ih j h.2)
+
+/-- Every nonzero-edge path gives an exact rank-one endpoint action,
+not merely a nonzero signal or an arbitrary finite rank experiment. -/
+theorem normalized_pathAction (t : ι → V) (φ : ι → V →ₗ[ℚ] ℚ)
+    (i : ι) (l : List ι) (x : V) (h : pathNonzero t φ i l) :
+    (pathCoeff t φ i l)⁻¹ • pathAction t φ i l x = φ (pathEnd i l) x • t i := by
+  rw [pathAction_formula, smul_smul, ← mul_assoc,
+    inv_mul_cancel₀ (pathCoeff_ne_zero t φ i l h), one_mul]
+
+/-- The exact exceptional cancellation for a spread along linear
+projection. Only the ring identity is formalized here; the vanishing
+of the exceptional product is derived geometrically in the note. -/
+theorem primitive_spread_power {R : Type*} [CommRing R]
+    (z a b : R) (hz : z * b = 0) (r : ℕ) :
+    z * (a + b)^r = z * a^r := by
+  induction r with
+  | zero => simp
+  | succ r ih =>
+    calc
+      z * (a + b)^(r+1) = (z * (a + b)^r) * (a + b) := by rw [pow_succ]; ring
+      _ = (z * a^r) * (a + b) := by rw [ih]
+      _ = z * (a^r * a) + (z * b) * a^r := by ring
+      _ = z * a^(r+1) := by rw [hz, zero_mul, add_zero, pow_succ]
+
+#print axioms pathAction_formula
+#print axioms pathCoeff_ne_zero
+#print axioms normalized_pathAction
+#print axioms primitive_spread_power
+
+end GSTRelativeThimbleControl

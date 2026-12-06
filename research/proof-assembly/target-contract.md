@@ -290,3 +290,28 @@ also proves the exact converse to the coefficient criterion. Rational
 source existence on an arbitrary base remains the original question.
 Wolfram checked 42 exact coefficient/determinant pairs. Classical
 geometry is not Lean-formalized; the existing implication is unchanged.
+
+
+## Universal relative monodromy and noncircular middle-to-all source spread
+
+[The all-X relative thimble control](universal-affine-thimble-control.md)
+proves compact-pair thimbles span the whole primitive extension,
+full affine symplectic monodromy modulo every sufficiently large prime,
+and the exact relative rational GST word algebra Q Id + Hom(V,E), with
+rank-one endpoint words of length at most one plus the graph diameter.
+The same-X local affine fixed-point obstruction detects a singular
+hyperplane; fixed-degree integral constructibility permits modular
+localization tests to return a rational detector. A non-Hodge primitive
+counterexample rejects a purely topological global-to-local inference;
+nonzero pure translations also fail the fixed-smooth-pair MHS type check.
+Section 10 proves genuine middle-to-all source spread through linear
+projection and exact exceptional cancellation. Therefore middle
+localization for rational Hodge classes in every even dimension would
+suffice by NONCIRCULAR codimension induction, without any algebraic inverse
+to hard Lefschetz or larger-dimensional projective carry. The unresolved
+mathematical step is Hodge-aware localization of global relative control
+on a singular member, not rank or arbitrary-dimensional source transport.
+Wolfram computed exact affine group orders in three fixtures. Four new
+Lean diagnostics in GSTSpecialCutDefectBudget (GSTRelativeThimbleControl)
+check path normalization and exceptional-power cancellation; verify CI
+on the matching revision, rather than interpreting them as geometric proof.
