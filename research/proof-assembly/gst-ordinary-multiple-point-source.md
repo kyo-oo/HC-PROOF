@@ -223,3 +223,240 @@ that replacement is wrong. Residue Hodge numbers are
 classical geometry, and the coefficient calculations are
 exact checks only. The universal source existence for
 arbitrary X and prescribed primitive alpha is not established.
+
+## 6. Explicit universal family with unbounded globally extending Tate rank BUT zero detector rank
+
+The exact extension space in section 2 suggests trying to make
+many tangent-cone Hodge classes extend. The following construction
+proves that even this stronger condition is insufficient. It produces
+actual divisors on EVERY smooth connected projective X of dimension
+n=2p>=4. Their extension space has arbitrarily large rational Tate rank,
+but every primitive period from X is zero. This is a counterexample
+to a localization mechanism, not to universal GST.
+
+### A. A geometric curve fibration from high-degree projection
+
+Choose b sufficiently large and n general sections
+s_1,...,s_n of O_X(bH). Their common zero scheme S is a nonempty
+smooth zero-dimensional complete intersection (Bertini and
+positive top intersection). The blowup B resolves their rational map:
+
+    phi:B -> P^(n-1),    phi^*O(1)=b pi^*H-sum E_i.
+
+Every exceptional E_i maps isomorphically to P^(n-1) because
+the first derivatives of the n sections at its simple base
+point form a basis of the cotangent space. A general fiber
+is a smooth connected complete-intersection curve in X,
+unchanged by blowing up points that are Cartier on the curve.
+
+We require ALL fibers to have dimension one, not merely the
+generic fiber. Here is a uniform dimension check for high b.
+Choose ell>n-1 and ell*(floor(n/2)+1) general codimension-two
+linear sections of the embedded X such that no point belongs
+to more than floor(n/2) of them (general independent
+hyperplanes). Any projective subvariety of dimension at
+least two meets every such section by the projective
+dimension theorem. Greedily select ell distinct points of
+that subvariety, each lying on a different member of this
+finite family: previously selected points can exclude at
+most floor(n/2) members per point, so the family is large enough.
+
+For a fiber parameter y in P^(n-1), the common equations
+s(x) in the line y impose n-1 independent linear conditions
+on the ordered n-tuple of section values at each chosen
+point. If b>=ell-1, the evaluations of O_X(bH) at any ell
+distinct points are independent: isolate a point by a
+product of ell-1 hyperplanes through the other points
+avoiding it, and multiply by an extra section nonzero there.
+For each fixed selection of the distinct codimension-two
+sets, all the marked points and y have dimension at most
+ell*(n-2)+(n-1). The incidence of tuples with these ell
+value constraints therefore has codimension at least
+
+    ell*(n-1)-ell*(n-2)-(n-1)=ell-(n-1)>0.
+
+There are finitely many choices of the codimension-two
+sets. A general tuple admits no >=2-dimensional solution
+of s(x) in y, for any y. Its strict transforms cannot have
+higher-dimensional exceptional fibers since each E_i maps
+isomorphically. Projective dimension gives each fiber a
+curve and surjectivity also follows from any E_i. Thus phi
+is proper equidimensional of relative dimension one.
+It is flat by miracle flatness (B and the base are smooth).
+General connected fibers and normality of the base imply
+all fibers connected by Stein factorization.
+
+### B. Prescribe an arbitrary smooth tangent cone
+
+Fix any smooth hypersurface Q={F=0} of degree a>=2 in
+P^(n-1). Set
+
+    D={F(s_1,...,s_n)=0} in |a b H|,
+    T=phi^(-1)(Q).
+
+For general tuples D is smooth outside S even with this
+FIXED F. At a tested point with nonzero section value and
+F(value)=0, at least one partial derivative of F is
+nonzero. First jets of the n sections are independently
+surjective by very ampleness, so the vanishing of F(s)
+and its n derivatives has codimension n+1 in the tuple
+space at fixed x. Vary x adds only n dimensions. A general
+tuple has no such singularity. At each x_i in S the
+linear initial terms are coordinates, so the leading
+term of F(s) is the smooth degree-a cone over Q; the
+multiplicity is exactly a. The discussion of section 1
+then shows T smooth everywhere. The map T->Q is proper
+with connected fibers, and Q is connected, so T is connected.
+A smooth connected T is integral; its image D is integral
+as a reduced divisor (the smooth dense locus has
+multiplicity one). The exceptional Q_i are all identified
+with Q by phi.
+
+### C. Exact cohomology of the smooth pullback T
+
+Write Y=P^(n-1), V=Y minus Q, U=B minus T; V is affine,
+and phi:U->V is still proper equidimensional of relative
+dimension one. Let phi_V denote this map. The constructible
+sheaves R^j phi_V* Q vanish for j>2. The ordinary
+cohomological trace R^2 phi_V* Q -> Q_V is split surjective:
+the trace is induced by the proper Gysin map (equivalently
+Verdier duality on the smooth oriented total space and
+base), and on a smooth fiber it integrates in degree two.
+A relatively ample divisor class on U gives a global
+section of R^2; its trace is the positive degree on a
+general curve, a nonzero constant on connected V.
+Divide that section by the degree to split the trace.
+Over the dense smooth connected-fiber locus the trace
+is an isomorphism, so its kernel is constructible
+supported on a proper closed subset of V, dimension <=n-2.
+
+By affine constructible vanishing, H^a(V,R^j)=0 for a>n-1,
+and H^(n-1)(V,ker trace)=0 by the smaller support.
+The Leray spectral sequence in total degree n+1 has
+only the term (a,j)=(n-1,2); there are no incoming or
+outgoing differentials by these degree bounds. Therefore
+the Gysin map is an isomorphism
+
+    phi_V*: H^(n+1)(U) -> H^(n-1)(V)
+
+where the star here denotes pushforward, not pullback.
+This follows from the naturality of Leray for the trace;
+its action on the unique term is H^(n-1) of the trace.
+By Poincare duality (the dualities pair ordinary and
+compactly supported cohomology on U and V), the proper
+pullback is an isomorphism
+
+    phi_V^*: H_c^(n-1)(V) -> H_c^(n-1)(U).
+
+Compare the two localization sequences:
+
+    H^(n-2)(Y) -> H^(n-2)(Q) -> H_c^(n-1)(V) -> H^(n-1)(Y)=0,
+    H^(n-2)(B) -> H^(n-2)(T) -> H_c^(n-1)(U) -> H^(n-1)(B).
+
+The connecting maps commute with the proper pullback.
+Since the first connecting map is surjective and the
+middle compact-support pullback is an isomorphism, any
+class on T can have its connecting image removed by
+subtracting a pullback from Q. The remainder comes from B.
+Consequently
+
+    H^(n-2)(T)
+      = im(H^(n-2)(B)->H^(n-2)(T)) + phi_T^* H^(n-2)(Q).
+
+The blowup formula identifies the first term as the
+inherited-plus-exceptional span in section 2.
+On each Q_i the second term restricts by the isomorphism
+Q_i->Q. After the primitive projections, only the diagonal
+of H^(n-2)_prim(Q) remains. Every such diagonal vector
+is attained from phi_T^*, and the first term has no
+primitive local readout. We have proved the precise
+global extension formula
+
+    G_D = diagonal H^(n-2)_prim(Q)
+           in direct_sum_(x_i in S) H^(n-2)_prim(Q_i).
+
+In particular, large global extension really exists, not
+just a large upper bound on its dimension.
+
+### D. Every original primitive target period is still zero
+
+Let alpha be ANY primitive rational middle class of X.
+The periods against the inherited-plus-exceptional terms
+vanish as in section 2. For the classes pulled back from
+Q, compute the ordinary proper Gysin on B:
+
+    phi_* pi^*alpha in H^(n-2)(P^(n-1),Q).
+
+This space is one-dimensional, generated by h_Y^(p-1).
+Its coefficient is zero, since the projection formula gives
+
+    int_Y (phi_* pi^*alpha) h_Y^p
+      = int_B pi^*alpha (b pi^*h-sum E_i)^p
+      = b^p int_X alpha h^p = 0.
+
+The second equality uses pi^*alpha E_i=0 (the restriction
+of alpha to the center point is zero); the last uses
+primitivity. Pulling the Gysin to Q commutes with the
+Gysin of T->Q by the transverse cartesian square:
+Q and T are smooth hypersurfaces, and the pullback
+is the scheme-theoretically smooth divisor T, so their
+normal bundles pull back isomorphically, with no excess.
+Thus (phi_T)_*(f^*alpha)=0. For every eta in H^(n-2)(Q),
+
+    int_T f^*alpha phi_T^*eta
+      = int_Q (phi_T)_* f^*alpha eta = 0.
+
+Section C covers every complementary class on T, so
+Poincare duality gives f^*alpha=0, and the injection of
+section 1 gives i_D^*alpha=0. This also rules out detecting
+the non-Hodge primitive directions, not just rational Tate.
+
+### E. Make the extending rational Tate rank unbounded
+
+Take Q the smooth Fermat degree-a hypersurface with a>=3:
+
+    sum_(j=1)^(2p) x_j^a=0.
+
+For each of the a distinct roots zeta of -1, the equations
+
+    x_(2j) = zeta x_(2j-1),  j=1,...,p
+
+define a linear P^(p-1) contained in Q. These a planes are
+pairwise disjoint (two different roots force all coordinates
+zero). Their normal bundles in Q have Chern class
+
+    (1+h)^p/(1+a h)
+
+from the exact sequence of normal bundles for the smooth
+linear subspace in Q contained in P^(2p-1).
+The self-intersection of each plane is the top Chern
+coefficient
+
+    [h^(p-1)] (1+h)^p/(1+a h)
+      = (1-(1-a)^p)/a,
+
+which is nonzero for a>=3. The intersection matrix of the
+a plane classes is therefore diagonal with nonzero entries,
+so all a classes are independent rational algebraic Hodge
+classes. Projecting off the one-dimensional inherited
+hyperplane line loses at most one dimension. Consequently
+dim_Q Hdg^(p-1)_prim(Q)>=a-1. By section C,
+
+    dim_Q Hdg^(p-1)(G_D) >= a-1,     rank(i_D^*|P)=0.
+
+This is an unbounded gap on actual projective varieties
+for every X, as a increases. It decisively demonstrates
+that arbitrarily many locally algebraic and globally
+extendable tangent-cone classes do not force a nonzero
+original-X period. Even leaving the ample chamber via
+a relative-dimension-one map (here the semismall defect
+is one) only opens a potential channel, not the desired
+source. The remaining obstruction is now the actual
+period rho_D, even after its domain is huge and geometric.
+
+No extra assumptions on GST's original source or target
+types were made. This is an additional falsification of a
+proposed route, not a proof that the universal conjecture
+is false.
+
+Wolfram independently checked the self-intersection coefficient for p=2,...,6 and a=3,...,7; all 25 exact values match the closed form. The general identity is the binomial expansion, not an inference from the examples.
