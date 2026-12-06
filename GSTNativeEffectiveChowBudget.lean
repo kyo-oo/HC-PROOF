@@ -1,4 +1,5 @@
 import Mathlib.Algebra.Field.Rat
+import Mathlib.Algebra.Algebra.Basic
 import Mathlib.Algebra.Module.LinearMap.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.NormNum
@@ -75,5 +76,44 @@ theorem signed_pair_cancels_unbounded_degree (N : ℕ) :
 #print axioms support_card_le_degree
 #print axioms signed_budget_of_one_controlled_leg
 #print axioms signed_pair_cancels_unbounded_degree
+
+/-- Quadratic spectral anchor readout. The two signed sheets cancel
+linearly but their squared classes preserve the cross term. The linear
+map is the actual geometric pushforward only when supplied independently. -/
+theorem quadratic_anchor_exact
+    {R V : Type*} [CommRing R] [Algebra ℚ R]
+    [AddCommGroup V] [Module ℚ V]
+    (ret : R →ₗ[ℚ] V) (alpha anchor : R) (x : V) (m : ℚ)
+    (haa : ret (alpha^2) = 0) (hbb : ret (anchor^2) = 0)
+    (hab : ret (alpha * anchor) = x) :
+    ret ((m • (alpha + anchor))^2 + ((-m) • (alpha + anchor))^2) =
+      (4*m^2) • x := by
+  have h : (m • (alpha + anchor))^2 + ((-m) • (alpha + anchor))^2 =
+      (m^2) • (alpha^2 + alpha^2 +
+        (alpha*anchor + alpha*anchor + alpha*anchor + alpha*anchor) +
+        anchor^2 + anchor^2) := by
+    simp only [Algebra.smul_def, map_pow, map_neg]
+    ring
+  rw [h]
+  simp only [map_smul, map_add, haa, hbb, hab, zero_add, add_zero, smul_add]
+  rw [← add_smul, ← add_smul, ← add_smul]
+  congr 1
+  ring
+
+theorem quadratic_anchor_normalized
+    {R V : Type*} [CommRing R] [Algebra ℚ R]
+    [AddCommGroup V] [Module ℚ V]
+    (ret : R →ₗ[ℚ] V) (alpha anchor : R) (x : V) (m : ℚ)
+    (hm : m ≠ 0)
+    (haa : ret (alpha^2) = 0) (hbb : ret (anchor^2) = 0)
+    (hab : ret (alpha * anchor) = x) :
+    (4*m^2)⁻¹ •
+      ret ((m • (alpha + anchor))^2 + ((-m) • (alpha + anchor))^2) = x := by
+  rw [quadratic_anchor_exact ret alpha anchor x m haa hbb hab, smul_smul]
+  have hne : (4*m^2 : ℚ) ≠ 0 := mul_ne_zero (by norm_num) (pow_ne_zero _ hm)
+  rw [inv_mul_cancel₀ hne, one_smul]
+
+#print axioms quadratic_anchor_exact
+#print axioms quadratic_anchor_normalized
 
 end GSTNativeEffectiveChowBudget

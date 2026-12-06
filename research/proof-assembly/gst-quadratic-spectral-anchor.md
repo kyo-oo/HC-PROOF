@@ -228,7 +228,112 @@ anchor pushforward calculation. Thus rank E>=2p (and similarly for
 E'), so a 2-by-2 scalar-square matrix cannot represent this pure
 starting data. Rank expansion alone cannot fix the trivial dilation.
 
-## 7. Exact relation to the existing GST landing
+## 7. Recover the certificate from coupled polynomial spectral clusters
+
+This bridges the earlier polynomial approximation construction without
+requiring the approximate matrix Q itself to satisfy a quadratic equation.
+Use U,V,D,t as in §1, with rings R=O(U), B=R[t]/(t^2−D). Let Q be any
+2r-by-2r matrix over R. Suppose its characteristic polynomial factors
+
+over B as g_+ g_−, with monic degree-r factors g_−=sigma(g_+) and with
+resultant a unit in B. (A resultant merely nonzero over K suffices after
+shrinking U by its norm; localization and closure apply as before.)
+Assume on the positive core sheet g_+ selects the entire eigencluster
+of Q near +1 and g_− selects the one near −1. Internal eigenvalue
+collisions in either factor are permitted.
+
+By Bezout over B choose u,v with u g_+ + v g_−=1. Put
+
+    P = v(Q) g_−(Q).
+
+The factors commute, and Cayley–Hamilton gives g_+(Q)g_−(Q)=0.
+The Chinese remainder relation makes P idempotent, reducing to 1
+modulo g_+ and to 0 modulo g_−. This also shows that P is independent
+of the Bezout pair, and that sigma(P)=I−P. Its image is the full
+selected generalized eigenspace, of rank r (check on each geometric
+fiber using the coprime factors). Consequently
+
+    S = t(2P−I)
+
+is invariant under sigma, so its matrix entries belong to R. It satisfies
+S^2=D I, tr S=0, and has the required eigenbundle whenever the initial
+Q has the target Chern character on its separated cluster. Thus a
+quadratic conjugate factorization, even with higher-degree factors,
+gives the exact new return. Conversely a scalar-square S already has
+the factors (z−t)^r and (z+t)^r. This is an algebraic cluster condition,
+not the analytic Riesz splitting, and not a claim that a general Q
+admits it. It avoids the full symmetric-group averaging obstruction
+from the November 3 selected-cluster transfer derivation.
+
+There is a necessary MODULE distinction that rules out a tempting
+solution by simply prescribing the characteristic polynomial. Suppose
+Q is a global companion matrix, or more generally the R[z]-module
+R^{2r} on which z acts as Q has a cyclic generator on a Zariski
+neighborhood containing K. Then this module is R[z]/(g_+g_−) (over that
+neighborhood); the change of scalars to B and Chinese remainder
+splitting make im P the free B-module B[z]/(g_+) of rank r. Hence
+ch_p(im P)=0, and the desired class m gamma cannot occur. For a cyclic
+generator, the powers 1,z,...,z^(2r−1) map onto the module, so the
+square matrix of these generators is invertible; Cayley–Hamilton gives
+the displayed presentation. Therefore it is not enough to enforce
+quadratic Galois grouping of the eigenvalues: the corresponding
+spectral module must have nontrivial bundle topology on K. In particular,
+a companion realization of a fitted characteristic polynomial can never
+supply even the nonzero anchor h^p.
+
+The nonsplit support construction in §3 achieves that nontriviality
+using actual algebraic support cycles. Producing it from Hodge type
+alone is the genuinely independent problem.
+
+## 8. Exact one-function world: anti-source equals the support return
+
+There is a useful fully computable geometric version of the coupled
+world. Let J0 be smooth affine integral, f0 a nonzero nonunit regular
+function, W=V(f0) a nonempty smooth divisor, and introduce an auxiliary
+affine coordinate y. On J0 x A^1 take the nonsquare D=1+f0 y, and let
+
+    V = {t^2=1+f0(x)y, t != 0}.
+
+Nonsquareness follows already at the generic point of J0 since D is
+linear in y and has a simple zero over C(J0). The projection to the
+open D!=0 is finite etale, so V is smooth. The deck sigma acts by −t.
+The two algebraic maps s_+,s_-:J0->V are x -> (x,0,±1). On
+J0\W the cover V is (J0\W) x G_m via (x,t), since y=(t^2−1)/f0.
+Over W it has the two closed divisor sheets W^±=W x A^1 with t=±1.
+The maps s_± meet their own W sheet transversely and avoid the other.
+
+**Claim.** For p>=1, the image of the anti-invariant rational Chow
+subspace CH^p(V)_Q^− under s_+^* is exactly
+
+    i_* CH^{p−1}(W)_Q  inside CH^p(J0)_Q,
+
+where i:W->J0 is the inclusion. This class is the difference readout
+(up to the factor 2), not an assumption of nontrivial coupling.
+
+Proof: on V above J0\W, Chow homotopy invariance and localization
+for the trivial A^1-bundle give CH^*( (J0\W) x G_m )=CH^*(J0\W).
+The deck involution acts trivially on that group. An anti-invariant
+class restricts to zero there (rational coefficients), so Chow
+localization writes it as a sum of pushforwards from W^+ and W^−.
+Their Chow groups are those of W, by affine-line invariance. Averaging
+with (1−sigma^*)/2 shows that the anti-invariant subspace is generated
+by j_{+*}pr^* b−j_{-*}pr^* b for b in CH^{p−1}(W)_Q. Transverse
+refined pullback along s_+ then sends this difference to i_*b, as
+claimed. The construction works one support component at a time;
+smoothness of W is used for this simple Chow-ring formulation.
+
+The same support restriction holds in Betti cohomology without assuming
+W smooth: on J0\W the two sections are homotopic via any path in
+G_m from +1 to −1, with y determined by (t^2−1)/f0. An anti-class
+has opposite restrictions and consequently vanishes there. Thus a
+trivial new world coordinate does not by itself synthesize new primitive
+geometry. It returns precisely the available divisor-supported cycles
+in the smooth case. This ties the quadratic algebraic recipe to the
+previous nodal localization/canonical-support route; a nontrivial
+primitive target must already be localized to suitable geometry or
+arise from more general coupled branch data.
+
+## 9. Exact relation to the existing GST landing
 
 For any actual canonical Hodge family, the theorem gives a sufficient
 source condition on every rational (p,p) class including primitive
@@ -241,7 +346,7 @@ for the canonical cycle data. This feeds precisely the existing
 `GSTHodgeProofSpine.GSTHypothesis`, then `stage2G_of_GST` and
 `closeFamily`. That conditional theorem is untouched.
 
-Research status: §§2–6 are independent mathematical deductions using
+Research status: §§2–8 are independent mathematical deductions using
 Chow localization, affine bundle invariance, finite etale transfer,
 leading Chern characters, affine projective-module K0, rational
 topological K theory and Oka–Grauert. No new geometric axiom or Lean
