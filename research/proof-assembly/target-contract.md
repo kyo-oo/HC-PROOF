@@ -272,3 +272,21 @@ Chow-square head d2a2c391 was also checked: its green universal Clay
 bridge explicitly takes the full GST orbit law as an input. The next
 cover test would need genuine low-degree moving ramification or an
 independently constructed non-equivariant correspondence.
+
+
+## Actual incidence sources at quadric discriminant strata
+
+[The discriminant source theorem](quadric-discriminant-source.md) proves
+an exact algebraic-map-induced cohomology decomposition for smooth
+quadric total spaces with ordinary diagonal simple-normal-crossing
+degenerations of every allowed corank. A maximal plane over a codimension-k
+stratum has normal top Chern period (-1)^l 2^(k-1), l=(r+k)/2; every
+extra stalk is hit, and the anti-invariant resolved ruling cover has
+zero stalk at its deeper boundary by the connected torus action.
+This proves all-weight strict GST mathematically for these fibrations
+when dim B<=3, and extracts unconditional deep-stratum sources when
+k>=dim B-3. The algebraic adjoint plus finite Cayley-Hamilton return
+also proves the exact converse to the coefficient criterion. Rational
+source existence on an arbitrary base remains the original question.
+Wolfram checked 42 exact coefficient/determinant pairs. Classical
+geometry is not Lean-formalized; the existing implication is unchanged.
