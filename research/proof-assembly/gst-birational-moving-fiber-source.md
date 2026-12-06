@@ -393,3 +393,81 @@ not independent hypotheses. The positive constructions
 prove actual return maps for each; the existence for
 an arbitrary unknown rational Hodge direction remains
 the mathematical source problem.
+
+## 8. One fixed-degree scalar parameter space spans the entire actual algebraic source image
+
+For fixed m, consider all dominant rational maps to P^p
+represented by p+1 sections of O_X(mH), and the canonical
+classes of their general moving fibers (properly pushed
+to X). Denote the rational span of these classes by M_m.
+Every such class is an actual algebraic class, so M_m<=A_p.
+The spans are nondecreasing with m: multiply the whole tuple
+by any nonzero section of kH to raise m to m+k without
+changing the rational map.
+
+Sections 1-6 show every globally generated Chern probe
+with nonzero class belongs to M_m for some m: represent
+the determinant map by sections of mH by a common factor.
+Since these Chern classes span A_p, and A_p is finite
+dimensional, choose finitely many such maps with classes
+spanning A_p. Raise all their degrees to one common m,
+and for every larger m as well. We obtain
+
+    M_m=A_p for every sufficiently large m.
+
+This is an equality of the ENTIRE algebraic class subspace,
+not just its primitive projection. No Hodge conjecture
+is used in the proof, and the degree threshold may depend
+on the unknown algebraic classes of X. The construction in
+section 7 similarly gives the equality of the primitive
+projections directly from integral cycles and ample shifts.
+
+There are only finitely many distinct Betti moving-fiber
+classes at any one fixed m. For a map represented by such
+a tuple, choose general p independent linear combinations
+of the p+1 sections cutting out a general point in the
+target. On the complement of the base locus these form
+a proper intersection of codimension p. Inductively
+intersect the closures of its successive effective cycles
+with the next divisor and discard components supported
+entirely in the base. Each new general divisor contains
+no remaining component generically since the system is
+basepointfree off the base. At each step the total H-degree
+of the proper intersection multiplies by m and discarding
+effective components cannot increase it. Starting with
+[X] gives the uniform degree bound on the moving fiber
+
+    deg_H moving fiber <= m^p deg_H X.
+
+Thus all these effective cycles are among the finitely
+many projective Chow parameter spaces of dimensions p
+and degrees up to that bound. There are finitely many
+connected components in these spaces, and the canonical
+Betti cycle class is constant on each connected component
+of an algebraic cycle family on fixed projective X.
+Consequently the set of classes of those moving fibers
+is finite at fixed m. It need not be small or algorithmically
+easy to determine which Chow components contain such fibers.
+
+On the rational primitive Hodge space, let R_m be the
+rank of the actual period matrix against these finitely
+many classes. The rank is monotone and stabilizes exactly
+at the algebraic period rank by the span theorem.
+After choosing integral lattices and excluding finitely many
+bad primes (denominators and nonzero minors), its mod-q
+rank equals R_m for every sufficiently large prime.
+This provides another exact FIXED-DEGREE finite-rank
+target for the universal GST completion, now using only
+scalar tuples in a single ample linear system. It does not
+allow replacing the actual family of maps by an unrestricted
+linear matrix of desired periods, or the finite rank of a
+toy model by the actual cohomology rank on X.
+
+In particular full primitive Hodge period rank at some
+fixed m on every smooth middle X is equivalent to the
+earlier actual-source hypothesis and, via the proved
+codimension induction and strict compiler, suffices for
+universal GST. The eventual stabilization at the actual
+algebraic rank is proved; equality of that rank with the
+entire primitive Hodge dimension is the unresolved
+Hodge-sensitive existence problem.
