@@ -289,7 +289,8 @@ alone is the genuinely independent problem.
 
 There is a useful fully computable geometric version of the coupled
 world. Let J0 be smooth affine integral, f0 a nonzero nonunit regular
-function, W=V(f0) a nonempty smooth divisor, and introduce an auxiliary
+function, W=V(f0) a nonempty effective Cartier divisor (possibly singular),
+and introduce an auxiliary
 affine coordinate y. On J0 x A^1 take the nonsquare D=1+f0 y, and let
 
     V = {t^2=1+f0(x)y, t != 0}.
@@ -307,7 +308,8 @@ subspace CH^p(V)_Q^− under s_+^* is exactly
 
     i_* CH^{p−1}(W)_Q  inside CH^p(J0)_Q,
 
-where i:W->J0 is the inclusion. This class is the difference readout
+where i:W->J0 is the inclusion and CH^{p−1}(W) means the cycle group
+with dimension dim(W)−p+1 if W is singular. This class is the difference readout
 (up to the factor 2), not an assumption of nontrivial coupling.
 
 Proof: on V above J0\W, Chow homotopy invariance and localization
@@ -319,21 +321,83 @@ Their Chow groups are those of W, by affine-line invariance. Averaging
 with (1−sigma^*)/2 shows that the anti-invariant subspace is generated
 by j_{+*}pr^* b−j_{-*}pr^* b for b in CH^{p−1}(W)_Q. Transverse
 refined pullback along s_+ then sends this difference to i_*b, as
-claimed. The construction works one support component at a time;
-smoothness of W is used for this simple Chow-ring formulation.
+claimed. This is valid even for singular W: on the plus neighborhood
+where t+1 is a unit the section is y=0, since t−1=f0 y/(t+1).
+Intersection with W^+ is the zero section of its affine-line bundle,
+so the refined pullback has no extra Tor corrections. The cycle
+formulation does not require a Chow-ring multiplication on W.
 
 The same support restriction holds in Betti cohomology without assuming
 W smooth: on J0\W the two sections are homotopic via any path in
 G_m from +1 to −1, with y determined by (t^2−1)/f0. An anti-class
 has opposite restrictions and consequently vanishes there. Thus a
 trivial new world coordinate does not by itself synthesize new primitive
-geometry. It returns precisely the available divisor-supported cycles
-in the smooth case. This ties the quadratic algebraic recipe to the
+geometry. It returns precisely the available divisor-supported cycles. This ties the quadratic algebraic recipe to the
 previous nodal localization/canonical-support route; a nontrivial
 primitive target must already be localized to suitable geometry or
 arise from more general coupled branch data.
 
-## 9. Exact relation to the existing GST landing
+## 9. Exact topological comparison and holomorphic scalar-square lift
+
+For the same one-function world in §8, let H^k denote rational singular
+cohomology of analytic spaces, cohomology with supports H^k_W(J0)
+being relative cohomology H^k(J0,J0\W). For every k the image of
+H^k(V)^− under s_+^* is exactly
+
+    ker(H^k(J0) -> H^k(J0\W)).                         (A)
+
+The necessary inclusion was proved in §8. Conversely take any class
+on the right, lifted to H^k_W(J0) by the exact sequence for the pair.
+Define a neighborhood of W^+ in V above |f0(x)y|<1/2 using the
+principal root t=sqrt(1+f0 y). This neighborhood is analytically
+isomorphic to {(x,y): |f0(x)y|<1/2} in J0 x A^1. The latter retracts
+along y -> u y, 0<=u<=1, to J0, preserving W x A^1 and its complement.
+By excision for supports and this pair homotopy equivalence, the
+support class lifts to H^k_{W^+}(V), with s_+^* equal to the given
+support lift. Its image c in H^k(V) pulls back to the original class on
+s_+, and to zero on s_- (which avoids W^+). Then c−sigma^*c is anti
+and has exactly the requested plus-section restriction. This proves (A)
+without smoothness of W and without HC.
+
+The same proof works with a global projective base X and an arbitrary
+algebraic divisor W on it: use the total space of L^{-1} for the y
+coordinate, where f0 is replaced by the section of L defining W.
+Off W the section trivializes L; over W each sheet is the restriction
+of the line bundle. Thus a genuine anti-class on this quadratic world
+is an *exact* topological certificate of coniveau-one support, not
+merely a numerical localization rank. There is no assertion that every
+primitive Hodge class has such support in a chosen W.
+
+Now return to smooth affine J0, U=(J0 x A^1)[D^{-1}], and its smooth
+affine double cover V. Given a positive even degree class beta in
+H^{2p}(J0,Q) lying in the kernel (A), we can construct an exact
+**holomorphic** scalar-square matrix on U with the same algebraic D,
+whose plus-section eigenbundle has ch_p=m beta. Indeed, take the pure
+degree anti-class c constructed in (A). The rational topological
+K-theory Chern character of finite-CW-type V is an isomorphism.
+Choose a virtual integral topological K class w with ch(w)=m0 c
+for m0>0 (all other degrees zero). Replace w by w−sigma^*w, so its
+Chern character becomes 2m0 c, and its finite-cover K-theory transfer
+is exactly zero in integral K0 (not merely rationally). On a finite
+CW type space any finite-rank bundle has a finite-rank complement in
+a trivial bundle. As in §3, convert this difference to an actual
+bundle E with trivial stable transfer and stabilize with trivial
+bundles on V until f_*E is topologically trivial on U. Here transfer
+is the topological direct sum over the finite cover, and f_* of a
+trivial rank-one bundle is itself trivial because the cover is the
+analytic realization of the free algebra on {1,t}.
+
+Oka–Grauert on the Stein V supplies a holomorphic E with that topology;
+Oka–Grauert on U makes its holomorphic direct image f_*E trivial.
+Multiplication by t then supplies a holomorphic S satisfying S^2=D I
+and tr S=0, with the required plus-section Chern character. This is
+an exact identity with a regular algebraic D but holomorphic matrix
+entries. It is not an algebraic certificate. In particular comparison
+(A) offers a precise bridge between the branch's singular-hyperplane
+localization and its spectral-world algebraization routes. The
+remaining algebraization of the holomorphic E is not implied by Oka.
+
+## 10. Exact relation to the existing GST landing
 
 For any actual canonical Hodge family, the theorem gives a sufficient
 source condition on every rational (p,p) class including primitive
@@ -346,7 +410,7 @@ for the canonical cycle data. This feeds precisely the existing
 `GSTHodgeProofSpine.GSTHypothesis`, then `stage2G_of_GST` and
 `closeFamily`. That conditional theorem is untouched.
 
-Research status: §§2–8 are independent mathematical deductions using
+Research status: §§2–9 are independent mathematical deductions using
 Chow localization, affine bundle invariance, finite etale transfer,
 leading Chern characters, affine projective-module K0, rational
 topological K theory and Oka–Grauert. No new geometric axiom or Lean

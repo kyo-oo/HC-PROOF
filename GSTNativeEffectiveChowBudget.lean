@@ -95,10 +95,9 @@ theorem quadratic_anchor_exact
     simp only [Algebra.smul_def, map_pow, map_neg]
     ring
   rw [h]
-  simp only [map_smul, map_add, haa, hbb, hab, zero_add, add_zero, smul_add]
-  rw [← add_smul, ← add_smul, ← add_smul]
-  congr 1
-  ring
+  simp only [map_smul, map_add, haa, hbb, hab, zero_add, add_zero, smul_add, smul_zero]
+  simp only [← add_smul]
+  congr 1 <;> ring
 
 theorem quadratic_anchor_normalized
     {R V : Type*} [CommRing R] [Algebra ℚ R]
