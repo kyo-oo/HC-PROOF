@@ -245,3 +245,14 @@ above length 231 the all-weight GST law on each Hilbert scheme is
 equivalent to the one determinant source, via the distinct-parts
 incidence summand. This is a strict scope improvement, not universal
 primitive source existence.
+
+The product extension uses the sum of independent partition-block
+budgets floor((sqrt(8n_i+1)-1)/2) across factors. Below d, all
+weights are algebraic; at or above d, each selected distinct-size
+incidence summand extracts the same determinant source.
+Proof-spine repair a685332 was CI-green (run 47598253867), including
+the seven newly registered Dot diagnostic modules. The next commit
+adds the rational sign separation, line extraction and triangular
+budget lemmas to that diagnostic lane; their own CI must be checked
+separately. The full classical K3 geometry remains mathematical
+rather than formally implemented in Lean.

@@ -356,3 +356,40 @@ orthogonal Hodge-group hypothesis. No new geometric source assumption
 enters this range. At n=231 the partition (1,2,...,21) exhibits the
 first potentially missing determinant direction. This is an exact
 symmetry improvement; it does not prove that direction algebraic.
+
+## 11. Exact extension to products of Hilbert schemes
+Let n_1,...,n_l be positive lengths, and put
+    b(n)=floor((sqrt(8n+1)-1)/2),
+    B=sum_i b(n_i).
+For X=product_i S^[n_i] under the same SO hypothesis, the following is
+an exact dichotomy:
+  B<d: strict GST holds mathematically in all weights;
+  B>=d: strict GST in all weights is equivalent to the determinant
+        source epsilon on S^d.
+
+Indeed the tensor product of the actual Hilbert-incidence motive
+decompositions consists of independent permutation blocks indexed
+by (factor i, part size j). The maximum number of distinct sizes
+in a partition of n is b(n): the triangular lower bound is necessary,
+and the partition (1,...,b-1,b+n-b(b+1)/2) attains it. Thus the total
+number of independent blocks is at most B. The same transposition
+argument of section 10 kills each single epsilon when B<d, and
+pairings are actual algebraic sources. The product incidence
+correspondences reconstruct the class on X, with correct Tate shifts.
+
+When B>=d, choose the maximum-distinct-size partition in every
+factor, with all multiplicities one. Their product incidence summand
+is the full motive of S^B with an explicit Tate twist. Pull epsilon
+back to S^B along projection onto its first d factors (unit on
+the remaining slots). If X has all-weight algebraicity, the
+incidence extraction returns an actual cycle for this pullback.
+Cup on the remaining factors with actual point classes and push
+to S^d; the degree is one and exactly epsilon returns. Conversely
+the single determinant source produces all S^B and every other
+incidence summand by the SO FFT theorem. Strict GST then follows by
+the same exact original-X converse.
+
+This is a uniform extension to products of Hilbert schemes in
+arbitrary total dimensions under an explicit finite block budget;
+it identifies the missing source even when all individual Hilbert
+factors are below their own triangular threshold.

@@ -65,13 +65,20 @@ jobs:
       - name: Build isolated triangular elimination
         run: lake build GSTTriangularNativeOrbit
       - name: Build independent source diagnostics
-        run: lake build GSTNativeSourceDiagnosticsLib
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build GSTNativeSourceDiagnosticsLib 2>&1 | tee gst-source-diagnostics.log
+          if grep -nE 'error:|sorryAx|declaration uses .sorry.' gst-source-diagnostics.log; then
+            exit 1
+          fi
       - name: Restore GST build cache
         uses: actions/cache/restore@v4
         with:
           path: .lake/build
           key: hc-lean-incremental-Linux-proof-spine-${{ github.sha }}
           restore-keys: |
+            hc-lean-incremental-Linux-proof-spine-
             hc-lean-incremental-Linux-quadric-points-gate-
             hc-lean-incremental-Linux-
       - name: Build GST implication, transport and receipts; audit axioms
@@ -82,9 +89,17 @@ jobs:
           if grep -nE 'error:|sorryAx|declaration uses .sorry.' gst-proof-spine.log; then
             exit 1
           fi
+      - name: Save successful GST build cache
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: .lake/build
+          key: hc-lean-incremental-Linux-proof-spine-${{ github.sha }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: gst-proof-spine-log
-          path: gst-proof-spine.log
+          path: |
+            gst-proof-spine.log
+            gst-source-diagnostics.log
           if-no-files-found: ignore
