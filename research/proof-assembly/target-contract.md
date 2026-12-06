@@ -447,3 +447,31 @@ existing sources, not universal existence on the residual annihilator.
 The new classical geometry is not kernel formalized; exact Wolfram
 coefficient and matrix fixtures test the arithmetic only. The original
 GSTHypothesis, target quantifiers, and proved implication are unchanged.
+
+## Atlas execution: relative Gram and effective base-excess
+
+The H01/H02/H08 execution round has derived three geometric upgrades and
+one rational diagnostic, without altering G0/G1/G2:
+
+* [Relative Gram and field-generic source descent](gst-relative-gram-source-specialization.md):
+  one k-generic source-bearing fiber replaces the former uncountable
+  profile assumption. A finite marked cover realizes the generic algebraic
+  frame by actual relative cycles. The Gram trace avoids signed monodromy
+  cancellation; simple monodromy blocks require only one nonzero generic
+  detector. The exact multiplicity test is in §8.
+* [Effective base-excess specialization](gst-base-excess-specialization.md):
+  the difference between limiting and special moving cycles is an actual
+  effective captured base cycle, with local Samuel multiplicities and an
+  exact primitive period identity. Vandermonde systems realize the period
+  jump uniformly on P^p × P^p in every middle dimension.
+* GSTRelativeGramTrace.lean: finite rational weighted-trace readout,
+  Gram kernel and native source combination. Independent diagnostic;
+  it does not assert construction of relative Hilbert schemes or
+  a source on a fiber with no known detector.
+
+The source-existence test in an arbitrary family is now a generic
+nonzero period or the indicated monodromy-block seed test. On a fixed X
+it is a nonzero primitive period of the effective captured cycle.
+Neither a positive degree nor a nonzero generic algebraic rank is
+sufficient unless the rank sees the prescribed residual. No universal
+source existence or new geometric axiom is asserted in this round.

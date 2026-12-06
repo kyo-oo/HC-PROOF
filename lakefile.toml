@@ -2160,7 +2160,7 @@ roots = ["GSTHodgeOrbitFrontier"]
 # Isolated arithmetic/local tests. No universal geometric witness is asserted.
 [[lean_lib]]
 name = "GSTNativeSourceDiagnosticsLib"
-roots = ["GSTNativeEffectiveChowBudget", "GSTNativeCalibrationCancellation",
+roots = ["GSTRelativeGramTrace", "GSTNativeEffectiveChowBudget", "GSTNativeCalibrationCancellation",
          "GSTNativeLocalExcessBranch", "GSTWeilSeedDiscriminator",
          "GSTCodimensionOneReadoutShift", "GSTConcentrationBudget",
          "GSTMiddleChowSupportBudget", "GSTMiddlePrimitiveTelescoping",

@@ -20,6 +20,7 @@ LANES = {
     "original-X forward graph": "GSTHodgeWeilForwardOrbit",
     "invariant seed frontier": "GSTHodgeOrbitFrontier",
     "effective Chow budget": "GSTNativeEffectiveChowBudget",
+    "relative Gram trace": "GSTRelativeGramTrace",
     "calibration cancellation": "GSTNativeCalibrationCancellation",
     "local excess branch": "GSTNativeLocalExcessBranch",
     "Weil seed discriminator": "GSTWeilSeedDiscriminator",
@@ -45,7 +46,7 @@ ACTIVE = {
     "Weil degree-dual arithmetic", "original-X forward graph",
     "invariant seed frontier",
 }
-DIAGNOSTICS = {"effective Chow budget", "calibration cancellation",
+DIAGNOSTICS = {"relative Gram trace", "effective Chow budget", "calibration cancellation",
                "local excess branch", "Weil seed discriminator",
                "codimension-one readout", "concentration budget", "middle Chow support",
                "middle telescoping", "special cut defect", "collision recursion", "strict fiber padding"}

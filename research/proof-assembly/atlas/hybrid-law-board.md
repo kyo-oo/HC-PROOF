@@ -121,3 +121,14 @@ Use a spread over finitely generated base; prove source cycle for reductions wit
 After any source program proves full algebraic span on every weight, establish actual strict letters, complementary algebraic probes, one shift and one seed. Disconnected components get separated spectra and CRT. Prove the canonical-data family independently; invoke unchanged original implication. This is final integration, not another source research hypothesis.
 
 **Experiment:** require the final theorem type to have no GST or Hodge source hypotheses; check its transitive dependencies, not simply a green arithmetic test.
+
+## Execution checkpoint: H01 + H02 + H08
+
+See [effective base-excess](../gst-base-excess-specialization.md) and
+[relative Gram source specialization](../gst-relative-gram-source-specialization.md).
+H01 has an exact specialization law and explicit all-p product construction.
+H02 now has a field-generic single-fiber criterion, a maximal generic
+algebraic frame, and finite marked relative cycle return.
+The H08 hybrid yields a one-source criterion for simple monodromy modules
+and an exact multiplicity test in general. These are proven reductions
+and constructions, with the geometric universal seed requirement retained.
