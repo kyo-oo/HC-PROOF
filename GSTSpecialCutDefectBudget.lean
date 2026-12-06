@@ -204,9 +204,8 @@ generates the entire field. No geometry is asserted by this field lemma. -/
 theorem norm_one_field_top (σ : E ≃+* E) (hσ : ∀ x, σ (σ x) = x)
     (b : E) (hb : σ b = -b) (hbne : b ≠ 0)
     (S : IntermediateField ℚ E) (hS : ∀ u ∈ normOne σ, u ∈ S) :
-    S = ⊤ := by
-  apply eq_top_iff.mpr
-  intro x _
+    ∀ x : E, x ∈ S := by
+  intro x
   have ha : x - σ x ∈ S := anti_mem σ S hS _ (by rw [map_sub, hσ]; ring)
   have hc : (x + σ x) * b ∈ S := anti_mem σ S hS _ (by
     rw [map_mul, map_add, hσ, hb]
@@ -234,7 +233,7 @@ theorem norm_one_span_top [Algebra.IsAlgebraic ℚ E]
     intro u hu
     exact Algebra.subset_adjoin hu
   have ht := norm_one_field_top σ hσ b hb hbne S hS
-  have he : A = ⊤ := congrArg IntermediateField.toSubalgebra ht
+  have he : A = ⊤ := eq_top_iff.mpr fun x _ => ht x
   have hspan : A.toSubmodule = Submodule.span ℚ (normOne σ : Set E) := by
     rw [Algebra.adjoin_eq_span, (normOne σ).closure_eq]
   rw [← hspan, he] <;> rfl
