@@ -208,3 +208,16 @@ image, without requiring small Chow groups on the complementary
 sector. Smooth ample complete-intersection support cannot detect
 a primitive middle class. Next: a special support with new divisors
 on its resolution, or an independently supported symmetry sector.
+
+## Special-cut source rejection test
+
+[The special-cut defect audit](gst-special-cut-defect.md) proves that a
+general high-degree cut through known smooth centers adds only those
+imposed classes, besides the inherited classes. In codimension p−1,
+isolated nodes cannot contribute Weil-divisor defects when p≥3; the
+relevant local model is a transverse threefold node along a
+(p−2)-dimensional stratum. Even that local defect does not force a
+new global primitive period. The cubic fourfold plane gives a positive
+controlled benchmark (four nodes, square 8/3). The next independent
+geometric input is a genuinely new global divisor, not more
+generic cuts through already known ambient centers.
