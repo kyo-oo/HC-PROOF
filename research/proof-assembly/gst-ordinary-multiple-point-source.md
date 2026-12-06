@@ -460,3 +460,135 @@ proposed route, not a proof that the universal conjecture
 is false.
 
 Wolfram independently checked the self-intersection coefficient for p=2,...,6 and a=3,...,7; all 25 exact values match the closed form. The general identity is the binomial expansion, not an inference from the examples.
+
+## 7. Exact positive criterion for more general curve fibrations
+
+The curve-fibration calculation of section 6C does not depend
+on the base being projective space. Let phi:B->Y be a proper
+equidimensional morphism with connected fibers of dimension one,
+with B and Y smooth connected projective of dimensions n and n-1.
+Let Q be a smooth ample divisor of Y for which T=phi^(-1)(Q)
+is scheme-theoretically smooth. Write U=B minus T and V=Y minus Q.
+The same trace splitting and top-Leray argument gives
+
+    phi_V^*:H_c^(n-1)(V) ~= H_c^(n-1)(U).
+
+In the two localization sequences the base connecting map
+now has image ker(H_c^(n-1)(V)->H^(n-1)(Y)),
+which need not be the whole group. However phi^* on
+H^(n-1)(Y) is injective: choose a relatively ample
+divisor L on B, with phi_*c1(L)=d>0 in H^0(Y);
+the projection formula gives
+phi_*(c1(L) phi^*u)=d u. Therefore any class in the image
+of the upper compact-support connecting map from T has,
+under the displayed isomorphism, base image zero in
+H^(n-1)(Y). It comes from H^(n-2)(Q).
+Subtract the pullback of such a class as before. This proves
+
+    H^(n-2)(T)
+      = im(H^(n-2)(B)->H^(n-2)(T)) + phi_T^*H^(n-2)(Q)
+
+for EVERY such curve fibration over an arbitrary smooth base.
+
+Suppose pi:B->X is a proper generically finite map to the
+original middle-dimensional X, and put z=pi^*alpha for a
+rational primitive Hodge class alpha. Define theta=phi_*z.
+The exact formula just proved and Poincare duality give
+
+    z|T=0 iff
+      (i) int_B z beta phi^*[Q]=0 for every beta in H^(n-2)(B),
+      (ii) theta|Q=0.
+
+Indeed (i) is precisely orthogonality to the inherited
+summand, while (ii) by transverse Gysin base change and
+duality on Q is orthogonality to the second summand.
+Ordinary weak Lefschetz says H^(n-2)(Y)->H^(n-2)(Q)
+is injective (the middle degree of Q). Thus (ii) is
+equivalent to theta=0. When inherited periods vanish,
+a curve-fibration cut detects the target EXACTLY when
+its base pushforward theta is nonzero. The P^(n-1)
+construction in section 6 misses it because theta=0,
+not because the full extending cone space was small.
+
+### Direct Chow source without requiring a cut
+
+More generally let pi:B->X be proper generically finite
+between smooth projective n=2p dimensional varieties,
+let phi:B->Y be proper flat of relative dimension r,
+1<=r<=p, to smooth projective Y of dimension 2p-r.
+Suppose rational Hodge algebraicity holds in all codimensions
+strictly less than p. For each prescribed target alpha put
+
+    theta=phi_*pi^*alpha in H^(2(p-r))(Y,Q).
+
+If theta is nonzero, it is a Hodge class of codimension p-r
+because pullback and proper Gysin are Hodge morphisms with
+the appropriate Tate twist. By perfect complementary
+rational Hodge pairing choose beta in Hdg^p(Y)
+with int_Y theta beta !=0. Hard Lefschetz gives
+
+    h_Y^r : H^(2(p-r))(Y) ~= H^(2p)(Y),
+
+and this is a Hodge isomorphism after the Tate twist.
+So beta=h_Y^r gamma for a rational Hodge class gamma
+of codimension p-r<p. The lower-codimension hypothesis
+represents gamma by an actual algebraic cycle, and
+intersecting with r ample divisors gives a cycle B_beta
+of canonical class beta.
+
+Now use actual flat Chow pullback and proper Chow pushforward:
+
+    Z=pi_*(phi^* B_beta) in CH^p(X)_Q.
+
+Its period on the ORIGINAL X is exactly
+
+    int_X alpha cl(Z)
+       = int_B pi^*alpha phi^*beta
+       = int_Y theta beta !=0.
+
+No exceptional correction or unproved algebraicity of an
+inverse Lefschetz operator is used: the inverse is applied
+to an EXISTING rational Hodge class in LOWER codimension,
+whose algebraicity is precisely the allowed induction
+input. The case r=p uses only degree-zero algebraicity.
+
+This is a positive source-production law, not just a
+necessary capacity bound. It holds for every proper
+generically finite pi and proper flat phi with the indicated
+smooth geometry. The universal missing construction would
+be, for each alpha in the remaining annihilator, such a
+fibration with theta!=0 (or the genuine nodal detector
+from the earlier route). Existence of arbitrary projection
+fibrations with theta=0, including the ones just constructed
+with enormous global tangent-cone extension spaces, does
+not imply that. The original GST orbit compiler can use
+the actual cycle Z if the nonzero pushforward is supplied.
+
+### Concrete source directions on every product Y times a curve
+
+Let X=Y times C, dim Y=2p-1, C a smooth projective curve,
+and choose the product polarization h=h_Y+h_C with int_C h_C=1.
+For any primitive rational Hodge theta in H^(2p-2)(Y)
+(i.e. h_Y^2 theta=0), the class
+
+    alpha=(h_C-h_Y) theta
+
+is primitive on X since h alpha=-h_Y^2 theta=0, and
+projection to Y sends alpha to theta. Thus if theta!=0 the
+preceding theorem supplies an actual detecting cycle on X
+under the codimension p-1 induction assumption. In fact its
+class is already algebraic by this lower-codimension input.
+
+These are EXACTLY the primitive classes in the two even
+Kunneth summands H^(2p)(Y) tensor H^0(C) and H^(2p-2)(Y)
+tensor H^2(C): write such a class as a+theta h_C and compare
+the two Kunneth components of h times the class. One obtains
+a=-h_Y theta and h_Y^2 theta=0. All remaining primitive
+classes on this product lie in the H^(2p-1)(Y) tensor H^1(C)
+channel and the projection kills them. For a genuine Hodge
+class there this is a rational Hodge morphism involving the
+weight-one factor and the odd middle cohomology of Y, not
+something the even-product calculation resolves. Hence the
+positive fibration criterion covers a well-defined geometric
+class of directions rather than silently covering the
+unresolved cross channel.
