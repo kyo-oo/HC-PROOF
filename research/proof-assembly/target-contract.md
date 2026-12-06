@@ -221,3 +221,16 @@ new global primitive period. The cubic fourfold plane gives a positive
 controlled benchmark (four nodes, square 8/3). The next independent
 geometric input is a genuinely new global divisor, not more
 generic cuts through already known ambient centers.
+
+## Orthogonal K3 primitive determinant source
+[The K3 single-channel theorem](k3-orthogonal-determinant-source.md)
+reduces all powers of a K3 surface with transcendental Hodge group
+SO(T,q) to one genuine primitive middle determinant class on S^dim T.
+An actual cycle with nonzero determinant period suffices: the algebraic
+transcendental and alternating projectors extract the source. Pairing
+tensors generate every O-invariant channel, but reflection sign proves
+they cannot generate the exceptional SO channel. All powers below dim T
+are settled under the explicit group hypothesis, and an actual finite
+Kummer quotient transfers all-power algebraicity from the solved abelian
+families. The remaining determinant period on arbitrary such K3 is not
+constructed and is not a substitute for the general source problem.
