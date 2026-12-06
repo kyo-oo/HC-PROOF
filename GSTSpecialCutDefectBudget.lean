@@ -573,3 +573,46 @@ theorem virtual_second_chern (a b c d : ℚ) :
 #print axioms virtual_second_chern
 
 end GSTSmoothDegeneracySource
+
+
+namespace GSTSignedLocalWord
+
+/-- Every relation coefficient can be replayed by a signed weight
+if the common test vector has nonzero evaluation at every node.
+Clearing the rational denominators yields actual integer loop powers
+in the separate geometric proof. -/
+theorem signed_relation_replay {ι E : Type*}
+    [AddCommGroup E] [Module ℚ E]
+    (s : Finset ι) (t : ι → E) (c ev : ι → ℚ)
+    (hne : ∀ i ∈ s, ev i ≠ 0) :
+    (∑ i ∈ s, ((c i / ev i) * ev i) • t i) =
+      ∑ i ∈ s, c i • t i := by
+  apply Finset.sum_congr rfl
+  intro i hi
+  rw [div_mul_cancel₀ _ (hne i hi)]
+
+/-- A positive weighted vanishing-cycle matrix has no hidden
+null vector with a nonzero positively weighted evaluation. -/
+theorem positive_weight_kernel {ι : Type*}
+    (s : Finset ι) (k ev : ι → ℚ)
+    (hk : ∀ i ∈ s, 0 ≤ k i)
+    (h : ∑ i ∈ s, k i * (ev i)^2 = 0) :
+    ∀ i ∈ s, 0 < k i → ev i = 0 := by
+  classical
+  intro i hi hp
+  have hnon : ∀ j ∈ s, 0 ≤ k j * (ev j)^2 :=
+    fun j hj => mul_nonneg (hk j hj) (sq_nonneg _)
+  have hb := Finset.single_le_sum hnon hi
+  rw [h] at hb
+  by_contra hn
+  have hs : 0 < (ev i)^2 := by
+    rcases lt_or_gt_of_ne hn with hlt | hgt
+    · have hm := mul_pos_of_neg_of_neg hlt hlt
+      simpa only [pow_two] using hm
+    · exact pow_pos hgt 2
+  exact (not_lt_of_ge hb) (mul_pos hp hs)
+
+#print axioms signed_relation_replay
+#print axioms positive_weight_kernel
+
+end GSTSignedLocalWord
