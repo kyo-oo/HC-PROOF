@@ -780,3 +780,64 @@ in GSTSpecialCutDefectBudget checks the path scalar, nonzero
 edge product, normalized endpoint and exceptional-power
 identity, separately from the geometric proof. CI must be
 checked on the commit actually containing this namespace.
+
+## 13. Finite algebraic localization test, using the division cover
+
+The modular criterion can be tested as a finite algebraic
+morphism rather than by trying to identify arbitrary paths.
+For a fixed nonzero integral primitive α, and a good odd
+prime q, the affine torsor of lifts of α modulo q is a finite
+local system over U with q^(dim V) elements. Section 4 proves
+that its monodromy acts transitively, so the associated finite
+cover of U is connected. By the complex Riemann existence
+comparison for finite covers of a smooth quasi-projective
+variety, it is a finite etale algebraic cover. If α is a Hodge
+class, the torsor is also the topological q-division torsor
+of its normal-function extension (working over primes where
+the chosen integral lattice is valid). Topological existence
+of this cover does not itself distinguish Hodge classes.
+Normalize the whole projective B in this finite extension
+of its function field, obtaining a finite algebraic map
+
+    F_q : C_q → B.
+
+At any s0∈B, a local monodromy fixed point in the torsor is
+equivalent to at least one etale point of F_q above s0. To
+check this, use a small contractible analytic ball N around
+s0. Components of the finite etale cover over U∩N correspond
+to the orbits of the local monodromy subgroup. A singleton
+orbit gives a degree-one cover of U∩N, whose normal finite
+extension over N is necessarily N itself (normality of the
+smooth ball). This yields a point where F_q is a local
+isomorphism. Conversely an etale point gives a degree-one
+local branch, hence a fixed sheet. The assertion is about
+an etale point, not just the number of distinct points of
+the fiber, which can be misleading at singular strata.
+
+Thus the explicit finite algebraic locus to investigate is
+
+    T_q = B \ F_q((C_q)_etale).
+
+It is constructible by Chevalley's theorem. Any point of T_q
+is a detecting hyperplane for α mod q by §6. At a fixed m,
+nonemptiness of T_q for arbitrarily large primes suffices
+for rational detection by §7; at each p this would finish
+the codimension induction of §10. This changes the proposed
+localization operation from independent conjugation of
+meridians to a well-defined scheme-theoretic test on a
+finite map. It is not a proof of nonemptiness of T_q.
+
+One must also avoid demanding more than fixed-point failure
+inside this LOCAL group. In a four-dimensional symplectic
+space take the mutually orthogonal vectors e1,e2,e1+e2 and
+affine coefficients 0,0,1. Their fixed-point equations
+are inconsistent. Yet the three rank-one symmetric matrices
+corresponding to e1²,e2²,(e1+e2)² are linearly independent
+over every odd prime field. The three commuting affine
+transvections thus have no nontrivial pure translation in
+their generated group: the exponents of a linear-identity
+product must all vanish modulo q. This is a valid algebraic
+local-packet model, not an assertion that such a packet is
+realized by the original X. It shows the correct finite
+cover test is no common fixed point, not presence of a
+nonzero pure translation in one local group.
