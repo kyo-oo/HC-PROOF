@@ -357,3 +357,56 @@ theorem semismall_restriction_budget (n p δ : ℕ)
 #print axioms nonnef_sharp_model
 
 end GSTGlobalSingularDefect
+
+namespace GSTSharpNodalCompletion
+
+/-- The second determinantal rank stratum lies outside the middle and
+near-middle ambient dimensions. The geometric transversality input is
+separate from this codimension calculation. -/
+theorem deeper_rank_stratum_excluded (n p : ℕ)
+    (hn : n ≤ 2*p+1) : n < 2*(p+1) := by omega
+
+/-- Three transverse codimension-p centers cannot meet in middle degree. -/
+theorem triple_center_excluded (n p : ℕ)
+    (hp : 0 < p) (hn : n = 2*p) : n < 3*p := by omega
+
+/-- Primitive periods ignore the ample shift of a purified native
+K₀ source. -/
+theorem shifted_center_period
+    {V : Type*} [AddCommGroup V] [Module ℚ V]
+    (read : V →ₗ[ℚ] ℚ) (z ample : V) (lam q : ℚ)
+    (hample : read ample = 0) (hlam : lam ≠ 0) (hz : read z ≠ 0) :
+    read (lam • z + q • ample) ≠ 0 := by
+  rw [map_add, map_smul, map_smul, hample, smul_zero, add_zero]
+  exact mul_ne_zero hlam hz
+
+/-- Primitive annihilation survives an ample polarization correction
+on a blowup if the exceptional product is zero. The actual exceptional
+Gysin identity is a geometric input to this algebraic lemma. -/
+theorem polarization_correction
+    {A B : Type*} [CommRing A] [CommRing B]
+    (pull : A →+* B) (α h : A) (E a b : B)
+    (hprim : α * h = 0) (hexc : pull α * E = 0) :
+    pull α * (a * pull h - b * E) = 0 := by
+  have hp : pull α * pull h = 0 := by
+    rw [← map_mul, hprim, map_zero]
+  calc
+    pull α * (a * pull h - b * E) =
+        a * (pull α * pull h) - b * (pull α * E) := by ring
+    _ = 0 := by rw [hp, hexc, mul_zero, mul_zero, sub_zero]
+
+/-- Primitive orthogonality removes the mixed terms in the self
+intersection of a shifted center. -/
+theorem shifted_center_self_period
+    (lam q z2 h2 : ℚ) (mixed : ℚ) (hm : mixed = 0) :
+    lam^2*z2 + 2*lam*q*mixed + q^2*h2 = lam^2*z2 + q^2*h2 := by
+  rw [hm]
+  ring
+
+#print axioms deeper_rank_stratum_excluded
+#print axioms triple_center_excluded
+#print axioms shifted_center_period
+#print axioms polarization_correction
+#print axioms shifted_center_self_period
+
+end GSTSharpNodalCompletion
