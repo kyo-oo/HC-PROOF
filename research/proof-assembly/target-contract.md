@@ -315,3 +315,22 @@ Wolfram computed exact affine group orders in three fixtures. Four new
 Lean diagnostics in GSTSpecialCutDefectBudget (GSTRelativeThimbleControl)
 check path normalization and exceptional-power cancellation; verify CI
 on the matching revision, rather than interpreting them as geometric proof.
+
+
+## Nodal local variation rank and long modular packets
+
+[The local rank continuation](gst-nodal-localization-rank.md) proves
+that the invariant-lift obstruction is the restriction to P intersect
+sum im(g-I), exactly the detector image for ordinary-nodal fibers.
+It gives a simultaneous finite-field fixed-point count for every
+primitive Hodge coefficient. For any degree-m nodal divisor in a
+very ample embedding, every set of fewer than m/2 vanishing cycles
+is independent, by perturbing to a cut with only those nodes and
+using ample strict-transform Lefschetz. Hence all nonzero local
+relations have support >= ceil(m/2). The full global modular affine
+monodromy realizes transported meridians with long circuits of
+any required Hodge rank, meeting that bound and with identity
+primitive evaluation matrix. This is not simultaneous localization
+on one singular member. A detector must also have a nonample strict
+transform and a high-multiplicity incidence center. The new geometry
+is mathematical; the previous green Lean proof spine is unchanged.
