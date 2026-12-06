@@ -1,0 +1,14 @@
+{
+  "pinned_revision": "1d129a1570594b2ab29c71b50638a94716f0abb7",
+  "source_paths_and_blob_hashes_checked": 1074,
+  "declaration_headers": 19188,
+  "theorem_lemma_headers": 13860,
+  "classical_tools_all_crossreferenced": 270,
+  "route_records": 180,
+  "route_anchor_references": 884,
+  "module_crossreferences": 1074,
+  "interface_pairs": 105,
+  "landing_tracked_modules": 213,
+  "broken_local_links": 0,
+  "scope": "structural index validation, not Lean/math proof validation"
+}

@@ -212,3 +212,7 @@ Lean modules inventoried: **1066**. Counts exclude Mathlib and other external pa
 | finite line | [GSTFiniteLinePointsGateDischarge](../../GSTFiniteLinePointsGateDischarge.lean) | 3 | 316 |
 | quadric | [GSTQuadricFinalAssembly](../../GSTQuadricFinalAssembly.lean) | 17 | 381 |
 | original X | [GSTActualXHodgeResidualProjection](../../GSTActualXHodgeResidualProjection.lean) | 7 | 246 |
+
+## Universal GST research atlas
+
+[Master atlas](atlas/MASTER.md): complete pinned Lean source inventory, classical toolbox, concrete route catalog, hybrid laws and dependency indexes. Research proposals are not unconditional proofs.

@@ -1,0 +1,885 @@
+route	path	line	kind	local_name	lexical_relevance_score	existing_role	source_excerpt
+R001	GSTHodgeProofSpine.lean	28	theorem	closeFamily	13	active	theorem closeFamily (data : HodgeDataFamily) (h : GSTHypothesis data) : HodgeConclusion data :=
+R001	GSTHodgeProofSpine.lean	32	theorem	stage2G_of_GST	9	active	theorem stage2G_of_GST (data : HodgeDataFamily) (h : GSTHypothesis data) : ∀ V, BigradedBettiHodgeStatement V (data V) :=
+R001	GSTHodgeProofSpine.lean	15	def	GSTHypothesis	7	active	def GSTHypothesis (data : HodgeDataFamily) : Prop := ∀ V, NativeGSTSingleFoldOrbitLaw V (data V)
+R001	GSTHodgeSingleHypothesisOrbitCore.lean	40	theorem	exactHodge_of_one_GST_fold_orbit	12	active	theorem exactHodge_of_one_GST_fold_orbit (h : NativeGSTSingleFoldOrbitLaw V H) :
+R001	GSTHodgeSingleHypothesisOrbitCore.lean	49	theorem	finiteRationalCombination_of_one_GST_fold_orbit	7	active	theorem finiteRationalCombination_of_one_GST_fold_orbit (h : NativeGSTSingleFoldOrbitLaw V H) :
+R001	GSTClassicalHodgeRealizedCorrespondenceKrylovFinale.lean	99	theorem	nativeOrbit_cycleClass	8	active	theorem nativeOrbit_cycleClass (C : RealizedCorrespondenceKrylovCertificate V H p) :
+R001	GSTClassicalHodgeRealizedCorrespondenceKrylovFinale.lean	113	theorem	hodgeOrbit_algebraic	8	active	theorem hodgeOrbit_algebraic (C : RealizedCorrespondenceKrylovCertificate V H p)
+R002	GSTGeometricRealizationStage2G.lean	163	theorem	bigradedBettiHodgeStatement_iff_explicit_witness	10	active	theorem bigradedBettiHodgeStatement_iff_explicit_witness (V : SmoothProjectiveComplexScheme)
+R002	GSTGeometricRealizationStage2G.lean	215	theorem	bigradedCycleSelector_spec	10	active	theorem bigradedCycleSelector_spec (V : SmoothProjectiveComplexScheme)
+R002	GSTHodgeProofScope.lean	14	theorem	noOrbitLawForZeroCycleClass	16	active	theorem noOrbitLawForZeroCycleClass {V : SmoothProjectiveComplexScheme} (H : HodgeBigradedBettiData V)
+R002	GSTClassicalHodgeGeometricCycleClassSpine.lean	60	structure	GeometricCycleClassSpine	13	active	structure GeometricCycleClassSpine (V : SmoothProjectiveComplexScheme)
+R002	GSTClassicalHodgeGeometricCycleClassSpine.lean	162	def	zeroCycleClassSpine	11	active	noncomputable def zeroCycleClassSpine (H : HodgeBigradedBettiData V) :
+R003	GSTOriginalXAllWeightsLefschetzResidual.lean	62	theorem	selectedLefschetzCycle_class	8	research/archive	theorem selectedLefschetzCycle_class (alpha : B) : F.cycleClass (selectedLefschetzCycle F alpha) =
+R003	GSTOriginalXAllWeightsLefschetzResidual.lean	135	theorem	residualProjector_class	8	research/archive	theorem residualProjector_class (z : A) : F.cycleClass (nativeResidualProjector F z) =
+R003	GSTPolarizedHodgeResidualEnergy.lean	44	theorem	residual_orthogonal_to_algebraic_projection	18	research/archive	theorem residual_orthogonal_to_algebraic_projection (P : GeometricDualCyclePacket ι N V)
+R003	GSTPolarizedHodgeResidualEnergy.lean	105	theorem	nonalgebraic_primitive_forces_positive_residual_energy	13	research/archive	theorem nonalgebraic_primitive_forces_positive_residual_energy (P : GeometricDualCyclePacket ι N V)
+R003	GSTSpecialCutDefectBudget.lean	555	theorem	primitive_twist_mod_ample	8	diagnostic	theorem primitive_twist_mod_ample {R : Type*} [CommRing R] (alpha h u v : R) (hprim : alpha * h = 0) :
+R003	GSTSpecialCutDefectBudget.lean	28	theorem	primitive_self_pairing	7	diagnostic	theorem primitive_self_pairing (d v : ℚ) (hd : d ≠ 0) : (1 - v) / d - 2 / d + d * (1 / d)^2 = -v / d := by
+R004	GSTPrimitiveMiddleHyperplaneRelative.lean	96	theorem	primitive_middle_hyperplane_detection_zero	17	research/archive	theorem primitive_middle_hyperplane_detection_zero (alpha : XM) (hprimitive : G.lefschetzMid alpha = 0)
+R004	GSTPrimitiveMiddleHyperplaneRelative.lean	137	theorem	relative_middle_image_eq_primitive_kernel	13	research/archive	theorem relative_middle_image_eq_primitive_kernel (gysin : YM →ₗ[ℚ] XH)
+R004	GSTUniversalPrimitiveHyperplaneRelative.lean	85	theorem	SmoothMiddleHyperplaneBetti.primitive_iff_restriction_zero	12	research/archive	theorem SmoothMiddleHyperplaneBetti.primitive_iff_restriction_zero {p : ℕ}
+R004	GSTUniversalPrimitiveHyperplaneRelative.lean	109	theorem	SmoothMiddleHyperplaneBetti.primitive_has_relative_betti_lift	12	research/archive	theorem SmoothMiddleHyperplaneBetti.primitive_has_relative_betti_lift {p : ℕ}
+R004	GSTOriginalXAllWeightsLefschetzResidual.lean	62	theorem	selectedLefschetzCycle_class	2	research/archive	theorem selectedLefschetzCycle_class (alpha : B) : F.cycleClass (selectedLefschetzCycle F alpha) =
+R004	GSTOriginalXAllWeightsLefschetzResidual.lean	73	theorem	nativeLefschetzProjector_idempotent_apply	2	research/archive	theorem nativeLefschetzProjector_idempotent_apply (z : A) : nativeLefschetzProjector F (nativeLefschetzProjector F z) =
+R005	GSTHodgeTriangularDischarge.lean	56	def	zeroWordCertificate	10	active	noncomputable def zeroWordCertificate (V : SmoothProjectiveComplexScheme) (H : HodgeBigradedBettiData V) (p : ℕ) :
+R005	GSTHodgeTriangularDischarge.lean	93	theorem	gst_of_triangular	3	active	theorem gst_of_triangular (h : ∀ p, GSTTriangularAt V H p) : NativeGSTSingleFoldOrbitLaw V H :=
+R005	GSTHodgeSingleHypothesisOrbitCore.lean	40	theorem	exactHodge_of_one_GST_fold_orbit	7	active	theorem exactHodge_of_one_GST_fold_orbit (h : NativeGSTSingleFoldOrbitLaw V H) :
+R005	GSTHodgeSingleHypothesisOrbitCore.lean	49	theorem	finiteRationalCombination_of_one_GST_fold_orbit	7	active	theorem finiteRationalCombination_of_one_GST_fold_orbit (h : NativeGSTSingleFoldOrbitLaw V H) :
+R005	GSTClassicalHodgeExactClayStatement.lean	69	theorem	everyHodgeClassIsRationalAlgebraic_iff_stage2G	2	active	theorem everyHodgeClassIsRationalAlgebraic_iff_stage2G : EveryHodgeClassIsRationalAlgebraic H ↔
+R005	GSTClassicalHodgeExactClayStatement.lean	80	theorem	rationalAlgebraic_iff_finiteRationalCombination	2	active	theorem rationalAlgebraic_iff_finiteRationalCombination : EveryHodgeClassIsRationalAlgebraic H ↔
+R006	GSTStrictCollisionRecursion.lean	18	theorem	compile	3	diagnostic	theorem compile (score : Carrier → Atom → M) (rank : List Carrier → ℕ) (zeroScore : ∀ t, rank t = 0 → ∀ w, pendingScore score t w = 0)
+R006	GSTStrictCollisionRecursion.lean	15	def	pendingScore	1	diagnostic	def pendingScore (score : Carrier → Atom → M) (todo : List Carrier) (w : Atom) : M := (todo.map fun C => score C w).sum
+R006	GSTClassicalHodgeFiniteClosedCorrespondence.lean	183	theorem	transition_eq_fiber_sum	13	active	theorem transition_eq_fiber_sum (K : FiniteClosedCorrespondence V)
+R006	GSTClassicalHodgeFiniteClosedCorrespondence.lean	96	theorem	leftFiber_finite'	8	active	theorem leftFiber_finite' (K : FiniteClosedCorrespondence V) (x : V.X) :
+R006	GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra.lean	308	theorem	algebraicHodgeSubspace_eq_top_of_closedCorrespondenceReachability	13	active	theorem algebraicHodgeSubspace_eq_top_of_closedCorrespondenceReachability (seed : ClassicalHodgeFiber V H p)
+R006	GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra.lean	144	theorem	maps_algebraicHodgeSubspace	8	active	theorem maps_algebraicHodgeSubspace (R : RealizedFiniteClosedCorrespondence V H p)
+R007	GSTTriangularNativeOrbit.lean	16	theorem	channels_mem_orbitSpan	7	active	theorem channels_mem_orbitSpan (T : Module.End ℚ F) (orbit v : ℕ → F) (r : ℕ)
+R007	GSTTriangularNativeOrbit.lean	13	def	channelPrefix	5	active	def channelPrefix (v : ℕ → F) (r : ℕ) : Submodule ℚ F := Submodule.span ℚ (v '' Set.Iio r)
+R007	GSTHodgeTriangularDischarge.lean	40	theorem	GSTTriangularFrame.channel_has_native_cycle	12	active	theorem GSTTriangularFrame.channel_has_native_cycle {C : RealizedCorrespondenceKrylovCertificate V H p} (G : GSTTriangularFrame C)
+R007	GSTHodgeTriangularDischarge.lean	93	theorem	gst_of_triangular	7	active	theorem gst_of_triangular (h : ∀ p, GSTTriangularAt V H p) : NativeGSTSingleFoldOrbitLaw V H :=
+R007	GSTHodgeOrbitFrontier.lean	19	theorem	orbit_le_invariant_channel	7	active	theorem orbit_le_invariant_channel (C : RealizedCorrespondenceKrylovCertificate V H p)
+R007	GSTHodgeOrbitFrontier.lean	36	theorem	cyclic_iff_no_invariant_seed_channel	7	active	theorem cyclic_iff_no_invariant_seed_channel (C : RealizedCorrespondenceKrylovCertificate V H p) :
+R008	GSTHodgeOrbitFrontier.lean	19	theorem	orbit_le_invariant_channel	18	active	theorem orbit_le_invariant_channel (C : RealizedCorrespondenceKrylovCertificate V H p)
+R008	GSTHodgeOrbitFrontier.lean	36	theorem	cyclic_iff_no_invariant_seed_channel	18	active	theorem cyclic_iff_no_invariant_seed_channel (C : RealizedCorrespondenceKrylovCertificate V H p) :
+R008	GSTClassicalHodgeRealizedCorrespondenceKrylovFinale.lean	99	theorem	nativeOrbit_cycleClass	8	active	theorem nativeOrbit_cycleClass (C : RealizedCorrespondenceKrylovCertificate V H p) :
+R008	GSTClassicalHodgeRealizedCorrespondenceKrylovFinale.lean	113	theorem	hodgeOrbit_algebraic	8	active	theorem hodgeOrbit_algebraic (C : RealizedCorrespondenceKrylovCertificate V H p)
+R009	GSTNativeQuantizedApproximateSource.lean	29	theorem	integer_gap_for_scaled_native_error	12	research/archive	theorem integer_gap_for_scaled_native_error (x : ℚ) (k : ℤ) (D M C : ℕ)
+R009	GSTNativeQuantizedApproximateSource.lean	58	theorem	approximate_native_rational_target_is_exact	12	research/archive	theorem approximate_native_rational_target_is_exact (alpha beta : ℚ) (a b : ℤ) (D M C : ℕ)
+R009	GSTHodgeOrbitFrontier.lean	141	theorem	span_eq_top_of_approximate_residual_frame	22	active	theorem span_eq_top_of_approximate_residual_frame {M : Type*} [AddCommGroup M] [Module ℚ M]
+R009	GSTHodgeOrbitFrontier.lean	77	theorem	span_eq_top_of_approximate_frame	17	active	theorem span_eq_top_of_approximate_frame {M : Type*} [AddCommGroup M] [Module ℚ M]
+R009	GSTNativeEffectiveChowBudget.lean	18	theorem	exact_trace_and_budget	7	diagnostic	theorem exact_trace_and_budget {V : Type*} [AddCommGroup V] [Module ℚ V]
+R009	GSTNativeEffectiveChowBudget.lean	83	theorem	quadratic_anchor_exact	7	diagnostic	theorem quadratic_anchor_exact {R V : Type*} [CommRing R] [Algebra ℚ R]
+R010	GSTSpecialCutDefectBudget.lean	50	theorem	sign_channel_not_in_fixed_span	12	diagnostic	theorem sign_channel_not_in_fixed_span (rho : V →ₗ[ℚ] V) (known : Set V)
+R010	GSTSpecialCutDefectBudget.lean	227	theorem	norm_one_span_top	8	diagnostic	theorem norm_one_span_top [Algebra.IsAlgebraic ℚ E] (σ : E ≃+* E) (hσ : ∀ x, σ (σ x) = x)
+R010	GSTPrimitiveMiddleHyperplaneRelative.lean	71	theorem	primitive_middle_restriction_vanishes	7	research/archive	theorem primitive_middle_restriction_vanishes (alpha : XM) (hprimitive : G.lefschetzMid alpha = 0) :
+R010	GSTPrimitiveMiddleHyperplaneRelative.lean	83	theorem	primitive_middle_has_relative_cohomology_lift	7	research/archive	theorem primitive_middle_has_relative_cohomology_lift (toAbsolute : Relative →ₗ[ℚ] XM)
+R010	GSTHodgeOrbitFrontier.lean	61	theorem	not_cyclic_of_missing_channel	7	active	theorem not_cyclic_of_missing_channel (C : RealizedCorrespondenceKrylovCertificate V H p)
+R010	GSTHodgeOrbitFrontier.lean	77	theorem	span_eq_top_of_approximate_frame	7	active	theorem span_eq_top_of_approximate_frame {M : Type*} [AddCommGroup M] [Module ℚ M]
+R011	GSTSpecialCutDefectBudget.lean	453	theorem	pathCoeff_ne_zero	8	diagnostic	theorem pathCoeff_ne_zero (t : ι → V) (φ : ι → V →ₗ[ℚ] ℚ) (i : ι) (l : List ι) (h : pathNonzero t φ i l) :
+R011	GSTSpecialCutDefectBudget.lean	555	theorem	primitive_twist_mod_ample	8	diagnostic	theorem primitive_twist_mod_ample {R : Type*} [CommRing R] (alpha h u v : R) (hprim : alpha * h = 0) :
+R011	GSTUniversalChowSourceSaturation.lean	49	theorem	sourceAction_seed_eq	3	research/archive	theorem sourceAction_seed_eq (ell : A →ₗ[ℚ] ℚ) (seed target : A)
+R011	GSTUniversalChowSourceSaturation.lean	84	theorem	commonReadoutOrbit_in_two_source_span	3	research/archive	theorem commonReadoutOrbit_in_two_source_span (ell : A →ₗ[ℚ] ℚ) (target seed : A) :
+R011	GSTOriginalXAllWeightsLefschetzResidual.lean	150	theorem	prescribedHodgeResidual_detector_zero	8	research/archive	theorem prescribedHodgeResidual_detector_zero (alpha : B) (i : ι) :
+R011	GSTOriginalXAllWeightsLefschetzResidual.lean	62	theorem	selectedLefschetzCycle_class	3	research/archive	theorem selectedLefschetzCycle_class (alpha : B) : F.cycleClass (selectedLefschetzCycle F alpha) =
+R012	GSTSpecialCutDefectBudget.lean	23	theorem	conormal_rank_drop_coefficient	7	diagnostic	theorem conormal_rank_drop_coefficient (p d : ℚ) : ((p + 1) * p / 2 - (p + 1) * d + d^2) -
+R012	GSTSpecialCutDefectBudget.lean	50	theorem	sign_channel_not_in_fixed_span	7	diagnostic	theorem sign_channel_not_in_fixed_span (rho : V →ₗ[ℚ] V) (known : Set V)
+R012	GSTFilteredK0SourceConservation.lean	70	theorem	scaled_target_zero_of_character_zero	3	research/archive	theorem scaled_target_zero_of_character_zero (alpha originalCharacter : V) (mu : ℚ) (hmu : mu≠0) (hcharacter : originalCharacter=0)
+R012	GSTFilteredK0SourceConservation.lean	16	theorem	filtration_total	2	research/archive	theorem filtration_total {K : Type*} [AddCommGroup K] (tower graded : ℕ → K) (hzero : tower 0=0)
+R012	GSTHodgeOrbitFrontier.lean	61	theorem	not_cyclic_of_missing_channel	7	active	theorem not_cyclic_of_missing_channel (C : RealizedCorrespondenceKrylovCertificate V H p)
+R012	GSTHodgeOrbitFrontier.lean	19	theorem	orbit_le_invariant_channel	2	active	theorem orbit_le_invariant_channel (C : RealizedCorrespondenceKrylovCertificate V H p)
+R013	GSTSpecialCutDefectBudget.lean	311	theorem	defect_rank_bound	8	diagnostic	theorem defect_rank_bound [FiniteDimensional ℚ B] [FiniteDimensional ℚ C] (δ : B →ₗ[ℚ] C) (period : B →ₗ[ℚ] P)
+R013	GSTSpecialCutDefectBudget.lean	23	theorem	conormal_rank_drop_coefficient	7	diagnostic	theorem conormal_rank_drop_coefficient (p d : ℚ) : ((p + 1) * p / 2 - (p + 1) * d + d^2) -
+R013	GSTNativeCodimensionCyclePresentation.lean	64	theorem	realizeFiniteCodimensionPresentation_zero	7	active	theorem realizeFiniteCodimensionPresentation_zero (X : Scheme.{u}) (p : Nat) :
+R013	GSTNativeCodimensionCyclePresentation.lean	70	theorem	realizeFiniteCodimensionPresentation_add	7	active	theorem realizeFiniteCodimensionPresentation_add (X : Scheme.{u}) (p : Nat)
+R014	GSTNativeLocalExcessBranch.lean	11	theorem	product_dvd_iff_separated	2	diagnostic	theorem product_dvd_iff_separated {R : Type*} [CommMonoid R] (v w z : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R014	GSTNativeLocalExcessBranch.lean	24	theorem	branch_ideal_split	2	diagnostic	theorem branch_ideal_split {R : Type*} [CommRing R] (v w : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R014	GSTNPrimitiveGeometricSurgery.lean	68	theorem	surgery_preserves_calibration_period	7	research/archive	theorem surgery_preserves_calibration_period (T : GeometricCycle) (k : ℤ) :
+R014	GSTNPrimitiveGeometricSurgery.lean	120	theorem	explicit_surgery_reaches_zero_absolute_defect	7	research/archive	theorem explicit_surgery_reaches_zero_absolute_defect : calibrationDefect badPrimitiveAmple = 2 ∧
+R014	GSTSpecialCutDefectBudget.lean	40	theorem	inherited_span_cannot_detect	8	diagnostic	theorem inherited_span_cannot_detect (read : V →ₗ[ℚ] ℚ) (known : Set V) (h : ∀ z ∈ known, read z = 0) (x : V) (hx : x ∈ Submodule.span ℚ known) :
+R014	GSTSpecialCutDefectBudget.lean	453	theorem	pathCoeff_ne_zero	8	diagnostic	theorem pathCoeff_ne_zero (t : ι → V) (φ : ι → V →ₗ[ℚ] ℚ) (i : ι) (l : List ι) (h : pathNonzero t φ i l) :
+R015	GSTSpecialCutDefectBudget.lean	347	theorem	semismall_restriction_budget	7	diagnostic	theorem semismall_restriction_budget (n p δ : ℕ) (hp : 2 ≤ p) (hn : 2*p ≤ n) (hδ : δ ≤ n-2*p) :
+R015	GSTSpecialCutDefectBudget.lean	370	theorem	triple_center_excluded	7	diagnostic	theorem triple_center_excluded (n p : ℕ) (hp : 0 < p) (hn : n = 2*p) : n < 3*p := by omega
+R015	GSTMiddleChowSupportBudget.lean	15	theorem	right_degree_budget	2	diagnostic	theorem right_degree_budget (p d : ℤ) (h : d ≤ p + 1) : 2 * (d - p) < 0 ∨ 2 * (d - p) = 0 ∨ 2 * (d - p) = 2 := by
+R015	GSTMiddleChowSupportBudget.lean	21	theorem	left_codegree_budget	2	diagnostic	theorem left_codegree_budget (p d : ℤ) (h : d ≤ p + 1) : 2 * d < 2 * p ∨ 2 * d = 2 * p ∨ 2 * d = 2 * p + 2 := by
+R015	GSTPrimitiveMiddleHyperplaneRelative.lean	71	theorem	primitive_middle_restriction_vanishes	7	research/archive	theorem primitive_middle_restriction_vanishes (alpha : XM) (hprimitive : G.lefschetzMid alpha = 0) :
+R015	GSTPrimitiveMiddleHyperplaneRelative.lean	137	theorem	relative_middle_image_eq_primitive_kernel	7	research/archive	theorem relative_middle_image_eq_primitive_kernel (gysin : YM →ₗ[ℚ] XH)
+R016	GSTSpecialCutDefectBudget.lean	50	theorem	sign_channel_not_in_fixed_span	12	diagnostic	theorem sign_channel_not_in_fixed_span (rho : V →ₗ[ℚ] V) (known : Set V)
+R016	GSTSpecialCutDefectBudget.lean	584	theorem	signed_relation_replay	8	diagnostic	theorem signed_relation_replay {ι E : Type*} [AddCommGroup E] [Module ℚ E]
+R016	GSTPrimitiveMiddleHyperplaneRelative.lean	71	theorem	primitive_middle_restriction_vanishes	3	research/archive	theorem primitive_middle_restriction_vanishes (alpha : XM) (hprimitive : G.lefschetzMid alpha = 0) :
+R016	GSTPrimitiveMiddleHyperplaneRelative.lean	96	theorem	primitive_middle_hyperplane_detection_zero	3	research/archive	theorem primitive_middle_hyperplane_detection_zero (alpha : XM) (hprimitive : G.lefschetzMid alpha = 0)
+R017	GSTSpecialCutDefectBudget.lean	28	theorem	primitive_self_pairing	7	diagnostic	theorem primitive_self_pairing (d v : ℚ) (hd : d ≠ 0) : (1 - v) / d - 2 / d + d * (1 / d)^2 = -v / d := by
+R017	GSTSpecialCutDefectBudget.lean	50	theorem	sign_channel_not_in_fixed_span	7	diagnostic	theorem sign_channel_not_in_fixed_span (rho : V →ₗ[ℚ] V) (known : Set V)
+R017	GSTGraphV2NativeCurvatureBirth.lean	54	theorem	nativeCurvature_cycleClass	2	research/archive	theorem nativeCurvature_cycleClass (A B : CycleClassOperatorPair V H p)
+R017	GSTGraphV2NativeCurvatureBirth.lean	72	theorem	realizedCurvature_cycleClass	2	research/archive	theorem realizedCurvature_cycleClass (A B : RealizedFiniteClosedCorrespondence V H p)
+R018	GSTSpecialCutDefectBudget.lean	50	theorem	sign_channel_not_in_fixed_span	12	diagnostic	theorem sign_channel_not_in_fixed_span (rho : V →ₗ[ℚ] V) (known : Set V)
+R018	GSTSpecialCutDefectBudget.lean	206	theorem	norm_one_field_top	7	diagnostic	theorem norm_one_field_top (σ : E ≃+* E) (hσ : ∀ x, σ (σ x) = x) (b : E) (hb : σ b = -b) (hbne : b ≠ 0)
+R018	GSTImageThreeFiniteFieldSourceCertificates.lean	39	theorem	originalP8Mod11_no_roots	2	research/archive	theorem originalP8Mod11_no_roots : ∀ a : ZMod 11, originalP8Mod11 a ≠ 0 := by
+R018	GSTImageThreeFiniteFieldSourceCertificates.lean	45	theorem	originalP12Mod11_no_roots	2	research/archive	theorem originalP12Mod11_no_roots : ∀ a : ZMod 11, originalP12Mod11 a ≠ 0 := by
+R019	GSTPrimitiveMiddleHyperplaneRelative.lean	96	theorem	primitive_middle_hyperplane_detection_zero	12	research/archive	theorem primitive_middle_hyperplane_detection_zero (alpha : XM) (hprimitive : G.lefschetzMid alpha = 0)
+R019	GSTPrimitiveMiddleHyperplaneRelative.lean	71	theorem	primitive_middle_restriction_vanishes	7	research/archive	theorem primitive_middle_restriction_vanishes (alpha : XM) (hprimitive : G.lefschetzMid alpha = 0) :
+R019	GSTUniversalResolvedSupportHodge.lean	946	theorem	normalizedVirtualPrimitive_push_zero	17	research/archive	theorem normalizedVirtualPrimitive_push_zero (push : M →ₗ[R] R)
+R019	GSTUniversalResolvedSupportHodge.lean	1243	theorem	finiteNilpotentVirtualPrimitive_push_zero	17	research/archive	theorem finiteNilpotentVirtualPrimitive_push_zero (push : M →ₗ[R] R)
+R019	GSTSpecialCutDefectBudget.lean	28	theorem	primitive_self_pairing	7	diagnostic	theorem primitive_self_pairing (d v : ℚ) (hd : d ≠ 0) : (1 - v) / d - 2 / d + d * (1 / d)^2 = -v / d := by
+R019	GSTSpecialCutDefectBudget.lean	50	theorem	sign_channel_not_in_fixed_span	7	diagnostic	theorem sign_channel_not_in_fixed_span (rho : V →ₗ[ℚ] V) (known : Set V)
+R020	GSTSpecialCutDefectBudget.lean	584	theorem	signed_relation_replay	8	diagnostic	theorem signed_relation_replay {ι E : Type*} [AddCommGroup E] [Module ℚ E]
+R020	GSTSpecialCutDefectBudget.lean	596	theorem	positive_weight_kernel	8	diagnostic	theorem positive_weight_kernel {ι : Type*} (s : Finset ι) (k ev : ι → ℚ)
+R020	GSTGraphV2CMInfiniteCurvatureBridge.lean	30	theorem	cmDefect_zero	2	research/archive	theorem cmDefect_zero (J : R) : cmDefect J 0 = 0 := by simp [cmDefect]
+R020	GSTGraphV2CMInfiniteCurvatureBridge.lean	33	theorem	cmDefect_add	2	research/archive	theorem cmDefect_add (J A B : R) : cmDefect J (A + B) = cmDefect J A + cmDefect J B := by
+R021	GSTSpecialCutDefectBudget.lean	299	theorem	defect_kernel_le_period_kernel	12	diagnostic	theorem defect_kernel_le_period_kernel (inc : A →ₗ[ℚ] B) (δ : B →ₗ[ℚ] C) (period : B →ₗ[ℚ] P)
+R021	GSTSpecialCutDefectBudget.lean	596	theorem	positive_weight_kernel	12	diagnostic	theorem positive_weight_kernel {ι : Type*} (s : Finset ι) (k ev : ι → ℚ)
+R021	GSTUniversalPrimitiveHyperplaneRelative.lean	202	theorem	SmoothMiddleHyperplaneBetti.signed_boundary_difference_nonzero	7	research/archive	theorem SmoothMiddleHyperplaneBetti.signed_boundary_difference_nonzero {p : ℕ}
+R021	GSTUniversalPrimitiveHyperplaneRelative.lean	313	theorem	SmoothCompleteIntersectionMiddleBridge.restrict_nonzero	7	research/archive	theorem SmoothCompleteIntersectionMiddleBridge.restrict_nonzero {p r : ℕ}
+R022	GSTSpecialCutDefectBudget.lean	299	theorem	defect_kernel_le_period_kernel	12	diagnostic	theorem defect_kernel_le_period_kernel (inc : A →ₗ[ℚ] B) (δ : B →ₗ[ℚ] C) (period : B →ₗ[ℚ] P)
+R022	GSTSpecialCutDefectBudget.lean	555	theorem	primitive_twist_mod_ample	8	diagnostic	theorem primitive_twist_mod_ample {R : Type*} [CommRing R] (alpha h u v : R) (hprim : alpha * h = 0) :
+R022	GSTUniversalResolvedSupportHodge.lean	946	theorem	normalizedVirtualPrimitive_push_zero	12	research/archive	theorem normalizedVirtualPrimitive_push_zero (push : M →ₗ[R] R)
+R022	GSTUniversalResolvedSupportHodge.lean	963	theorem	normalizedVirtualPrimitive_fixes_kernel	12	research/archive	theorem normalizedVirtualPrimitive_fixes_kernel (push : M →ₗ[R] R)
+R023	GSTPrimitiveMiddleHyperplaneRelative.lean	137	theorem	relative_middle_image_eq_primitive_kernel	7	research/archive	theorem relative_middle_image_eq_primitive_kernel (gysin : YM →ₗ[ℚ] XH)
+R023	GSTPrimitiveMiddleHyperplaneRelative.lean	71	theorem	primitive_middle_restriction_vanishes	2	research/archive	theorem primitive_middle_restriction_vanishes (alpha : XM) (hprimitive : G.lefschetzMid alpha = 0) :
+R023	GSTSpecialCutDefectBudget.lean	50	theorem	sign_channel_not_in_fixed_span	7	diagnostic	theorem sign_channel_not_in_fixed_span (rho : V →ₗ[ℚ] V) (known : Set V)
+R023	GSTSpecialCutDefectBudget.lean	498	theorem	packet_capacity	7	diagnostic	theorem packet_capacity {V J W : Type*} [AddCommGroup V] [Module ℚ V] [FiniteDimensional ℚ V]
+R024	GSTSpecialCutDefectBudget.lean	311	theorem	defect_rank_bound	12	diagnostic	theorem defect_rank_bound [FiniteDimensional ℚ B] [FiniteDimensional ℚ C] (δ : B →ₗ[ℚ] C) (period : B →ₗ[ℚ] P)
+R024	GSTSpecialCutDefectBudget.lean	347	theorem	semismall_restriction_budget	12	diagnostic	theorem semismall_restriction_budget (n p δ : ℕ) (hp : 2 ≤ p) (hn : 2*p ≤ n) (hδ : δ ≤ n-2*p) :
+R024	GSTNativeLocalExcessBranch.lean	11	theorem	product_dvd_iff_separated	2	diagnostic	theorem product_dvd_iff_separated {R : Type*} [CommMonoid R] (v w z : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R024	GSTNativeLocalExcessBranch.lean	24	theorem	branch_ideal_split	2	diagnostic	theorem branch_ideal_split {R : Type*} [CommRing R] (v w : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R025	GSTSpecialCutDefectBudget.lean	375	theorem	shifted_center_period	12	diagnostic	theorem shifted_center_period {V : Type*} [AddCommGroup V] [Module ℚ V]
+R025	GSTSpecialCutDefectBudget.lean	400	theorem	shifted_center_self_period	12	diagnostic	theorem shifted_center_self_period (lam q z2 h2 : ℚ) (mixed : ℚ) (hm : mixed = 0) :
+R025	GSTMiddleChowSupportBudget.lean	28	theorem	assemble	3	diagnostic	theorem assemble (cl : M →ₗ[ℚ] H) (pieces : List M) (a : H) (ha : (pieces.map cl).sum = a) : cl pieces.sum = a := by
+R025	GSTMiddleChowSupportBudget.lean	15	theorem	right_degree_budget	2	diagnostic	theorem right_degree_budget (p d : ℤ) (h : d ≤ p + 1) : 2 * (d - p) < 0 ∨ 2 * (d - p) = 0 ∨ 2 * (d - p) = 2 := by
+R026	GSTUniversalResolvedSupportHodge.lean	551	theorem	nonzero_middle_primitive_has_nonzero_affine_restriction	13	research/archive	theorem nonzero_middle_primitive_has_nonzero_affine_restriction {p : ℕ} {P A OpenCoh : Type*}
+R026	GSTUniversalResolvedSupportHodge.lean	2638	theorem	proper_blowup_mixed_push	12	research/archive	theorem proper_blowup_mixed_push {A B : Type*} [CommRing A] [CommRing B]
+R026	GSTUniversalPrimitiveDivisorConstruction.lean	74	theorem	normalizeNativeDivisor_primitive	7	research/archive	theorem normalizeNativeDivisor_primitive (G : GeometricCycleClassSpine V H)
+R026	GSTUniversalPrimitiveDivisorConstruction.lean	91	theorem	normalizeNativeDivisor_cycleClass	7	research/archive	theorem normalizeNativeDivisor_cycleClass (G : GeometricCycleClassSpine V H)
+R026	GSTPrimitiveMiddleHyperplaneRelative.lean	71	theorem	primitive_middle_restriction_vanishes	8	research/archive	theorem primitive_middle_restriction_vanishes (alpha : XM) (hprimitive : G.lefschetzMid alpha = 0) :
+R026	GSTPrimitiveMiddleHyperplaneRelative.lean	205	theorem	no_linear_hyperplane_recovery_of_nonzero_primitive	8	research/archive	theorem no_linear_hyperplane_recovery_of_nonzero_primitive (alpha : XM)
+R027	GSTUniversalResolvedSupportHodge.lean	1733	theorem	first_chern_finite_flat_Todd_cancel	12	research/archive	theorem first_chern_finite_flat_Todd_cancel (d dInv t q : R)
+R027	GSTUniversalResolvedSupportHodge.lean	1823	theorem	finiteFlatSupportedSheaf_leadingChowPrimitive	12	research/archive	theorem finiteFlatSupportedSheaf_leadingChowPrimitive (p : ℕ)
+R027	GSTOriginalXAllWeightsLefschetzResidual.lean	62	theorem	selectedLefschetzCycle_class	3	research/archive	theorem selectedLefschetzCycle_class (alpha : B) : F.cycleClass (selectedLefschetzCycle F alpha) =
+R027	GSTOriginalXAllWeightsLefschetzResidual.lean	96	theorem	bettiLefschetzProjector_idempotent_apply	3	research/archive	theorem bettiLefschetzProjector_idempotent_apply (alpha : B) : bettiLefschetzProjector F (bettiLefschetzProjector F alpha) =
+R028	GSTUniversalResolvedSupportHodge.lean	1043	theorem	normalizedVirtualPrimitive_zero_iff_base_ambient	17	research/archive	theorem normalizedVirtualPrimitive_zero_iff_base_ambient (push : M →ₗ[R] R)
+R028	GSTUniversalResolvedSupportHodge.lean	551	theorem	nonzero_middle_primitive_has_nonzero_affine_restriction	12	research/archive	theorem nonzero_middle_primitive_has_nonzero_affine_restriction {p : ℕ} {P A OpenCoh : Type*}
+R028	GSTNativeLocalExcessBranch.lean	11	theorem	product_dvd_iff_separated	2	diagnostic	theorem product_dvd_iff_separated {R : Type*} [CommMonoid R] (v w z : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R028	GSTNativeLocalExcessBranch.lean	24	theorem	branch_ideal_split	2	diagnostic	theorem branch_ideal_split {R : Type*} [CommRing R] (v w : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R029	GSTUniversalResolvedSupportHodge.lean	102	theorem	ResolvedSupportGysin.nativeCycle_correct	7	research/archive	theorem ResolvedSupportGysin.nativeCycle_correct {c : ℕ}
+R029	GSTUniversalResolvedSupportHodge.lean	129	theorem	resolved_support_hodge_class_is_algebraic	7	research/archive	theorem resolved_support_hodge_class_is_algebraic {c : ℕ}
+R029	GSTUniversalChowRetractToTarget.lean	192	theorem	actual_target_cycle_of_geometric_multi_source_birth	7	research/archive	theorem actual_target_cycle_of_geometric_multi_source_birth (P : GeometricMultiSourceChowBirth X H p ι)
+R029	GSTUniversalChowRetractToTarget.lean	228	theorem	actual_hodge_range_of_geometric_multi_source_birth	7	research/archive	theorem actual_hodge_range_of_geometric_multi_source_birth (P : GeometricMultiSourceChowBirth X H p ι)
+R030	GSTDimensionFreeHodgeDiagonal.lean	45	theorem	diagonalAddress_val	7	active	theorem diagonalAddress_val {A B p : Nat} (hpA : p < A) (hpB : p < B) :
+R030	GSTDimensionFreeHodgeDiagonal.lean	67	theorem	worldDiagonalClass_at_diagonal	7	active	theorem worldDiagonalClass_at_diagonal {A B p : Nat} (hpA : p < A) (hpB : p < B) :
+R030	GSTUniversalSelfProductPrimitive.lean	52	theorem	universalPrimitive_zero	2	research/archive	theorem universalPrimitive_zero (a b : R) : universalPrimitive a b 0 = 1 := rfl
+R030	GSTUniversalSelfProductPrimitive.lean	56	theorem	universalPrimitive_succ	2	research/archive	theorem universalPrimitive_succ (a b : R) (n : Nat) : universalPrimitive a b (n+1) =
+R030	GSTUniversalSelfProductHodgeEquivalence.lean	91	theorem	every_Hodge_on_X_iff_every_marked_product_section_algebraic	12	research/archive	theorem every_Hodge_on_X_iff_every_marked_product_section_algebraic (R : NativeHodgeRetract Y X D H q p)
+R030	GSTUniversalSelfProductHodgeEquivalence.lean	71	theorem	representable_on_X_iff_marked_product_section_representable	7	research/archive	theorem representable_on_X_iff_marked_product_section_representable (R : NativeHodgeRetract Y X D H q p)
+R031	GSTNativeBoundedChowComplexityInfinityGate.lean	31	theorem	infinite_native_worlds_finite_chow_profile	12	research/archive	theorem infinite_native_worlds_finite_chow_profile {I : Type*} {J : Type*} [Finite J]
+R031	GSTNativeBoundedChowComplexityInfinityGate.lean	67	theorem	offFold_jordan	2	research/archive	theorem offFold_jordan (z : ℚ × ℚ) : offFold z =
+R031	GSTNativeAlphaMarkedInfiniteSourceGate.lean	55	theorem	prescribed_alpha_isolated_period	12	research/archive	theorem prescribed_alpha_isolated_period (u v : ℚ) (hv : v ≠ 0) :
+R031	GSTNativeAlphaMarkedInfiniteSourceGate.lean	49	def	prescribedAlphaPeriodDefect	5	research/archive	def prescribedAlphaPeriodDefect (u v : ℚ) : ℚ × ℚ := (-u / v, 1 / v - 1)
+R031	GSTCardinalHilbertComponentSource.lean	52	theorem	class_of_component	7	research/archive	theorem class_of_component (i : I) : P.sourceClass i =
+R031	GSTCardinalHilbertComponentSource.lean	61	theorem	parameter_span_eq_component_span	7	research/archive	theorem parameter_span_eq_component_span : Submodule.span ℚ (Set.range P.sourceClass) =
+R032	GSTNativeEffectiveChowBudget.lean	69	theorem	signed_pair_cancels_unbounded_degree	17	diagnostic	theorem signed_pair_cancels_unbounded_degree (N : ℕ) : ∃ a b : ℕ, N < a ∧ N < b ∧ (a : ℚ) - (b : ℚ) = 1 := by
+R032	GSTNativeEffectiveChowBudget.lean	53	theorem	signed_budget_of_one_controlled_leg	15	diagnostic	theorem signed_budget_of_one_controlled_leg (positiveDegree negativeDegree targetTrace negativeBound : ℚ) (m C : ℕ)
+R032	GSTNativeQuantizedApproximateSource.lean	58	theorem	approximate_native_rational_target_is_exact	7	research/archive	theorem approximate_native_rational_target_is_exact (alpha beta : ℚ) (a b : ℤ) (D M C : ℕ)
+R032	GSTNativeQuantizedApproximateSource.lean	29	theorem	integer_gap_for_scaled_native_error	2	research/archive	theorem integer_gap_for_scaled_native_error (x : ℚ) (k : ℤ) (D M C : ℕ)
+R033	GSTCardinalHilbertComponentSource.lean	61	theorem	parameter_span_eq_component_span	13	research/archive	theorem parameter_span_eq_component_span : Submodule.span ℚ (Set.range P.sourceClass) =
+R033	GSTCardinalHilbertComponentSource.lean	85	theorem	fresh_requires_new_component	8	research/archive	theorem fresh_requires_new_component (old : Set C) (L : Submodule ℚ B)
+R033	GSTCardinalAlephOneChowDescent.lean	43	theorem	uncountable_source_worlds_have_uncountable_profile	4	research/archive	theorem uncountable_source_worlds_have_uncountable_profile [Countable J] (sourceWorlds : Set I) (profile : I → J)
+R033	GSTCardinalAlephOneChowDescent.lean	65	theorem	uncountably_many_inputs_share_unbounded_Chow_profile	3	research/archive	theorem uncountably_many_inputs_share_unbounded_Chow_profile (sourceWorlds : Set I)
+R033	GSTNativeAlphaMarkedInfiniteSourceGate.lean	86	theorem	oneVeryGeneralSource_descendsToOriginal	13	research/archive	theorem oneVeryGeneralSource_descendsToOriginal {B : Type*} (C : ℕ → Set B)
+R033	GSTNativeAlphaMarkedInfiniteSourceGate.lean	55	theorem	prescribed_alpha_isolated_period	2	research/archive	theorem prescribed_alpha_isolated_period (u v : ℚ) (hv : v ≠ 0) :
+R034	GSTNativeAlphaMarkedInfiniteSourceGate.lean	55	theorem	prescribed_alpha_isolated_period	17	research/archive	theorem prescribed_alpha_isolated_period (u v : ℚ) (hv : v ≠ 0) :
+R034	GSTNativeAlphaMarkedInfiniteSourceGate.lean	49	def	prescribedAlphaPeriodDefect	10	research/archive	def prescribedAlphaPeriodDefect (u v : ℚ) : ℚ × ℚ := (-u / v, 1 / v - 1)
+R034	GSTNativeCalibrationCancellation.lean	18	theorem	absolute_le_of_relative	2	diagnostic	theorem absolute_le_of_relative (mass trace tol : ℚ)
+R034	GSTNativeCalibrationCancellation.lean	29	theorem	peel_exact	2	diagnostic	theorem peel_exact (totalMass residualMass cutMass totalTrace residualTrace : ℚ)
+R034	GSTNativeLocalExcessBranch.lean	24	theorem	branch_ideal_split	7	diagnostic	theorem branch_ideal_split {R : Type*} [CommRing R] (v w : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R034	GSTNativeLocalExcessBranch.lean	34	theorem	branch_ideal_split_pullback	7	diagnostic	theorem branch_ideal_split_pullback {S R : Type*} [CommRing S] [CommRing R] (q : S →+* R) (v w : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R035	GSTNativeQuantizedApproximateSource.lean	29	theorem	integer_gap_for_scaled_native_error	12	research/archive	theorem integer_gap_for_scaled_native_error (x : ℚ) (k : ℤ) (D M C : ℕ)
+R035	GSTNativeQuantizedApproximateSource.lean	58	theorem	approximate_native_rational_target_is_exact	7	research/archive	theorem approximate_native_rational_target_is_exact (alpha beta : ℚ) (a b : ℤ) (D M C : ℕ)
+R035	GSTHodgeOrbitFrontier.lean	61	theorem	not_cyclic_of_missing_channel	7	active	theorem not_cyclic_of_missing_channel (C : RealizedCorrespondenceKrylovCertificate V H p)
+R035	GSTHodgeOrbitFrontier.lean	19	theorem	orbit_le_invariant_channel	2	active	theorem orbit_le_invariant_channel (C : RealizedCorrespondenceKrylovCertificate V H p)
+R036	GSTNCurrentCalibrationCompatibility.lean	46	theorem	native_linear_mass_nonnegative_implies_zero	7	research/archive	theorem native_linear_mass_nonnegative_implies_zero (hnonnegative : ∀ Z : codimensionCycles V.X p,
+R036	GSTNCurrentCalibrationCompatibility.lean	58	theorem	nonzero_native_linear_mass_has_negative_signed_cycle	7	research/archive	theorem nonzero_native_linear_mass_has_negative_signed_cycle (K : codimensionCycles V.X p)
+R036	GSTNativeCalibrationCancellation.lean	48	theorem	relative_dilution_test	3	diagnostic	theorem relative_dilution_test (trace defect tol : ℚ) (htol : 0 < tol) (hdef : 0 ≤ defect) :
+R036	GSTNativeCalibrationCancellation.lean	18	theorem	absolute_le_of_relative	2	diagnostic	theorem absolute_le_of_relative (mass trace tol : ℚ)
+R036	GSTNativeEffectiveChowBudget.lean	69	theorem	signed_pair_cancels_unbounded_degree	7	diagnostic	theorem signed_pair_cancels_unbounded_degree (N : ℕ) : ∃ a b : ℕ, N < a ∧ N < b ∧ (a : ℚ) - (b : ℚ) = 1 := by
+R036	GSTNativeEffectiveChowBudget.lean	102	theorem	quadratic_anchor_normalized	7	diagnostic	theorem quadratic_anchor_normalized {R V : Type*} [CommRing R] [Algebra ℚ R]
+R037	GSTNIntegralCalibrationGap.lean	53	theorem	every_integral_carrier_has_defect_at_least_four	12	research/archive	theorem every_integral_carrier_has_defect_at_least_four (a b : ℤ) (hperiod : period a b = 1) :
+R037	GSTNIntegralCalibrationGap.lean	72	theorem	sharp_integral_carrier_defect	12	research/archive	theorem sharp_integral_carrier_defect : period (-1) 1 = 1 ∧ defect (-1) 1 = 4 := by
+R037	GSTNPrimitiveGeometricSurgery.lean	120	theorem	explicit_surgery_reaches_zero_absolute_defect	14	research/archive	theorem explicit_surgery_reaches_zero_absolute_defect : calibrationDefect badPrimitiveAmple = 2 ∧
+R037	GSTNPrimitiveGeometricSurgery.lean	79	theorem	surgery_mass_exact_drop	12	research/archive	theorem surgery_mass_exact_drop (T : GeometricCycle) (k : ℤ)
+R037	GSTPolarizedHodgeResidualEnergy.lean	627	theorem	correctedTargetNativeBirth_exact_of_residual_parallel	12	research/archive	theorem correctedTargetNativeBirth_exact_of_residual_parallel (P : GeometricDualCyclePacket ι N V)
+R037	GSTPolarizedHodgeResidualEnergy.lean	480	theorem	target_residual_coupling_constructs_native_rank_birth	7	research/archive	theorem target_residual_coupling_constructs_native_rank_birth (P : GeometricDualCyclePacket ι N V)
+R038	GSTNativeCalibrationCancellation.lean	166	theorem	normal_top_consumes_ambient_budget	13	diagnostic	theorem normal_top_consumes_ambient_budget (background total degree : ℚ)
+R038	GSTNativeCalibrationCancellation.lean	29	theorem	peel_exact	8	diagnostic	theorem peel_exact (totalMass residualMass cutMass totalTrace residualTrace : ℚ)
+R038	GSTNPrimitiveGeometricSurgery.lean	106	def	badPrimitiveAmple	5	research/archive	def badPrimitiveAmple : GeometricCycle := ⟨1,1,0⟩
+R038	GSTNPrimitiveGeometricSurgery.lean	111	theorem	explicit_geometric_surgery	3	research/archive	theorem explicit_geometric_surgery : surgery badPrimitiveAmple 1 = calibratedReplacement := by
+R039	GSTNCurrentCalibrationCompatibility.lean	58	theorem	nonzero_native_linear_mass_has_negative_signed_cycle	7	research/archive	theorem nonzero_native_linear_mass_has_negative_signed_cycle (K : codimensionCycles V.X p)
+R039	GSTNCurrentCalibrationCompatibility.lean	71	theorem	nonzero_native_linear_mass_not_globally_nonnegative	7	research/archive	theorem nonzero_native_linear_mass_not_globally_nonnegative (K : codimensionCycles V.X p)
+R039	GSTMiddleChowSupportBudget.lean	15	theorem	right_degree_budget	2	diagnostic	theorem right_degree_budget (p d : ℤ) (h : d ≤ p + 1) : 2 * (d - p) < 0 ∨ 2 * (d - p) = 0 ∨ 2 * (d - p) = 2 := by
+R039	GSTMiddleChowSupportBudget.lean	21	theorem	left_codegree_budget	2	diagnostic	theorem left_codegree_budget (p d : ℤ) (h : d ≤ p + 1) : 2 * d < 2 * p ∨ 2 * d = 2 * p ∨ 2 * d = 2 * p + 2 := by
+R040	GSTFilteredK0SourceConservation.lean	45	theorem	finite_trace_reflects_zero	3	research/archive	theorem finite_trace_reflects_zero (pull : V →ₗ[ℚ] W) (push : W →ₗ[ℚ] V) (degree : ℚ) (hd : degree≠0) (trace : ∀ x,push (pull x)=degree • x)
+R040	GSTFilteredK0SourceConservation.lean	16	theorem	filtration_total	2	research/archive	theorem filtration_total {K : Type*} [AddCommGroup K] (tower graded : ℕ → K) (hzero : tower 0=0)
+R040	GSTNativeLocalExcessBranch.lean	11	theorem	product_dvd_iff_separated	2	diagnostic	theorem product_dvd_iff_separated {R : Type*} [CommMonoid R] (v w z : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R040	GSTNativeLocalExcessBranch.lean	24	theorem	branch_ideal_split	2	diagnostic	theorem branch_ideal_split {R : Type*} [CommRing R] (v w : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R040	GSTHodgeGSTGeometricGramSource.lean	95	theorem	full_rank_wave_native_class	7	research/archive	theorem full_rank_wave_native_class (F : GeometricGramSource s cl)
+R040	GSTHodgeGSTGeometricGramSource.lean	59	theorem	bettiDual_atom	2	research/archive	theorem bettiDual_atom (F : GeometricGramSource s cl) (i j : Fin s.holes) :
+R041	GSTFilteredK0SourceConservation.lean	45	theorem	finite_trace_reflects_zero	7	research/archive	theorem finite_trace_reflects_zero (pull : V →ₗ[ℚ] W) (push : W →ₗ[ℚ] V) (degree : ℚ) (hd : degree≠0) (trace : ∀ x,push (pull x)=degree • x)
+R041	GSTFilteredK0SourceConservation.lean	70	theorem	scaled_target_zero_of_character_zero	3	research/archive	theorem scaled_target_zero_of_character_zero (alpha originalCharacter : V) (mu : ℚ) (hmu : mu≠0) (hcharacter : originalCharacter=0)
+R041	GSTGraphV2NativeCurvatureBirth.lean	54	theorem	nativeCurvature_cycleClass	7	research/archive	theorem nativeCurvature_cycleClass (A B : CycleClassOperatorPair V H p)
+R041	GSTGraphV2NativeCurvatureBirth.lean	72	theorem	realizedCurvature_cycleClass	7	research/archive	theorem realizedCurvature_cycleClass (A B : RealizedFiniteClosedCorrespondence V H p)
+R041	GSTImageThreeGeometricTwoSourceBirth.lean	36	theorem	two_detectors_force_independence_mod_old	2	research/archive	theorem two_detectors_force_independence_mod_old (old : Submodule ℚ E) (d₁ d₂ : E →ₗ[ℚ] ℚ)
+R041	GSTImageThreeGeometricTwoSourceBirth.lean	86	theorem	originalX_two_native_source_directions_independent	2	research/archive	theorem originalX_two_native_source_directions_independent (old : Submodule ℚ
+R042	GSTNativeAlphaMarkedInfiniteSourceGate.lean	106	theorem	no_algebraic_line_lift_at_first_order	12	research/archive	theorem no_algebraic_line_lift_at_first_order {R S : Type*} [CommRing R] [CommRing S] [Nontrivial S]
+R042	GSTNativeAlphaMarkedInfiniteSourceGate.lean	76	theorem	original_integral_cross_class_only_at_one	7	research/archive	theorem original_integral_cross_class_only_at_one (t : ℚ) : crossHodgeEquation t 0 1 (-1) 0 ↔ t = 1 := by
+R042	GSTNativeCMMonodromyTwistedConstantFamily.lean	47	theorem	originalCMCurvature_twice_algebraicSwap	7	research/archive	theorem originalCMCurvature_twice_algebraicSwap (x : ℚ × ℚ) : originalCMCurvature x =
+R042	GSTNativeCMMonodromyTwistedConstantFamily.lean	53	theorem	originalSwap_involutive	7	research/archive	theorem originalSwap_involutive (x : ℚ × ℚ) : originalSwap (originalSwap x) = x := by
+R042	GSTImageThreeOriginalXNativeLanding.lean	68	theorem	geometricF_cycleClass	2	research/archive	theorem geometricF_cycleClass (U J M : CycleClassOperatorPair V H p)
+R042	GSTImageThreeOriginalXNativeLanding.lean	78	theorem	geometricF_canonicalTail	2	research/archive	theorem geometricF_canonicalTail (U J M : CycleClassOperatorPair V H p)
+R043	GSTFilteredK0SourceConservation.lean	70	theorem	scaled_target_zero_of_character_zero	12	research/archive	theorem scaled_target_zero_of_character_zero (alpha originalCharacter : V) (mu : ℚ) (hmu : mu≠0) (hcharacter : originalCharacter=0)
+R043	GSTFilteredK0SourceConservation.lean	25	theorem	filtration_character	7	research/archive	theorem filtration_character {K W : Type*} [AddCommGroup K] [AddCommGroup W] (ch : K →+ W) (tower graded : ℕ → K) (hzero : tower 0=0)
+R043	GSTNativeEffectiveChowBudget.lean	53	theorem	signed_budget_of_one_controlled_leg	3	diagnostic	theorem signed_budget_of_one_controlled_leg (positiveDegree negativeDegree targetTrace negativeBound : ℚ) (m C : ℕ)
+R043	GSTNativeEffectiveChowBudget.lean	18	theorem	exact_trace_and_budget	2	diagnostic	theorem exact_trace_and_budget {V : Type*} [AddCommGroup V] [Module ℚ V]
+R044	GSTFilteredK0SourceConservation.lean	101	theorem	original_return_zero_of_localized_source	7	research/archive	theorem original_return_zero_of_localized_source {B D : Type*} [AddCommGroup B] [AddCommGroup D]
+R044	GSTFilteredK0SourceConservation.lean	16	theorem	filtration_total	2	research/archive	theorem filtration_total {K : Type*} [AddCommGroup K] (tower graded : ℕ → K) (hzero : tower 0=0)
+R044	GSTUniversalChowRetractToTarget.lean	399	theorem	hodge_cycles_on_geometric_projective_bundle	12	research/archive	theorem hodge_cycles_on_geometric_projective_bundle {B T : SmoothProjectiveComplexScheme}
+R044	GSTUniversalChowRetractToTarget.lean	352	structure	SchemeProjectiveBundleGysin	10	research/archive	structure SchemeProjectiveBundleGysin (B T : SmoothProjectiveComplexScheme)
+R045	GSTClassicalHodgeGeometricCorrespondencePolynomialCalculus.lean	51	theorem	diagonalExpr_cohomology	2	research/archive	@[simp] theorem diagonalExpr_cohomology (alpha : RationalSingularCohomology H.analytification (2 * p)) :
+R045	GSTClassicalHodgeGeometricCorrespondencePolynomialCalculus.lean	73	theorem	hornerExpr_nil	2	research/archive	@[simp] theorem hornerExpr_nil (T : RealizedCorrespondenceExpr V H p) :
+R045	GSTFilteredK0SourceConservation.lean	16	theorem	filtration_total	2	research/archive	theorem filtration_total {K : Type*} [AddCommGroup K] (tower graded : ℕ → K) (hzero : tower 0=0)
+R045	GSTFilteredK0SourceConservation.lean	25	theorem	filtration_character	2	research/archive	theorem filtration_character {K W : Type*} [AddCommGroup K] [AddCommGroup W] (ch : K →+ W) (tower graded : ℕ → K) (hzero : tower 0=0)
+R046	GSTFilteredK0SourceConservation.lean	70	theorem	scaled_target_zero_of_character_zero	7	research/archive	theorem scaled_target_zero_of_character_zero (alpha originalCharacter : V) (mu : ℚ) (hmu : mu≠0) (hcharacter : originalCharacter=0)
+R046	GSTFilteredK0SourceConservation.lean	16	theorem	filtration_total	2	research/archive	theorem filtration_total {K : Type*} [AddCommGroup K] (tower graded : ℕ → K) (hzero : tower 0=0)
+R046	GSTUniversalResolvedSupportHodge.lean	524	theorem	middle_primitive_affine_restriction_injective	13	research/archive	theorem middle_primitive_affine_restriction_injective {p : ℕ} {P A OpenCoh : Type*}
+R046	GSTUniversalResolvedSupportHodge.lean	551	theorem	nonzero_middle_primitive_has_nonzero_affine_restriction	13	research/archive	theorem nonzero_middle_primitive_has_nonzero_affine_restriction {p : ℕ} {P A OpenCoh : Type*}
+R047	GSTFilteredK0SourceConservation.lean	70	theorem	scaled_target_zero_of_character_zero	7	research/archive	theorem scaled_target_zero_of_character_zero (alpha originalCharacter : V) (mu : ℚ) (hmu : mu≠0) (hcharacter : originalCharacter=0)
+R047	GSTFilteredK0SourceConservation.lean	16	theorem	filtration_total	2	research/archive	theorem filtration_total {K : Type*} [AddCommGroup K] (tower graded : ℕ → K) (hzero : tower 0=0)
+R047	GSTCarrierAlgebraFlatComplex.lean	54	theorem	carrierConvolution_zero_left	2	research/archive	theorem carrierConvolution_zero_left (K : ℕ → (V →ₗ[ℚ] V)) (k : ℕ) : carrierConvolution 0 K k = 0 := by
+R047	GSTCarrierAlgebraFlatComplex.lean	62	theorem	carrierConvolution_zero_right	2	research/archive	theorem carrierConvolution_zero_right (K : ℕ → (V →ₗ[ℚ] V)) (k : ℕ) : carrierConvolution K 0 k = 0 := by
+R048	GSTPrimitiveAlgebraicMotiveProjector.lean	81	theorem	algebraicProjector_apply	13	research/archive	theorem algebraicProjector_apply (P : GeometricDualCyclePacket ι N V) (x : V) :
+R048	GSTPrimitiveAlgebraicMotiveProjector.lean	94	theorem	algebraicProjector_idempotent	13	research/archive	theorem algebraicProjector_idempotent (P : GeometricDualCyclePacket ι N V) :
+R048	GSTClassicalHodgeSpineRankOneGeometricRealization.lean	44	theorem	explicit_spine_native_cycle_of_rank_one	8	research/archive	theorem explicit_spine_native_cycle_of_rank_one (G : GeometricCycleClassSpine V H)
+R048	GSTClassicalHodgeSpineRankOneGeometricRealization.lean	60	theorem	every_rank_one_hodge_class_is_native	8	research/archive	theorem every_rank_one_hodge_class_is_native (G : GeometricCycleClassSpine V H)
+R048	GSTGraphV2NativeCurvatureBirth.lean	54	theorem	nativeCurvature_cycleClass	2	research/archive	theorem nativeCurvature_cycleClass (A B : CycleClassOperatorPair V H p)
+R048	GSTGraphV2NativeCurvatureBirth.lean	72	theorem	realizedCurvature_cycleClass	2	research/archive	theorem realizedCurvature_cycleClass (A B : RealizedFiniteClosedCorrespondence V H p)
+R049	GSTGraphV2NativeCurvatureBirth.lean	82	theorem	nativeCurvature_escapes_old_sector	12	research/archive	theorem nativeCurvature_escapes_old_sector (A B : CycleClassOperatorPair V H p)
+R049	GSTGraphV2NativeCurvatureBirth.lean	54	theorem	nativeCurvature_cycleClass	7	research/archive	theorem nativeCurvature_cycleClass (A B : CycleClassOperatorPair V H p)
+R049	GSTAllNConnectedCurvatureGeometricClosure.lean	143	theorem	one_native_cyclic_fold_of_connected_birth	8	research/archive	theorem one_native_cyclic_fold_of_connected_birth (C : NativeCurvatureChain m cl) :
+R049	GSTAllNConnectedCurvatureGeometricClosure.lean	53	structure	NativeCurvatureChain	5	research/archive	structure NativeCurvatureChain (m : ℕ) (cl : A →ₗ[ℚ] ChannelFiber m) where
+R049	GSTHodgeWaveCurvatureResidualStep.lean	53	theorem	correctedCurvatureSource_oldCoordinates_zero	13	research/archive	theorem correctedCurvatureSource_oldCoordinates_zero (F : GeometricWaveFrame s cl) (z : A) :
+R049	GSTHodgeWaveCurvatureResidualStep.lean	154	theorem	waveCurvatureResidual_decomposition	13	research/archive	theorem waveCurvatureResidual_decomposition (F : GeometricWaveFrame s cl)
+R050	GSTAllNConnectedCurvatureBirth.lean	138	theorem	adjacent_curvature_nonzero	12	research/archive	theorem adjacent_curvature_nonzero (s : NShape) (i j : Fin s.holes)
+R050	GSTAllNConnectedCurvatureBirth.lean	111	theorem	quotientCurvature_exact	7	research/archive	theorem quotientCurvature_exact (s : NShape) (v : Fin s.holes → ℚ) (i : Fin s.holes) :
+R050	GSTAllNConnectedCurvatureGeometricClosure.lean	143	theorem	one_native_cyclic_fold_of_connected_birth	8	research/archive	theorem one_native_cyclic_fold_of_connected_birth (C : NativeCurvatureChain m cl) :
+R050	GSTAllNConnectedCurvatureGeometricClosure.lean	53	structure	NativeCurvatureChain	5	research/archive	structure NativeCurvatureChain (m : ℕ) (cl : A →ₗ[ℚ] ChannelFiber m) where
+R050	GSTHodgeWaveAllNGeometricLanding.lean	100	theorem	nativeCoordinates_nativeCombination	2	research/archive	theorem nativeCoordinates_nativeCombination (F : GeometricWaveFrame s cl) (x : Fin s.holes → ℚ) :
+R050	GSTHodgeWaveAllNGeometricLanding.lean	109	theorem	bettiCoordinates_cl	2	research/archive	theorem bettiCoordinates_cl (F : GeometricWaveFrame s cl) (z : A) : F.bettiCoordinates (cl z) = F.nativeCoordinates z := by
+R051	GSTImageThreeOriginalXCurvatureLanding.lean	92	theorem	cmSourcePair_canonicalClass	3	research/archive	theorem cmSourcePair_canonicalClass (J M : CycleClassOperatorPair V H p)
+R051	GSTImageThreeOriginalXCurvatureLanding.lean	104	theorem	geometricCurvatureF_canonicalClass	3	research/archive	theorem geometricCurvatureF_canonicalClass (U J M : CycleClassOperatorPair V H p)
+R051	GSTOriginalXNativePhysicalNavigationBridge.lean	95	theorem	physical_chow_betti_square	13	research/archive	theorem physical_chow_betti_square (R : Nat) (Z : A) : G.cycleClass (physicalChowOperator G R Z) =
+R051	GSTOriginalXNativePhysicalNavigationBridge.lean	86	def	physicalChowOperator	10	research/archive	noncomputable def physicalChowOperator (R : Nat) : Module.End ℚ A := nativeMatrixFold G (originalPhysicalWaveMatrix R)
+R051	GSTImageThreeNativeFCompiler.lean	196	theorem	limitless_navigation_observation	7	research/archive	theorem limitless_navigation_observation (A B m n : Nat) (f : CompletedCosmos) :
+R051	GSTImageThreeNativeFCompiler.lean	204	theorem	limitless_navigation_axes	7	research/archive	theorem limitless_navigation_axes (m n : Nat) (f : CompletedCosmos) :
+R052	GSTNativeTwoWorldUnimodularBirth.lean	70	theorem	originalPhysicalOff_twoWorld_bijective	12	research/archive	theorem originalPhysicalOff_twoWorld_bijective : Function.Bijective (twoBirthForward 4 4) := by
+R052	GSTNativeTwoWorldUnimodularBirth.lean	83	theorem	originalPhysicalOn_twoWorld_bijective	12	research/archive	theorem originalPhysicalOn_twoWorld_bijective : Function.Bijective (twoBirthForward 3 0) := by
+R052	GSTImageThreeGeometricTwoSourceBirth.lean	86	theorem	originalX_two_native_source_directions_independent	12	research/archive	theorem originalX_two_native_source_directions_independent (old : Submodule ℚ
+R052	GSTImageThreeGeometricTwoSourceBirth.lean	36	theorem	two_detectors_force_independence_mod_old	7	research/archive	theorem two_detectors_force_independence_mod_old (old : Submodule ℚ E) (d₁ d₂ : E →ₗ[ℚ] ℚ)
+R052	GSTImageThreeIndependentNCohoSource.lean	98	theorem	holewise_two_step_reconstruct	7	research/archive	theorem holewise_two_step_reconstruct (s : GSTNCohomology.NShape)
+R052	GSTImageThreeIndependentNCohoSource.lean	57	theorem	holewiseFixedPair_curvatureFold	2	research/archive	theorem holewiseFixedPair_curvatureFold (s : GSTNCohomology.NShape)
+R053	GSTCardinalTopologicalFiniteWindowLanding.lean	32	theorem	completed_has_compact_matching_window	7	research/archive	theorem completed_has_compact_matching_window (f : CompletedCosmos) (A B : ℕ) :
+R053	GSTCardinalTopologicalFiniteWindowLanding.lean	48	theorem	completed_has_compact_matching_finite_cells	7	research/archive	theorem completed_has_compact_matching_finite_cells (f : CompletedCosmos) (S : Finset CosmicCell) :
+R053	GSTCardinalHilbertComponentSource.lean	52	theorem	class_of_component	2	research/archive	theorem class_of_component (i : I) : P.sourceClass i =
+R053	GSTCardinalHilbertComponentSource.lean	61	theorem	parameter_span_eq_component_span	2	research/archive	theorem parameter_span_eq_component_span : Submodule.span ℚ (Set.range P.sourceClass) =
+R053	GSTNativeBoundedChowComplexityInfinityGate.lean	31	theorem	infinite_native_worlds_finite_chow_profile	17	research/archive	theorem infinite_native_worlds_finite_chow_profile {I : Type*} {J : Type*} [Finite J]
+R053	GSTNativeBoundedChowComplexityInfinityGate.lean	75	theorem	offJordanNil_square_zero	7	research/archive	theorem offJordanNil_square_zero (z : ℚ × ℚ) : offJordanNil (offJordanNil z) = (0, 0) := by
+R054	GSTCardinalGradedIncidenceBirth.lean	88	theorem	top_degree_necessary_for_same_codimension	7	research/archive	theorem top_degree_necessary_for_same_codimension (i : I)
+R054	GSTCardinalGradedIncidenceBirth.lean	113	theorem	originalX_hodge_of_incidence_source_span	7	research/archive	theorem originalX_hodge_of_incidence_source_span (hcover : Submodule.span ℚ (Set.range F.landedHodge) = ⊤) :
+R054	GSTCardinalIndexedNativeHodge.lean	59	theorem	cardinal_family_orbit_natural	2	research/archive	theorem cardinal_family_orbit_natural {ι : Type u} (C : IndexedSpace.{u,v,w} ι) (a : ι) (z : C.Native a)
+R054	GSTCardinalIndexedNativeHodge.lean	83	theorem	cardinalHodgeF_exact	2	research/archive	theorem cardinalHodgeF_exact {ι : Type u} (C : IndexedSpace.{u,v,w} ι)
+R054	GSTOriginalXAllWeightsLefschetzResidual.lean	135	theorem	residualProjector_class	7	research/archive	theorem residualProjector_class (z : A) : F.cycleClass (nativeResidualProjector F z) =
+R054	GSTOriginalXAllWeightsLefschetzResidual.lean	150	theorem	prescribedHodgeResidual_detector_zero	7	research/archive	theorem prescribedHodgeResidual_detector_zero (alpha : B) (i : ι) :
+R055	GSTImageThreeAdvancedGeometricSource.lean	72	theorem	closedCurvatureWord_cycle	12	research/archive	theorem closedCurvatureWord_cycle (G : ClosedCurvatureGeometry V H p) (a b : ℚ) :
+R055	GSTImageThreeAdvancedGeometricSource.lean	132	theorem	closedCurvatureWord_algebraic_range_stable	12	research/archive	theorem closedCurvatureWord_algebraic_range_stable (G : ClosedCurvatureGeometry V H p) (a b : ℚ) :
+R055	GSTImageThreeCurvatureResonance.lean	204	theorem	curvatureSource_null	12	research/archive	theorem curvatureSource_null (u : WaveSignal) : curvatureSource u nullCell = 2 * u maximumCell := by
+R055	GSTImageThreeCurvatureResonance.lean	213	theorem	curvatureFold_null	12	research/archive	theorem curvatureFold_null (a b : ℚ) (u : WaveSignal) : curvatureFold a b u nullCell =
+R055	GSTHodgeWaveCurvatureResidualStep.lean	93	theorem	waveCurvatureCycle_class	12	research/archive	theorem waveCurvatureCycle_class (F : GeometricWaveFrame s cl)
+R055	GSTHodgeWaveCurvatureResidualStep.lean	112	theorem	waveCurvatureCycle_coordinates	12	research/archive	theorem waveCurvatureCycle_coordinates (F : GeometricWaveFrame s cl)
+R056	GSTAllDegreeHodgeStarCMFold.lean	62	theorem	gradedStar_square	7	research/archive	theorem gradedStar_square (D : P ≃ₗ[ℚ] Q) (x : P × Q) : gradedStar D (gradedStar D x) = x := by
+R056	GSTAllDegreeHodgeStarCMFold.lean	77	theorem	gradedCurvature_equals_twoStar	7	research/archive	theorem gradedCurvature_equals_twoStar (D : P ≃ₗ[ℚ] Q) (x : P × Q) :
+R056	GSTHodgeGSTUnifiedPrimitiveWaveRank.lean	122	theorem	waveResidual_coordinates_zero	12	research/archive	theorem waveResidual_coordinates_zero (F : GeometricWaveFrame s cl) (alpha : B) :
+R056	GSTHodgeGSTUnifiedPrimitiveWaveRank.lean	132	theorem	wave_native_plus_residual	12	research/archive	theorem wave_native_plus_residual (F : GeometricWaveFrame s cl) (alpha : B) :
+R056	GSTHodgePoincareStrands.lean	45	theorem	worldHodgeCharge_dual	7	active	theorem worldHodgeCharge_dual {A B : Nat} (c : WorldCell A B) :
+R056	GSTHodgePoincareStrands.lean	184	theorem	worldDualPullback_involutive	7	active	theorem worldDualPullback_involutive {A B : Nat} (f : WorldCoef A B) :
+R057	GSTResearchUniversalMassZetaSource.lean	59	theorem	fixed_corrected_zeta_source_every_weight	8	research/archive	theorem fixed_corrected_zeta_source_every_weight (G : GeometricCycleClassSpine V H)
+R057	GSTMathboxCorrectedZetaActualHodge.lean	103	theorem	corrected_zeta_infinite_forces_nonzero_native_class	8	research/archive	theorem corrected_zeta_infinite_forces_nonzero_native_class (G : GeometricCycleClassSpine V H)
+R057	GSTMathboxCorrectedZetaActualHodge.lean	127	theorem	corrected_zeta_actual_irreducibility_hodge	8	research/archive	theorem corrected_zeta_actual_irreducibility_hodge (G : GeometricCycleClassSpine V H)
+R057	GSTResearchZetaMeasurementAudit.lean	73	theorem	freely_adjusted_zeta_certificate_iff_nonzero_native_class	8	research/archive	theorem freely_adjusted_zeta_certificate_iff_nonzero_native_class (G : GeometricCycleClassSpine V H) :
+R057	GSTResearchZetaMeasurementAudit.lean	61	def	HasFreelyAdjustedZetaCertificate	6	research/archive	def HasFreelyAdjustedZetaCertificate (G : GeometricCycleClassSpine V H) : Prop :=
+R058	GSTWorldtraceMahlerRelativePrecision.lean	257	theorem	worldtrace_mahler_relative_precision_crown	12	research/archive	theorem worldtrace_mahler_relative_precision_crown (hB : infinite_controller_ternary_two_chokehold)
+R058	GSTWorldtraceMahlerRelativePrecision.lean	75	theorem	worldtraceWitness_factor	7	research/archive	theorem worldtraceWitness_factor (u s : Nat) : worldtraceWitness u s =
+R058	GSTWorldtraceArithmetic.lean	1141	theorem	worldtraceWindowClass_idempotent	7	active	theorem worldtraceWindowClass_idempotent (X s : Nat) :
+R058	GSTWorldtraceArithmetic.lean	1152	theorem	worldtraceWindowClass_nested	7	active	theorem worldtraceWindowClass_nested (X s t : Nat) (hst : s ≤ t) :
+R058	GSTNativeQuantizedApproximateSource.lean	29	theorem	integer_gap_for_scaled_native_error	7	research/archive	theorem integer_gap_for_scaled_native_error (x : ℚ) (k : ℤ) (D M C : ℕ)
+R058	GSTNativeQuantizedApproximateSource.lean	58	theorem	approximate_native_rational_target_is_exact	7	research/archive	theorem approximate_native_rational_target_is_exact (alpha beta : ℚ) (a b : ℤ) (D M C : ℕ)
+R059	GSTCausalFoldDefect.lean	81	theorem	causal_path_defect	8	research/archive	theorem causal_path_defect (P : OperatorRealization G R) {x y z : G.Point} (a : G.Path x y) (b : G.Path y z) (J K L : R) :
+R059	GSTCausalFoldDefect.lean	422	theorem	torsion_annihilator_maps	7	research/archive	theorem torsion_annihilator_maps (f : T →+ W) (x : T) (n : ℕ) (hx : n • x = 0) : n • f x = 0 := by
+R059	GSTCausalPairingGraphs.lean	50	theorem	graph_transform	7	research/archive	theorem graph_transform {I : Type*} (state : I → R × R) (edges : List (I × I)) (a b c d : R) :
+R059	GSTCausalPairingGraphs.lean	61	theorem	graph_special_linear_invariant	7	research/archive	theorem graph_special_linear_invariant {I : Type*} (state : I → R × R) (edges : List (I × I)) (a b c d : R) (h : a*d-b*c=1) :
+R059	GSTGraphV2CausalComponents.lean	177	theorem	reversibleTwoState_sameWorld	8	research/archive	theorem reversibleTwoState_sameWorld : (Quotient.mk (causalSetoid reversibleTwoStateCosmos) true :
+R059	GSTGraphV2CausalComponents.lean	185	theorem	reversibleTwoState_notAcyclic	8	research/archive	theorem reversibleTwoState_notAcyclic : ¬ OmniversalGraph.CausallyAcyclic reversibleTwoStateCosmos := by
+R060	GSTFiniteDominantAllCodimensionDescent.lean	86	theorem	GeometricFiniteDominantMap.constructNative_correct	17	research/archive	theorem GeometricFiniteDominantMap.constructNative_correct {p : Nat}
+R060	GSTFiniteDominantAllCodimensionDescent.lean	74	def	GeometricFiniteDominantMap.constructNative	15	research/archive	noncomputable def GeometricFiniteDominantMap.constructNative {p : Nat}
+R060	GSTAmpleCoverTraceBudget.lean	33	theorem	defect_retract	8	research/archive	theorem defect_retract (hd : d ≠ 0) (h : ∀ x, trace (pull x) = d • x) (x : M) :
+R060	GSTAmpleCoverTraceBudget.lean	38	theorem	invariant_operator_preserves_zero_readout	8	research/archive	theorem invariant_operator_preserves_zero_readout (h : ∀ x, trace (avg x) = trace x)
+R060	GSTUniversalSelfProductPrimitive.lean	52	theorem	universalPrimitive_zero	7	research/archive	theorem universalPrimitive_zero (a b : R) : universalPrimitive a b 0 = 1 := rfl
+R060	GSTUniversalSelfProductPrimitive.lean	56	theorem	universalPrimitive_succ	7	research/archive	theorem universalPrimitive_succ (a b : R) (n : Nat) : universalPrimitive a b (n+1) =
+R061	GSTNativeEffectiveChowBudget.lean	37	theorem	support_card_le_degree	7	diagnostic	theorem support_card_le_degree {ι : Type*} (support : Finset ι) (coeff degree : ι → ℚ)
+R061	GSTNativeEffectiveChowBudget.lean	83	theorem	quadratic_anchor_exact	7	diagnostic	theorem quadratic_anchor_exact {R V : Type*} [CommRing R] [Algebra ℚ R]
+R061	GSTUniversalResolvedSupportHodge.lean	144	theorem	divisor_supported_hodge_two_is_algebraic	13	research/archive	theorem divisor_supported_hodge_two_is_algebraic (G : ResolvedSupportGysin (Y := Y) (X := X) (HY := HY) (HX := HX) 1)
+R061	GSTUniversalResolvedSupportHodge.lean	129	theorem	resolved_support_hodge_class_is_algebraic	12	research/archive	theorem resolved_support_hodge_class_is_algebraic {c : ℕ}
+R062	GSTStrictCollisionRecursion.lean	18	theorem	compile	2	diagnostic	theorem compile (score : Carrier → Atom → M) (rank : List Carrier → ℕ) (zeroScore : ∀ t, rank t = 0 → ∀ w, pendingScore score t w = 0)
+R062	GSTStrictCollisionRecursion.lean	15	def	pendingScore	0	diagnostic	def pendingScore (score : Carrier → Atom → M) (todo : List Carrier) (w : Atom) : M := (todo.map fun C => score C w).sum
+R062	GSTClassicalHodgeFiniteClosedCorrespondence.lean	96	theorem	leftFiber_finite'	13	active	theorem leftFiber_finite' (K : FiniteClosedCorrespondence V) (x : V.X) :
+R062	GSTClassicalHodgeFiniteClosedCorrespondence.lean	72	structure	FiniteClosedCorrespondence	10	active	structure FiniteClosedCorrespondence (V : SmoothProjectiveComplexScheme) where
+R062	GSTClassicalHodgeCycleOperatorNaturality.lean	246	theorem	finite_hodge_family_from_one_seed	7	active	theorem finite_hodge_family_from_one_seed {V : SmoothProjectiveComplexScheme}
+R062	GSTClassicalHodgeCycleOperatorNaturality.lean	70	theorem	cycleClass_cycleOperator	2	active	theorem cycleClass_cycleOperator (T : CycleClassOperatorPair V H p)
+R081	GSTNativeAlphaMarkedInfiniteSourceGate.lean	55	theorem	prescribed_alpha_isolated_period	7	research/archive	theorem prescribed_alpha_isolated_period (u v : ℚ) (hv : v ≠ 0) :
+R081	GSTNativeAlphaMarkedInfiniteSourceGate.lean	49	def	prescribedAlphaPeriodDefect	5	research/archive	def prescribedAlphaPeriodDefect (u v : ℚ) : ℚ × ℚ := (-u / v, 1 / v - 1)
+R081	GSTCardinalHilbertComponentSource.lean	52	theorem	class_of_component	7	research/archive	theorem class_of_component (i : I) : P.sourceClass i =
+R081	GSTCardinalHilbertComponentSource.lean	61	theorem	parameter_span_eq_component_span	7	research/archive	theorem parameter_span_eq_component_span : Submodule.span ℚ (Set.range P.sourceClass) =
+R082	GSTNativeBoundedChowComplexityInfinityGate.lean	31	theorem	infinite_native_worlds_finite_chow_profile	12	research/archive	theorem infinite_native_worlds_finite_chow_profile {I : Type*} {J : Type*} [Finite J]
+R082	GSTNativeBoundedChowComplexityInfinityGate.lean	67	theorem	offFold_jordan	2	research/archive	theorem offFold_jordan (z : ℚ × ℚ) : offFold z =
+R082	GSTNativeQuantizedApproximateSource.lean	58	theorem	approximate_native_rational_target_is_exact	7	research/archive	theorem approximate_native_rational_target_is_exact (alpha beta : ℚ) (a b : ℤ) (D M C : ℕ)
+R082	GSTNativeQuantizedApproximateSource.lean	29	theorem	integer_gap_for_scaled_native_error	2	research/archive	theorem integer_gap_for_scaled_native_error (x : ℚ) (k : ℤ) (D M C : ℕ)
+R083	GSTFoldPeriodDescent.lean	42	theorem	extension_base_change	7	research/archive	theorem extension_base_change (n m u v c : R) : extensionDifference n m (u-n*c) (v-m*c)=extensionDifference n m u v := by
+R083	GSTFoldPeriodDescent.lean	47	theorem	extension_ramification	7	research/archive	theorem extension_ramification (n m u v e : R) : extensionDifference (e*n) (e*m) u v=e*extensionDifference n m u v := by
+R083	GSTNativeAlphaMarkedInfiniteSourceGate.lean	76	theorem	original_integral_cross_class_only_at_one	7	research/archive	theorem original_integral_cross_class_only_at_one (t : ℚ) : crossHodgeEquation t 0 1 (-1) 0 ↔ t = 1 := by
+R083	GSTNativeAlphaMarkedInfiniteSourceGate.lean	86	theorem	oneVeryGeneralSource_descendsToOriginal	7	research/archive	theorem oneVeryGeneralSource_descendsToOriginal {B : Type*} (C : ℕ → Set B)
+R084	GSTPrimitiveMiddleHyperplaneRelative.lean	96	theorem	primitive_middle_hyperplane_detection_zero	12	research/archive	theorem primitive_middle_hyperplane_detection_zero (alpha : XM) (hprimitive : G.lefschetzMid alpha = 0)
+R084	GSTPrimitiveMiddleHyperplaneRelative.lean	71	theorem	primitive_middle_restriction_vanishes	7	research/archive	theorem primitive_middle_restriction_vanishes (alpha : XM) (hprimitive : G.lefschetzMid alpha = 0) :
+R084	GSTUniversalResolvedSupportHodge.lean	2003	theorem	chowManyGeometricFactors_zero_below_grade	17	research/archive	theorem chowManyGeometricFactors_zero_below_grade (factors : List (ℕ × (ℕ → ℚ)))
+R084	GSTUniversalResolvedSupportHodge.lean	807	theorem	lagrangeWeightSelector_other_zero	12	research/archive	theorem lagrangeWeightSelector_other_zero {ι : Type*} [DecidableEq ι]
+R085	GSTUniversalResolvedSupportHodge.lean	270	theorem	all_hodge_two_of_affine_open_cycle_sources	12	research/archive	theorem all_hodge_two_of_affine_open_cycle_sources {U : Scheme} {HU : Type*}
+R085	GSTUniversalResolvedSupportHodge.lean	1404	theorem	targetCoupledVirtualSource_push_zero	12	research/archive	theorem targetCoupledVirtualSource_push_zero {n : ℕ}
+R085	GSTUniversalPrimitiveDivisorConstruction.lean	74	theorem	normalizeNativeDivisor_primitive	2	research/archive	theorem normalizeNativeDivisor_primitive (G : GeometricCycleClassSpine V H)
+R085	GSTUniversalPrimitiveDivisorConstruction.lean	91	theorem	normalizeNativeDivisor_cycleClass	2	research/archive	theorem normalizeNativeDivisor_cycleClass (G : GeometricCycleClassSpine V H)
+R086	GSTSpecialCutDefectBudget.lean	555	theorem	primitive_twist_mod_ample	8	diagnostic	theorem primitive_twist_mod_ample {R : Type*} [CommRing R] (alpha h u v : R) (hprim : alpha * h = 0) :
+R086	GSTSpecialCutDefectBudget.lean	28	theorem	primitive_self_pairing	7	diagnostic	theorem primitive_self_pairing (d v : ℚ) (hd : d ≠ 0) : (1 - v) / d - 2 / d + d * (1 / d)^2 = -v / d := by
+R086	GSTUniversalResolvedSupportHodge.lean	129	theorem	resolved_support_hodge_class_is_algebraic	7	research/archive	theorem resolved_support_hodge_class_is_algebraic {c : ℕ}
+R086	GSTUniversalResolvedSupportHodge.lean	144	theorem	divisor_supported_hodge_two_is_algebraic	7	research/archive	theorem divisor_supported_hodge_two_is_algebraic (G : ResolvedSupportGysin (Y := Y) (X := X) (HY := HY) (HX := HX) 1)
+R087	GSTQuadricRulingLattice.lean	105	theorem	quadComap_le_of_ruling	7	research/archive	theorem quadComap_le_of_ruling (m : ℕ) (q : Ideal (MvPolynomial {k : Fin (2 * m + 2) // quadSideA m k} ℂ)) :
+R087	GSTQuadricRulingLattice.lean	58	theorem	quadSideRetraction_ker	2	research/archive	theorem quadSideRetraction_ker (m : ℕ) : RingHom.ker (quadSideRetraction m (quadSideA m)
+R087	GSTQuadricPrimitiveRulingGeometry.lean	77	theorem	primitive_ruling_cycle_ne_zero	7	research/archive	theorem primitive_ruling_cycle_ne_zero : primitiveRuling ≠ (0,0) := by
+R087	GSTQuadricPrimitiveRulingGeometry.lean	93	theorem	primitive_iff_ruling_antisymmetry	7	research/archive	theorem primitive_iff_ruling_antisymmetry (m : ℕ) (w : RulingCycle) :
+R087	GSTSpecialCutDefectBudget.lean	536	theorem	finite_readout_nonzero	8	diagnostic	theorem finite_readout_nonzero {V ι : Type*} [AddCommGroup V] [Module ℚ V]
+R087	GSTSpecialCutDefectBudget.lean	366	theorem	deeper_rank_stratum_excluded	7	diagnostic	theorem deeper_rank_stratum_excluded (n p : ℕ) (hn : n ≤ 2*p+1) : n < 2*(p+1) := by omega
+R088	GSTQuadricRulingPointSwap.lean	140	theorem	quadricRulingIdealA_comap_swap	7	research/archive	theorem quadricRulingIdealA_comap_swap (m : ℕ) : (quadSideHomogeneousIdeal m (quadSideA m)).comap (quadSwapGraded m) =
+R088	GSTQuadricRulingPointSwap.lean	164	theorem	quadricRulingInvolution_apply_ideal	7	research/archive	theorem quadricRulingInvolution_apply_ideal (m : ℕ) (x : quadricScheme m) : ((quadricRulingInvolution m).hom x).asHomogeneousIdeal =
+R088	GSTSpecialCutDefectBudget.lean	50	theorem	sign_channel_not_in_fixed_span	12	diagnostic	theorem sign_channel_not_in_fixed_span (rho : V →ₗ[ℚ] V) (known : Set V)
+R088	GSTSpecialCutDefectBudget.lean	105	theorem	triangular_sum_double	7	diagnostic	theorem triangular_sum_double (d : ℕ) : (∑ i ∈ Finset.range d, (i + 1)) * 2 = d * (d + 1) := by
+R089	GSTPrimitiveMiddleHyperplaneRelative.lean	83	theorem	primitive_middle_has_relative_cohomology_lift	7	research/archive	theorem primitive_middle_has_relative_cohomology_lift (toAbsolute : Relative →ₗ[ℚ] XM)
+R089	GSTPrimitiveMiddleHyperplaneRelative.lean	96	theorem	primitive_middle_hyperplane_detection_zero	7	research/archive	theorem primitive_middle_hyperplane_detection_zero (alpha : XM) (hprimitive : G.lefschetzMid alpha = 0)
+R089	GSTSpecialCutDefectBudget.lean	40	theorem	inherited_span_cannot_detect	7	diagnostic	theorem inherited_span_cannot_detect (read : V →ₗ[ℚ] ℚ) (known : Set V) (h : ∀ z ∈ known, read z = 0) (x : V) (hx : x ∈ Submodule.span ℚ known) :
+R089	GSTSpecialCutDefectBudget.lean	299	theorem	defect_kernel_le_period_kernel	7	diagnostic	theorem defect_kernel_le_period_kernel (inc : A →ₗ[ℚ] B) (δ : B →ₗ[ℚ] C) (period : B →ₗ[ℚ] P)
+R090	GSTNativeLocalExcessBranch.lean	24	theorem	branch_ideal_split	7	diagnostic	theorem branch_ideal_split {R : Type*} [CommRing R] (v w : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R090	GSTNativeLocalExcessBranch.lean	34	theorem	branch_ideal_split_pullback	7	diagnostic	theorem branch_ideal_split_pullback {S R : Type*} [CommRing S] [CommRing R] (q : S →+* R) (v w : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R090	GSTUniversalPrimitiveHyperplaneRelative.lean	85	theorem	SmoothMiddleHyperplaneBetti.primitive_iff_restriction_zero	7	research/archive	theorem SmoothMiddleHyperplaneBetti.primitive_iff_restriction_zero {p : ℕ}
+R090	GSTUniversalPrimitiveHyperplaneRelative.lean	109	theorem	SmoothMiddleHyperplaneBetti.primitive_has_relative_betti_lift	7	research/archive	theorem SmoothMiddleHyperplaneBetti.primitive_has_relative_betti_lift {p : ℕ}
+R091	GSTSpecialCutDefectBudget.lean	40	theorem	inherited_span_cannot_detect	7	diagnostic	theorem inherited_span_cannot_detect (read : V →ₗ[ℚ] ℚ) (known : Set V) (h : ∀ z ∈ known, read z = 0) (x : V) (hx : x ∈ Submodule.span ℚ known) :
+R091	GSTSpecialCutDefectBudget.lean	299	theorem	defect_kernel_le_period_kernel	7	diagnostic	theorem defect_kernel_le_period_kernel (inc : A →ₗ[ℚ] B) (δ : B →ₗ[ℚ] C) (period : B →ₗ[ℚ] P)
+R091	GSTMiddleChowSupportBudget.lean	15	theorem	right_degree_budget	2	diagnostic	theorem right_degree_budget (p d : ℤ) (h : d ≤ p + 1) : 2 * (d - p) < 0 ∨ 2 * (d - p) = 0 ∨ 2 * (d - p) = 2 := by
+R091	GSTMiddleChowSupportBudget.lean	21	theorem	left_codegree_budget	2	diagnostic	theorem left_codegree_budget (p d : ℤ) (h : d ≤ p + 1) : 2 * d < 2 * p ∨ 2 * d = 2 * p ∨ 2 * d = 2 * p + 2 := by
+R092	GSTSpecialCutDefectBudget.lean	28	theorem	primitive_self_pairing	7	diagnostic	theorem primitive_self_pairing (d v : ℚ) (hd : d ≠ 0) : (1 - v) / d - 2 / d + d * (1 / d)^2 = -v / d := by
+R092	GSTSpecialCutDefectBudget.lean	50	theorem	sign_channel_not_in_fixed_span	7	diagnostic	theorem sign_channel_not_in_fixed_span (rho : V →ₗ[ℚ] V) (known : Set V)
+R092	GSTNativeLocalExcessBranch.lean	11	theorem	product_dvd_iff_separated	2	diagnostic	theorem product_dvd_iff_separated {R : Type*} [CommMonoid R] (v w z : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R092	GSTNativeLocalExcessBranch.lean	24	theorem	branch_ideal_split	2	diagnostic	theorem branch_ideal_split {R : Type*} [CommRing R] (v w : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R093	GSTSpecialCutDefectBudget.lean	536	theorem	finite_readout_nonzero	8	diagnostic	theorem finite_readout_nonzero {V ι : Type*} [AddCommGroup V] [Module ℚ V]
+R093	GSTSpecialCutDefectBudget.lean	50	theorem	sign_channel_not_in_fixed_span	7	diagnostic	theorem sign_channel_not_in_fixed_span (rho : V →ₗ[ℚ] V) (known : Set V)
+R093	GSTPrimitiveMiddleHyperplaneRelative.lean	205	theorem	no_linear_hyperplane_recovery_of_nonzero_primitive	7	research/archive	theorem no_linear_hyperplane_recovery_of_nonzero_primitive (alpha : XM)
+R093	GSTPrimitiveMiddleHyperplaneRelative.lean	71	theorem	primitive_middle_restriction_vanishes	3	research/archive	theorem primitive_middle_restriction_vanishes (alpha : XM) (hprimitive : G.lefschetzMid alpha = 0) :
+R094	GSTImageThreeFiniteFieldSourceCertificates.lean	39	theorem	originalP8Mod11_no_roots	2	research/archive	theorem originalP8Mod11_no_roots : ∀ a : ZMod 11, originalP8Mod11 a ≠ 0 := by
+R094	GSTImageThreeFiniteFieldSourceCertificates.lean	45	theorem	originalP12Mod11_no_roots	2	research/archive	theorem originalP12Mod11_no_roots : ∀ a : ZMod 11, originalP12Mod11 a ≠ 0 := by
+R094	GSTSpecialCutDefectBudget.lean	247	theorem	norm_one_native_cover	8	diagnostic	theorem norm_one_native_cover [Algebra.IsAlgebraic ℚ E] (σ : E ≃+* E) (hσ : ∀ x, σ (σ x) = x)
+R094	GSTSpecialCutDefectBudget.lean	227	theorem	norm_one_span_top	3	diagnostic	theorem norm_one_span_top [Algebra.IsAlgebraic ℚ E] (σ : E ≃+* E) (hσ : ∀ x, σ (σ x) = x)
+R095	GSTImageThreeFiniteFieldSourceCertificates.lean	39	theorem	originalP8Mod11_no_roots	2	research/archive	theorem originalP8Mod11_no_roots : ∀ a : ZMod 11, originalP8Mod11 a ≠ 0 := by
+R095	GSTImageThreeFiniteFieldSourceCertificates.lean	45	theorem	originalP12Mod11_no_roots	2	research/archive	theorem originalP12Mod11_no_roots : ∀ a : ZMod 11, originalP12Mod11 a ≠ 0 := by
+R095	GSTNativeQuantizedApproximateSource.lean	58	theorem	approximate_native_rational_target_is_exact	7	research/archive	theorem approximate_native_rational_target_is_exact (alpha beta : ℚ) (a b : ℤ) (D M C : ℕ)
+R095	GSTNativeQuantizedApproximateSource.lean	29	theorem	integer_gap_for_scaled_native_error	2	research/archive	theorem integer_gap_for_scaled_native_error (x : ℚ) (k : ℤ) (D M C : ℕ)
+R096	GSTNativeLocalExcessBranch.lean	11	theorem	product_dvd_iff_separated	2	diagnostic	theorem product_dvd_iff_separated {R : Type*} [CommMonoid R] (v w z : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R096	GSTNativeLocalExcessBranch.lean	24	theorem	branch_ideal_split	2	diagnostic	theorem branch_ideal_split {R : Type*} [CommRing R] (v w : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R096	GSTSpecialCutDefectBudget.lean	40	theorem	inherited_span_cannot_detect	7	diagnostic	theorem inherited_span_cannot_detect (read : V →ₗ[ℚ] ℚ) (known : Set V) (h : ∀ z ∈ known, read z = 0) (x : V) (hx : x ∈ Submodule.span ℚ known) :
+R096	GSTSpecialCutDefectBudget.lean	299	theorem	defect_kernel_le_period_kernel	7	diagnostic	theorem defect_kernel_le_period_kernel (inc : A →ₗ[ℚ] B) (δ : B →ₗ[ℚ] C) (period : B →ₗ[ℚ] P)
+R097	GSTNativeLocalExcessBranch.lean	24	theorem	branch_ideal_split	7	diagnostic	theorem branch_ideal_split {R : Type*} [CommRing R] (v w : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R097	GSTNativeLocalExcessBranch.lean	34	theorem	branch_ideal_split_pullback	7	diagnostic	theorem branch_ideal_split_pullback {S R : Type*} [CommRing S] [CommRing R] (q : S →+* R) (v w : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R097	GSTFilteredK0SourceConservation.lean	101	theorem	original_return_zero_of_localized_source	7	research/archive	theorem original_return_zero_of_localized_source {B D : Type*} [AddCommGroup B] [AddCommGroup D]
+R097	GSTFilteredK0SourceConservation.lean	70	theorem	scaled_target_zero_of_character_zero	3	research/archive	theorem scaled_target_zero_of_character_zero (alpha originalCharacter : V) (mu : ℚ) (hmu : mu≠0) (hcharacter : originalCharacter=0)
+R098	GSTSpecialCutDefectBudget.lean	40	theorem	inherited_span_cannot_detect	12	diagnostic	theorem inherited_span_cannot_detect (read : V →ₗ[ℚ] ℚ) (known : Set V) (h : ∀ z ∈ known, read z = 0) (x : V) (hx : x ∈ Submodule.span ℚ known) :
+R098	GSTSpecialCutDefectBudget.lean	50	theorem	sign_channel_not_in_fixed_span	12	diagnostic	theorem sign_channel_not_in_fixed_span (rho : V →ₗ[ℚ] V) (known : Set V)
+R098	GSTUniversalChowSourceSaturation.lean	84	theorem	commonReadoutOrbit_in_two_source_span	8	research/archive	theorem commonReadoutOrbit_in_two_source_span (ell : A →ₗ[ℚ] ℚ) (target seed : A) :
+R098	GSTUniversalChowSourceSaturation.lean	49	theorem	sourceAction_seed_eq	3	research/archive	theorem sourceAction_seed_eq (ell : A →ₗ[ℚ] ℚ) (seed target : A)
+R099	GSTCardinalHilbertComponentSource.lean	52	theorem	class_of_component	2	research/archive	theorem class_of_component (i : I) : P.sourceClass i =
+R099	GSTCardinalHilbertComponentSource.lean	61	theorem	parameter_span_eq_component_span	2	research/archive	theorem parameter_span_eq_component_span : Submodule.span ℚ (Set.range P.sourceClass) =
+R099	GSTHodgeGSTGeometricGramSource.lean	95	theorem	full_rank_wave_native_class	13	research/archive	theorem full_rank_wave_native_class (F : GeometricGramSource s cl)
+R099	GSTHodgeGSTGeometricGramSource.lean	59	theorem	bettiDual_atom	8	research/archive	theorem bettiDual_atom (F : GeometricGramSource s cl) (i j : Fin s.holes) :
+R099	GSTHodgeOrbitFrontier.lean	61	theorem	not_cyclic_of_missing_channel	7	active	theorem not_cyclic_of_missing_channel (C : RealizedCorrespondenceKrylovCertificate V H p)
+R099	GSTHodgeOrbitFrontier.lean	386	theorem	weight_of_full_realized_span	7	active	theorem weight_of_full_realized_span {ι : Type*} (R : ι → RealizedFiniteClosedCorrespondence V H p)
+R100	GSTNativeEffectiveChowBudget.lean	37	theorem	support_card_le_degree	7	diagnostic	theorem support_card_le_degree {ι : Type*} (support : Finset ι) (coeff degree : ι → ℚ)
+R100	GSTNativeEffectiveChowBudget.lean	69	theorem	signed_pair_cancels_unbounded_degree	7	diagnostic	theorem signed_pair_cancels_unbounded_degree (N : ℕ) : ∃ a b : ℕ, N < a ∧ N < b ∧ (a : ℚ) - (b : ℚ) = 1 := by
+R100	GSTNativeBoundedChowComplexityInfinityGate.lean	31	theorem	infinite_native_worlds_finite_chow_profile	12	research/archive	theorem infinite_native_worlds_finite_chow_profile {I : Type*} {J : Type*} [Finite J]
+R100	GSTNativeBoundedChowComplexityInfinityGate.lean	67	theorem	offFold_jordan	2	research/archive	theorem offFold_jordan (z : ℚ × ℚ) : offFold z =
+R101	GSTPolarizedHodgeResidualEnergy.lean	44	theorem	residual_orthogonal_to_algebraic_projection	8	research/archive	theorem residual_orthogonal_to_algebraic_projection (P : GeometricDualCyclePacket ι N V)
+R101	GSTPolarizedHodgeResidualEnergy.lean	375	theorem	arbitrary_rational_gram_surplus_constructs_native_rank_birth	8	research/archive	theorem arbitrary_rational_gram_surplus_constructs_native_rank_birth (P : GeometricDualCyclePacket ι N V)
+R101	GSTMiddleChowSupportBudget.lean	15	theorem	right_degree_budget	2	diagnostic	theorem right_degree_budget (p d : ℤ) (h : d ≤ p + 1) : 2 * (d - p) < 0 ∨ 2 * (d - p) = 0 ∨ 2 * (d - p) = 2 := by
+R101	GSTMiddleChowSupportBudget.lean	21	theorem	left_codegree_budget	2	diagnostic	theorem left_codegree_budget (p d : ℤ) (h : d ≤ p + 1) : 2 * d < 2 * p ∨ 2 * d = 2 * p ∨ 2 * d = 2 * p + 2 := by
+R102	GSTNIntegralCalibrationGap.lean	40	theorem	integral_class_one_exists	7	research/archive	theorem integral_class_one_exists : period (-1) 1 = 1 := by norm_num [period]
+R102	GSTNIntegralCalibrationGap.lean	45	theorem	no_nonnegative_integral_carrier_for_period_one	7	research/archive	theorem no_nonnegative_integral_carrier_for_period_one (a b : ℤ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
+R102	GSTNativeCalibrationCancellation.lean	29	theorem	peel_exact	8	diagnostic	theorem peel_exact (totalMass residualMass cutMass totalTrace residualTrace : ℚ)
+R102	GSTNativeCalibrationCancellation.lean	91	theorem	normal_degree_bound	7	diagnostic	theorem normal_degree_bound (p r d t ampleDeg kernelDeg : ℚ)
+R102	GSTNativeQuantizedApproximateSource.lean	58	theorem	approximate_native_rational_target_is_exact	7	research/archive	theorem approximate_native_rational_target_is_exact (alpha beta : ℚ) (a b : ℤ) (D M C : ℕ)
+R102	GSTNativeQuantizedApproximateSource.lean	29	theorem	integer_gap_for_scaled_native_error	2	research/archive	theorem integer_gap_for_scaled_native_error (x : ℚ) (k : ℤ) (D M C : ℕ)
+R103	GSTNCurrentCalibrationCompatibility.lean	46	theorem	native_linear_mass_nonnegative_implies_zero	7	research/archive	theorem native_linear_mass_nonnegative_implies_zero (hnonnegative : ∀ Z : codimensionCycles V.X p,
+R103	GSTNCurrentCalibrationCompatibility.lean	58	theorem	nonzero_native_linear_mass_has_negative_signed_cycle	2	research/archive	theorem nonzero_native_linear_mass_has_negative_signed_cycle (K : codimensionCycles V.X p)
+R103	GSTPolarizedHodgeResidualEnergy.lean	105	theorem	nonalgebraic_primitive_forces_positive_residual_energy	12	research/archive	theorem nonalgebraic_primitive_forces_positive_residual_energy (P : GeometricDualCyclePacket ι N V)
+R103	GSTPolarizedHodgeResidualEnergy.lean	529	theorem	optimal_target_residual_step_energy_identity	12	research/archive	theorem optimal_target_residual_step_energy_identity (Q : V →ₗ[ℚ] V →ₗ[ℚ] ℚ)
+R104	GSTFilteredK0SourceConservation.lean	16	theorem	filtration_total	2	research/archive	theorem filtration_total {K : Type*} [AddCommGroup K] (tower graded : ℕ → K) (hzero : tower 0=0)
+R104	GSTFilteredK0SourceConservation.lean	25	theorem	filtration_character	2	research/archive	theorem filtration_character {K W : Type*} [AddCommGroup K] [AddCommGroup W] (ch : K →+ W) (tower graded : ℕ → K) (hzero : tower 0=0)
+R104	GSTNCurrentCalibrationCompatibility.lean	46	theorem	native_linear_mass_nonnegative_implies_zero	2	research/archive	theorem native_linear_mass_nonnegative_implies_zero (hnonnegative : ∀ Z : codimensionCycles V.X p,
+R104	GSTNCurrentCalibrationCompatibility.lean	58	theorem	nonzero_native_linear_mass_has_negative_signed_cycle	2	research/archive	theorem nonzero_native_linear_mass_has_negative_signed_cycle (K : codimensionCycles V.X p)
+R105	GSTFilteredK0SourceConservation.lean	16	theorem	filtration_total	2	research/archive	theorem filtration_total {K : Type*} [AddCommGroup K] (tower graded : ℕ → K) (hzero : tower 0=0)
+R105	GSTFilteredK0SourceConservation.lean	25	theorem	filtration_character	2	research/archive	theorem filtration_character {K W : Type*} [AddCommGroup K] [AddCommGroup W] (ch : K →+ W) (tower graded : ℕ → K) (hzero : tower 0=0)
+R105	GSTUniversalResolvedSupportHodge.lean	224	theorem	affine_cycle_plus_divisor_boundary_represents_hodge_two	12	research/archive	theorem affine_cycle_plus_divisor_boundary_represents_hodge_two {U : Scheme} {HU : Type*}
+R105	GSTUniversalResolvedSupportHodge.lean	270	theorem	all_hodge_two_of_affine_open_cycle_sources	12	research/archive	theorem all_hodge_two_of_affine_open_cycle_sources {U : Scheme} {HU : Type*}
+R106	GSTCarrierAlgebraFlatComplex.lean	54	theorem	carrierConvolution_zero_left	2	research/archive	theorem carrierConvolution_zero_left (K : ℕ → (V →ₗ[ℚ] V)) (k : ℕ) : carrierConvolution 0 K k = 0 := by
+R106	GSTCarrierAlgebraFlatComplex.lean	62	theorem	carrierConvolution_zero_right	2	research/archive	theorem carrierConvolution_zero_right (K : ℕ → (V →ₗ[ℚ] V)) (k : ℕ) : carrierConvolution K 0 k = 0 := by
+R106	GSTFilteredK0SourceConservation.lean	45	theorem	finite_trace_reflects_zero	3	research/archive	theorem finite_trace_reflects_zero (pull : V →ₗ[ℚ] W) (push : W →ₗ[ℚ] V) (degree : ℚ) (hd : degree≠0) (trace : ∀ x,push (pull x)=degree • x)
+R106	GSTFilteredK0SourceConservation.lean	54	theorem	finite_filtered_source_character_zero	3	research/archive	theorem finite_filtered_source_character_zero {K : Type*} [AddCommGroup K] (pull : V →ₗ[ℚ] W) (push : W →ₗ[ℚ] V)
+R106	GSTNativeLocalExcessBranch.lean	11	theorem	product_dvd_iff_separated	2	diagnostic	theorem product_dvd_iff_separated {R : Type*} [CommMonoid R] (v w z : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R106	GSTNativeLocalExcessBranch.lean	24	theorem	branch_ideal_split	2	diagnostic	theorem branch_ideal_split {R : Type*} [CommRing R] (v w : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R107	GSTFilteredK0SourceConservation.lean	45	theorem	finite_trace_reflects_zero	7	research/archive	theorem finite_trace_reflects_zero (pull : V →ₗ[ℚ] W) (push : W →ₗ[ℚ] V) (degree : ℚ) (hd : degree≠0) (trace : ∀ x,push (pull x)=degree • x)
+R107	GSTFilteredK0SourceConservation.lean	70	theorem	scaled_target_zero_of_character_zero	7	research/archive	theorem scaled_target_zero_of_character_zero (alpha originalCharacter : V) (mu : ℚ) (hmu : mu≠0) (hcharacter : originalCharacter=0)
+R107	GSTHodgeGSTGeometricGramSource.lean	59	theorem	bettiDual_atom	2	research/archive	theorem bettiDual_atom (F : GeometricGramSource s cl) (i j : Fin s.holes) :
+R107	GSTHodgeGSTGeometricGramSource.lean	83	theorem	native_wave_intertwining	2	research/archive	theorem native_wave_intertwining (F : GeometricGramSource s cl)
+R108	GSTFilteredK0SourceConservation.lean	16	theorem	filtration_total	2	research/archive	theorem filtration_total {K : Type*} [AddCommGroup K] (tower graded : ℕ → K) (hzero : tower 0=0)
+R108	GSTFilteredK0SourceConservation.lean	25	theorem	filtration_character	2	research/archive	theorem filtration_character {K W : Type*} [AddCommGroup K] [AddCommGroup W] (ch : K →+ W) (tower graded : ℕ → K) (hzero : tower 0=0)
+R108	GSTNativeAlphaMarkedInfiniteSourceGate.lean	106	theorem	no_algebraic_line_lift_at_first_order	7	research/archive	theorem no_algebraic_line_lift_at_first_order {R S : Type*} [CommRing R] [CommRing S] [Nontrivial S]
+R108	GSTNativeAlphaMarkedInfiniteSourceGate.lean	55	theorem	prescribed_alpha_isolated_period	2	research/archive	theorem prescribed_alpha_isolated_period (u v : ℚ) (hv : v ≠ 0) :
+R109	GSTFilteredK0SourceConservation.lean	70	theorem	scaled_target_zero_of_character_zero	7	research/archive	theorem scaled_target_zero_of_character_zero (alpha originalCharacter : V) (mu : ℚ) (hmu : mu≠0) (hcharacter : originalCharacter=0)
+R109	GSTFilteredK0SourceConservation.lean	16	theorem	filtration_total	3	research/archive	theorem filtration_total {K : Type*} [AddCommGroup K] (tower graded : ℕ → K) (hzero : tower 0=0)
+R109	GSTSpecialCutDefectBudget.lean	555	theorem	primitive_twist_mod_ample	13	diagnostic	theorem primitive_twist_mod_ample {R : Type*} [CommRing R] (alpha h u v : R) (hprim : alpha * h = 0) :
+R109	GSTSpecialCutDefectBudget.lean	375	theorem	shifted_center_period	8	diagnostic	theorem shifted_center_period {V : Type*} [AddCommGroup V] [Module ℚ V]
+R110	GSTGraphV2NativeCurvatureBirth.lean	54	theorem	nativeCurvature_cycleClass	2	research/archive	theorem nativeCurvature_cycleClass (A B : CycleClassOperatorPair V H p)
+R110	GSTGraphV2NativeCurvatureBirth.lean	72	theorem	realizedCurvature_cycleClass	2	research/archive	theorem realizedCurvature_cycleClass (A B : RealizedFiniteClosedCorrespondence V H p)
+R110	GSTImageThreeCurvatureResonance.lean	54	theorem	max_shuffle	2	research/archive	private theorem max_shuffle : GSTGraphV2InformationRecovery.shuffle maximumCell = maximumCell := by
+R110	GSTImageThreeCurvatureResonance.lean	58	theorem	max_mirror	2	research/archive	private theorem max_mirror : mirrorCell maximumCell = nullCell := by decide
+R110	GSTFilteredK0SourceConservation.lean	70	theorem	scaled_target_zero_of_character_zero	7	research/archive	theorem scaled_target_zero_of_character_zero (alpha originalCharacter : V) (mu : ℚ) (hmu : mu≠0) (hcharacter : originalCharacter=0)
+R110	GSTFilteredK0SourceConservation.lean	16	theorem	filtration_total	2	research/archive	theorem filtration_total {K : Type*} [AddCommGroup K] (tower graded : ℕ → K) (hzero : tower 0=0)
+R111	GSTSpecialCutDefectBudget.lean	23	theorem	conormal_rank_drop_coefficient	7	diagnostic	theorem conormal_rank_drop_coefficient (p d : ℚ) : ((p + 1) * p / 2 - (p + 1) * d + d^2) -
+R111	GSTSpecialCutDefectBudget.lean	311	theorem	defect_rank_bound	7	diagnostic	theorem defect_rank_bound [FiniteDimensional ℚ B] [FiniteDimensional ℚ C] (δ : B →ₗ[ℚ] C) (period : B →ₗ[ℚ] P)
+R111	GSTNativeCodimensionCyclePresentation.lean	64	theorem	realizeFiniteCodimensionPresentation_zero	7	active	theorem realizeFiniteCodimensionPresentation_zero (X : Scheme.{u}) (p : Nat) :
+R111	GSTNativeCodimensionCyclePresentation.lean	70	theorem	realizeFiniteCodimensionPresentation_add	2	active	theorem realizeFiniteCodimensionPresentation_add (X : Scheme.{u}) (p : Nat)
+R112	GSTCardinalAlephOneChowDescent.lean	65	theorem	uncountably_many_inputs_share_unbounded_Chow_profile	7	research/archive	theorem uncountably_many_inputs_share_unbounded_Chow_profile (sourceWorlds : Set I)
+R112	GSTCardinalAlephOneChowDescent.lean	43	theorem	uncountable_source_worlds_have_uncountable_profile	3	research/archive	theorem uncountable_source_worlds_have_uncountable_profile [Countable J] (sourceWorlds : Set I) (profile : I → J)
+R112	GSTNativeAlphaMarkedInfiniteSourceGate.lean	55	theorem	prescribed_alpha_isolated_period	7	research/archive	theorem prescribed_alpha_isolated_period (u v : ℚ) (hv : v ≠ 0) :
+R112	GSTNativeAlphaMarkedInfiniteSourceGate.lean	76	theorem	original_integral_cross_class_only_at_one	7	research/archive	theorem original_integral_cross_class_only_at_one (t : ℚ) : crossHodgeEquation t 0 1 (-1) 0 ↔ t = 1 := by
+R113	GSTCardinalHilbertComponentSource.lean	52	theorem	class_of_component	7	research/archive	theorem class_of_component (i : I) : P.sourceClass i =
+R113	GSTCardinalHilbertComponentSource.lean	61	theorem	parameter_span_eq_component_span	7	research/archive	theorem parameter_span_eq_component_span : Submodule.span ℚ (Set.range P.sourceClass) =
+R113	GSTImageThreeGeometricTwoSourceBirth.lean	36	theorem	two_detectors_force_independence_mod_old	2	research/archive	theorem two_detectors_force_independence_mod_old (old : Submodule ℚ E) (d₁ d₂ : E →ₗ[ℚ] ℚ)
+R113	GSTImageThreeGeometricTwoSourceBirth.lean	86	theorem	originalX_two_native_source_directions_independent	2	research/archive	theorem originalX_two_native_source_directions_independent (old : Submodule ℚ
+R114	GSTNativeCMMonodromyTwistedConstantFamily.lean	47	theorem	originalCMCurvature_twice_algebraicSwap	7	research/archive	theorem originalCMCurvature_twice_algebraicSwap (x : ℚ × ℚ) : originalCMCurvature x =
+R114	GSTNativeCMMonodromyTwistedConstantFamily.lean	53	theorem	originalSwap_involutive	2	research/archive	theorem originalSwap_involutive (x : ℚ × ℚ) : originalSwap (originalSwap x) = x := by
+R114	GSTNativeBoundedChowComplexityInfinityGate.lean	31	theorem	infinite_native_worlds_finite_chow_profile	2	research/archive	theorem infinite_native_worlds_finite_chow_profile {I : Type*} {J : Type*} [Finite J]
+R114	GSTNativeBoundedChowComplexityInfinityGate.lean	67	theorem	offFold_jordan	2	research/archive	theorem offFold_jordan (z : ℚ × ℚ) : offFold z =
+R115	GSTPrimitiveAlgebraicMotiveProjector.lean	81	theorem	algebraicProjector_apply	12	research/archive	theorem algebraicProjector_apply (P : GeometricDualCyclePacket ι N V) (x : V) :
+R115	GSTPrimitiveAlgebraicMotiveProjector.lean	94	theorem	algebraicProjector_idempotent	12	research/archive	theorem algebraicProjector_idempotent (P : GeometricDualCyclePacket ι N V) :
+R115	GSTUniversalChowRetractToTarget.lean	125	theorem	no_unrepresented_target_from_algebraic_source	12	research/archive	theorem no_unrepresented_target_from_algebraic_source (R : NativeHodgeRetract Y X D H q p)
+R115	GSTUniversalChowRetractToTarget.lean	192	theorem	actual_target_cycle_of_geometric_multi_source_birth	8	research/archive	theorem actual_target_cycle_of_geometric_multi_source_birth (P : GeometricMultiSourceChowBirth X H p ι)
+R116	GSTUniversalSelfProductHodgeEquivalence.lean	71	theorem	representable_on_X_iff_marked_product_section_representable	2	research/archive	theorem representable_on_X_iff_marked_product_section_representable (R : NativeHodgeRetract Y X D H q p)
+R116	GSTUniversalSelfProductHodgeEquivalence.lean	91	theorem	every_Hodge_on_X_iff_every_marked_product_section_algebraic	2	research/archive	theorem every_Hodge_on_X_iff_every_marked_product_section_algebraic (R : NativeHodgeRetract Y X D H q p)
+R116	GSTUniversalResolvedSupportHodge.lean	1511	theorem	targetCoupledVirtualSource_nonzero_of_period	12	research/archive	theorem targetCoupledVirtualSource_nonzero_of_period {n : ℕ}
+R116	GSTUniversalResolvedSupportHodge.lean	1903	theorem	chowGradedConvolution_first_nonzero_product	12	research/archive	theorem chowGradedConvolution_first_nonzero_product (r s : ℕ) (a b : ℕ → ℚ)
+R117	GSTClassicalHodgeExactKugaSatakeCliffordAction.lean	73	theorem	exactKugaSatakeMap_apply	12	research/archive	theorem exactKugaSatakeMap_apply (w v a : A) :
+R117	GSTClassicalHodgeExactKugaSatakeCliffordAction.lean	80	theorem	exactKugaSatakeMap_one	12	research/archive	theorem exactKugaSatakeMap_one (w v : A) :
+R117	GSTK3GeometricSourceToArbitraryX.lean	58	theorem	every_target_Hodge_from_scalar_K3_Chow_retract	3	research/archive	theorem every_target_Hodge_from_scalar_K3_Chow_retract {ι E : Type*}
+R117	GSTK3GeometricSourceToArbitraryX.lean	88	theorem	all_target_Hodge_classes_covered_from_K3_source	3	research/archive	theorem all_target_Hodge_classes_covered_from_K3_source {ι E : Type*}
+R118	GSTFullWaveCyclicSourceCommutant.lean	54	theorem	sourceRankOne_apply	2	research/archive	theorem sourceRankOne_apply (readout : V →ₗ[ℚ] ℚ) (seed x : V) :
+R118	GSTFullWaveCyclicSourceCommutant.lean	64	theorem	scalar_commutant_of_source_cyclic	2	research/archive	theorem scalar_commutant_of_source_cyclic (T S : Module.End ℚ V)
+R118	GSTPrimitiveAlgebraicMotiveProjector.lean	81	theorem	algebraicProjector_apply	2	research/archive	theorem algebraicProjector_apply (P : GeometricDualCyclePacket ι N V) (x : V) :
+R118	GSTPrimitiveAlgebraicMotiveProjector.lean	86	theorem	complementProjector_apply	2	research/archive	theorem complementProjector_apply (P : GeometricDualCyclePacket ι N V) (x : V) :
+R119	GSTNativeCMMonodromyTwistedConstantFamily.lean	47	theorem	originalCMCurvature_twice_algebraicSwap	7	research/archive	theorem originalCMCurvature_twice_algebraicSwap (x : ℚ × ℚ) : originalCMCurvature x =
+R119	GSTNativeCMMonodromyTwistedConstantFamily.lean	115	theorem	two_world_invariant_target_requires_original_source	7	research/archive	theorem two_world_invariant_target_requires_original_source (alpha : B)
+R119	GSTCardinalHilbertComponentSource.lean	52	theorem	class_of_component	2	research/archive	theorem class_of_component (i : I) : P.sourceClass i =
+R119	GSTCardinalHilbertComponentSource.lean	61	theorem	parameter_span_eq_component_span	2	research/archive	theorem parameter_span_eq_component_span : Submodule.span ℚ (Set.range P.sourceClass) =
+R120	GSTUniversalExternalProductCurrentSurgery.lean	104	theorem	external_surgery_zero_defect_iff_original_calibrated	13	research/archive	theorem external_surgery_zero_defect_iff_original_calibrated (S : PrimitiveCurrentNumerics) :
+R120	GSTUniversalExternalProductCurrentSurgery.lean	98	theorem	external_surgery_retains_primitive_defect	12	research/archive	theorem external_surgery_retains_primitive_defect (S : PrimitiveCurrentNumerics) :
+R120	GSTUniversalSelfProductPrimitive.lean	52	theorem	universalPrimitive_zero	7	research/archive	theorem universalPrimitive_zero (a b : R) : universalPrimitive a b 0 = 1 := rfl
+R120	GSTUniversalSelfProductPrimitive.lean	56	theorem	universalPrimitive_succ	7	research/archive	theorem universalPrimitive_succ (a b : R) (n : Nat) : universalPrimitive a b (n+1) =
+R160	GSTOriginalXAllWeightsLefschetzResidual.lean	135	theorem	residualProjector_class	7	research/archive	theorem residualProjector_class (z : A) : F.cycleClass (nativeResidualProjector F z) =
+R160	GSTOriginalXAllWeightsLefschetzResidual.lean	150	theorem	prescribedHodgeResidual_detector_zero	7	research/archive	theorem prescribedHodgeResidual_detector_zero (alpha : B) (i : ι) :
+R160	GSTHodgeOrbitFrontier.lean	61	theorem	not_cyclic_of_missing_channel	7	active	theorem not_cyclic_of_missing_channel (C : RealizedCorrespondenceKrylovCertificate V H p)
+R160	GSTHodgeOrbitFrontier.lean	141	theorem	span_eq_top_of_approximate_residual_frame	7	active	theorem span_eq_top_of_approximate_residual_frame {M : Type*} [AddCommGroup M] [Module ℚ M]
+R160	GSTSpecialCutDefectBudget.lean	50	theorem	sign_channel_not_in_fixed_span	7	diagnostic	theorem sign_channel_not_in_fixed_span (rho : V →ₗ[ℚ] V) (known : Set V)
+R160	GSTSpecialCutDefectBudget.lean	536	theorem	finite_readout_nonzero	7	diagnostic	theorem finite_readout_nonzero {V ι : Type*} [AddCommGroup V] [Module ℚ V]
+R160	GSTNativeEffectiveChowBudget.lean	37	theorem	support_card_le_degree	7	diagnostic	theorem support_card_le_degree {ι : Type*} (support : Finset ι) (coeff degree : ι → ℚ)
+R160	GSTNativeEffectiveChowBudget.lean	53	theorem	signed_budget_of_one_controlled_leg	7	diagnostic	theorem signed_budget_of_one_controlled_leg (positiveDegree negativeDegree targetTrace negativeBound : ℚ) (m C : ℕ)
+R161	GSTCardinalAlephOneChowDescent.lean	65	theorem	uncountably_many_inputs_share_unbounded_Chow_profile	22	research/archive	theorem uncountably_many_inputs_share_unbounded_Chow_profile (sourceWorlds : Set I)
+R161	GSTCardinalAlephOneChowDescent.lean	43	theorem	uncountable_source_worlds_have_uncountable_profile	7	research/archive	theorem uncountable_source_worlds_have_uncountable_profile [Countable J] (sourceWorlds : Set I) (profile : I → J)
+R161	GSTCardinalHilbertComponentSource.lean	52	theorem	class_of_component	7	research/archive	theorem class_of_component (i : I) : P.sourceClass i =
+R161	GSTCardinalHilbertComponentSource.lean	61	theorem	parameter_span_eq_component_span	7	research/archive	theorem parameter_span_eq_component_span : Submodule.span ℚ (Set.range P.sourceClass) =
+R161	GSTNativeEffectiveChowBudget.lean	37	theorem	support_card_le_degree	7	diagnostic	theorem support_card_le_degree {ι : Type*} (support : Finset ι) (coeff degree : ι → ℚ)
+R161	GSTNativeEffectiveChowBudget.lean	69	theorem	signed_pair_cancels_unbounded_degree	7	diagnostic	theorem signed_pair_cancels_unbounded_degree (N : ℕ) : ∃ a b : ℕ, N < a ∧ N < b ∧ (a : ℚ) - (b : ℚ) = 1 := by
+R162	GSTCardinalHilbertComponentSource.lean	61	theorem	parameter_span_eq_component_span	12	research/archive	theorem parameter_span_eq_component_span : Submodule.span ℚ (Set.range P.sourceClass) =
+R162	GSTCardinalHilbertComponentSource.lean	78	theorem	no_new_class_inside_component	12	research/archive	theorem no_new_class_inside_component (i j : I) (h : P.component i = P.component j) :
+R162	GSTCardinalConnectedNavigation.lean	71	theorem	canonical_square	2	research/archive	theorem canonical_square : ∀ {a b : ι} (route : Route C a b) (z : C.Native a),
+R162	GSTCardinalConnectedNavigation.lean	39	structure	CrossWorldEdge	0	research/archive	structure CrossWorldEdge (a b : ι) where incidence : Set (C.Point a × C.Point b)
+R162	GSTCardinalSimultaneousOriginalXCompiler.lean	118	theorem	nativeWord_fresh_of_detector	8	research/archive	theorem nativeWord_fresh_of_detector (F : NativeGeometricFamily ι A B)
+R162	GSTCardinalSimultaneousOriginalXCompiler.lean	138	theorem	nativeCurvature_fresh_of_detector	8	research/archive	theorem nativeCurvature_fresh_of_detector (F : NativeGeometricFamily ι A B)
+R163	GSTCardinalGradedIncidenceBirth.lean	47	structure	GradedIncidenceAtlas	15	research/archive	structure GradedIncidenceAtlas (I : Type u) (A : Type v) (B : Type w)
+R163	GSTCardinalGradedIncidenceBirth.lean	113	theorem	originalX_hodge_of_incidence_source_span	12	research/archive	theorem originalX_hodge_of_incidence_source_span (hcover : Submodule.span ℚ (Set.range F.landedHodge) = ⊤) :
+R163	GSTCardinalLowHalfLefschetzTransfer.lean	38	theorem	upper_hodge_of_lower_native_sources	7	research/archive	theorem upper_hodge_of_lower_native_sources (cycleClassLow : AL →ₗ[ℚ] WL)
+R163	GSTCardinalLowHalfLefschetzTransfer.lean	59	theorem	missing_upper_implies_missing_lower	2	research/archive	theorem missing_upper_implies_missing_lower (cycleClassLow : AL →ₗ[ℚ] WL)
+R163	GSTOriginalXAllWeightsLefschetzResidual.lean	62	theorem	selectedLefschetzCycle_class	2	research/archive	theorem selectedLefschetzCycle_class (alpha : B) : F.cycleClass (selectedLefschetzCycle F alpha) =
+R163	GSTOriginalXAllWeightsLefschetzResidual.lean	73	theorem	nativeLefschetzProjector_idempotent_apply	2	research/archive	theorem nativeLefschetzProjector_idempotent_apply (z : A) : nativeLefschetzProjector F (nativeLefschetzProjector F z) =
+R164	GSTClassicalHodgePrincipalCutKernelSheaf.lean	43	theorem	closurePrincipalCut_kernel_eq_relativePrincipalCutIdeal	17	research/archive	theorem closurePrincipalCut_kernel_eq_relativePrincipalCutIdeal (V : SmoothProjectiveComplexScheme) (x : V.X) :
+R164	GSTClassicalHodgePrincipalCutKernelSheaf.lean	76	theorem	relative_principal_cut_kernel_crown	17	research/archive	theorem relative_principal_cut_kernel_crown (V : SmoothProjectiveComplexScheme) (x : V.X) :
+R164	GSTClassicalHodgeCanonicalIncidenceKernelReduction.lean	220	theorem	supplied_cycleClass_nativeOperator_of_directLaw	7	research/archive	theorem supplied_cycleClass_nativeOperator_of_directLaw (P : RationalBettiIntersectionPrimitives H.analytification d)
+R164	GSTClassicalHodgeCanonicalIncidenceKernelReduction.lean	58	structure	CanonicalMiddleBettiKernel	5	research/archive	structure CanonicalMiddleBettiKernel (A : AnalytificationData V)
+R164	GSTClassicalHodgePrincipalCutNativeCycle.lean	55	theorem	principalCutCycle_eq_sum	17	research/archive	theorem principalCutCycle_eq_sum (V : SmoothProjectiveComplexScheme)
+R164	GSTClassicalHodgePrincipalCutNativeCycle.lean	88	theorem	principalCutCycle_is_codimension_one	17	research/archive	theorem principalCutCycle_is_codimension_one (V : SmoothProjectiveComplexScheme)
+R165	GSTSpecialCutDefectBudget.lean	50	theorem	sign_channel_not_in_fixed_span	7	diagnostic	theorem sign_channel_not_in_fixed_span (rho : V →ₗ[ℚ] V) (known : Set V)
+R165	GSTSpecialCutDefectBudget.lean	366	theorem	deeper_rank_stratum_excluded	7	diagnostic	theorem deeper_rank_stratum_excluded (n p : ℕ) (hn : n ≤ 2*p+1) : n < 2*(p+1) := by omega
+R165	GSTNativeLocalExcessBranch.lean	11	theorem	product_dvd_iff_separated	2	diagnostic	theorem product_dvd_iff_separated {R : Type*} [CommMonoid R] (v w z : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R165	GSTNativeLocalExcessBranch.lean	24	theorem	branch_ideal_split	2	diagnostic	theorem branch_ideal_split {R : Type*} [CommRing R] (v w : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R165	GSTUniversalResolvedSupportHodge.lean	144	theorem	divisor_supported_hodge_two_is_algebraic	8	research/archive	theorem divisor_supported_hodge_two_is_algebraic (G : ResolvedSupportGysin (Y := Y) (X := X) (HY := HY) (HX := HX) 1)
+R165	GSTUniversalResolvedSupportHodge.lean	102	theorem	ResolvedSupportGysin.nativeCycle_correct	7	research/archive	theorem ResolvedSupportGysin.nativeCycle_correct {c : ℕ}
+R166	GSTSpecialCutDefectBudget.lean	584	theorem	signed_relation_replay	12	diagnostic	theorem signed_relation_replay {ι E : Type*} [AddCommGroup E] [Module ℚ E]
+R166	GSTSpecialCutDefectBudget.lean	50	theorem	sign_channel_not_in_fixed_span	7	diagnostic	theorem sign_channel_not_in_fixed_span (rho : V →ₗ[ℚ] V) (known : Set V)
+R166	GSTNativeLocalExcessBranch.lean	11	theorem	product_dvd_iff_separated	2	diagnostic	theorem product_dvd_iff_separated {R : Type*} [CommMonoid R] (v w z : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R166	GSTNativeLocalExcessBranch.lean	24	theorem	branch_ideal_split	2	diagnostic	theorem branch_ideal_split {R : Type*} [CommRing R] (v w : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R166	GSTNativeEffectiveChowBudget.lean	53	theorem	signed_budget_of_one_controlled_leg	8	diagnostic	theorem signed_budget_of_one_controlled_leg (positiveDegree negativeDegree targetTrace negativeBound : ℚ) (m C : ℕ)
+R166	GSTNativeEffectiveChowBudget.lean	18	theorem	exact_trace_and_budget	7	diagnostic	theorem exact_trace_and_budget {V : Type*} [AddCommGroup V] [Module ℚ V]
+R167	GSTNativeEffectiveChowBudget.lean	18	theorem	exact_trace_and_budget	2	diagnostic	theorem exact_trace_and_budget {V : Type*} [AddCommGroup V] [Module ℚ V]
+R167	GSTNativeEffectiveChowBudget.lean	37	theorem	support_card_le_degree	2	diagnostic	theorem support_card_le_degree {ι : Type*} (support : Finset ι) (coeff degree : ι → ℚ)
+R167	GSTFilteredK0SourceConservation.lean	45	theorem	finite_trace_reflects_zero	7	research/archive	theorem finite_trace_reflects_zero (pull : V →ₗ[ℚ] W) (push : W →ₗ[ℚ] V) (degree : ℚ) (hd : degree≠0) (trace : ∀ x,push (pull x)=degree • x)
+R167	GSTFilteredK0SourceConservation.lean	54	theorem	finite_filtered_source_character_zero	7	research/archive	theorem finite_filtered_source_character_zero {K : Type*} [AddCommGroup K] (pull : V →ₗ[ℚ] W) (push : W →ₗ[ℚ] V)
+R167	GSTCardinalHilbertComponentSource.lean	52	theorem	class_of_component	2	research/archive	theorem class_of_component (i : I) : P.sourceClass i =
+R167	GSTCardinalHilbertComponentSource.lean	61	theorem	parameter_span_eq_component_span	2	research/archive	theorem parameter_span_eq_component_span : Submodule.span ℚ (Set.range P.sourceClass) =
+R168	GSTNativeLocalExcessBranch.lean	24	theorem	branch_ideal_split	7	diagnostic	theorem branch_ideal_split {R : Type*} [CommRing R] (v w : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R168	GSTNativeLocalExcessBranch.lean	34	theorem	branch_ideal_split_pullback	7	diagnostic	theorem branch_ideal_split_pullback {S R : Type*} [CommRing S] [CommRing R] (q : S →+* R) (v w : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R168	GSTSpecialCutDefectBudget.lean	40	theorem	inherited_span_cannot_detect	7	diagnostic	theorem inherited_span_cannot_detect (read : V →ₗ[ℚ] ℚ) (known : Set V) (h : ∀ z ∈ known, read z = 0) (x : V) (hx : x ∈ Submodule.span ℚ known) :
+R168	GSTSpecialCutDefectBudget.lean	299	theorem	defect_kernel_le_period_kernel	7	diagnostic	theorem defect_kernel_le_period_kernel (inc : A →ₗ[ℚ] B) (δ : B →ₗ[ℚ] C) (period : B →ₗ[ℚ] P)
+R168	GSTNativeEffectiveChowBudget.lean	37	theorem	support_card_le_degree	7	diagnostic	theorem support_card_le_degree {ι : Type*} (support : Finset ι) (coeff degree : ι → ℚ)
+R168	GSTNativeEffectiveChowBudget.lean	18	theorem	exact_trace_and_budget	2	diagnostic	theorem exact_trace_and_budget {V : Type*} [AddCommGroup V] [Module ℚ V]
+R169	GSTFilteredK0SourceConservation.lean	86	theorem	localized_source_has_support	12	research/archive	theorem localized_source_has_support {A B D : Type*} [AddCommGroup A] [AddCommGroup B] [AddCommGroup D]
+R169	GSTFilteredK0SourceConservation.lean	93	theorem	localized_source_zero_if_support_zero	12	research/archive	theorem localized_source_zero_if_support_zero {A B D : Type*} [AddCommGroup A] [AddCommGroup B] [AddCommGroup D]
+R169	GSTConcentrationBudget.lean	14	theorem	covered_mass_bound	2	diagnostic	theorem covered_mass_bound {ι : Type*} (s : Finset ι) (mass : ι → R) (captured exceptional radius density budget : R) (d : ℕ)
+R169	GSTConcentrationBudget.lean	32	theorem	smooth_mass_at_dimension_gap	2	diagnostic	theorem smooth_mass_at_dimension_gap (radius ballCount C B : R) (d gap : ℕ) (hr : 0 ≤ radius) (hb : 0 ≤ B)
+R169	GSTUniversalResolvedSupportHodge.lean	129	theorem	resolved_support_hodge_class_is_algebraic	12	research/archive	theorem resolved_support_hodge_class_is_algebraic {c : ℕ}
+R169	GSTUniversalResolvedSupportHodge.lean	1511	theorem	targetCoupledVirtualSource_nonzero_of_period	12	research/archive	theorem targetCoupledVirtualSource_nonzero_of_period {n : ℕ}
+R170	GSTNativeLocalExcessBranch.lean	11	theorem	product_dvd_iff_separated	2	diagnostic	theorem product_dvd_iff_separated {R : Type*} [CommMonoid R] (v w z : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R170	GSTNativeLocalExcessBranch.lean	24	theorem	branch_ideal_split	2	diagnostic	theorem branch_ideal_split {R : Type*} [CommRing R] (v w : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R170	GSTClassicalHodgePrincipalCutNativeCycle.lean	55	theorem	principalCutCycle_eq_sum	8	research/archive	theorem principalCutCycle_eq_sum (V : SmoothProjectiveComplexScheme)
+R170	GSTClassicalHodgePrincipalCutNativeCycle.lean	88	theorem	principalCutCycle_is_codimension_one	8	research/archive	theorem principalCutCycle_is_codimension_one (V : SmoothProjectiveComplexScheme)
+R170	GSTSpecialCutDefectBudget.lean	113	theorem	distinct_incidence_length_budget	7	diagnostic	theorem distinct_incidence_length_budget (a : ℕ → ℕ) (d n : ℕ) (h0 : 1 ≤ a 0) (hstep : ∀ i, a i < a (i + 1))
+R170	GSTSpecialCutDefectBudget.lean	299	theorem	defect_kernel_le_period_kernel	7	diagnostic	theorem defect_kernel_le_period_kernel (inc : A →ₗ[ℚ] B) (δ : B →ₗ[ℚ] C) (period : B →ₗ[ℚ] P)
+R171	GSTNCurrentCalibrationCompatibility.lean	58	theorem	nonzero_native_linear_mass_has_negative_signed_cycle	7	research/archive	theorem nonzero_native_linear_mass_has_negative_signed_cycle (K : codimensionCycles V.X p)
+R171	GSTNCurrentCalibrationCompatibility.lean	71	theorem	nonzero_native_linear_mass_not_globally_nonnegative	7	research/archive	theorem nonzero_native_linear_mass_not_globally_nonnegative (K : codimensionCycles V.X p)
+R171	GSTConcentrationBudget.lean	14	theorem	covered_mass_bound	2	diagnostic	theorem covered_mass_bound {ι : Type*} (s : Finset ι) (mass : ι → R) (captured exceptional radius density budget : R) (d : ℕ)
+R171	GSTConcentrationBudget.lean	32	theorem	smooth_mass_at_dimension_gap	2	diagnostic	theorem smooth_mass_at_dimension_gap (radius ballCount C B : R) (d gap : ℕ) (hr : 0 ≤ radius) (hb : 0 ≤ B)
+R171	GSTFilteredK0SourceConservation.lean	101	theorem	original_return_zero_of_localized_source	7	research/archive	theorem original_return_zero_of_localized_source {B D : Type*} [AddCommGroup B] [AddCommGroup D]
+R171	GSTFilteredK0SourceConservation.lean	16	theorem	filtration_total	2	research/archive	theorem filtration_total {K : Type*} [AddCommGroup K] (tower graded : ℕ → K) (hzero : tower 0=0)
+R172	GSTUniversalExternalProductCurrentSurgery.lean	98	theorem	external_surgery_retains_primitive_defect	12	research/archive	theorem external_surgery_retains_primitive_defect (S : PrimitiveCurrentNumerics) :
+R172	GSTUniversalExternalProductCurrentSurgery.lean	71	theorem	base_homology_preserved	8	research/archive	theorem base_homology_preserved : homology calibratedReplacement = homology badPrimitiveAmple :=
+R172	GSTNCurrentCalibrationCompatibility.lean	58	theorem	nonzero_native_linear_mass_has_negative_signed_cycle	8	research/archive	theorem nonzero_native_linear_mass_has_negative_signed_cycle (K : codimensionCycles V.X p)
+R172	GSTNCurrentCalibrationCompatibility.lean	71	theorem	nonzero_native_linear_mass_not_globally_nonnegative	8	research/archive	theorem nonzero_native_linear_mass_not_globally_nonnegative (K : codimensionCycles V.X p)
+R172	GSTNativeCalibrationCancellation.lean	105	theorem	normal_second_moment	7	diagnostic	theorem normal_second_moment (p r d t k : ℚ)
+R172	GSTNativeCalibrationCancellation.lean	18	theorem	absolute_le_of_relative	2	diagnostic	theorem absolute_le_of_relative (mass trace tol : ℚ)
+R173	GSTFilteredK0SourceConservation.lean	70	theorem	scaled_target_zero_of_character_zero	7	research/archive	theorem scaled_target_zero_of_character_zero (alpha originalCharacter : V) (mu : ℚ) (hmu : mu≠0) (hcharacter : originalCharacter=0)
+R173	GSTFilteredK0SourceConservation.lean	16	theorem	filtration_total	2	research/archive	theorem filtration_total {K : Type*} [AddCommGroup K] (tower graded : ℕ → K) (hzero : tower 0=0)
+R173	GSTUniversalChowRetractToTarget.lean	71	theorem	construct_target_cycle_from_source_hodge_lift	7	research/archive	theorem construct_target_cycle_from_source_hodge_lift (R : NativeHodgeRetract Y X D H q p)
+R173	GSTUniversalChowRetractToTarget.lean	90	theorem	every_target_hodge_class_from_solved_source	7	research/archive	theorem every_target_hodge_class_from_solved_source (R : NativeHodgeRetract Y X D H q p)
+R173	GSTUniversalResolvedSupportHodge.lean	1511	theorem	targetCoupledVirtualSource_nonzero_of_period	12	research/archive	theorem targetCoupledVirtualSource_nonzero_of_period {n : ℕ}
+R173	GSTUniversalResolvedSupportHodge.lean	1733	theorem	first_chern_finite_flat_Todd_cancel	12	research/archive	theorem first_chern_finite_flat_Todd_cancel (d dInv t q : R)
+R174	GSTFilteredK0SourceConservation.lean	16	theorem	filtration_total	2	research/archive	theorem filtration_total {K : Type*} [AddCommGroup K] (tower graded : ℕ → K) (hzero : tower 0=0)
+R174	GSTFilteredK0SourceConservation.lean	25	theorem	filtration_character	2	research/archive	theorem filtration_character {K W : Type*} [AddCommGroup K] [AddCommGroup W] (ch : K →+ W) (tower graded : ℕ → K) (hzero : tower 0=0)
+R174	GSTNativeLocalExcessBranch.lean	11	theorem	product_dvd_iff_separated	2	diagnostic	theorem product_dvd_iff_separated {R : Type*} [CommMonoid R] (v w z : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R174	GSTNativeLocalExcessBranch.lean	24	theorem	branch_ideal_split	2	diagnostic	theorem branch_ideal_split {R : Type*} [CommRing R] (v w : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R174	GSTNativeEffectiveChowBudget.lean	18	theorem	exact_trace_and_budget	2	diagnostic	theorem exact_trace_and_budget {V : Type*} [AddCommGroup V] [Module ℚ V]
+R174	GSTNativeEffectiveChowBudget.lean	37	theorem	support_card_le_degree	2	diagnostic	theorem support_card_le_degree {ι : Type*} (support : Finset ι) (coeff degree : ι → ℚ)
+R176	GSTUniversalChowRetractToTarget.lean	750	theorem	SchemeFiniteDominantTwoTransfer.constructNative_correct	19	research/archive	theorem SchemeFiniteDominantTwoTransfer.constructNative_correct {Y X : SmoothProjectiveComplexScheme}
+R176	GSTUniversalChowRetractToTarget.lean	733	def	SchemeFiniteDominantTwoTransfer.constructNative	17	research/archive	noncomputable def SchemeFiniteDominantTwoTransfer.constructNative {Y X : SmoothProjectiveComplexScheme}
+R176	GSTUniversalResolvedSupportHodge.lean	2581	theorem	twofold_finite_diagonal_degree_cancellation	12	research/archive	theorem twofold_finite_diagonal_degree_cancellation (d : ℚ) (hd : d ≠ 0) :
+R176	GSTUniversalResolvedSupportHodge.lean	356	theorem	affine_boundary_induction_constructs_original_hodge_cycle	7	research/archive	theorem affine_boundary_induction_constructs_original_hodge_cycle {q : ℕ} {U : Scheme} {HU : Type*}
+R176	GSTStrictFiberPadding.lean	14	theorem	class_sum_after_padding	2	diagnostic	theorem class_sum_after_padding {V : Type*} [AddCommGroup V] [Module ℚ V] {ι : Type*} (old extra : Finset ι) (classOf : ι → V)
+R176	GSTStrictFiberPadding.lean	32	theorem	middleFilter_zero_of_outer	2	diagnostic	theorem middleFilter_zero_of_outer (K : V →ₗ[ℚ] V) (D : ℚ) (hD : D ≠ 0) (v : V) (h : K v = D • v) :
+R179	GSTUniversalResolvedSupportHodge.lean	102	theorem	ResolvedSupportGysin.nativeCycle_correct	12	research/archive	theorem ResolvedSupportGysin.nativeCycle_correct {c : ℕ}
+R179	GSTUniversalResolvedSupportHodge.lean	1511	theorem	targetCoupledVirtualSource_nonzero_of_period	12	research/archive	theorem targetCoupledVirtualSource_nonzero_of_period {n : ℕ}
+R179	GSTSpecialCutDefectBudget.lean	96	theorem	ordered_sizes_lower	7	diagnostic	theorem ordered_sizes_lower (a : ℕ → ℕ) (h0 : 1 ≤ a 0) (hstep : ∀ i, a i < a (i + 1)) : ∀ i, i + 1 ≤ a i := by
+R179	GSTSpecialCutDefectBudget.lean	299	theorem	defect_kernel_le_period_kernel	7	diagnostic	theorem defect_kernel_le_period_kernel (inc : A →ₗ[ℚ] B) (δ : B →ₗ[ℚ] C) (period : B →ₗ[ℚ] P)
+R179	GSTCardinalGradedIncidenceBirth.lean	80	theorem	landed_class	2	research/archive	theorem landed_class (i : I) : F.targetCycleClass (F.landedNative i) = F.landedHodge i :=
+R179	GSTCardinalGradedIncidenceBirth.lean	88	theorem	top_degree_necessary_for_same_codimension	2	research/archive	theorem top_degree_necessary_for_same_codimension (i : I)
+R180	GSTUniversalChowSourceSaturation.lean	49	theorem	sourceAction_seed_eq	2	research/archive	theorem sourceAction_seed_eq (ell : A →ₗ[ℚ] ℚ) (seed target : A)
+R180	GSTUniversalChowSourceSaturation.lean	60	theorem	all_native_sources_reached_from_one_seed	2	research/archive	theorem all_native_sources_reached_from_one_seed (ell : A →ₗ[ℚ] ℚ) (seed : A)
+R180	GSTCardinalGradedIncidenceBirth.lean	47	structure	GradedIncidenceAtlas	5	research/archive	structure GradedIncidenceAtlas (I : Type u) (A : Type v) (B : Type w)
+R180	GSTCardinalGradedIncidenceBirth.lean	80	theorem	landed_class	2	research/archive	theorem landed_class (i : I) : F.targetCycleClass (F.landedNative i) = F.landedHodge i :=
+R180	GSTUniversalChowRetractToTarget.lean	1107	theorem	algebraic_iff_rational_blowup_middle_class	14	research/archive	theorem algebraic_iff_rational_blowup_middle_class {X Y M : SmoothProjectiveComplexScheme}
+R180	GSTUniversalChowRetractToTarget.lean	750	theorem	SchemeFiniteDominantTwoTransfer.constructNative_correct	9	research/archive	theorem SchemeFiniteDominantTwoTransfer.constructNative_correct {Y X : SmoothProjectiveComplexScheme}
+R063	GSTClassicalHodgeStrictCorrespondenceBettiTracePushPull.lean	272	def	forwardAction	6	research/archive	noncomputable def forwardAction (T : BiFiniteBettiTrace A K n) : XCoh A n →ₗ[ℚ] XCoh A n :=
+R063	GSTClassicalHodgeStrictCorrespondenceBettiTracePushPull.lean	276	def	transposeAction	6	research/archive	noncomputable def transposeAction (T : BiFiniteBettiTrace A K n) : XCoh A n →ₗ[ℚ] XCoh A n :=
+R063	GSTClassicalHodgeStrictCorrespondenceBettiObstruction.lean	168	theorem	canonicalBettiOperator_spec	7	research/archive	theorem canonicalBettiOperator_spec (htotal : transferObstruction A K n = 0)
+R063	GSTClassicalHodgeStrictCorrespondenceBettiObstruction.lean	180	theorem	canonicalBettiOperator_unique	7	research/archive	theorem canonicalBettiOperator_unique (hright : Function.Injective (rightCohomologyPullback A K n))
+R063	GSTClassicalHodgeFiniteClosedCorrespondenceTranspose.lean	100	theorem	rightFiber_finite'	12	research/archive	theorem rightFiber_finite' (K : BiFiniteClosedCorrespondence V) (x : V.X) :
+R063	GSTClassicalHodgeFiniteClosedCorrespondenceTranspose.lean	160	theorem	transpose_rightFiber_finite	12	research/archive	theorem transpose_rightFiber_finite (K : BiFiniteClosedCorrespondence V) (x : V.X) :
+R064	GSTClassicalHodgeSpineRankOneGeometricRealization.lean	44	theorem	explicit_spine_native_cycle_of_rank_one	2	research/archive	theorem explicit_spine_native_cycle_of_rank_one (G : GeometricCycleClassSpine V H)
+R064	GSTClassicalHodgeSpineRankOneGeometricRealization.lean	60	theorem	every_rank_one_hodge_class_is_native	2	research/archive	theorem every_rank_one_hodge_class_is_native (G : GeometricCycleClassSpine V H)
+R064	GSTStrictCollisionRecursion.lean	18	theorem	compile	2	diagnostic	theorem compile (score : Carrier → Atom → M) (rank : List Carrier → ℕ) (zeroScore : ∀ t, rank t = 0 → ∀ w, pendingScore score t w = 0)
+R064	GSTStrictCollisionRecursion.lean	15	def	pendingScore	0	diagnostic	def pendingScore (score : Carrier → Atom → M) (todo : List Carrier) (w : Atom) : M := (todo.map fun C => score C w).sum
+R065	GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra.lean	286	def	MatrixUnitReachableByClosedCorrespondences	11	active	def MatrixUnitReachableByClosedCorrespondences (i j : ClassicalHodgeBasisIndex V H p) : Prop :=
+R065	GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra.lean	308	theorem	algebraicHodgeSubspace_eq_top_of_closedCorrespondenceReachability	8	active	theorem algebraicHodgeSubspace_eq_top_of_closedCorrespondenceReachability (seed : ClassicalHodgeFiber V H p)
+R065	GSTHodgeOrbitFrontier.lean	36	theorem	cyclic_iff_no_invariant_seed_channel	12	active	theorem cyclic_iff_no_invariant_seed_channel (C : RealizedCorrespondenceKrylovCertificate V H p) :
+R065	GSTHodgeOrbitFrontier.lean	61	theorem	not_cyclic_of_missing_channel	7	active	theorem not_cyclic_of_missing_channel (C : RealizedCorrespondenceKrylovCertificate V H p)
+R066	GSTHodgeOrbitFrontier.lean	313	theorem	word_of_mem_realized_span	17	active	theorem word_of_mem_realized_span {ι : Type*} (R : ι → RealizedFiniteClosedCorrespondence V H p)
+R066	GSTHodgeOrbitFrontier.lean	346	theorem	weight_of_realized_span_cyclic_fold	17	active	theorem weight_of_realized_span_cyclic_fold {ι : Type*} (R : ι → RealizedFiniteClosedCorrespondence V H p)
+R066	GSTClassicalHodgeRealizedCorrespondenceExpressionAlgebra.lean	115	theorem	ofWord_operatorPair	13	research/archive	theorem ofWord_operatorPair (W : RealizedCorrespondenceWord V H p) :
+R066	GSTClassicalHodgeRealizedCorrespondenceExpressionAlgebra.lean	64	def	operatorPair	6	research/archive	noncomputable def operatorPair : RealizedCorrespondenceExpr V H p → CycleClassOperatorPair V H p
+R067	GSTClassicalHodgeGeometricKrylovMomentDeterminant.lean	227	theorem	gstSpectralMoment_det_nonzero	18	research/archive	theorem gstSpectralMoment_det_nonzero (n : ℕ) (lambda weights : Fin n → ℚ)
+R067	GSTClassicalHodgeGeometricKrylovMomentDeterminant.lean	107	theorem	native_cycle_of_nonzero_krylov_hankel_determinant	17	research/archive	theorem native_cycle_of_nonzero_krylov_hankel_determinant [FiniteDimensional ℚ (ClassicalHodgeFiber V H p)]
+R067	GSTHodgeFoldGaugeMomentRigidity.lean	104	theorem	foldHankel_det_gauge	12	research/archive	theorem foldHankel_det_gauge (n : ℕ)
+R067	GSTHodgeFoldGaugeMomentRigidity.lean	67	theorem	foldMoment_gauge	7	research/archive	theorem foldMoment_gauge (U : W ≃ₗ[ℚ] W)
+R068	GSTQuadraticBlockOrbit.lean	18	theorem	span_of_eigen_quadratic_blocks	7	active	theorem span_of_eigen_quadratic_blocks (T : Module.End ℚ F) (orbit : ℕ → F) (b e : F) (l u v : ℚ)
+R068	GSTQuadraticBlockOrbit.lean	95	theorem	surjective_of_eigen_quadratic_blocks	7	active	theorem surjective_of_eigen_quadratic_blocks (T : Module.End ℚ F) (b e : F) (l u v : ℚ)
+R068	GSTHodgeWeilForwardOrbit.lean	82	theorem	forwardGraph_weight_discharge_mixed_seed	7	active	theorem forwardGraph_weight_discharge_mixed_seed (G : GeometricCycleClassSpine V H) (f : ComplexSchemeEndomorphism V)
+R068	GSTHodgeWeilForwardOrbit.lean	120	theorem	weight_of_spanning_native_seed	7	active	theorem weight_of_spanning_native_seed (Z : codimensionCycles V.X p)
+R068	GSTHodgeOrbitFrontier.lean	36	theorem	cyclic_iff_no_invariant_seed_channel	7	active	theorem cyclic_iff_no_invariant_seed_channel (C : RealizedCorrespondenceKrylovCertificate V H p) :
+R068	GSTHodgeOrbitFrontier.lean	346	theorem	weight_of_realized_span_cyclic_fold	7	active	theorem weight_of_realized_span_cyclic_fold {ι : Type*} (R : ι → RealizedFiniteClosedCorrespondence V H p)
+R069	GSTHodgeWeilForwardOrbit.lean	41	theorem	forwardGraph_weight_discharge	12	active	theorem forwardGraph_weight_discharge (G : GeometricCycleClassSpine V H) (f : ComplexSchemeEndomorphism V)
+R069	GSTHodgeWeilForwardOrbit.lean	82	theorem	forwardGraph_weight_discharge_mixed_seed	12	active	theorem forwardGraph_weight_discharge_mixed_seed (G : GeometricCycleClassSpine V H) (f : ComplexSchemeEndomorphism V)
+R069	GSTQuadraticBlockOrbit.lean	140	theorem	span_of_forward_degree_dual	12	active	theorem span_of_forward_degree_dual (S T : Module.End ℚ F) (orbit : ℕ → F) (b e : F) (D l u v : ℚ)
+R069	GSTQuadraticBlockOrbit.lean	124	theorem	push_pull_eq_degree_of_top_pairing	7	active	theorem push_pull_eq_degree_of_top_pairing (S T : Module.End ℚ F) (D : ℚ) (B : F →ₗ[ℚ] F →ₗ[ℚ] ℚ)
+R069	GSTClassicalHodgeGeometricCycleClassSpine.lean	186	theorem	spine_laws_do_not_force_hodge	7	active	theorem spine_laws_do_not_force_hodge (H : HodgeBigradedBettiData V)
+R069	GSTClassicalHodgeGeometricCycleClassSpine.lean	97	theorem	pointClass_is_hodge	2	active	theorem pointClass_is_hodge (G : GeometricCycleClassSpine V H)
+R070	GSTClassicalHodgeFiniteClosedCorrespondence.lean	96	theorem	leftFiber_finite'	17	active	theorem leftFiber_finite' (K : FiniteClosedCorrespondence V) (x : V.X) :
+R070	GSTClassicalHodgeFiniteClosedCorrespondence.lean	107	theorem	mem_leftFiberFinset	13	active	theorem mem_leftFiberFinset (K : FiniteClosedCorrespondence V) (x : V.X) (z : K.carrier) :
+R070	GSTClassicalHodgeOneSidedFiniteCorrespondenceKrylovFinale.lean	105	theorem	nativeOrbit_cycleClass	7	active	theorem nativeOrbit_cycleClass (C : OneSidedKrylovCertificate V H p) :
+R070	GSTClassicalHodgeOneSidedFiniteCorrespondenceKrylovFinale.lean	148	theorem	exists_cycle	7	active	theorem exists_cycle (C : OneSidedKrylovCertificate V H p)
+R071	GSTClassicalHodgeFiniteClosedCorrespondenceTranspose.lean	132	theorem	transpose_left	7	research/archive	theorem transpose_left (K : BiFiniteClosedCorrespondence V) :
+R071	GSTClassicalHodgeFiniteClosedCorrespondenceTranspose.lean	141	theorem	transpose_right	7	research/archive	theorem transpose_right (K : BiFiniteClosedCorrespondence V) :
+R071	GSTStrictCollisionRecursion.lean	18	theorem	compile	2	diagnostic	theorem compile (score : Carrier → Atom → M) (rank : List Carrier → ℕ) (zeroScore : ∀ t, rank t = 0 → ∀ w, pendingScore score t w = 0)
+R071	GSTStrictCollisionRecursion.lean	15	def	pendingScore	0	diagnostic	def pendingScore (score : Carrier → Atom → M) (todo : List Carrier) (w : Atom) : M := (todo.map fun C => score C w).sum
+R072	GSTGraphV2NativeCurvatureBirth.lean	72	theorem	realizedCurvature_cycleClass	12	research/archive	theorem realizedCurvature_cycleClass (A B : RealizedFiniteClosedCorrespondence V H p)
+R072	GSTGraphV2NativeCurvatureBirth.lean	66	def	realizedCurvatureCycle	10	research/archive	def realizedCurvatureCycle (A B : RealizedFiniteClosedCorrespondence V H p)
+R072	GSTHodgeOrbitFrontier.lean	280	theorem	realizedWordPair_append_cohomology	12	active	theorem realizedWordPair_append_cohomology (A B : RealizedCorrespondenceWord V H p) :
+R072	GSTHodgeOrbitFrontier.lean	298	theorem	scaleRealizedWord_cohomology	12	active	theorem scaleRealizedWord_cohomology (q : ℚ) (A : RealizedCorrespondenceWord V H p) :
+R072	GSTClassicalHodgeArsenalNonCircularity.lean	80	theorem	algebraicHodgeSubspace_eq_top_iff	7	active	theorem algebraicHodgeSubspace_eq_top_iff : AlgebraicHodgeSubspace V H p = ⊤ ↔
+R072	GSTClassicalHodgeArsenalNonCircularity.lean	39	theorem	rankFreeInvariant_of_eq_top	3	active	theorem rankFreeInvariant_of_eq_top (hTop : AlgebraicHodgeSubspace V H p = ⊤) :
+R073	GSTClassicalHodgeGeometricCycleClassPointRigidity.lean	144	theorem	cycleClassFromPointGeometry_eq_finite_sum	17	research/archive	theorem cycleClassFromPointGeometry_eq_finite_sum (A : AnalytificationData V)
+R073	GSTClassicalHodgeGeometricCycleClassPointRigidity.lean	71	theorem	cycleClassFromPointGeometry_point	12	research/archive	theorem cycleClassFromPointGeometry_point (A : AnalytificationData V)
+R073	GSTClassicalHodgeNativePointRelationDescent.lean	325	theorem	rawNativeOperator_point	13	active	@[simp] theorem rawNativeOperator_point [CompactSpace X] (κ : CodimensionPoint X p → FiniteCodimensionPresentation X p)
+R073	GSTClassicalHodgeNativePointRelationDescent.lean	305	theorem	rawPresentationOperator_single	9	active	@[simp] theorem rawPresentationOperator_single (κ : CodimensionPoint X p → FiniteCodimensionPresentation X p)
+R074	GSTClassicalHodgeCrossWeightNativePropagation.lean	74	theorem	maps_algebraic_hodge	7	active	theorem maps_algebraic_hodge (T : GradedCycleClassOperatorPair V H p q)
+R074	GSTClassicalHodgeCrossWeightNativePropagation.lean	146	theorem	target_algebraic_of_source_algebraic	7	active	theorem target_algebraic_of_source_algebraic (T : PureLefschetzSeedTransport V H p q)
+R074	GSTOriginalXAllWeightsLefschetzResidual.lean	62	theorem	selectedLefschetzCycle_class	2	research/archive	theorem selectedLefschetzCycle_class (alpha : B) : F.cycleClass (selectedLefschetzCycle F alpha) =
+R074	GSTOriginalXAllWeightsLefschetzResidual.lean	73	theorem	nativeLefschetzProjector_idempotent_apply	2	research/archive	theorem nativeLefschetzProjector_idempotent_apply (z : A) : nativeLefschetzProjector F (nativeLefschetzProjector F z) =
+R074	GSTHodgeProofTransport.lean	20	theorem	orbit_readout	2	active	theorem orbit_readout (C : RealizedCorrespondenceKrylovCertificate V H p)
+R074	GSTHodgeProofTransport.lean	36	theorem	isKrylovCyclic_of_GST_readout	2	active	theorem isKrylovCyclic_of_GST_readout (C : RealizedCorrespondenceKrylovCertificate V H p)
+R075	GSTClassicalHodgeCycleOperatorNaturality.lean	70	theorem	cycleClass_cycleOperator	7	active	theorem cycleClass_cycleOperator (T : CycleClassOperatorPair V H p)
+R075	GSTClassicalHodgeCycleOperatorNaturality.lean	80	theorem	cycleClass_range_stable	7	active	theorem cycleClass_range_stable (T : CycleClassOperatorPair V H p) :
+R075	GSTClassicalHodgeAnalytificationFunctoriality.lean	158	structure	EndomorphismAnalytification	5	active	structure EndomorphismAnalytification where lift : ComplexSchemeEndomorphism V → AnalyticEndomorphism A
+R075	GSTClassicalHodgeAnalytificationFunctoriality.lean	65	theorem	complexPointMap_id	2	active	theorem complexPointMap_id (x : ComplexPoint V) : complexPointMap (id V) x = x := by
+R075	GSTGeometricRealizationStage2F.lean	89	def	rationalSingularCohomologyObj	10	active	noncomputable def rationalSingularCohomologyObj {V : SmoothProjectiveComplexScheme}
+R075	GSTGeometricRealizationStage2F.lean	96	abbrev	RationalSingularCohomology	10	active	abbrev RationalSingularCohomology {V : SmoothProjectiveComplexScheme}
+R076	GSTWorldPoincareDuality.lean	155	theorem	worldTopPairing_nondegenerate_left	17	active	theorem worldTopPairing_nondegenerate_left {A B : Nat} (f : WorldCoef A B)
+R076	GSTWorldPoincareDuality.lean	165	theorem	worldTopPairing_nondegenerate_right	17	active	theorem worldTopPairing_nondegenerate_right {A B : Nat} (g : WorldCoef A B)
+R076	GSTHodgePoincareStrands.lean	207	theorem	worldTopPairing_charge_strands_zero	12	active	theorem worldTopPairing_charge_strands_zero {A B : Nat} (q r : Int)
+R076	GSTHodgePoincareStrands.lean	45	theorem	worldHodgeCharge_dual	2	active	theorem worldHodgeCharge_dual {A B : Nat} (c : WorldCell A B) :
+R076	GSTClassicalHodgeIntegralLefschetzTransport.lean	49	theorem	sheetDiagonalAtom_eq_smul_basis	7	active	theorem sheetDiagonalAtom_eq_smul_basis {N : Nat} (r : Fin N) (z : ℤ) :
+R076	GSTClassicalHodgeIntegralLefschetzTransport.lean	58	theorem	sheetAtom_lefschetz_forward_exact	2	active	theorem sheetAtom_lefschetz_forward_exact {N : Nat}
+R077	GSTNativeCodimensionCyclePresentation.lean	122	theorem	finite_presentation_is_native_codimension_cycle	17	active	theorem finite_presentation_is_native_codimension_cycle (X : Scheme.{u}) (p : Nat)
+R077	GSTNativeCodimensionCyclePresentation.lean	64	theorem	realizeFiniteCodimensionPresentation_zero	12	active	theorem realizeFiniteCodimensionPresentation_zero (X : Scheme.{u}) (p : Nat) :
+R077	GSTFilteredK0SourceConservation.lean	16	theorem	filtration_total	2	research/archive	theorem filtration_total {K : Type*} [AddCommGroup K] (tower graded : ℕ → K) (hzero : tower 0=0)
+R077	GSTFilteredK0SourceConservation.lean	25	theorem	filtration_character	2	research/archive	theorem filtration_character {K W : Type*} [AddCommGroup K] [AddCommGroup W] (ch : K →+ W) (tower graded : ℕ → K) (hzero : tower 0=0)
+R078	GSTHodgeProofScope.lean	14	theorem	noOrbitLawForZeroCycleClass	4	active	theorem noOrbitLawForZeroCycleClass {V : SmoothProjectiveComplexScheme} (H : HodgeBigradedBettiData V)
+R078	GSTGeometricRealizationStage2G.lean	279	theorem	bigraded_betti_hodge_of_stage2g_family	13	active	theorem bigraded_betti_hodge_of_stage2g_family (V : SmoothProjectiveComplexScheme)
+R078	GSTGeometricRealizationStage2G.lean	358	theorem	bigraded_betti_hodge_of_stage2g_compact_family	13	active	theorem bigraded_betti_hodge_of_stage2g_compact_family (V : SmoothProjectiveComplexScheme)
+R078	GSTClassicalHodgeExactClayStatement.lean	113	theorem	exact_rational_hodge_conjecture_normal_form	3	active	theorem exact_rational_hodge_conjecture_normal_form : BigradedBettiHodgeStatement V H ↔
+R078	GSTClassicalHodgeExactClayStatement.lean	119	theorem	exact_rational_hodge_conjecture_finite_sum	3	active	theorem exact_rational_hodge_conjecture_finite_sum : BigradedBettiHodgeStatement V H ↔
+R079	GSTSpecialCutDefectBudget.lean	474	theorem	primitive_spread_power	8	diagnostic	theorem primitive_spread_power {R : Type*} [CommRing R] (z a b : R) (hz : z * b = 0) (r : ℕ) :
+R079	GSTSpecialCutDefectBudget.lean	555	theorem	primitive_twist_mod_ample	8	diagnostic	theorem primitive_twist_mod_ample {R : Type*} [CommRing R] (alpha h u v : R) (hprim : alpha * h = 0) :
+R079	GSTOriginalXAllWeightsLefschetzResidual.lean	62	theorem	selectedLefschetzCycle_class	2	research/archive	theorem selectedLefschetzCycle_class (alpha : B) : F.cycleClass (selectedLefschetzCycle F alpha) =
+R079	GSTOriginalXAllWeightsLefschetzResidual.lean	73	theorem	nativeLefschetzProjector_idempotent_apply	2	research/archive	theorem nativeLefschetzProjector_idempotent_apply (z : A) : nativeLefschetzProjector F (nativeLefschetzProjector F z) =
+R080	GSTSpecialCutDefectBudget.lean	311	theorem	defect_rank_bound	8	diagnostic	theorem defect_rank_bound [FiniteDimensional ℚ B] [FiniteDimensional ℚ C] (δ : B →ₗ[ℚ] C) (period : B →ₗ[ℚ] P)
+R080	GSTSpecialCutDefectBudget.lean	23	theorem	conormal_rank_drop_coefficient	7	diagnostic	theorem conormal_rank_drop_coefficient (p d : ℚ) : ((p + 1) * p / 2 - (p + 1) * d + d^2) -
+R080	GSTImageThreeFiniteFieldSourceCertificates.lean	39	theorem	originalP8Mod11_no_roots	2	research/archive	theorem originalP8Mod11_no_roots : ∀ a : ZMod 11, originalP8Mod11 a ≠ 0 := by
+R080	GSTImageThreeFiniteFieldSourceCertificates.lean	45	theorem	originalP12Mod11_no_roots	2	research/archive	theorem originalP12Mod11_no_roots : ∀ a : ZMod 11, originalP12Mod11 a ≠ 0 := by
+R141	HamSandwich/SphereOddDegree/AlgebraicTopology/MayerVietorisSES.lean	666	theorem	mvSplitSC_shortExact	7	research/archive	theorem mvSplitSC_shortExact (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) : (mvSplitSC R U V hUV k).ShortExact :=
+R141	HamSandwich/SphereOddDegree/AlgebraicTopology/MayerVietorisSES.lean	790	theorem	mvShortComplex_degreewise_shortExact	7	research/archive	theorem mvShortComplex_degreewise_shortExact (U V : Opens X) (hUV : U ⊔ V = ⊤) (k : ℕ) : ((HomologicalComplex.eval (ModuleCat.{0} R) (ComplexShape.down ℕ) k).mapShortComplex.obj
+R141	HamSandwich/SphereOddDegree/AlgebraicTopology/MayerVietoris.lean	81	theorem	isIso_shortExact_δ	7	research/archive	theorem isIso_shortExact_δ {S : ShortComplex (ChainComplex (ModuleCat.{0} R) ℕ)} (hS : S.ShortExact)
+R141	HamSandwich/SphereOddDegree/AlgebraicTopology/MayerVietoris.lean	96	theorem	mvShortExact	7	research/archive	theorem mvShortExact (U V : Opens X) (hUV : U ⊔ V = ⊤) : (mvShortComplex R U V hUV).ShortExact :=
+R142	GSTProjectiveOverC.lean	40	abbrev	ProjectiveCoordinateRing	10	active	abbrev ProjectiveCoordinateRing (n : Nat) := MvPolynomial (Fin (n + 1)) ℂ
+R142	GSTProjectiveOverC.lean	49	def	projectiveSpace	10	active	noncomputable def projectiveSpace (n : Nat) : Scheme := Proj (ProjectiveGrading n)
+R142	GSTSingularCohomologyMaps.lean	79	theorem	singularCohomologyOf_eq	13	research/archive	theorem singularCohomologyOf_eq {V : SmoothProjectiveComplexScheme} (A : AnalytificationData V) (n : ℕ) :
+R142	GSTSingularCohomologyMaps.lean	62	def	singularCohomologyObjOf	10	research/archive	noncomputable def singularCohomologyObjOf (X : TopCat) (n : ℕ) : ModuleCat ℚ := (singularCochainsOf X).homology n
+R142	GSTWorldPoincareDuality.lean	37	theorem	complementFin_involutive	2	active	theorem complementFin_involutive {n : Nat} (i : Fin n) :
+R142	GSTWorldPoincareDuality.lean	50	theorem	worldDual_involutive	2	active	theorem worldDual_involutive {A B : Nat} (c : WorldCell A B) :
+R143	GSTClassicalHodgeBettiCupGysinPrimitives.lean	132	theorem	sndGysin_swap	7	research/archive	theorem sndGysin_swap {d : Nat}
+R143	GSTClassicalHodgeBettiCupGysinPrimitives.lean	141	theorem	fstGysin_swap	7	research/archive	theorem fstGysin_swap {d : Nat}
+R143	GSTGeometricRealizationStage2F.lean	181	theorem	hodge_class_has_betti_cycle	7	active	theorem hodge_class_has_betti_cycle (V : SmoothProjectiveComplexScheme)
+R143	GSTGeometricRealizationStage2F.lean	207	theorem	bettiCycleSelector_spec	7	active	theorem bettiCycleSelector_spec (V : SmoothProjectiveComplexScheme)
+R144	GSTSpecialCutDefectBudget.lean	50	theorem	sign_channel_not_in_fixed_span	7	diagnostic	theorem sign_channel_not_in_fixed_span (rho : V →ₗ[ℚ] V) (known : Set V)
+R144	GSTSpecialCutDefectBudget.lean	79	theorem	extract_native_line	7	diagnostic	theorem extract_native_line {C : Type*} [AddCommGroup C] [Module ℚ C] (cl : C →ₗ[ℚ] V) (P : C →ₗ[ℚ] C)
+R144	GSTNativeLocalExcessBranch.lean	24	theorem	branch_ideal_split	3	diagnostic	theorem branch_ideal_split {R : Type*} [CommRing R] (v w : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R144	GSTNativeLocalExcessBranch.lean	34	theorem	branch_ideal_split_pullback	3	diagnostic	theorem branch_ideal_split_pullback {S R : Type*} [CommRing S] [CommRing R] (q : S →+* R) (v w : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R145	GSTFilteredK0SourceConservation.lean	70	theorem	scaled_target_zero_of_character_zero	8	research/archive	theorem scaled_target_zero_of_character_zero (alpha originalCharacter : V) (mu : ℚ) (hmu : mu≠0) (hcharacter : originalCharacter=0)
+R145	GSTFilteredK0SourceConservation.lean	86	theorem	localized_source_has_support	7	research/archive	theorem localized_source_has_support {A B D : Type*} [AddCommGroup A] [AddCommGroup B] [AddCommGroup D]
+R145	GSTSpecialCutDefectBudget.lean	23	theorem	conormal_rank_drop_coefficient	7	diagnostic	theorem conormal_rank_drop_coefficient (p d : ℚ) : ((p + 1) * p / 2 - (p + 1) * d + d^2) -
+R145	GSTSpecialCutDefectBudget.lean	50	theorem	sign_channel_not_in_fixed_span	7	diagnostic	theorem sign_channel_not_in_fixed_span (rho : V →ₗ[ℚ] V) (known : Set V)
+R146	GSTCardinalHilbertComponentSource.lean	61	theorem	parameter_span_eq_component_span	8	research/archive	theorem parameter_span_eq_component_span : Submodule.span ℚ (Set.range P.sourceClass) =
+R146	GSTCardinalHilbertComponentSource.lean	33	structure	ParameterSource	5	research/archive	structure ParameterSource (I : Type u) (C : Type v) (A : Type w) (B : Type z)
+R146	GSTNativeBoundedChowComplexityInfinityGate.lean	31	theorem	infinite_native_worlds_finite_chow_profile	17	research/archive	theorem infinite_native_worlds_finite_chow_profile {I : Type*} {J : Type*} [Finite J]
+R146	GSTNativeBoundedChowComplexityInfinityGate.lean	67	theorem	offFold_jordan	2	research/archive	theorem offFold_jordan (z : ℚ × ℚ) : offFold z =
+R147	GSTUniversalResolvedSupportHodge.lean	2638	theorem	proper_blowup_mixed_push	12	research/archive	theorem proper_blowup_mixed_push {A B : Type*} [CommRing A] [CommRing B]
+R147	GSTUniversalResolvedSupportHodge.lean	415	theorem	affine_boundary_hodge_weight_successor	7	research/archive	theorem affine_boundary_hodge_weight_successor {q : ℕ} {U : Scheme} {HU : Type*}
+R147	GSTPrimitiveMiddleHyperplaneRelative.lean	71	theorem	primitive_middle_restriction_vanishes	2	research/archive	theorem primitive_middle_restriction_vanishes (alpha : XM) (hprimitive : G.lefschetzMid alpha = 0) :
+R147	GSTPrimitiveMiddleHyperplaneRelative.lean	83	theorem	primitive_middle_has_relative_cohomology_lift	2	research/archive	theorem primitive_middle_has_relative_cohomology_lift (toAbsolute : Relative →ₗ[ℚ] XM)
+R148	GSTSpecialCutDefectBudget.lean	125	theorem	picard_one_threshold	7	diagnostic	theorem picard_one_threshold : (21 : ℕ) * 22 / 2 = 231 := by decide
+R148	GSTSpecialCutDefectBudget.lean	23	theorem	conormal_rank_drop_coefficient	2	diagnostic	theorem conormal_rank_drop_coefficient (p d : ℚ) : ((p + 1) * p / 2 - (p + 1) * d + d^2) -
+R148	GSTPrimitiveMiddleHyperplaneRelative.lean	137	theorem	relative_middle_image_eq_primitive_kernel	12	research/archive	theorem relative_middle_image_eq_primitive_kernel (gysin : YM →ₗ[ℚ] XH)
+R148	GSTPrimitiveMiddleHyperplaneRelative.lean	83	theorem	primitive_middle_has_relative_cohomology_lift	7	research/archive	theorem primitive_middle_has_relative_cohomology_lift (toAbsolute : Relative →ₗ[ℚ] XM)
+R149	GSTNativeQuantizedApproximateSource.lean	58	theorem	approximate_native_rational_target_is_exact	12	research/archive	theorem approximate_native_rational_target_is_exact (alpha beta : ℚ) (a b : ℤ) (D M C : ℕ)
+R149	GSTNativeQuantizedApproximateSource.lean	29	theorem	integer_gap_for_scaled_native_error	7	research/archive	theorem integer_gap_for_scaled_native_error (x : ℚ) (k : ℤ) (D M C : ℕ)
+R149	GSTNativeEffectiveChowBudget.lean	18	theorem	exact_trace_and_budget	12	diagnostic	theorem exact_trace_and_budget {V : Type*} [AddCommGroup V] [Module ℚ V]
+R149	GSTNativeEffectiveChowBudget.lean	37	theorem	support_card_le_degree	7	diagnostic	theorem support_card_le_degree {ι : Type*} (support : Finset ι) (coeff degree : ι → ℚ)
+R149	GSTHodgeOrbitFrontier.lean	141	theorem	span_eq_top_of_approximate_residual_frame	7	active	theorem span_eq_top_of_approximate_residual_frame {M : Type*} [AddCommGroup M] [Module ℚ M]
+R149	GSTHodgeOrbitFrontier.lean	169	theorem	cyclic_of_approximate_residual_orbit_frame	7	active	theorem cyclic_of_approximate_residual_orbit_frame {ι : Type*} [Fintype ι]
+R150	GSTNCurrentCalibrationCompatibility.lean	71	theorem	nonzero_native_linear_mass_not_globally_nonnegative	12	research/archive	theorem nonzero_native_linear_mass_not_globally_nonnegative (K : codimensionCycles V.X p)
+R150	GSTNCurrentCalibrationCompatibility.lean	46	theorem	native_linear_mass_nonnegative_implies_zero	7	research/archive	theorem native_linear_mass_nonnegative_implies_zero (hnonnegative : ∀ Z : codimensionCycles V.X p,
+R150	GSTNIntegralCalibrationGap.lean	77	theorem	rational_carrier_is_calibrated	7	research/archive	theorem rational_carrier_is_calibrated : (2 : ℚ) * (1/2) + 3 * 0 = 1 ∧
+R150	GSTNIntegralCalibrationGap.lean	35	def	mass	5	research/archive	def mass (a b : ℤ) : ℤ := 2 * |a| + 3 * |b|
+R150	GSTNPrimitiveGeometricSurgery.lean	79	theorem	surgery_mass_exact_drop	12	research/archive	theorem surgery_mass_exact_drop (T : GeometricCycle) (k : ℤ)
+R150	GSTNPrimitiveGeometricSurgery.lean	271	theorem	currentMass_ge_homology_l1	12	research/archive	theorem currentMass_ge_homology_l1 (T : GeometricCycle) : |(homology T).1| + |(homology T).2| ≤ currentMass T := by
+R151	GSTNativeAlphaMarkedInfiniteSourceGate.lean	55	theorem	prescribed_alpha_isolated_period	12	research/archive	theorem prescribed_alpha_isolated_period (u v : ℚ) (hv : v ≠ 0) :
+R151	GSTNativeAlphaMarkedInfiniteSourceGate.lean	106	theorem	no_algebraic_line_lift_at_first_order	7	research/archive	theorem no_algebraic_line_lift_at_first_order {R S : Type*} [CommRing R] [CommRing S] [Nontrivial S]
+R151	GSTNativeCMMonodromyTwistedConstantFamily.lean	47	theorem	originalCMCurvature_twice_algebraicSwap	7	research/archive	theorem originalCMCurvature_twice_algebraicSwap (x : ℚ × ℚ) : originalCMCurvature x =
+R151	GSTNativeCMMonodromyTwistedConstantFamily.lean	53	theorem	originalSwap_involutive	2	research/archive	theorem originalSwap_involutive (x : ℚ × ℚ) : originalSwap (originalSwap x) = x := by
+R152	GSTFilteredK0SourceConservation.lean	16	theorem	filtration_total	7	research/archive	theorem filtration_total {K : Type*} [AddCommGroup K] (tower graded : ℕ → K) (hzero : tower 0=0)
+R152	GSTFilteredK0SourceConservation.lean	25	theorem	filtration_character	7	research/archive	theorem filtration_character {K W : Type*} [AddCommGroup K] [AddCommGroup W] (ch : K →+ W) (tower graded : ℕ → K) (hzero : tower 0=0)
+R152	GSTCarrierAlgebraFlatComplex.lean	54	theorem	carrierConvolution_zero_left	2	research/archive	theorem carrierConvolution_zero_left (K : ℕ → (V →ₗ[ℚ] V)) (k : ℕ) : carrierConvolution 0 K k = 0 := by
+R152	GSTCarrierAlgebraFlatComplex.lean	62	theorem	carrierConvolution_zero_right	2	research/archive	theorem carrierConvolution_zero_right (K : ℕ → (V →ₗ[ℚ] V)) (k : ℕ) : carrierConvolution K 0 k = 0 := by
+R153	GSTFilteredK0SourceConservation.lean	16	theorem	filtration_total	2	research/archive	theorem filtration_total {K : Type*} [AddCommGroup K] (tower graded : ℕ → K) (hzero : tower 0=0)
+R153	GSTFilteredK0SourceConservation.lean	25	theorem	filtration_character	2	research/archive	theorem filtration_character {K W : Type*} [AddCommGroup K] [AddCommGroup W] (ch : K →+ W) (tower graded : ℕ → K) (hzero : tower 0=0)
+R153	GSTGraphV2NativeCurvatureBirth.lean	54	theorem	nativeCurvature_cycleClass	2	research/archive	theorem nativeCurvature_cycleClass (A B : CycleClassOperatorPair V H p)
+R153	GSTGraphV2NativeCurvatureBirth.lean	72	theorem	realizedCurvature_cycleClass	2	research/archive	theorem realizedCurvature_cycleClass (A B : RealizedFiniteClosedCorrespondence V H p)
+R154	GSTClassicalHodgeGeometricCycleClassSpine.lean	127	theorem	principalCut_maps_algebraic_hodge	8	active	theorem principalCut_maps_algebraic_hodge (G : GeometricCycleClassSpine V H)
+R154	GSTClassicalHodgeGeometricCycleClassSpine.lean	107	def	projectiveOperatorPair	6	active	noncomputable def projectiveOperatorPair (G : GeometricCycleClassSpine V H)
+R154	GSTClassicalHodgeNativeArsenalRepresentation.lean	85	theorem	algebraicHodgeSubspace_invariant	13	active	theorem algebraicHodgeSubspace_invariant (R : NativeArsenalRepresentation V H p) :
+R154	GSTClassicalHodgeNativeArsenalRepresentation.lean	114	theorem	algebraicHodgeSubspace_eq_top	8	active	theorem algebraicHodgeSubspace_eq_top (R : NativeArsenalRepresentation V H p)
+R154	GSTHodgeOrbitFrontier.lean	19	theorem	orbit_le_invariant_channel	7	active	theorem orbit_le_invariant_channel (C : RealizedCorrespondenceKrylovCertificate V H p)
+R154	GSTHodgeOrbitFrontier.lean	36	theorem	cyclic_iff_no_invariant_seed_channel	7	active	theorem cyclic_iff_no_invariant_seed_channel (C : RealizedCorrespondenceKrylovCertificate V H p) :
+R155	GSTSpecialCutDefectBudget.lean	311	theorem	defect_rank_bound	8	diagnostic	theorem defect_rank_bound [FiniteDimensional ℚ B] [FiniteDimensional ℚ C] (δ : B →ₗ[ℚ] C) (period : B →ₗ[ℚ] P)
+R155	GSTSpecialCutDefectBudget.lean	498	theorem	packet_capacity	8	diagnostic	theorem packet_capacity {V J W : Type*} [AddCommGroup V] [Module ℚ V] [FiniteDimensional ℚ V]
+R155	GSTImageThreeFiniteFieldSourceCertificates.lean	39	theorem	originalP8Mod11_no_roots	2	research/archive	theorem originalP8Mod11_no_roots : ∀ a : ZMod 11, originalP8Mod11 a ≠ 0 := by
+R155	GSTImageThreeFiniteFieldSourceCertificates.lean	45	theorem	originalP12Mod11_no_roots	2	research/archive	theorem originalP12Mod11_no_roots : ∀ a : ZMod 11, originalP12Mod11 a ≠ 0 := by
+R156	GSTSpecialCutDefectBudget.lean	28	theorem	primitive_self_pairing	7	diagnostic	theorem primitive_self_pairing (d v : ℚ) (hd : d ≠ 0) : (1 - v) / d - 2 / d + d * (1 / d)^2 = -v / d := by
+R156	GSTSpecialCutDefectBudget.lean	40	theorem	inherited_span_cannot_detect	7	diagnostic	theorem inherited_span_cannot_detect (read : V →ₗ[ℚ] ℚ) (known : Set V) (h : ∀ z ∈ known, read z = 0) (x : V) (hx : x ∈ Submodule.span ℚ known) :
+R156	GSTHodgeGSTGeometricGramSource.lean	59	theorem	bettiDual_atom	2	research/archive	theorem bettiDual_atom (F : GeometricGramSource s cl) (i j : Fin s.holes) :
+R156	GSTHodgeGSTGeometricGramSource.lean	83	theorem	native_wave_intertwining	2	research/archive	theorem native_wave_intertwining (F : GeometricGramSource s cl)
+R157	GSTNativeEffectiveChowBudget.lean	37	theorem	support_card_le_degree	7	diagnostic	theorem support_card_le_degree {ι : Type*} (support : Finset ι) (coeff degree : ι → ℚ)
+R157	GSTNativeEffectiveChowBudget.lean	69	theorem	signed_pair_cancels_unbounded_degree	7	diagnostic	theorem signed_pair_cancels_unbounded_degree (N : ℕ) : ∃ a b : ℕ, N < a ∧ N < b ∧ (a : ℚ) - (b : ℚ) = 1 := by
+R157	GSTCardinalHilbertComponentSource.lean	52	theorem	class_of_component	2	research/archive	theorem class_of_component (i : I) : P.sourceClass i =
+R157	GSTCardinalHilbertComponentSource.lean	61	theorem	parameter_span_eq_component_span	2	research/archive	theorem parameter_span_eq_component_span : Submodule.span ℚ (Set.range P.sourceClass) =
+R158	GSTHodgeProofScope.lean	14	theorem	noOrbitLawForZeroCycleClass	7	active	theorem noOrbitLawForZeroCycleClass {V : SmoothProjectiveComplexScheme} (H : HodgeBigradedBettiData V)
+R158	GSTHodgeOrbitFrontier.lean	77	theorem	span_eq_top_of_approximate_frame	8	active	theorem span_eq_top_of_approximate_frame {M : Type*} [AddCommGroup M] [Module ℚ M]
+R158	GSTHodgeOrbitFrontier.lean	141	theorem	span_eq_top_of_approximate_residual_frame	8	active	theorem span_eq_top_of_approximate_residual_frame {M : Type*} [AddCommGroup M] [Module ℚ M]
+R158	GSTGraphV2NativeCurvatureBirth.lean	54	theorem	nativeCurvature_cycleClass	2	research/archive	theorem nativeCurvature_cycleClass (A B : CycleClassOperatorPair V H p)
+R158	GSTGraphV2NativeCurvatureBirth.lean	72	theorem	realizedCurvature_cycleClass	2	research/archive	theorem realizedCurvature_cycleClass (A B : RealizedFiniteClosedCorrespondence V H p)
+R159	GSTHodgeProofReceipts.lean	12	theorem	triangular_originalX_both_forms	2	active	theorem triangular_originalX_both_forms (data : HodgeDataFamily) (h : ∀ V p, GSTTriangularAt V (data V) p) :
+R159	GSTHodgeProofSpine.lean	22	theorem	closeAt	2	active	theorem closeAt {V : SmoothProjectiveComplexScheme} {H : HodgeBigradedBettiData V}
+R159	GSTHodgeProofSpine.lean	28	theorem	closeFamily	2	active	theorem closeFamily (data : HodgeDataFamily) (h : GSTHypothesis data) : HodgeConclusion data :=
+R159	GSTHodgeProofScope.lean	14	theorem	noOrbitLawForZeroCycleClass	2	active	theorem noOrbitLawForZeroCycleClass {V : SmoothProjectiveComplexScheme} (H : HodgeBigradedBettiData V)
+R177	GSTClassicalHodgePrincipalCutGradedOperator.lean	79	theorem	zeroToOnePresentationOperator_single	2	research/archive	theorem zeroToOnePresentationOperator_single (x : CodimensionPoint V.X 0) (q : ℚ) :
+R177	GSTClassicalHodgePrincipalCutGradedOperator.lean	120	theorem	zeroToOneNativeOperator_point	2	research/archive	theorem zeroToOneNativeOperator_point (x : CodimensionPoint V.X 0) :
+R177	GSTClassicalHodgeFiniteClosedCorrespondenceOperator.lean	103	theorem	presentationOperator_single	2	active	theorem presentationOperator_single (K : FiniteClosedCorrespondence V)
+R177	GSTClassicalHodgeFiniteClosedCorrespondenceOperator.lean	124	theorem	nativeOperator_point	2	active	theorem nativeOperator_point (K : FiniteClosedCorrespondence V)
+R177	GSTNativeLocalExcessBranch.lean	11	theorem	product_dvd_iff_separated	2	diagnostic	theorem product_dvd_iff_separated {R : Type*} [CommMonoid R] (v w z : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R177	GSTNativeLocalExcessBranch.lean	24	theorem	branch_ideal_split	2	diagnostic	theorem branch_ideal_split {R : Type*} [CommRing R] (v w : R) (hsep : ∀ a : R, v ∣ w * a → v ∣ a) :
+R178	GSTCardinalAlephOneChowDescent.lean	65	theorem	uncountably_many_inputs_share_unbounded_Chow_profile	17	research/archive	theorem uncountably_many_inputs_share_unbounded_Chow_profile (sourceWorlds : Set I)
+R178	GSTCardinalAlephOneChowDescent.lean	43	theorem	uncountable_source_worlds_have_uncountable_profile	7	research/archive	theorem uncountable_source_worlds_have_uncountable_profile [Countable J] (sourceWorlds : Set I) (profile : I → J)
+R178	GSTCardinalHilbertComponentSource.lean	52	theorem	class_of_component	7	research/archive	theorem class_of_component (i : I) : P.sourceClass i =
+R178	GSTCardinalHilbertComponentSource.lean	61	theorem	parameter_span_eq_component_span	7	research/archive	theorem parameter_span_eq_component_span : Submodule.span ℚ (Set.range P.sourceClass) =
+R178	GSTCardinalSimultaneousOriginalXCompiler.lean	39	structure	NativeGeometricFamily	10	research/archive	structure NativeGeometricFamily (ι : Type u) (A : Type v) (B : Type w) [AddCommGroup A] [Module ℚ A]
+R178	GSTCardinalSimultaneousOriginalXCompiler.lean	56	def	bettiWord	7	research/archive	def bettiWord (F : NativeGeometricFamily ι A B) : List ι → B | [] => F.cycleClass F.seed
+R121	GSTWeilFourfoldAuxiliaryExtraction.lean	219	theorem	secantSeedCanonicalExtractedWeilComponent_nonzero	17	research/archive	theorem secantSeedCanonicalExtractedWeilComponent_nonzero (d : ℚ) (hd : 0 < d) :
+R121	GSTWeilFourfoldAuxiliaryExtraction.lean	1097	theorem	secantSeed_exceptional_coefficient_nonzero	17	research/archive	theorem secantSeed_exceptional_coefficient_nonzero (d : ℚ) (hd : 0 < d) : -(d + 1) / (4 * d) ≠ 0 := by
+R121	GSTHodgeWeilForwardOrbit.lean	82	theorem	forwardGraph_weight_discharge_mixed_seed	22	active	theorem forwardGraph_weight_discharge_mixed_seed (G : GeometricCycleClassSpine V H) (f : ComplexSchemeEndomorphism V)
+R121	GSTHodgeWeilForwardOrbit.lean	141	theorem	forwardGraph_weight_of_algebraic_weil_pair	17	active	theorem forwardGraph_weight_of_algebraic_weil_pair (G : GeometricCycleClassSpine V H) (f : ComplexSchemeEndomorphism V)
+R121	GSTQuadraticBlockOrbit.lean	81	theorem	weil_ambient_quadratic_value	12	active	theorem weil_ambient_quadratic_value (m d : ℚ) : ((m^2 + d)^2)^2 - (2 * (m^4 - 6 * m^2 * d + d^2)) * (m^2 + d)^2 +
+R121	GSTQuadraticBlockOrbit.lean	86	theorem	weil_ambient_quadratic_pos	12	active	theorem weil_ambient_quadratic_pos {m d : ℚ} (hm : 0 < m) (hd : 0 < d) : 0 < ((m^2 + d)^2)^2 - (2 * (m^4 - 6 * m^2 * d + d^2)) * (m^2 + d)^2 +
+R122	GSTWeilFourfoldAuxiliaryExtraction.lean	167	theorem	extracted_fourth_power_orbit_has_rank_two	7	research/archive	theorem extracted_fourth_power_orbit_has_rank_two (d : ℚ) (hd : 0 < d) (v : ℚ × ℚ) (hv : v ≠ (0, 0)) :
+R122	GSTWeilFourfoldAuxiliaryExtraction.lean	219	theorem	secantSeedCanonicalExtractedWeilComponent_nonzero	7	research/archive	theorem secantSeedCanonicalExtractedWeilComponent_nonzero (d : ℚ) (hd : 0 < d) :
+R122	GSTCMQuadraticNativeRankForcing.lean	211	theorem	CM_NM_period_graph_rank_two_hodge	12	research/archive	theorem CM_NM_period_graph_rank_two_hodge (G : GeometricCycleClassSpine V H)
+R122	GSTCMQuadraticNativeRankForcing.lean	285	theorem	CM_NM_dual_period_graph_rank_two_hodge	12	research/archive	theorem CM_NM_dual_period_graph_rank_two_hodge (G : GeometricCycleClassSpine V H)
+R123	GSTCMRankTwoKrylovDischarge.lean	316	theorem	everyHodgeClass_is_finite_rational_combination_of_dead_or_rank_two_CM_weights	13	research/archive	theorem everyHodgeClass_is_finite_rational_combination_of_dead_or_rank_two_CM_weights (G : GeometricCycleClassSpine V H)
+R123	GSTCMRankTwoKrylovDischarge.lean	297	theorem	everyHodgeClass_is_rational_algebraic_of_dead_or_rank_two_CM_weights	8	research/archive	theorem everyHodgeClass_is_rational_algebraic_of_dead_or_rank_two_CM_weights (G : GeometricCycleClassSpine V H)
+R123	GSTGraphV2CMNMPrimitiveLefschetzBridge.lean	52	theorem	cmNMNativeGraphCycle_preserves_primitive_kernel	7	research/archive	theorem cmNMNativeGraphCycle_preserves_primitive_kernel (q : ℕ) (f g : V.X ⟶ V.X)
+R123	GSTGraphV2CMNMPrimitiveLefschetzBridge.lean	93	theorem	projectiveProductPrimitiveProfile_exact	7	research/archive	theorem projectiveProductPrimitiveProfile_exact (d : ℕ) : GSTUniversalProjectiveProductPrimitive.hyperplaneCupToNearTop d
+R124	GSTSpecialCutDefectBudget.lean	159	theorem	cayley_norm_one	12	diagnostic	theorem cayley_norm_one (σ : E ≃+* E) (b : E) (hb : σ b = -b) : (1 + b) / (1 - b) ∈ normOne σ := by
+R124	GSTSpecialCutDefectBudget.lean	206	theorem	norm_one_field_top	12	diagnostic	theorem norm_one_field_top (σ : E ≃+* E) (hσ : ∀ x, σ (σ x) = x) (b : E) (hb : σ b = -b) (hbne : b ≠ 0)
+R124	GSTK3TranscendentalProjector.lean	64	theorem	divisorCorrespondenceProjector_on_divisor	2	research/archive	theorem divisorCorrespondenceProjector_on_divisor (divisor : ι → V) (dualIntersection : ι → V →ₗ[ℚ] ℚ)
+R124	GSTK3TranscendentalProjector.lean	82	theorem	divisorCorrespondenceProjector_idempotent	2	research/archive	theorem divisorCorrespondenceProjector_idempotent (divisor : ι → V) (dualIntersection : ι → V →ₗ[ℚ] ℚ)
+R125	GSTK3TranscendentalHodgeCompleteness.lean	76	theorem	genuineDivisorWords_algebraic	12	research/archive	theorem genuineDivisorWords_algebraic {ι : Type*}
+R125	GSTK3TranscendentalHodgeCompleteness.lean	96	theorem	diagonal_generates_hodge_mod_divisors	7	research/archive	theorem diagonal_generates_hodge_mod_divisors {ι E : Type*}
+R125	GSTK3PrimitiveGram.lean	68	theorem	diagonal_primitive_square	7	research/archive	theorem diagonal_primitive_square (d : ℚ) (hd : d ≠ 0) : intersection d (primitiveDiagonal d) (primitiveDiagonal d) = 21 := by
+R125	GSTK3PrimitiveGram.lean	76	theorem	divisor_primitive_square	7	research/archive	theorem divisor_primitive_square (d : ℚ) : intersection d (primitiveDivisor d) (primitiveDivisor d) =
+R125	GSTK3TranscendentalProjector.lean	113	theorem	transcendentalCorrespondenceProjector_kills_divisor	12	research/archive	theorem transcendentalCorrespondenceProjector_kills_divisor (divisor : ι → V) (dualIntersection : ι → V →ₗ[ℚ] ℚ)
+R125	GSTK3TranscendentalProjector.lean	125	theorem	transcendentalCorrespondenceProjector_fixes_orthogonal	8	research/archive	theorem transcendentalCorrespondenceProjector_fixes_orthogonal (divisor : ι → V) (dualIntersection : ι → V →ₗ[ℚ] ℚ)
+R126	GSTK3ScalarEndGhostExtinction.lean	66	theorem	all_hodge_of_scalar_K3_geometry	7	research/archive	theorem all_hodge_of_scalar_K3_geometry {ι E : Type*}
+R126	GSTK3ScalarEndGhostExtinction.lean	96	theorem	no_omniversal_ghost_on_scalar_K3_selfproduct	7	research/archive	theorem no_omniversal_ghost_on_scalar_K3_selfproduct {ι E : Type*}
+R126	GSTK3DiagonalPrimitive.lean	140	theorem	diagonalPrimitiveCycle_outside_divisor_words	12	research/archive	theorem diagonalPrimitiveCycle_outside_divisor_words (cl : C →ₗ[ℚ] H4)
+R126	GSTK3DiagonalPrimitive.lean	63	theorem	diagonalPrimitiveCycle_class	7	research/archive	theorem diagonalPrimitiveCycle_class (cl : C →ₗ[ℚ] H4)
+R126	GSTK3ActualPrimitiveRankTwo.lean	95	theorem	secondNativePrimitive_divisor_pairing	8	research/archive	theorem secondNativePrimitive_divisor_pairing (G : GenuineK3ProductDiagonalPacket Y H)
+R126	GSTK3ActualPrimitiveRankTwo.lean	107	theorem	two_actual_native_primitives_independent	8	research/archive	theorem two_actual_native_primitives_independent (G : GenuineK3ProductDiagonalPacket Y H)
+R127	GSTK3PrimitiveOmniversalGraph.lean	51	theorem	k3_primitive_graph_realized	2	research/archive	theorem k3_primitive_graph_realized (G : GenuineK3ProductDiagonalPacket Y H) :
+R127	GSTK3PrimitiveOmniversalGraph.lean	62	theorem	k3_primitive_graph_lefschetz_zero	2	research/archive	theorem k3_primitive_graph_lefschetz_zero (G : GenuineK3ProductDiagonalPacket Y H) :
+R127	GSTK3GeometricSourceToArbitraryX.lean	58	theorem	every_target_Hodge_from_scalar_K3_Chow_retract	2	research/archive	theorem every_target_Hodge_from_scalar_K3_Chow_retract {ι E : Type*}
+R127	GSTK3GeometricSourceToArbitraryX.lean	88	theorem	all_target_Hodge_classes_covered_from_K3_source	2	research/archive	theorem all_target_Hodge_classes_covered_from_K3_source {ι E : Type*}
+R128	GSTClassicalHodgeGeometricCycleClassSpine.lean	97	theorem	pointClass_is_hodge	2	active	theorem pointClass_is_hodge (G : GeometricCycleClassSpine V H)
+R128	GSTClassicalHodgeGeometricCycleClassSpine.lean	115	theorem	correspondenceSpan_kernelStable	2	active	theorem correspondenceSpan_kernelStable (G : GeometricCycleClassSpine V H)
+R128	GSTHodgeOrbitFrontier.lean	280	theorem	realizedWordPair_append_cohomology	7	active	theorem realizedWordPair_append_cohomology (A B : RealizedCorrespondenceWord V H p) :
+R128	GSTHodgeOrbitFrontier.lean	298	theorem	scaleRealizedWord_cohomology	7	active	theorem scaleRealizedWord_cohomology (q : ℚ) (A : RealizedCorrespondenceWord V H p) :
+R129	GSTGraphV2CMNMPrimitiveUpgrade.lean	82	theorem	cmNMNativeGraphCycle_cycleClass	7	research/archive	theorem cmNMNativeGraphCycle_cycleClass (q : ℕ) (f g : V.X ⟶ V.X)
+R129	GSTGraphV2CMNMPrimitiveUpgrade.lean	72	def	cmNMNativeGraphCycle	5	research/archive	noncomputable def cmNMNativeGraphCycle (q : ℕ) (f g : V.X ⟶ V.X)
+R129	GSTHodgeOrbitFrontier.lean	61	theorem	not_cyclic_of_missing_channel	12	active	theorem not_cyclic_of_missing_channel (C : RealizedCorrespondenceKrylovCertificate V H p)
+R129	GSTHodgeOrbitFrontier.lean	36	theorem	cyclic_iff_no_invariant_seed_channel	7	active	theorem cyclic_iff_no_invariant_seed_channel (C : RealizedCorrespondenceKrylovCertificate V H p) :
+R130	GSTHodgeOneSidedOrbitBridge.lean	27	theorem	singleton_cohomology	2	active	@[simp] private theorem singleton_cohomology (C : OneSidedKrylovCertificate V H p) : (realizedWordPair [(1, oneSidedLetter C)]).cohomologyOperator = C.cohomologyOperator := by
+R130	GSTHodgeOneSidedOrbitBridge.lean	44	theorem	singleton_step	2	active	private theorem singleton_step (C : OneSidedKrylovCertificate V H p) (a : ClassicalHodgeFiber V H p) :
+R130	GSTStrictCollisionRecursion.lean	18	theorem	compile	2	diagnostic	theorem compile (score : Carrier → Atom → M) (rank : List Carrier → ℕ) (zeroScore : ∀ t, rank t = 0 → ∀ w, pendingScore score t w = 0)
+R130	GSTStrictCollisionRecursion.lean	15	def	pendingScore	0	diagnostic	def pendingScore (score : Carrier → Atom → M) (todo : List Carrier) (w : Atom) : M := (todo.map fun C => score C w).sum
+R131	GSTUniversalResolvedSupportHodge.lean	551	theorem	nonzero_middle_primitive_has_nonzero_affine_restriction	12	research/archive	theorem nonzero_middle_primitive_has_nonzero_affine_restriction {p : ℕ} {P A OpenCoh : Type*}
+R131	GSTUniversalResolvedSupportHodge.lean	1063	theorem	normalizedVirtualPrimitive_cross_polarization_birth	12	research/archive	theorem normalizedVirtualPrimitive_cross_polarization_birth (pushF : M →ₗ[R] R)
+R131	GSTOriginalXAllWeightsLefschetzResidual.lean	62	theorem	selectedLefschetzCycle_class	3	research/archive	theorem selectedLefschetzCycle_class (alpha : B) : F.cycleClass (selectedLefschetzCycle F alpha) =
+R131	GSTOriginalXAllWeightsLefschetzResidual.lean	96	theorem	bettiLefschetzProjector_idempotent_apply	3	research/archive	theorem bettiLefschetzProjector_idempotent_apply (alpha : B) : bettiLefschetzProjector F (bettiLefschetzProjector F alpha) =
+R132	GSTUniversalSelfProductHodgeEquivalence.lean	71	theorem	representable_on_X_iff_marked_product_section_representable	7	research/archive	theorem representable_on_X_iff_marked_product_section_representable (R : NativeHodgeRetract Y X D H q p)
+R132	GSTUniversalSelfProductHodgeEquivalence.lean	91	theorem	every_Hodge_on_X_iff_every_marked_product_section_algebraic	7	research/archive	theorem every_Hodge_on_X_iff_every_marked_product_section_algebraic (R : NativeHodgeRetract Y X D H q p)
+R132	GSTK3GeometricSourceToArbitraryX.lean	58	theorem	every_target_Hodge_from_scalar_K3_Chow_retract	2	research/archive	theorem every_target_Hodge_from_scalar_K3_Chow_retract {ι E : Type*}
+R132	GSTK3GeometricSourceToArbitraryX.lean	88	theorem	all_target_Hodge_classes_covered_from_K3_source	2	research/archive	theorem all_target_Hodge_classes_covered_from_K3_source {ι E : Type*}
+R133	GSTCubicFourfoldPlanePrimitive.lean	603	theorem	twoPlaneCubic_individually_primitive	17	research/archive	theorem twoPlaneCubic_individually_primitive : doublePlaneCubicIntersection ampleSquareInDoublePlaneLattice
+R133	GSTCubicFourfoldPlanePrimitive.lean	613	theorem	twoPlaneCubic_primitiveGram	17	research/archive	theorem twoPlaneCubic_primitiveGram : doublePlaneCubicIntersection firstPrimitivePlane firstPrimitivePlane = 24 ∧
+R133	GSTSpecialCutDefectBudget.lean	33	theorem	cubic_plane_checkpoint	12	diagnostic	theorem cubic_plane_checkpoint : ((3 : ℚ) - 1)^2 = 4 ∧
+R133	GSTSpecialCutDefectBudget.lean	474	theorem	primitive_spread_power	12	diagnostic	theorem primitive_spread_power {R : Type*} [CommRing R] (z a b : R) (hz : z * b = 0) (r : ℕ) :
+R134	GSTQuadricWorld.lean	93	theorem	quadricEmbedding_over_base	7	research/archive	theorem quadricEmbedding_over_base (m : ℕ) : quadricEmbedding m ≫ projectiveSpaceToBase (2 * m + 1) =
+R134	GSTQuadricWorld.lean	131	theorem	quadricWorld_carrier	7	research/archive	theorem quadricWorld_carrier (m : ℕ) : (quadricWorld m).X = quadricScheme m := rfl
+R134	GSTQuadricHodgeData.lean	555	theorem	quadricWeightCycleClass_seed	12	research/archive	theorem quadricWeightCycleClass_seed (m : ℕ) [NeZero m] (A : AnalytificationData (quadricWorld m))
+R134	GSTQuadricHodgeData.lean	608	theorem	quadricRulingOneFunctional_seedA	12	research/archive	theorem quadricRulingOneFunctional_seedA (m : ℕ) (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
+R134	GSTQuadricFinalAssembly.lean	614	theorem	quadricRulingSwapWord_gates	17	research/archive	theorem quadricRulingSwapWord_gates (m : ℕ) [NeZero m] (G0 : QuadricPointsGate m)
+R134	GSTQuadricFinalAssembly.lean	201	theorem	quadric_world_hodge_closure_of_gates	12	research/archive	theorem quadric_world_hodge_closure_of_gates (m : ℕ) [NeZero m] (G0 : QuadricPointsGate m)
+R135	GSTQuadricWorld.lean	93	theorem	quadricEmbedding_over_base	7	research/archive	theorem quadricEmbedding_over_base (m : ℕ) : quadricEmbedding m ≫ projectiveSpaceToBase (2 * m + 1) =
+R135	GSTQuadricWorld.lean	131	theorem	quadricWorld_carrier	7	research/archive	theorem quadricWorld_carrier (m : ℕ) : (quadricWorld m).X = quadricScheme m := rfl
+R135	GSTQuadricRulingLattice.lean	105	theorem	quadComap_le_of_ruling	7	research/archive	theorem quadComap_le_of_ruling (m : ℕ) (q : Ideal (MvPolynomial {k : Fin (2 * m + 2) // quadSideA m k} ℂ)) :
+R135	GSTQuadricRulingLattice.lean	58	theorem	quadSideRetraction_ker	2	research/archive	theorem quadSideRetraction_ker (m : ℕ) : RingHom.ker (quadSideRetraction m (quadSideA m)
+R135	GSTQuadricTruncationTower.lean	109	theorem	quadricZLinear_ne_zero	7	research/archive	theorem quadricZLinear_ne_zero (m : ℕ) (Q : QuadricLinearLattice m) {p : ℕ} (hp : p ≤ m) :
+R135	GSTQuadricTruncationTower.lean	93	def	QuadricLinearLattice	5	research/archive	def QuadricLinearLattice (m : ℕ) : Prop := ∀ p : ℕ, ∀ hp : p ≤ m,
+R136	GSTGeometricRealizationStage2G.lean	215	theorem	bigradedCycleSelector_spec	7	active	theorem bigradedCycleSelector_spec (V : SmoothProjectiveComplexScheme)
+R136	GSTGeometricRealizationStage2G.lean	253	theorem	hodge_class_has_bigraded_cycle	7	active	theorem hodge_class_has_bigraded_cycle (V : SmoothProjectiveComplexScheme)
+R136	GSTHodgeOrbitFrontier.lean	280	theorem	realizedWordPair_append_cohomology	7	active	theorem realizedWordPair_append_cohomology (A B : RealizedCorrespondenceWord V H p) :
+R136	GSTHodgeOrbitFrontier.lean	298	theorem	scaleRealizedWord_cohomology	7	active	theorem scaleRealizedWord_cohomology (q : ℚ) (A : RealizedCorrespondenceWord V H p) :
+R137	GSTHodgeOneSidedOrbitBridge.lean	27	theorem	singleton_cohomology	2	active	@[simp] private theorem singleton_cohomology (C : OneSidedKrylovCertificate V H p) : (realizedWordPair [(1, oneSidedLetter C)]).cohomologyOperator = C.cohomologyOperator := by
+R137	GSTHodgeOneSidedOrbitBridge.lean	44	theorem	singleton_step	2	active	private theorem singleton_step (C : OneSidedKrylovCertificate V H p) (a : ClassicalHodgeFiber V H p) :
+R137	GSTStrictCollisionRecursion.lean	18	theorem	compile	2	diagnostic	theorem compile (score : Carrier → Atom → M) (rank : List Carrier → ℕ) (zeroScore : ∀ t, rank t = 0 → ∀ w, pendingScore score t w = 0)
+R137	GSTStrictCollisionRecursion.lean	15	def	pendingScore	0	diagnostic	def pendingScore (score : Carrier → Atom → M) (todo : List Carrier) (w : Atom) : M := (todo.map fun C => score C w).sum
+R138	GSTPrimitiveProductTowerStabilization.lean	58	theorem	primitive_projective_product_power_zero	7	research/archive	theorem primitive_projective_product_power_zero {R : Type*} [CommRing R]
+R138	GSTPrimitiveProductTowerStabilization.lean	448	theorem	ellipticPairSignedGram_exact	3	research/archive	theorem ellipticPairSignedGram_exact (s t : Bool) : ellipticPairSignedGram s t = if s = t then 2 else 0 := by
+R138	GSTOriginalXAllWeightsLefschetzResidual.lean	62	theorem	selectedLefschetzCycle_class	2	research/archive	theorem selectedLefschetzCycle_class (alpha : B) : F.cycleClass (selectedLefschetzCycle F alpha) =
+R138	GSTOriginalXAllWeightsLefschetzResidual.lean	73	theorem	nativeLefschetzProjector_idempotent_apply	2	research/archive	theorem nativeLefschetzProjector_idempotent_apply (z : A) : nativeLefschetzProjector F (nativeLefschetzProjector F z) =
+R139	GSTFiniteLinePointsGateDischarge.lean	172	def	finiteLinePointsGate	15	research/archive	noncomputable def finiteLinePointsGate (M : ℕ) [NeZero M] : FiniteLinePointsGate M := ⟨finiteLinePointsGateForward M, coordPoint M,
+R139	GSTFiniteLinePointsGateDischarge.lean	193	theorem	finiteLineAnalytificationUnconditional_space	12	research/archive	theorem finiteLineAnalytificationUnconditional_space (M : ℕ) [NeZero M] : (finiteLineAnalytificationUnconditional M).space =
+R139	GSTFiniteLineHonestHodgeData.lean	220	theorem	finiteLineHodgeDataHonest_analytification	13	research/archive	theorem finiteLineHodgeDataHonest_analytification (M : ℕ) [NeZero M] (A : AnalytificationData (finiteLineWorld M))
+R139	GSTFiniteLineHonestHodgeData.lean	230	theorem	finiteLineHodgeDataHonest_hone	13	research/archive	theorem finiteLineHodgeDataHonest_hone (M : ℕ) [NeZero M] (A : AnalytificationData (finiteLineWorld M))
+R139	GSTFiniteLineWorldDischarge.lean	78	theorem	native_GST_single_fold_orbit_law_finiteLineWorld	17	research/archive	theorem native_GST_single_fold_orbit_law_finiteLineWorld (M : ℕ) [NeZero M] (A : AnalytificationData (finiteLineWorld M))
+R140	GSTMiddleChowSupportBudget.lean	15	theorem	right_degree_budget	2	diagnostic	theorem right_degree_budget (p d : ℤ) (h : d ≤ p + 1) : 2 * (d - p) < 0 ∨ 2 * (d - p) = 0 ∨ 2 * (d - p) = 2 := by
+R140	GSTMiddleChowSupportBudget.lean	21	theorem	left_codegree_budget	2	diagnostic	theorem left_codegree_budget (p d : ℤ) (h : d ≤ p + 1) : 2 * d < 2 * p ∨ 2 * d = 2 * p ∨ 2 * d = 2 * p + 2 := by
+R140	GSTUniversalResolvedSupportHodge.lean	1934	theorem	mixed_support_koszul_firstChow_source	12	research/archive	theorem mixed_support_koszul_firstChow_source (r s : ℕ)
+R140	GSTUniversalResolvedSupportHodge.lean	102	theorem	ResolvedSupportGysin.nativeCycle_correct	7	research/archive	theorem ResolvedSupportGysin.nativeCycle_correct {c : ℕ}
+R175	GSTPrimitiveAlgebraicMotiveProjector.lean	81	theorem	algebraicProjector_apply	2	research/archive	theorem algebraicProjector_apply (P : GeometricDualCyclePacket ι N V) (x : V) :
+R175	GSTPrimitiveAlgebraicMotiveProjector.lean	86	theorem	complementProjector_apply	2	research/archive	theorem complementProjector_apply (P : GeometricDualCyclePacket ι N V) (x : V) :
+R175	GSTCardinalGradedIncidenceBirth.lean	47	structure	GradedIncidenceAtlas	10	research/archive	structure GradedIncidenceAtlas (I : Type u) (A : Type v) (B : Type w)
+R175	GSTCardinalGradedIncidenceBirth.lean	113	theorem	originalX_hodge_of_incidence_source_span	7	research/archive	theorem originalX_hodge_of_incidence_source_span (hcover : Submodule.span ℚ (Set.range F.landedHodge) = ⊤) :
+R175	GSTClassicalHodgePointNormalForm.lean	260	theorem	limitless_global_atlas_to_fibered_gst_algebraicity	8	active	theorem limitless_global_atlas_to_fibered_gst_algebraicity (V : SmoothProjectiveComplexScheme)
+R175	GSTClassicalHodgePointNormalForm.lean	42	theorem	realizeFiniteCodimensionPresentation_apply	3	active	theorem realizeFiniteCodimensionPresentation_apply (X : Scheme.{u}) [CompactSpace X] (p : Nat)

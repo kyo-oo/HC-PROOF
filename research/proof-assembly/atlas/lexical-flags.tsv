@@ -1,0 +1,65 @@
+path	line	token	existing_role	source_excerpt
+GSTLawStackRound32.lean	106	admit	research/archive	admit : ℤ → L → L → Prop
+GSTLawStackRound32.lean	108	admit	research/archive	admit m u v → ∃ (a b : L), (m • u = b - a ∧ m • v = -(a + b))
+GSTLawStackRound32.lean	110	admit	research/archive	(∃ (a b : L), (m • u = b - a ∧ m • v = -(a + b))) → admit m u v
+GSTLawStackRound39.lean	43	sorry	research/archive	sorry
+GSTLawStackRound39.lean	50	sorry	research/archive	sorry
+GSTLawStackRound39.lean	55	sorry	research/archive	sorry
+GSTLawStackRound39.lean	63	sorry	research/archive	sorry
+GSTLawStackRound39.lean	70	sorry	research/archive	sorry
+GSTLawStackRound39.lean	77	sorry	research/archive	sorry
+GSTLawStackRound41.lean	19	sorry	research/archive	sorry -- [Shape record] certified by exact-arithmetic census; see the certificate
+GSTLawStackRound41.lean	29	sorry	research/archive	sorry -- [Shape record] surplus [0,2,0,0] at 2 type orbits, brute-force verified
+GSTLawStackRound41.lean	39	sorry	research/archive	sorry -- [Shape record] certified at h = 1, 2, both E-models (R3-A)
+GSTLawStackRound41.lean	45	sorry	research/archive	sorry -- [Shape record] the stratum sensitivity 0 → 2h (R3-B)
+GSTLawStackRound41.lean	56	sorry	research/archive	sorry -- [Shape record] the derived matrix [[is/D, -2i/D],[2iq/D, -is/D]]
+GSTLawStackRound41.lean	63	sorry	research/archive	sorry -- [Shape record] the phase-order dichotomy + the symbolic layer
+GSTLawStackRound41.lean	69	sorry	research/archive	sorry -- [Shape record] the assembly: R3-A/B/C + R4-A2/B/C
+GSTLawStackRound43.lean	13	sorry	research/archive	sorry  -- the draft face: the Phi_5-irreducibility argument
+GSTLawStackRound43.lean	20	sorry	research/archive	sorry
+GSTLawStackRound43.lean	28	sorry	research/archive	sorry
+GSTLawStackRound43.lean	36	sorry	research/archive	sorry
+GSTLawStackRound43.lean	43	sorry	research/archive	sorry
+GSTLawStackRound43.lean	50	sorry	research/archive	sorry
+GSTLawStackRound45.lean	32	sorry	research/archive	sorry -- shape only: the certificate L1 computes the orbit anatomy exactly
+GSTLawStackRound45.lean	49	sorry	research/archive	sorry -- shape only: disjoint word supports in the exterior-algebra basis
+GSTLawStackRound45.lean	62	sorry	research/archive	sorry -- shape only: the evaluation matrix IS the identity (certificate L3)
+GSTLawStackRound45.lean	77	sorry	research/archive	sorry -- shape only: the idempotent evaluation matrix = I (certificate L6)
+GSTLawStackRound45.lean	93	sorry	research/archive	sorry -- shape only: the wall + the channel exhaustion = the negative verdict
+GSTLawStackRound45.lean	109	sorry	research/archive	sorry -- shape only: the terminal map of the committed scope
+GSTLawStackRound46.lean	43	sorry	research/archive	sorry -- shape only: the certificate F1 computes the isotropic Gram exactly
+GSTLawStackRound46.lean	65	sorry	research/archive	sorry -- shape only: the certificate F2 computes the coordinate anatomy exactly
+GSTLawStackRound46.lean	91	sorry	research/archive	sorry -- shape only: the certificate F3 computes the instance exactly
+GSTLawStackRound46.lean	107	sorry	research/archive	sorry -- shape only: the certificate F4 sweeps the parity iff exactly
+GSTLawStackRound46.lean	124	sorry	research/archive	sorry -- shape only: the witness + the necessity + the principality
+GSTLawStackRound46.lean	142	sorry	research/archive	sorry -- shape only: THIS IS forAllN_landing's own kernel content (the capstone)
+GSTLawStackRound46.lean	164	sorry	research/archive	sorry -- shape only: the wall + the bit + the dichotomy + the ring = the flip
+GSTLawStackRound47.lean	38	sorry	research/archive	sorry -- shape only: the certificate X1 computes the deck laws exactly
+GSTLawStackRound47.lean	65	sorry	research/archive	sorry -- shape only: the certificate X2 computes the norm laws exactly
+GSTLawStackRound47.lean	87	sorry	research/archive	sorry -- shape only: the certificate X3 computes the cancellation exactly
+GSTLawStackRound47.lean	105	sorry	research/archive	sorry -- shape only: this IS the capstone's FoldProcessOn.landing_cycle
+GSTLawStackRound47.lean	130	sorry	research/archive	sorry -- shape only: the certificate X4 computes the projectors exactly
+GSTLawStackRound47.lean	155	sorry	research/archive	sorry -- shape only: this IS the capstone's forAllN_landing applied at the
+GSTLawStackRound48.lean	44	sorry	research/archive	sorry -- shape only: the certificate X5 computes both laws exactly at
+GSTLawStackRound48.lean	86	sorry	research/archive	sorry -- shape only: the certificates X1-X4 compute the five fold
+GSTLawStackRound48.lean	112	sorry	research/archive	sorry -- shape only: the certificate X5's exhaustive sweep with the
+GSTLawStackRound48.lean	152	sorry	research/archive	sorry -- shape only: THE CONDITIONAL WELD -- the forAllN_landing of the
+GSTLawStackRound49.lean	63	sorry	research/archive	sorry -- [R49-P1] shape only: the certificate's X1 layer + the tex Thm 1
+GSTLawStackRound49.lean	83	sorry	research/archive	sorry -- [R49-P2] shape only: the certificate's X2 layer + the tex Thm 2
+GSTLawStackRound49.lean	94	sorry	research/archive	sorry -- [R49-P3] shape only: the certificate's X3 layer (exact Z[i])
+GSTLawStackRound49.lean	98	sorry	research/archive	sorry -- [R49-P3] shape only: the balanced type arithmetic
+GSTLawStackRound49.lean	103	sorry	research/archive	sorry -- [R49-P3] shape only: verified at quadratic/biquadratic/quartic
+GSTLawStackRound49.lean	114	sorry	research/archive	sorry -- [R49-P4] shape only: the certificate's X4 layer (exact algebras)
+GSTLawStackRound49.lean	127	sorry	research/archive	sorry -- [R49-P5] shape only: the certificate's X6 layer (the P2 pair)
+GSTLawStackRound49.lean	132	sorry	research/archive	sorry -- [R49-P5] shape only: the certificate's X6 layer (three twists)
+GSTLawStackRound49.lean	150	sorry	research/archive	sorry -- [R49-P6] shape only: the corpus's packet-equivalence receipts
+GSTLawStackRound50.lean	60	sorry	research/archive	sorry -- [R50-P1] shape only: charge_tate + purityGap_tate composed; the
+GSTLawStackRound50.lean	81	sorry	research/archive	sorry -- [R50-P2] shape only: the certificate's X2 layer (21x21 pairs,
+GSTLawStackRound50.lean	100	sorry	research/archive	sorry -- [R50-P2] shape only: two Diophantine equations + nonnegativity;
+GSTLawStackRound50.lean	121	sorry	research/archive	sorry -- [R50-P3] shape only: PiAlg alpha is a range element (the fixed
+GSTLawStackRound50.lean	150	sorry	research/archive	sorry -- [R50-P4] shape only: transported_native_cycle_stays_algebraic +
+GSTLawStackRound50.lean	172	sorry	research/archive	sorry -- [R50-P5] shape only: the weld of corpus theorems; the tex Thm 5
+GSTLawStackRound50.lean	189	sorry	research/archive	sorry -- [R50-P6] shape only: kernel-real in the corpus at V3:235; the
+questions/deepmind_problem_406/Challenge.lean	25	sorry	research/archive	sorry
+research/pin/mathlib-51e6992/Finset_Lattice_Lemmas.lean	60	unsafe	research/archive	@[aesop unsafe apply (rule_sets := [finsetNonempty])]
+research/pin/mathlib-51e6992/Finset_Lattice_Lemmas.lean	64	unsafe	research/archive	@[aesop unsafe apply (rule_sets := [finsetNonempty])]

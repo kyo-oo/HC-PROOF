@@ -1,0 +1,51 @@
+{
+  "schema": "gst-source-atlas-lexical-v2",
+  "revision": "1d129a1570594b2ab29c71b50638a94716f0abb7",
+  "scope": "Every tracked Lean source in pinned archive; lexical index, not elaboration, fully qualified names or proof audit.",
+  "modules": 1074,
+  "lines": 309854,
+  "bytes": 14081921,
+  "declarations": 19188,
+  "theorems_and_lemmas": 13860,
+  "roles": {
+    "active": 224,
+    "research/archive": 840,
+    "diagnostic": 10
+  },
+  "kinds": {
+    "def": 4182,
+    "theorem": 12813,
+    "structure": 407,
+    "abbrev": 315,
+    "instance": 360,
+    "inductive": 40,
+    "lemma": 1047,
+    "example": 8,
+    "class": 16
+  },
+  "flags": {
+    "admit": 3,
+    "sorry": 59,
+    "unsafe": 2
+  },
+  "research_records": 1048,
+  "tags": {
+    "cardinal-N-infinity": 141,
+    "number-arithmetic": 98,
+    "legacy-law-stack": 125,
+    "other-foundations": 35,
+    "primitive-polarization": 140,
+    "fold-graph-curvature": 207,
+    "CM-Weil-K3-motives": 77,
+    "cyclic-word-algebra": 217,
+    "currents-calibration": 44,
+    "canonical-data": 143,
+    "chow-hilbert-k-theory": 60,
+    "cut-blowup-incidence": 50,
+    "foundational-topology": 120,
+    "actual-correspondence": 94,
+    "deformation-period": 16,
+    "quadric-finite-models": 158,
+    "vendored-mathlib": 54
+  }
+}

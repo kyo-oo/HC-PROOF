@@ -1,0 +1,50 @@
+Module|Declaration|Why prioritize|Key premise or limit|Routes
+GSTHodgeProofSpine|GSTHypothesis|Canonical universal target API|Requires the same Hodge data family for every variety|R001
+GSTHodgeProofSpine|closeFamily|Exact modus ponens landing|NativeGSTSingleFoldOrbitLaw supplied for all V|R001
+GSTHodgeProofSpine|stage2G_of_GST|Final bigraded Betti statement|Conditional on GSTHypothesis on given family|R001
+GSTHodgeSingleHypothesisOrbitCore|NativeGSTSingleFoldOrbitLaw|One actual orbit per weight|Realized certificate and cyclicity, not arbitrary linear span|R001,R007
+GSTClassicalHodgeRealizedCorrespondenceKrylovFinale|RealizedCorrespondenceKrylovCertificate|Precise required witness|Actual native word, seed, preservation|R001,R006
+GSTClassicalHodgeRealizedCorrespondenceKrylovFinale|nativeOrbit_cycleClass|Exact same-X commuting square|Certificate already geometrically realized|R063
+GSTClassicalHodgeRealizedCorrespondenceKrylovFinale|exists_cycle|Extract actual class from spanning orbit|C.IsKrylovCyclic|R001
+GSTHodgeOrbitFrontier|cyclic_iff_no_invariant_seed_channel|Invariant channel obstruction|Finite-dimensional algebraic linear conditions, actual operator separate|R008,R072
+GSTHodgeOrbitFrontier|actual_native_sources_of_approximate_residual_frame|Return approximate residual sources to actual range|Actual native approximants and quantitative frame premises|R009,R036
+GSTHodgeOrbitFrontier|word_of_mem_realized_span|Compile realized linear combinations|Membership in realized operator span required|R006,R066
+GSTHodgeOrbitFrontier|weight_of_full_realized_span|Full algebraic span-to-weight adapter|Full realized span and seed premises, not universal birth|R006
+GSTTriangularNativeOrbit|channels_mem_orbitSpan|Triangular pivots imply orbit inclusion|Nonzero successor coefficients and earlier channel hypothesis|R007
+GSTTriangularNativeOrbit|span_orbit_eq_top|Close finite triangular frame|Channels span target and pivot premises|R007
+GSTNativeEffectiveChowBudget|exact_trace_and_budget|Exact signed numerator readout arithmetic|Actual effective numerator and budget inputs separate|R031,R035
+GSTNativeEffectiveChowBudget|signed_pair_cancels_unbounded_degree|Guard against signed positive/negative degree blowup|No automatic degree control|R036
+GSTNativeEffectiveChowBudget|quadratic_anchor_exact|Exact scalar-square trace return|Geometric scalar-square construction remains separate|R061
+GSTSpecialCutDefectBudget|inherited_span_cannot_detect|Prove old-source vanishing obstruction|Detector annihilates inherited span|R015,R072
+GSTSpecialCutDefectBudget|defect_kernel_le_period_kernel|Relate defect to period kernel in abstract linear maps|Exact map factorization premises|R016,R022
+GSTSpecialCutDefectBudget|defect_rank_bound|Necessary rank inequality|Actual defect and period maps still need geometry|R016,R022
+GSTSpecialCutDefectBudget|picard_one_threshold|K3 partition determinant threshold arithmetic|Geometry and group hypotheses separate|R127,R175
+GSTNativeLocalExcessBranch|branch_ideal_split|Algebraic local branch ideal identity|Actual singular geometry and period separate|R165,R168
+GSTFilteredK0SourceConservation|finite_trace_reflects_zero|Trace/pull zero test|Trace composite scalar and nonzero degree premises|R046,R176
+GSTFilteredK0SourceConservation|original_return_zero_of_localized_source|Localization barrier if actual return vanishes|Source support and return maps given|R046,R169
+GSTNativeCalibrationCancellation|peel_exact|Signed background cancellation formula|Actual currents and defect assumptions separate|R038
+GSTNativeCalibrationCancellation|relative_dilution_test|Reject normalized background dilution|Arithmetic fixture, no new algebraic geometry|R038,R102
+GSTConcentrationBudget|smooth_mass_at_dimension_gap|Quantify smooth mass disappearing against lower-dimensional localization|Mass cover and dimension premises, not current concentration theorem|R039,R171
+GSTCardinalAlephOneChowDescent|uncountably_many_inputs_share_unbounded_Chow_profile|Get fixed numerator profile from actual uncountably many sources|Need actual uncountable marked source-world set|R161
+GSTCardinalHilbertComponentSource|parameter_span_eq_component_span|Finite or cardinal source compression|Actual parameter source and class_constant|R162,R178
+GSTCardinalHilbertComponentSource|fresh_requires_new_component|Locate necessary component birth|Actual component representative and independent source|R162
+GSTCardinalGradedIncidenceBirth|top_degree_necessary_for_same_codimension|Degree guard on cross-world incidence|Graded incidence atlas already constructed|R163
+GSTCardinalGradedIncidenceBirth|originalX_hodge_of_incidence_source_span|Land geometric atlas onto original X|Actual full-rank source atlas required|R163
+GSTCardinalSimultaneousOriginalXCompiler|nativeWord_class|Finite packet of arbitrary cardinal family has exact readout|Each geometric map and commuting square given|R050,R154
+GSTCardinalSimultaneousOriginalXCompiler|nativeCurvature_fresh_of_detector|Prove independence from old source span|Nonzero actual detector is premise|R049,R162
+GSTCardinalWorldHodgeStarPart1|cardinalWords_span_le_canonicalRange|Canonical containment, crucial guard|All words geometrically realized, cannot transcend algebraic image|R053,R056
+GSTCardinalWorldHodgeStarPart1|originalGST_CM_curvature_twice_star|Owner wave-star/CM relation|Formal wave signals, actual geometric correspondence bridge required|R056
+GSTCardinalTopologicalFiniteWindowLanding|completed_has_compact_matching_finite_cells|Finite-window extraction in GST model|Completion and compactness/cover premises, geometric Chow return separate|R053
+GSTGraphV2NativeCurvatureBirth|nativeCurvature_cycleClass|Exact curvature readout|Actual operators commute with cycle-class map|R049
+GSTGraphV2NativeCurvatureBirth|nativeCurvature_stays_in_biinvariant_sector|Rule out curvature-only escape|Both operators preserve old sector|R049,R072
+GSTGraphV2NativeCurvatureBirth|detected_curvature_requires_mixing|Identify missing mixing condition|Detector hits actual curvature|R049
+GSTHodgeWaveCurvatureResidualStep|waveCurvature_exact_of_joint_detection|Joint wave/curvature readout closes given frame|Joint detection premise must be proved on actual geometry|R055
+GSTAllNConnectedCurvatureGeometricClosure|NativeCurvatureChain|All-N exact geometric input contract|Actual native cycles and operators per edge supplied in structure|R050
+GSTAllNConnectedCurvatureGeometricClosure|one_native_cyclic_fold_of_connected_birth|Convert actual connected births into one native cycle fold|NativeCurvatureChain and readout premises|R050
+GSTNativeTwoWorldUnimodularBirth|twoBirthForward_inverse|Owner exact integral two-world inverse|Unimodular coordinate model, actual cycles not supplied|R052
+GSTStrictCollisionRecursion|compile|Terminate collision recycling while preserving scores|Recurrence and rank-decrease inputs|R006,R071
+GSTMiddlePrimitiveTelescoping|edge_cancel_primitive|Primitive product carry arithmetic|Endpoint equations, geometric cup/Gysin realization separate|R004
+GSTOriginalXAllWeightsLefschetzResidual|selectedLefschetzCycle_class|Separate inherited algebraic component|Selected lower-weight/native Lefschetz channel data supplied|R003
+GSTUniversalResolvedSupportHodge|resolved_support_hodge_class_is_algebraic|Return actual support class by Gysin|ResolvedSupportGysin and lower-degree algebraicity data|R026,R029
+GSTUniversalResolvedSupportHodge|affine_boundary_induction_constructs_original_hodge_cycle|Inductive affine and boundary source compiler|Actual affine cycle sources and boundary comparison inputs|R085
+GSTUniversalResolvedSupportHodge|nonzero_middle_primitive_has_nonzero_affine_restriction|Useful affine primitive target reduction|Actual restriction map, primitive hypotheses|R085
