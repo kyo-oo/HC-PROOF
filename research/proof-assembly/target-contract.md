@@ -187,3 +187,10 @@ algebraicity. The compiler recurrence is Lean checked; the
 classical geometry is not yet formalized. Treat the universal primitive
 source construction as the central open mathematical step, not
 ramification or the inability to find a cyclic graph.
+
+[The primitive-middle reduction](primitive-middle-source-reduction.md)
+specifies an alternating Lefschetz lift on X×P^(n−2p): the sum is
+middle-primitive, and proper projection returns the original class.
+Thus the remaining universal source theorem need only be attacked
+in primitive middle degree of even-dimensional varieties; its
+solution yields actual sources back on X before GST word assembly.
