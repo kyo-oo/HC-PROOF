@@ -1,0 +1,252 @@
+# Quadratic spectral anchor: exact nonsplit criterion on arbitrary X
+
+Base: 931a67fe0c035af45446164cec585ed89340f15f.
+This is an all-variety, all-codimension mathematical source theorem and
+converse, not a closed Lean term of `GSTHypothesis`. It upgrades the October
+24 polynomial spectral approximation and nonlinear anti-deck source by
+recovering the **linear prescribed class** from a quadratic trace. No
+canonical map, target definition, or strict correspondence rule is changed.
+
+## 1. Fixed auxiliary world and statement
+
+Let X be connected smooth projective complex, n=dim X, 1<=p<=n, and
+alpha in H^{2p}(X,Q). Put Y=X x P^n, h=pr_2^*c1(O(1)), and
+
+    gamma = pr_1^*alpha + h^p.
+
+Choose a smooth affine Jouanolou torsor q:J -> Y (an affine-space bundle).
+Its analytic fibers are contractible; a continuous section exists since
+it is an affine bundle over the compact paracompact Y. Its image K is a
+compact core; q|_K is a homeomorphism and K -> J induces a cohomology
+isomorphism, using fiberwise contraction along the section.
+
+**Quadratic anchor certificate:** a nonzero integer m, a regular function
+D on J, |D−1|<1/2 on K, the principal open U=J[D^{-1}], and a matrix
+S in Mat_{2r}(O(U)), with
+
+    S^2=D I, tr(S)=0.
+
+Require D nonsquare in C(J). Let V=Spec_U(O_U[t]/(t^2−D)), finite etale
+of degree two with deck involution t -> −t. Over K there are two continuous
+sheets K_+,K_- via t=±sqrt(D), the square root near 1. Let
+
+    F = im((I+S/t)/2) on V.
+
+The final certificate condition is ch_p(F|_{K_+})=m gamma|_K under the
+canonical identification. The complementary condition on K_- follows
+from the triviality of the sum of the positive and negative eigenspaces.
+There is no assumed Chow lift in the certificate.
+
+**Theorem.** For every X,p,alpha as above, alpha has an actual rational
+Chow preimage on X if and only if a quadratic anchor certificate exists.
+The implication from certificate to cycle uses the explicit formula below;
+the converse explicitly ensures genuinely nonsplit D, not D=1. No claim
+is made that certificates exist for all rational Hodge classes.
+
+## 2. Nonlinear return and the external anchor
+
+The equation S^2=D I makes (I+S/t)/2 a genuine algebraic idempotent.
+Its image F is a vector bundle on V; deck pullback exchanges it with the
+complement. Both have rank r. For p>0 this gives
+
+    ch_p(F|_{K_-}) = −m gamma|_K.
+
+Form the actual rational Chow class on U
+
+    b_U = f_* (ch_p^CH(F) * ch_p^CH(F)) in CH^{2p}(U)_Q.
+
+Here f:V->U is finite etale, hence proper, and the product exists on the
+smooth V. Chow-Betti compatibility of proper pushforward, restriction
+and products, plus the two-sheet trace, gives
+
+    cl(b_U)|_K = (m gamma)^2 + (−m gamma)^2 = 2m^2 gamma^2.
+
+This is a genuine pushforward of an algebraic product, not a signed
+selection of analytic sheets in Chow. No resolution or extension of F
+through the branch locus is needed: the Chow localization sequence
+surjects CH^{2p}(J)_Q -> CH^{2p}(U)_Q, so choose a lift b_J by closing
+cycles. Every lift has the same Betti class since its restriction to K
+is fixed and K -> J is a cohomology equivalence. Chow affine-bundle
+homotopy invariance makes q^* an isomorphism; put b_Y=(q^*)^{-1}b_J.
+It has canonical Betti class 2m^2 gamma^2 on Y.
+
+The explicit return is
+
+    Z_alpha = (1/(4m^2)) pr_{1*}(b_Y * h_CH^{n−p}) in CH^p(X)_Q.
+
+Indeed, in the ring H^*(Y,Q), h^{n+1}=0 and pr_{1*}(h^n)=1. Therefore
+
+    pr_{1*}(gamma^2 h^{n−p})
+      = pr_{1*}(alpha^2 h^{n−p} + 2 alpha h^n + h^{n+p})
+      = 2 alpha.
+
+The alpha^2 term has insufficient projective-fiber degree (p>0);
+the last term is zero. This proves cl_X(Z_alpha)=alpha exactly. In
+particular the old linear cancellation f_*ch_p(F)=0 is irrelevant to
+this nonlinear return. The projective anchor is crucial: without it,
+returning alpha^2 does not in general recover alpha.
+
+## 3. Constructing a genuinely nonsplit certificate from a Chow target
+
+This direction characterizes the exact strength of the certificate; it
+is not a method of supplying an unknown Hodge cycle.
+
+Assume alpha has a Chow preimage. Then gamma does also on Y. Choose
+integral codimension-p subvarieties Z_i of Y and integers a_i, m>0 such
+that sum a_i cl(Z_i)=m gamma. Pull them back by q to W_i in J. These are
+proper algebraic closed sets; their flat pullback cycle classes give
+q^*cl(Z_i). Choose a nonzero f_0 in the product of their defining ideals
+in O(J). The finite union is proper; O(J) is a domain. Since the anchor
+is nonzero, a nonempty support can be used and f_0 is nonconstant.
+
+For a small nonzero lambda in C put D=1+lambda f_0. Choose it so that
+|lambda f_0|<1/2 on K AND the fiber f_0=−1/lambda is smooth and nonempty.
+Such choices exist: a nonconstant map from the smooth integral J to A^1
+has nonempty smooth fibers over a nonempty Zariski open of A^1 by
+constructibility and generic smoothness in characteristic zero. Thus the
+excluded values are finite. A prime component of that smooth fiber
+has valuation 1 on D, proving D nonsquare in C(J). This establishes an
+integral double cover, with no rational selection of its two sheets.
+
+The W_i lie in U where D=1. Their inverse images in V split exactly as
+W_i^+, W_i^−, each mapped isomorphically onto W_i by f. Define in K0(V)
+(using smooth affine V, so coherent classes have projective resolutions)
+
+    v = sum a_i ([O_{W_i^+}] − [O_{W_i^−}]).
+
+The exact finite-module pushforward of each pair is equal, so
+f_*v=0 in K0(U), with no use of numerical equivalence. On the analytic
+K_+ sheet, ch_p(v)=m gamma: the minus supports are disjoint from K_+
+and the plus supports coincide locally with W_i under f. The leading
+Chern character of a codimension-p structure sheaf is its fundamental
+cycle, and on the other sheet the sign is reversed.
+
+Write v=[E_0]−[G_0] with vector bundles represented by finite projective
+modules. As V is affine, G_0 has a complement G_1 with G_0+G_1 trivial
+of rank k. Thus E=E_0+G_1 is an actual vector bundle satisfying
+
+    [E] = v + [O_V^k],       [f_* E] = [O_U^{2k}].
+
+The second identity uses that O_V as an O_U-module is free on {1,t}.
+An equality of finite projective classes in K0 of the affine U gives
+stable isomorphism after adding a projective module; complementing
+that module inside a free module gives f_*E stably free. Make the
+added free rank even (add one further trivial summand if necessary),
+say 2ell. Replacing E by E + O_V^ell makes f_*E actually free. None of
+these trivial summands changes the positive-degree Chern character
+on a sheet. Over U, f_* of a vector bundle is again a vector bundle.
+
+Choose a free basis for f_*E. Multiplication by t defines a regular
+matrix S in that basis. It satisfies S^2=D I. Over the generic point,
+E has rank r over the quadratic field C(J)(t), so its multiplication
+matrix has characteristic polynomial (z^2−D)^r; tr(S)=0. On V, the
+idempotent (I+S/t)/2 cuts out E itself (the base change decomposition
+f^*f_*E = E + sigma^*E). This proves the certificate including the
+prescribed ch_p, and completes the converse.
+
+## 4. Uniformity of the cover across every degree on a fixed X
+
+Use the same Y=X x P^n, J and K for each p=1,...,n. The rational
+algebraic-image subspaces A^p(X) are finite dimensional. Choose actual
+cycles representing a basis of each A^p, and the anchor cycles h^p.
+Taking the product of the finitely many support ideals in §3 gives a
+single f_0 and one nonsquare D close to 1 on K. The construction of
+§3 works individually for every basis target with this SAME D.
+Thus the actual algebraic image in every degree can be recovered from
+one quadratic world by a finite collection of matrices. This statement
+is existential in the algebraic basis; it does not compute that basis.
+
+## 5. Approximation and the true obstruction
+
+The October 24 alpha-selected polynomial spectral record supplies the
+analytic starting point for ANY rational even alpha. More explicitly,
+rational topological K-theory Chern character on the compact finite CW
+Y permits a virtual rank-zero class whose only positive-degree Chern
+character is m gamma, for some m>0. Add a complement to the negative
+bundle to represent it as E−trivial. Take a complement E' to E and
+stabilize both ranks to the same r by trivial summands, preserving
+ch(E') in positive degree as −ch(E). Pull back to Stein J. Oka–Grauert
+realizes the splitting by a holomorphic projector P on a trivial bundle,
+using the holomorphic triviality of the topologically trivial sum.
+Write H=2P−I and M=max(1,sup_K ||H||).
+
+If a regular S with S^2=D I on a Zariski open containing K is within
+      delta < 1/(32 M^3)
+of H on K in the operator norm, then |D−1|<=delta(2M+delta)<1/2.
+The principal root t=sqrt(D) has |t|>1/sqrt(2) and |t−1|<=|D−1|.
+For P_S=(I+S/t)/2 on K, we have
+
+    ||P_S−P|| <= (delta + M |D−1|)/(2 |t|)
+              <= (1+3 M^2)delta/sqrt(2).
+
+Hence ||(P_S−P)(2P−I)||<1. The map
+
+    U_c = P_S P + (I−P_S)(I−P)
+        = I+(P_S−P)(2P−I)
+
+is invertible and satisfies P_S U_c=U_c P. This guarantees the same
+positive eigenspace topological class, including m gamma. If D is a
+rational square already, normality ensures its root is regular and
+invertible over the open where D is a unit; we have an actual algebraic
+projector (or the same split double-cover return). If D or S is given
+only on a Zariski open containing K, the closure argument of §2 still
+works. The sufficient condition is therefore exact scalar-square
+algebraic approximation, not approximation of matrix entries alone.
+
+A Hodge-insensitive approximation theorem for this scalar-square cone
+is FALSE. On X=E x E for E=C/(Z+i Z), use rational coordinates a_j=dx_j,
+b_j=dy_j and alpha=a_1 wedge a_2−b_1 wedge b_2. This is the nonzero
+real part of dz_1 wedge dz_2, hence has type (2,0)+(0,2), not (1,1).
+The analytic H exists as above, but a scalar-square approximate S
+within the given norm threshold would, by §2, give a divisor cycle
+with this non-(1,1) class. Thus common-column/defect approximation
+must use genuine Hodge-type information to be a universal proof.
+
+## 6. Why an automatic polynomial dilation loses the target
+
+For an arbitrary square matrix Q over any commutative ring and scalar D,
+the tempting defect-correcting construction
+
+    S = [[Q, D I-Q^2], [I, -Q]]
+
+satisfies S^2=D I and trace zero without a single assumption on Q.
+But on t^2=D with t invertible, the positive eigenspace is exactly
+
+    { ((Q+t I)y, y) : y arbitrary }.
+
+Projection to the lower block is a global algebraic trivialization,
+so every positive-degree Chern character vanishes. The analogous
+construction with an invertible commuting off-diagonal block has the
+same defect. Thus the dilation does not even preserve a known nonzero
+algebraic target. Exact Wolfram checks of these identities and the
+anchor coefficient are in the companion .wl file.
+
+If the analytic starting ch is pure in degree p, the formal Chern
+series of E is exp((-1)^(p−1)(p−1)!m gamma u^p). Its c_{2p} is
+((p−1)!m)^2 gamma^2/2. For alpha nonzero, gamma^2 is nonzero by the
+anchor pushforward calculation. Thus rank E>=2p (and similarly for
+E'), so a 2-by-2 scalar-square matrix cannot represent this pure
+starting data. Rank expansion alone cannot fix the trivial dilation.
+
+## 7. Exact relation to the existing GST landing
+
+For any actual canonical Hodge family, the theorem gives a sufficient
+source condition on every rational (p,p) class including primitive
+ones. The degree-zero case is generated by connected components.
+If every such class admitted the certificate, §2 would supply actual
+original-X rational cycles; the existing
+[universal strict converse](universal-strict-converse.md) then constructs
+individually realized native correspondence letters and the cyclic word
+for the canonical cycle data. This feeds precisely the existing
+`GSTHodgeProofSpine.GSTHypothesis`, then `stage2G_of_GST` and
+`closeFamily`. That conditional theorem is untouched.
+
+Research status: §§2–6 are independent mathematical deductions using
+Chow localization, affine bundle invariance, finite etale transfer,
+leading Chern characters, affine projective-module K0, rational
+topological K theory and Oka–Grauert. No new geometric axiom or Lean
+theorem is asserted. The remaining independent construction is an
+actual scalar-square matrix retaining the prescribed Hodge eigenspace
+for all X,p,alpha. Its existence is equivalent to the cycle assertion,
+not a logical shortcut around it. The converse in §3 cannot be used to
+pretend that an unknown alpha has already been realized.
