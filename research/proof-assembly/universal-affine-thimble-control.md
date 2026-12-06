@@ -841,3 +841,48 @@ local-packet model, not an assertion that such a packet is
 realized by the original X. It shows the correct finite
 cover test is no common fixed point, not presence of a
 nonzero pure translation in one local group.
+
+## 14. Verification receipt and self-audit
+
+GitHub Actions run 47663318221 on
+`e4598b8a36ec3d73b047c3d68ad852aa20122043` completed successfully.
+The independent source diagnostics and proof-spine builds both
+passed, including all four new kernel-checked lemmas:
+
+* `GSTRelativeThimbleControl.pathAction_formula`,
+* `GSTRelativeThimbleControl.pathCoeff_ne_zero`,
+* `GSTRelativeThimbleControl.normalized_pathAction`,
+* `GSTRelativeThimbleControl.primitive_spread_power`.
+
+The first three depend only on `[propext, Classical.choice,
+Quot.sound]`; the last only on `[propext]`. No project axiom or
+sorryAx occurs. Run 28 failed before Lean because the already
+existing ample-cover diagnostic file was missing from the stored
+module inventory. Run 29 checked the corrected 1074-module
+inventory (the active import cone is unchanged).
+
+The independent Wolfram path check also returned
+`{36, True, 6, 24, 3}`: all 36 ordered endpoint paths in the
+rank-six E, rank-four V fixture satisfy the exact scalar product
+identity, the normalized rank-one operator span has dimension
+6×4=24, and the graph diameter is three. This verifies the
+arithmetic example, not its realization by a particular X.
+
+Self-audit of the mathematical derivation: the compact pencil
+span uses the exceptional product classes to remove the
+contribution of the complementary disk; the finite group proof
+retains only finitely many lattice primes excluded by minors,
+form degeneracy and graph edges. The same-X relative monodromy
+and the local neighborhood pullback are topological, and the
+finite coefficient argument uses complex algebraic families,
+not Tate conjecture over finite fields. The spread theorem uses
+actual fiber sources on a very general set, proper relative
+cycle parameter spaces, and an actual generically finite
+multisection to attain dimension n−p before pushdown. Its
+exceptional vanishing is proved for the original primitive
+class by weak Lefschetz on the projection base locus. These
+classical geometric arguments are not formalized by the four
+Lean arithmetic lemmas. The finite algebraic locus T_q is a
+well-defined target, not a nonemptiness theorem for Hodge α.
+The original unconditional universal GST theorem is not yet
+established by this derivation.

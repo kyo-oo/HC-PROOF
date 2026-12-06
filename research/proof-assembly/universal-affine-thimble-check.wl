@@ -17,3 +17,19 @@ verify[q_,g_,d_]:=Module[{j,vs,ts,ms,pts,perms,ord,expected,n},
 {verify[3,1,2],verify[5,1,2],verify[3,2,2]}
 (* {{3,1,2,4,1944,1944,True}, {5,1,2,4,75000,75000,True},
     {3,2,2,6,340122240,340122240,True}} *)
+
+(* Exact rational all-endpoint path test on the g=2,d=2 fixture. *)
+j={{0,0,1,0},{0,0,0,1},{-1,0,0,0},{0,-1,0,0}};
+vs=Join[IdentityMatrix[4],{{1,1,0,0},{0,0,1,1}}];
+ts=Join[Table[Join[{0,0},vs[[i]]],{i,4}],
+ {Join[{1,0},vs[[5]]],Join[{0,1},vs[[6]]]}];
+forms=Join[{0,0},j.#]&/@vs;
+ns=MapThread[Outer[Times,#1,#2]&,{ts,forms}];
+edges=Select[Subsets[Range[6],{2}],forms[[#[[1]]]].ts[[#[[2]]]]!=0&];
+gr=Graph[Range[6],UndirectedEdge@@@edges];
+paths=Flatten[Table[{FindShortestPath[gr,i,k]},{i,6},{k,6}],2];
+checks=Table[With[{coeff=Times@@Table[forms[[path[[a]]]].ts[[path[[a+1]]]],
+ {a,1,Length[path]-1}]},Dot@@ns[[path]]==coeff Outer[Times,ts[[First[path]]],forms[[Last[path]]]]],{path,paths}];
+{Length[paths],And@@checks,MatrixRank[Flatten/@ns],
+ MatrixRank[Flatten/@Flatten[Table[{Outer[Times,ts[[i]],forms[[k]]]},{i,6},{k,6}],2]],GraphDiameter[gr]}
+(* {36, True, 6, 24, 3} *)
