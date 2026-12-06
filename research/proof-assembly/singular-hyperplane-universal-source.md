@@ -197,3 +197,55 @@ above is asserted. In particular no theorem producing the required
 singular cut from arbitrary global thimbles is claimed. The test is
 an actual restriction of canonical Betti classes, not an abstract
 matrix with the right rank or a pre-assumed target Chow lift.
+
+## 5. Finite-stratum rank test at each degree, and exact eventual stabilization
+
+Continue with the codimension p-1 induction hypothesis. Let A_p be
+the rational algebraic image in W and A_p^ann its annihilator in
+Wdual. For degree k, let B_k be the integral normal locus in
+|O_X(kh)|, and put
+
+    K_k = intersection_(D in B_k) ker(i_D^* | Wdual).
+
+For fixed k this intersection is a finite one in a geometrically
+meaningful sense, without assuming finiteness of possible equations.
+The universal projective hyperplane family pi over B_k has a
+constructible sheaf R^(2n-2p) pi_* Q. Stratify the parameter space
+into finitely many connected algebraic strata on which this is a
+local system. The pullback from X gives a morphism from the
+constant system Wdual to this sheaf. On each connected stratum,
+parallel transport identifies all resulting linear maps on
+Wdual, so their kernels are identical. One representative
+per stratum therefore suffices to compute K_k in principle.
+This is an exact topological rank test, not an enumeration of
+finitely many points in an unrestricted real parameter space.
+
+There is also eventual stabilization, even if no universal
+algebraicity assumption is supplied. Each alpha in A_p^ann must
+restrict to zero on every D by the resolved-source return
+(section 3); otherwise we obtain an actual detecting cycle,
+contradicting the annihilator. Hence A_p^ann is contained in K_k
+for every k.
+
+Choose a finite actual algebraic basis of A_p, and let B be the
+union of the supports of its cycle representatives. The Bertini
+construction in section 2 gives, for every sufficiently large
+k, an integral normal hypersurface D_k containing B. Its restriction
+kernel is contained in A_p^ann by pairing with these basis cycles.
+Together with the preceding containment,
+
+    ker(i_Dk^* | Wdual) = K_k = A_p^ann   for every k >= k0.
+
+Thus the maximum rank of actual singular-hyperplane restriction
+at every sufficiently high degree is exactly dim_Q A_p, and the
+eventual joint-kernel test is exact. No need to prove monotonicity
+of the rank in arbitrary small degrees. To finish GST using this
+test, prove that the eventual kernel vanishes, or construct one
+full-rank normal hyperplane in each original-X case.
+
+Caution: k0 here depends on an existing basis of the algebraic
+image, and this proof supplies no a priori degree bound in terms
+of the input X alone. Finite-stratum testing and eventual
+stabilization cannot convert an unknown stopping degree to a
+universal proof. They do replace an infinite search within each
+fixed degree with a finite rank criterion.
