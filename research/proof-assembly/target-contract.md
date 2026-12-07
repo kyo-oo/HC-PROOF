@@ -658,3 +658,29 @@ family to all X has been assumed.
 - [Exact arithmetic checks](gst-quadric-incidence-check.py).
   Run with Python and SymPy. These calculations and the classical
   derivations leave universal geometric source existence unproved.
+
+### Universal conic involution return
+
+[Explicit split-conic anti-invariant source](gst-conic-involution-return.md)
+constructs a smooth rational conic bundle with disjoint smooth branch,
+actual involution, and algebraic maps in both directions on its ruling
+coefficient spaces. It identifies the anti-invariant Chow and Hodge defect
+with the direct sum of the shifted defects on the smooth discriminant
+components. The sign-corrected middle Gram pairing is preserved, as is
+primitive multiplication for the specified polarization.
+
+For every original smooth projective X, a blowup of projective space and
+one further smooth blowup put its projective normal bundle among these
+discriminant components. The explicit extraction returns any transferred
+class to X. Applying the existing primitive telescoping on products with
+projective spaces narrows the universal source test to anti-invariant
+primitive middle classes on this rational conic family without a
+lower-dimensional hypothesis. The exact original GST hypothesis remains
+the target. The elementary component-product algebra does not yet
+supply every such class, as the quadric-discriminant test exhibits.
+
+[Exact arithmetic check](gst-conic-involution-check.py).
+Astra's named branch head bde5a237 carries older matrix-unit elaboration
+repairs. Those linear algebra repairs do not produce a source on an
+arbitrary original X. The existing realized graph and Krylov interfaces
+are the relevant conditional landing for these actual geometry results.
