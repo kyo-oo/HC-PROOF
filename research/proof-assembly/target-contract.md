@@ -509,3 +509,32 @@ target-independent graph-minus-ambient correspondence whose
 middle Betti action is the orthogonal projector onto the
 entire trace-zero standard block, with no inverse Lefschetz
 or standard conjecture assumption.
+
+## Adjoint evaluation and sharp simultaneous local packets (new execution)
+
+[Evaluation-matroid bound](gst-nodal-evaluation-matroid.md) proves
+uniform independent local vanishing lines for node subsets with
+independent low-degree section evaluations, and a Hodge readout
+bound by their evaluation defect.
+
+[Adjoint defect theorem](gst-nodal-adjoint-defect.md) improves this
+to rank(i_D^*|P_X)<=h^1(I_S(K_X+pD)) for every actual integral
+ample nodal D on every smooth projective 2p-fold, p>=2.
+For all sufficiently high m, the adjoint defect is exactly the
+rational global primitive quadric extension dimension; the
+target-sensitive obstruction Θ_D(alpha) in the adjoint evaluation
+cokernel vanishes iff alpha|D=0. It is computable by the dual
+exterior conormal cochain lifts. Nonzero cokernel by itself
+does not guarantee nonzero Θ_D.
+
+[Sharp multi-source adjoint certificates](gst-sharp-multisource-adjoint.md)
+prove exactly one adjoint dependency per disjoint smooth center,
+with no unaccounted rank when the center periods are independent.
+On (P^1)^(2p) a Catalan-size noncrossing matching basis gives
+an explicit unimodular period matrix and one simultaneous genuine
+full-rank nodal cut. Disjoint padding of any already-realized
+source frame and local Jacobian residue weights are also derived.
+These classical geometric statements are not yet Lean-formalized.
+The universal source-existence gate remains exactly the
+construction of a nodal equation with Θ_D(alpha)≠0 (p>=2),
+with the existing codimension induction and original GST return.
