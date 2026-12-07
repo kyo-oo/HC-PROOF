@@ -187,6 +187,13 @@ trace-free H^2 criterion gives actual marked-family transport even when
 scalar H^2 is nonzero, with examples in every middle dimension. The
 unrestricted initial primitive source still requires an independent proof.
 
+The [Fermat surface CM source pass](gst-fermat-surface-cm-source.md)
+gives seven exact codimension-two correspondence targets for previously
+uncovered minimal pair atoms, a concrete degree-44 K3 model, and a
+constant-CM cyclic-fibration criterion for algebraizing matched profiles.
+It supplies a direct original-degree-39 curve-divisor source, but does
+not assert that the new higher correspondence targets are all algebraic.
+
 ## Single live status and complete inventory
 
 - [Target contract and dependency gates](target-contract.md): the only
