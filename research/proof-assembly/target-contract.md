@@ -487,3 +487,20 @@ diagonal graphs. It supplies a mathematical canonical-data original
 GST word on that explicitly scoped family. Composite-degree maximal
 plane deficiency is measured by an exact Galois imbalance matrix;
 it is not a failure of Hodge algebraicity.
+
+[Balanced product return](gst-fermat-balanced-product-return.md)
+and [exact conformal cone certificate](gst-fermat-conformal-cone-certificate.md)
+give all-dimensional Hodge-source construction and the strict
+native diagonal graph word on Fermat hypersurfaces of degrees
+4,6,8,9,10,12,14,15,16,18,20,21,22,27 and every prime degree.
+Degree 25 is a proved obstruction to the balanced-triple
+criterion, not a Hodge counterexample.
+
+[Universal symmetric-cover return](gst-universal-symmetric-cover-return.md)
+constructs, for every smooth connected projective X of even
+dimension, an auxiliary actual S_N Galois closure resolution
+with a primitive Std ⊗ P_X block. Exact graph matrix units,
+pull–push coefficients, and Gram-weighted original-X transfer
+are proved mathematically. The geometry is not yet formalized
+in Lean. The graph algebra does not fill the independent
+multiplicity space; the original universal GST source gate is open.
