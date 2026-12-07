@@ -177,3 +177,83 @@ base loci need not obey this fixed-system budget without further
 analysis. This theorem neither assumes nor establishes existence
 of a suitable universal base cycle; it gives an exact extraction
 of any claimed varying-family source into original-X cycles.
+
+## 5. Explicit prescribed-node degree boundary, including moving nodes
+
+Let H be very ample, n>=2, and S={x_1,...,x_k} any k distinct points
+of X, k>=1. Impose double vanishing at S and consider
+
+    V_S = H^0(X,I_S^2 tensor H^m),   m>=2k+1.
+
+The common zero support of this system is exactly S. Indeed for
+any y outside S choose sections l_i of H passing through x_i but
+not y. Their squared product has degree 2k, vanishes to order at
+least two at all x_i, and is nonzero at y. Multiply by a section of
+H^(m-2k) nonzero at y. This proves the assertion for every y, not
+only generic y. A fixed nonzero such squared product times a
+nonzero section of H^(m-2k-1) and all sections of H gives a
+subsystem inducing the original embedding on a nonempty open.
+Thus the map of the full system is birational onto its image,
+and Bertini irreducibility applies (no fixed divisor and image
+of dimension n>=2).
+
+At x_i, choose a product of squared sections through the other
+points, all nonzero at x_i. Its degree is 2(k-1). Multiply by
+products of two sections of H vanishing at x_i and by a section
+of any remaining power nonzero at x_i. Very ampleness generates
+all cotangent directions at x_i, so the quadratic initial forms
+of this subsystem span Sym^2 T^*_(x_i)X (after using a line-bundle
+trivialization). The nondegenerate Hessian condition is therefore
+a nonempty open at each x_i; the finite intersection of these
+opens is nonempty. Bertini off S gives smoothness elsewhere.
+Hence the very-general member is integral with precisely k
+ordinary nodes, one at each x_i.
+
+For n=2p with p>=2, section 4 shows that on such a very-general
+member no actual p-cycle detects any primitive middle direction
+on X: its fixed base support S is finite. If the codimension-(p-1)
+Hodge source is known on a smooth resolution of the member,
+then every primitive rational Hodge class restricts to zero.
+For p=2 the lower-dimensional input is unconditional by
+Lefschetz (1,1). For larger p it follows under dimension induction.
+This is a sufficient degree boundary, not a claimed optimal bound.
+In particular node count and the ordinary-node Hessian conditions
+by themselves cannot establish the requested universal detector.
+
+The statement also holds jointly for a very-general collection of
+moving ordered nodes and a very-general member with those nodes.
+For clarity, the ordered distinct-point configuration T is an
+irreducible open of X^k. The first-jet evaluation maps at the
+k points are surjective simultaneously in degree m>=2k-1:
+for each x_i multiply a section with its desired first jet by the
+squared product through the other points, nonzero at x_i, and
+use other powers nonzero at x_i. The contributions vanish to
+order two at every other point. This gives independent arbitrary
+jets, including the constant terms, so the kernels form a vector
+bundle over T. Its projectivization P is the full parameter for
+ordered nodes with their chosen sections, before requiring the
+open ordinary-node conditions.
+
+Apply relative Hilbert schemes to the universal divisor over P,
+which still lives in the fixed X. Remove the countable proper
+closed images of non-dominating Hilbert components. Every actual
+cycle on a very-general pair lies on a dominating component,
+proper over P and hence surjective onto P, with constant ambient
+cycle class. Fix ANY one node configuration t0 in T and take a
+very-general section in its linear-system fiber for which (1)
+holds. Each dominating component contains a Hilbert point above
+this pair, so its ambient class is also represented on that
+fixed very-general section. By (1) the class is c1(L) times an
+ambient class (the fixed base is finite). Thus every actual
+ambient p-cycle class of a very-general moving-node pair is
+also in the Lefschetz-source sector. The same primitive
+vanishing conclusion follows under the stated Hodge input.
+
+This rules out the very-general prescribed-node regime even
+when both the nodes and the cuts genuinely vary. It does not
+rule out special incidence components, tightly constrained
+lower-degree systems, or families whose nodes force a new
+positive-dimensional base locus containing a detecting cycle.
+The original GST universal source construction must supply
+such additional geometry, not merely increase unconstrained
+node count within a high-degree system.

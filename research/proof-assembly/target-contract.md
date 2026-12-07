@@ -748,3 +748,12 @@ resolution hypothesis this is an exact nonzero restriction criterion
 for very-general integral nodal members, with detecting cycles on Z.
 It does not rule out independent special-fiber sources or nonlinear
 families and does not assume universal base-cycle existence.
+For k prescribed distinct nodes and m>=2k+1 in a very ample H,
+the system I_S^2(mH) has base support exactly the finite set S,
+with genuine ordinary-node integral general members. The trace
+proves that no very-general member carries an ambient primitive
+detecting cycle, even jointly with very-general moving nodes.
+Under lower-dimensional resolution algebraicity (unconditional
+for p=2) the primitive restriction itself is zero. This explicit
+sufficient bound is not asserted sharp or universal for special
+systems where extra stable base components occur.
