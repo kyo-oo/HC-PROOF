@@ -586,3 +586,52 @@ H^2(End V)=0, yielding a dominant source-bearing Hilbert
 component. These are concrete construction and transfer laws
 conditional only on an initial actual algebraic detector of the
 specified form, not a construction of the unknown initial source.
+
+## 2026-12-07: split-binary source and local deformation closure
+
+[Geometric join](gst-split-binary-monodromy-join.md) constructs actual
+primitive-source joins with exact intersection pairing multiplied by
+-d. It supplies a complete algebraic frame for every very-general
+smooth split-binary degree-d hypersurface in every even dimension,
+d>=2. It also proves an exact adjoint return to an arbitrary fixed
+hypersurface A in a larger split equation; for d not in {3,4,6}, the
+very-general added binary blocks preserve precisely the Hodge space
+of A tensored with the explicit root grid. This does not assert that
+A itself has algebraic Hodge sources.
+
+[Local first-derivative source test](gst-split-binary-infinitesimal-source.md)
+proves the same full generic source rank without needing Sebastiani-Thom:
+use the actual binary Jacobian ring, its socle pairing, rational
+character projectors, and Hodge-Riemann. On EVERY such split-binary
+fiber the common kernel of independent binary-block Hodge derivatives
+on rational primitive (p,p) classes is exactly the algebraic stable
+source sector. Additional Hodge classes at special fibers need new
+sources. The common-kernel rank and actual non-Fermat quotient checks
+are independently reproducible in the Python companion.
+
+[Relative component frame](gst-split-binary-relative-component-frame.md)
+constructs d^(p+1) distinct dominating Hilbert components of one
+polynomial for d>=3 on the ordered-root family, the full-rank frame
+on very-general fibers, and genuine varying Hodge structure for d>=4.
+The balanced extra source sectors in degree 4 or 6 are joined from
+relative surface divisors after a finite base change. This explicitly
+addresses the owner's varying-fiber requirement in this family.
+Using the established smooth-degeneracy-source theorem, all these
+very-general fibers for p>=2 admit a single actual integral nodal cut
+with injective restriction on the rational primitive Hodge space. In
+the grid sectors a pointwise cut degree m>=4p(d-1) suffices, with exact
+node count and stable-base-image recovery.
+
+[Auxiliary torsion lift](gst-fermat-torsion-auxiliary-lift.md) reconciles
+Dot's saved Fermat pass with the live distribution lattice. Assuming
+its cited Aoki standard-source theorem, exact parity membership plus
+2 K_d<=R_d reduces the two doubled-level torsion sources (33,39) to
+one surface each plus standard distributions. The finite search on
+41 prime pairs found no further covered pair within its explicit
+auxiliary-conductor menu. It does not exclude other constructions.
+
+These mathematical notes do NOT alter the active Lean definition or
+claim a new Lean proof of geometric source existence. The original
+arbitrary-X source gate remains the same Theta_D(alpha)!=0 / actual
+native residual source target. No transfer from the split-binary
+family to all X has been assumed.
