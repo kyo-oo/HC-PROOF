@@ -105,8 +105,28 @@ def explicit_source():
           'no balanced triple; exact cancellation verified')
 
 
+def check_two_prime_transfer():
+    cases=[
+        (12,(2,3,11,8),[24,36,72]),
+        (20,(2,3,19,16),[40,80,100,200]),
+        (28,(3,7,27,19),[56,112,196]),
+        (15,(2,5,14,9),[45,75,225]),
+        (21,(2,3,20,17),[63,147,189]),
+    ]
+    for d0,t,upper in cases:
+        for d in [d0]+upper:
+            s=tuple(d//d0*a for a in t)
+            assert hodge(d,s)
+            R=Matrix([v for _,v in relations(d)]).T
+            inv=invariants(R)
+            assert inv[-1]==2 and inv.count(2)==1
+            assert invariants(R.row_join(Matrix(imbalance(d,s))))==[1]*len(inv)
+        print(f'degree-{d0} torsion surface {t}: all {upper} lifts verified')
+
+
 if __name__=='__main__':
     explicit_source()
+    check_two_prime_transfer()
     for d in [3,4,5,7,8,9,16,25,27,32,49,64,81,125,128,243,343,
               6,12,18,24,36,48,54,72,96,108,144,162,192,216,288,324,432]:
         check(d)
