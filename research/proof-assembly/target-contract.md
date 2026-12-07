@@ -715,3 +715,24 @@ is in the constant inherited summand, so genericity alone does not close it.
 [Exact arithmetic check](gst-connected-ample-primitive-check.py) and Wolfram
 agree on the return identity and copy-rank tests. No active Lean contract
 has been altered and no new universal Lean closure is claimed.
+
+[Relative Hilbert trace return](gst-relative-hilbert-trace-return.md)
+proves that an inherited class algebraic on a very-general smooth
+fiber of ANY basepoint-free hyperplane subsystem descends to an
+actual Chow cycle on the base (in the restriction-injective range).
+It spreads only independently supplied Hilbert points, traces a
+finite multisection, and uses the projective-bundle formula on the
+complete universal incidence. For high full systems it identifies
+the entire algebraic cohomology image with restriction from the
+base and the exact Hodge-source quotient in degrees up to middle.
+This also applies to the cyclic norm-section subsystem for the
+inherited signed-copy classes; its proof does not invoke generic
+vanishing monodromy for that subsystem. No universal source
+existence is inferred from the trace.
+The same trace provably lifts low-degree Hodge classes from the
+lower-dimensional hyperplane under dimension induction, without
+an algebraic inverse to ample multiplication. Ordinary hard
+Lefschetz then handles the upper degrees and nonprimitive middle.
+Hence the minimal-dimensional source gate is only even primitive
+middle degree 2p with p>=2, as required by the integral nodal-cut
+route; odd-dimensional minimal failure is excluded.
