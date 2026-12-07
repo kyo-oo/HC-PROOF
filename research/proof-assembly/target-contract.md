@@ -870,3 +870,58 @@ identical. Finite such pairs can share one high-degree integral nodal
 cut, with every center contained in the stable-base image by the
 all-power conormal-node inequality. This is equal-degree balancing of
 actual native sources, not existence of a source for every Hodge class.
+
+### Exact arbitrary-X incidence, same-dimension linkage and finite graph geometry
+
+[Universal Cayley incidence](gst-universal-cayley-incidence-source.md)
+embeds every smooth projective X as the jumping projective-fiber base
+of one actual bidegree-(d,1) rational singular hypersurface. Refined
+Cartier intersection and localization prove a split ordinary
+homology formula and exact Chow-image formula; the entire
+ambient-null homology is the shifted kernel of X's ambient push.
+For excess generator count r>c, no such nonzero middle primitive
+lift is even a topological specialization from a smooth hypersurface.
+
+[Same-dimension linkage](gst-linkage-middle-specialization.md) improves
+that failure: under minimal-dimension induction, every residual
+primitive alpha vanishes on all proper algebraic subsets of X.
+A reduced complete intersection X union R made from c general
+ideal generators yields a marked class restricting to (alpha,0).
+Its specialization to actual smooth complete intersections in the
+SAME dimension is primitive, has the identical nonzero square,
+and has nonzero weight-n Tate limit component. Any genuine relative
+cycle with a nonzero marked period specializes to an original-X
+detector. The additional Hodge persistence or relative source is not
+automatic: the explicit Fermat quartic plane deformation x_1^2 x_3^2
+has nonzero first-order Hodge obstruction in every p>=1, despite
+trivial monodromy and an initially algebraic primitive class.
+
+[Universal multiplication quiver](gst-universal-multiplication-quiver.md)
+identifies arbitrary X scheme-theoretically with the actual
+finite quiver Grassmannian of its truncated homogeneous coordinate
+ring. Its pairwise Hom map has kernel rank one off the diagonal
+and dim(X) on it, with exact generic-rank minors ideal
+I_Delta^(dim(X)-1), proved by local Koszul syzygies and rooted
+tree minors. The canonical graph blowup is Bl_Delta(X x X);
+the cokernel K class is tautological despite its Tor jump.
+A distinct, positive graph criterion (vanishing cross-Ext^1,
+or rigidity of the representation) gives the diagonal as a
+tautological top Chern class and thereby full actual sources
+on those quiver varieties. A proper-boundary version works by
+lower-dimension induction. The universal multiplication graph
+does not satisfy that criterion: its generic unrestricted arrow
+family is even empty for sufficiently large truncation. Exact
+Segre rank and symbolic arrow tests in dimensions 2-4 and all
+tree-minor monomials through dimension 7 accompany the derivation.
+
+These are source geometry and precise failure-boundary results,
+not universal source birth. The exact GSTHypothesis and original
+landing are untouched. No new Lean kernel closure is asserted.
+
+For the Cayley incidence a uniform choice of exactly N+1 generators
+of I_X(d) in P^N suffices (value and conormal rank incidence).
+At n=2p, q=p+N the homological specialization from a smooth
+bidegree-(d,1) hypersurface has image exactly the p+c ambient
+base lines, and its cokernel is the ENTIRE shifted H_(2p)(X)(N).
+This sharpens the earlier nonspecialization test with an exact
+dimension and source quotient.
