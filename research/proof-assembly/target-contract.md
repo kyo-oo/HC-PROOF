@@ -777,3 +777,16 @@ GST orbit on these varieties; their relative joins also give full
 very-general varying binary-block families. Exact Python and Wolfram
 checks accompany the proof. The general arbitrary-X source remains
 unproved, and the original definition and landing are unchanged.
+
+[Complete-intersection Hodge locus source](gst-complete-intersection-hodge-locus-source.md)
+proves the exact Jacobian colon identity for a genuine complete
+intersection source by Koszul Ext injection. Its infinitesimal
+Hodge-locus tangent equals the differential image of the actual
+pair decomposition F=sum f_i g_i; an analytic slice proves the
+all-order local geometric lift. Thus each actual distribution
+cycle from the new residue theorem deforms along its entire
+marked local Hodge locus in genuinely varying non-Fermat equations.
+Independent diagonal translates also supply simultaneous marked
+source frames on their common loci with explicit dimension bounds.
+This is a direct source-existence theorem in H02/W04 with the stated
+initial complete-intersection class, not general variational Hodge.
