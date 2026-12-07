@@ -27,16 +27,20 @@ def test(p,m):
                     for b in basis] for A in basis])
     P = sp.Matrix([[A.get(frozenset(matching.right(M)),0)
                     for M in ms] for A in basis])
-    assert abs(P.det()) == 1
-    assert Q == Q.T and Q.is_positive_definite
-    C = P.T*Q.inv()*P
+    assert abs(P.det(method="domain-ge")) == 1
+    assert Q == Q.T
+    _, Dq = Q.LDLdecomposition(hermitian=False)
+    assert all(Dq[i,i]>0 for i in range(Q.rows))
+    C = P.T*Q.inv(method="DM")*P
     count = factorial(p)*m**p
     L = sp.Rational(count,2)*sp.eye(len(ms))
     M = (2*L-C)/m
-    assert C.is_positive_definite and M.is_positive_definite
-    assert C.det()*Q.det() == 1
+    assert C == C.T and M == M.T
+    _, Dm = M.LDLdecomposition(hermitian=False)
+    assert all(Dm[i,i]>0 for i in range(M.rows))
+    assert C.det(method="domain-ge")*Q.det(method="domain-ge") == 1
     assert 2*L-m*M == C
-    print(f"p={p} rank={len(ms)} detQ={Q.det()} traceC={sp.trace(C)}", flush=True)
+    print(f"p={p} rank={len(ms)} detQ={Q.det(method='domain-ge')} traceC={sp.trace(C)}", flush=True)
 
 if __name__ == "__main__":
     for p in range(2,9):

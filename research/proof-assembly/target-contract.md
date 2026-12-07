@@ -565,3 +565,24 @@ The arithmetic companion verifies finite instances, not the
 universal geometric existence. These new geometry proofs are
 not Lean-formalized. The remaining original-X gate requires a
 packet with nonzero period against each prescribed residual.
+
+The bundle comparison additionally identifies the actual obstruction
+classes over arbitrary small Artinian extensions, and every embedded
+lift comes from a lift of the bundle and section (rank-p regular zero
+scheme, high twist). This is stronger than the H^1(N) dimension
+calculation. Distinct p high twists recover all first-order Chern
+variations by Vandermonde and Hard Lefschetz; an injective total Atiyah
+trace map then removes the first-order obstruction. Neither automatic
+trace injectivity nor universal initial bundle existence is inferred.
+
+For any already existing algebraic residual detector, the same
+bundle note proves rank reduction to an actual rank-p bundle by
+blowing up the smooth codimension-(p+1) rank-failure center of
+general sections. The pullback alpha is primitive for the modified
+ample polarization and its period returns unchanged to the
+original X. In the relative direction, the Quot obstruction
+Ext^1(K,V(k)) vanishes for an arbitrary-rank seed V satisfying
+H^2(End V)=0, yielding a dominant source-bearing Hilbert
+component. These are concrete construction and transfer laws
+conditional only on an initial actual algebraic detector of the
+specified form, not a construction of the unknown initial source.

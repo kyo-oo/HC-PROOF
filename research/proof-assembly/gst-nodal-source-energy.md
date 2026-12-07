@@ -373,3 +373,21 @@ is a genuine geometric tight frame, not a finite synthetic carrier.
 The projector 2C on its local coordinates is the exact finite
 source selection; no assertion that the same matrix exists on
 arbitrary varieties is required or made.
+
+## 10. Exact arithmetic receipt
+
+Wolfram Language independently evaluated the one-center identity at
+m=10, p=2,...,8, with all seven reconstructions of C=1/(p+1)
+returning True. The Python companion checks rational matrix positivity
+by LDL factorization and exact determinant/Gram identities for the
+Catalan frame through p=5, and the redundant frame through p=6:
+
+    p   N     rank C   null
+    2   3       2       1
+    3   10      5       5
+    4   35      14      21
+    5   126     42      84
+    6   462     132     330
+
+These arithmetic checks confirm the derived formulas, not new
+geometric instances at the illustrative degree m=10.

@@ -253,3 +253,240 @@ pure-charge stability mechanism, and a complete alternative
 stable-sheaf target. It has not proved that an arbitrary residual
 alpha has an initial algebraic source. No axioms added to the
 GST proof spine.
+
+## 7. All-order high-twist source deformation comparison
+
+The high-twist cohomology calculation gives more than a comparison of
+dimensions. Fix one high m, and use local Artinian complex bases with
+a deformation of the polarized ambient X and line H. Consider an
+actual pair (E_m,s) with smooth regular zero scheme Z. Across a small
+extension A' -> A with kernel J annihilated by the maximal ideal,
+suppose the pair already extends over A. Then the following are
+equivalent:
+
+* the embedded Z_A extends flatly inside the given X_A';
+* the bundle E_m,A extends on X_A' (with no initially prescribed
+  lifting of its section).
+
+Moreover any prescribed embedded lift of Z_A can be induced by
+a suitable lift of the pair. Here the vanishing and comparison
+statements from section 1 are applied on the closed fiber, tensored
+with J; no Serre bound on an unknown Artinian family is required.
+
+Proof of necessity: choose an affine trivializing cover, lift
+bundle transition matrices to A', and lift the local sections.
+The failure of the matrices to satisfy the triple overlap identity
+is a Cech 2-cocycle o in End(E_m)⊗J representing the bundle
+obstruction. The local section mismatches on double overlaps
+are a Cech 1-cochain t in E_m⊗J, with differential o(s)
+(up to a common Cech sign convention). Restricting t to Z gives
+a 1-cocycle in N⊗J. It is precisely the obstruction to gluing
+the locally lifted zero schemes: two lifts of a regular sequence
+differ by a normal vector on the original zero locus. Thus via
+the connecting homomorphism of
+
+    0 -> E_m⊗I_Z -> E_m -> N -> 0
+
+the embedded obstruction maps to [o(s)] in
+H^2(E_m⊗I_Z)⊗J. The map End(E_m)->E_m⊗I_Z is contraction
+with s, and section 1 proves that it is an isomorphism on H^2.
+The connecting homomorphism from H^1(N) is also an isomorphism.
+So the two actual obstruction classes correspond, not just
+their ambient vector spaces. An embedded lift forces o=0.
+
+Proof of sufficiency: if o=0, choose a bundle lift; since
+H^1(E_m)=0, its section lifts. The lifted regular section cuts
+a flat relative lci subscheme, by the local flatness criterion
+for lifting a regular sequence from the closed fiber. It
+therefore supplies some embedded lift.
+
+For the prescribed-lift assertion, embedded lifts (when
+nonempty) are a torsor for H^0(N)⊗J. Bundle lifts are a
+torsor for H^1(End E)⊗J, and the choice of section lift
+for a fixed bundle lift is a torsor for H^0(E_m)⊗J.
+By the same local mismatch computation, changing the bundle
+lift by a 1-cocycle u changes the normal difference by an
+element mapping under the connecting homomorphism to [u]
+via contraction with s (possibly the negative according to
+the fixed convention). The exact sequence from section 1,
+
+    H^0(E_m) -> H^0(N) -> H^1(End E) -> 0,
+
+now allows one first to adjust the bundle lift to match the
+image of any prescribed normal difference, then to adjust the
+section lift to match the remaining difference. Hence every
+prescribed embedded lift is realized. Since any local Artin
+deformation is built by successive small extensions, this is
+an all-order comparison over any prescribed ambient
+infinitesimal deformation (with the initial pair fixed).
+
+This theorem applies without assuming unobstructedness of E.
+It clarifies the high-twist route: the source bundle zero
+scheme cannot pass through an infinitesimal ambient direction
+which the bundle itself cannot pass through. Conversely, any
+all-order procedure extending the bundle yields an embedded
+source with the same primitive period. It does not assert that
+an arbitrary topological bundle has a holomorphic structure.
+
+## 8. Simultaneous-twist Hodge test for the first-order bundle obstruction
+
+Fix a first-order polarized ambient deformation κ. Write δ for
+the infinitesimal variation of Hodge type on an algebraic Chern
+class, i.e. the contraction with κ into H^(i+1)(Ω^(i-1))
+for c_i. Since H extends, δh=0. For the rank-p E, choose p
+distinct sufficiently large integers m_1,...,m_p. From the
+Chern-root identity and derivation property,
+
+    δ c_p(E(m_l H)) =
+        Σ_(i=1)^p m_l^(p-i) h^(p-i) δ c_i(E).
+
+If these p top Chern classes all remain Hodge to first order,
+the Vandermonde matrix of the distinct m_l is invertible over Q.
+Hence h^(p-i) δ c_i(E)=0 for every 1<=i<=p. Hard Lefschetz
+makes multiplication by h^(p-i) injective on degree 2i
+cohomology (2i<=2p=n and p-i<=n-2i). Therefore δ c_i(E)=0
+for every i. The reverse implication is immediate. In
+particular simultaneous top Chern type of p high twists
+is equivalent to simultaneous Chern type of the original bundle.
+
+Equivalently the variations of ch_i(E), i<=p, vanish, by
+Newton identities. Together with section 6, if the actual
+total Atiyah trace map
+
+    H^2(End E) -> ⊕_(i=1)^p H^(i+1)(Ω^(i-1)),
+    o -> (tr(o At(E)^(i-1)))_i
+
+is injective, the first-order obstruction class vanishes and
+every high-twist source center extends in that ambient
+direction. No all-order injectivity of this trace map has been
+assumed or deduced. The all-order comparison in section 7 is
+unconditional but tests actual bundle obstructions; one cannot
+replace them by first-order Hodge compatibility alone.
+
+## 9. Arbitrary-rank algebraic source => exact rank-p bundle after a small-center modification
+
+The rank-p hypothesis is not an essential restriction for detecting an
+already algebraic primitive direction, provided one permits a controlled
+original-X modification and proper return. The following reduction
+connects the smooth-determinantal source theorem to sections 1 and 7.
+
+Let X^(2p), alpha, h be as above, and assume some actual algebraic
+cycle has nonzero alpha-period. By locally free resolution, leading
+Chern character and the kernel construction in
+smooth-determinantal-nodal-completion.md, there is a globally generated
+algebraic bundle V of rank R>=p with
+
+    integral_X alpha c_p(V) != 0.
+
+If R=p no modification is needed. If R>p choose R-p general
+global sections of V, giving a bundle map q:O^(R-p)->V.
+By global generation, the parameter evaluation into each matrix
+fiber is smooth and surjective. The rank-drop-by-one stratum
+has codimension p+1, and the next rank-drop stratum has
+codimension 2(p+2)>2p. Generic transversality and incidence
+dimension therefore give a smooth rank-defect locus B_0 of
+pure dimension p-1 (or the empty locus), with corank exactly
+one at every point of B_0.
+
+Blow up B_0, writing pi:Y->X, E_exc for its exceptional divisor.
+On the complement, im q is a rank-(R-p) subbundle of V.
+It extends to an actual subbundle U of pi^*V on Y. To see
+this locally at B_0, invert a maximal nonzero minor of
+size R-p-1 and perform invertible row/column operations.
+The map decomposes into the identity block and one column
+(a_1,...,a_(p+1)); the a_i are normal parameters for B_0.
+On the blowup the ideal (a_i) becomes invertible and the
+divided column generates a nonvanishing line subbundle of
+the remaining rank-(p+1) trivial bundle. Together with the
+identity block it gives the required subbundle. These local
+extended subspaces agree on the dense complement, hence
+glue by separatedness of the Grassmann bundle. In other
+words the blowup resolves the actual Grassmann-valued map.
+
+The quotient F=pi^*V/U is an algebraic rank-p vector bundle
+on the smooth projective Y. Off E_exc we have U≅O^(R-p),
+so c_p(F)=pi^*c_p(V) there. Their cohomological difference
+lies in the image of the cohomological Gysin map from E_exc
+(the exceptional divisor of a smooth-center blowup).
+
+Set alpha'=pi^*alpha, a nonzero rational Hodge class. The
+restriction alpha|B_0 is zero by degree: dim_C B_0=p-1 < p.
+Thus alpha'|E_exc=0 and the Gysin difference pairs trivially
+with alpha'. The exact period return is
+
+    integral_Y alpha' c_p(F) = integral_X alpha c_p(V) != 0.
+
+Moreover alpha' is primitive for a genuine ample polarization
+H'=a pi^*H-E_exc for sufficiently large integer a. Indeed
+alpha' pi^*h=0 by original primitivity, and alpha' E_exc=0
+by the Gysin formula and alpha'|E_exc=0. Consequently section 1
+applies to F(m H') for high m. It gives an actual smooth
+rank-p zero-scheme detector Z' on Y, and its proper pushforward
+pi_*[Z'] on the ORIGINAL X has exactly the same nonzero
+alpha-period. No exceptional contribution can masquerade as
+an original-X direction.
+
+The converse is immediate: an actual detecting rank-p bundle
+on such a modification, or any smooth projective modification
+with the same period, returns an algebraic cycle to X by proper
+pushforward. This proves a precise rank reduction for the
+source search independently of the Hodge conjecture:
+
+    original-X algebraic detector
+      iff rank-p bundle detector on a controlled smooth
+          codimension-(p+1) center blowup of X.
+
+This is an equivalent construction target, not unconditional
+existence. In particular the Grassmann modification requires
+an actual algebraic bundle V; replacing it with the pure
+topological construction of section 4 would be circular.
+
+## 10. Relative transfer for arbitrary-rank unobstructed source bundles
+
+The rank-p hypothesis in section 2 can also be removed without a
+modification if an unobstructed actual bundle V of rank R>=p exists
+on a single marked fiber, with nonzero alpha c_p(V) period and
+H^2(End V)=0. Here is a relative Quot-scheme proof.
+
+For a high twist V(k), choose a surjection O^N -> V(k) on
+the seed fiber and call its locally free kernel K. Choose k
+so that H^1(V(k))=0 and V(k) is generated. The exact Ext
+sequence for 0->K->O^N->V(k)->0 gives
+
+    Ext^1(O^N,V(k)) -> Ext^1(K,V(k)) -> Ext^2(V(k),V(k)).
+
+Both outer groups vanish, by H^1(V(k))=0 and the End
+hypothesis. Thus the middle group vanishes. The relative
+Quot scheme of O^N on the given smooth projective family
+is smooth over S at this point: on small extensions, locally
+lifting the quotient and gluing the lifts is obstructed in
+Ext^1(K,V(k)), the usual embedded quotient obstruction.
+The locally free quotient locus is open here; the universal
+quotient gives a family of bundles over a neighborhood with
+dominant image in S. One may take k high enough for all
+the preceding fiber cohomology vanishings; by semicontinuity
+and cohomology-and-base-change, after shrinking around the
+seed, the bundle of global sections is locally free and
+surjects in evaluation.
+
+Over this Quot neighborhood, take the parameter bundle of
+R-p+1 section tuples. The seed has a nonempty open set
+of smooth expected-codimension degeneracy loci, with no
+deeper rank drop, by the determinantal construction.
+These remain open conditions in the relative parameter
+space (rank strata, smoothness and properness of the
+degeneracy locus). On a neighborhood of such a tuple,
+the maximal-minor loci form a relative smooth, hence flat,
+family, with Chern class c_p(V(k)) on each fiber. Their
+primitive periods are nonzero by the marked local system
+and the twist formula. The induced map to the relative Hilbert
+scheme therefore has a source-bearing component dominant
+over S. As in section 2, properness extends detection to
+every fiber of S, allowing singular limiting subschemes.
+
+This argument uses no rank-p assumption or semiregularity
+claim. It isolates a concrete sufficient condition for the
+arbitrary-rank relative source lane: one actual algebraic
+bundle with the desired nonzero Chern period and vanishing
+H^2(End V). It does not prove that such a seed exists on
+every marked Hodge locus.
