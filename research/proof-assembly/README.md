@@ -179,6 +179,14 @@ cycle after the proposed subtraction. A smooth transverse ambient
 component also consumes the entire shift by the normal top Chern
 identity, at any determinant rank. Controlled excess is a separate test.
 
+The [all-order determinantal source deformation](gst-determinantal-source-deformation.md)
+extends the high-twist K0 comparison to arbitrary rank on the original X:
+determinant-fixed matrix lifts and prescribed embedded lifts agree across
+small extensions, with exact normal obstruction comparison. The new
+trace-free H^2 criterion gives actual marked-family transport even when
+scalar H^2 is nonzero, with examples in every middle dimension. The
+unrestricted initial primitive source still requires an independent proof.
+
 ## Single live status and complete inventory
 
 - [Target contract and dependency gates](target-contract.md): the only
