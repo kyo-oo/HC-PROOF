@@ -684,3 +684,34 @@ Astra's named branch head bde5a237 carries older matrix-unit elaboration
 repairs. Those linear algebra repairs do not produce a source on an
 arbitrary original X. The existing realized graph and Krylov interfaces
 are the relevant conditional landing for these actual geometry results.
+
+### Connected ample primitive signed-copy route
+
+[Connected ample primitive return](gst-connected-ample-primitive-return.md)
+proves an explicit two-blowup normalization of the normal line of a smooth
+divisor Z in a rational ambient. Two (or many) disjoint copies of Z in a
+codimension-three blowup cancel the ambient Gysin error, producing a true
+primitive class after restriction to ONE connected, smooth, ample branch
+D. The conic ruling map puts it in anti-invariant primitive middle degree
+of a smooth rational conic Y. The return is algebraic and is the identity
+on every transferred coefficient, uniformly on the full smooth open.
+
+Birational hypersurface presentation and primitive product padding INSIDE
+the divisor-in-rational-ambient category prove that this restricted family
+is universal for the original GST source problem, even when only very
+general members of each full branch system are tested. The primitive Gram
+form is transported with positive factor 2r. Actual cyclic graph orbits
+span k-1 copy directions for a single known coefficient; the original
+strict-word compiler spans the full augmentation tensor of any actual
+algebraic primitive coefficient space. This does not assume the missing
+coefficients are algebraic.
+
+Picard-Lefschetz gives no rational vanishing Hodge directions on the very
+general high-degree branch (the vanishing local system is irreducible and
+has non-Tate Hodge type). If the base has algebraic Hodge classes, every
+such very-general conic satisfies the original native single-fold law in
+all degrees. For the universal signed-copy family the transferred defect
+is in the constant inherited summand, so genericity alone does not close it.
+[Exact arithmetic check](gst-connected-ample-primitive-check.py) and Wolfram
+agree on the return identity and copy-rank tests. No active Lean contract
+has been altered and no new universal Lean closure is claimed.
