@@ -462,3 +462,27 @@ semiuniversal deformation theorem in its analytic category.
 It is not a claim that an arbitrary equisingular stratum
 has expected dimension or that arbitrary isolated
 singularities can be smoothed into a detecting nodal divisor.
+
+## 10. Self-review
+
+The closedness argument uses the actual proper-base-change stalk
+map, not semicontinuity of general Betti numbers. The product rule
+requires purity of the original class and the lower-weight
+Mayer-Vietoris kernel; it does not apply with arbitrary finite
+coefficients. Descent preserves rank on P but may produce reducible
+or non-nodal divisors. The equinodal dimension estimate is a lower
+bound from analytic equations and does not assume independent
+node positions. The bounded-profile theorem uses the lower
+codimension Hodge input precisely for extracting actual cycles
+on the resolved singular component. It then uses countable
+proper Chow incidence, not a presumed cycle component for
+the whole universal parameter.
+
+The degree-one rank-p bilinear example exhausts its actual
+degree-one detector locus, including reducible factors, and does
+not assert an integral nodal cut in the excluded surface case.
+These conclusions discharge real W02/W01/W05 reductions once
+detection occurs; there is no deduction of initial universal
+existence from their combination. See the finite-cover continuation
+gst-affine-cover-ramification-localization.md for the attempted
+direct localization criterion.
