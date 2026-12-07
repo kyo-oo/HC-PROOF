@@ -811,3 +811,46 @@ the original mathematical native law on that varying family (moduli
 dimension at least 1292), not the arbitrary-X law. No Lean assumptions
 or original landing were altered. Exact checks are in
 [gst-mixed-frame-check.py](gst-mixed-frame-check.py).
+
+### Intrinsic CI source reconstruction and eventual-ideal mixed coverage
+
+[Intrinsic residue source criterion](gst-intrinsic-residue-source-criterion.md)
+proves on an arbitrary smooth even-dimensional hypersurface that a
+rational primitive Hodge line is represented by a single complete-
+intersection cycle exactly when its Jacobian annihilator is a complete
+intersection and the hypersurface equation lies in the square of that
+annihilator. Hodge-Riemann makes the graded quadratic form nondegenerate;
+complementary generator degrees and an actual pair decomposition follow,
+without a supplied algebraic cycle. A cubic rational plane-sum fixture
+shows the square condition cannot be inferred simply from CI annihilator.
+Every certified line also has an actual source-preserving path to Fermat.
+
+[Eventual ideal generation](gst-mixed-eventual-ideal-source.md) extends
+full generic GST coverage from the 15-class subframe to BOTH maximal
+previously certified frames (25 and 20 primitive directions). A new
+Koszul criterion proves generation through degree ten for ONE; TWO
+instead has exact full degree-12 ideal generation from degree ten,
+which propagates to the socle pairing in degree 24. Exact mod-101
+certificates prove the two varying families have entire middle rational
+Hodge ranks 26 and 21 respectively; the original strict orbit compiler
+applies to their actual cycle bases in all weights. This uses the same
+unchanged GST contract, not a universal arbitrary-X result. No new Lean
+kernel closure is asserted.
+
+### All-degree even-support integral source transfer
+
+[All even-support transfer](gst-fermat-all-even-support-transfer.md)
+constructs an exact equivariant Koszul-style resolution of the
+ordinary distribution lattice. Its positive-support Tate complex is
+acyclic; the empty-support quotient counts exactly one bit per even
+nonempty prime subset. Explicit integral descent gives actual Hodge
+tuples, and a chain-map calculation proves every bit transfers from
+its minimal conductor to every higher exponent. The exact all-degree
+correction rank is 2^(r-1)-1 for r nontrivial prime powers, including
+all larger supports; six-prime degree 60060 gives 31 checked atoms.
+This completes the arithmetic transfer theorem, not the geometric
+source construction for those atoms. The first four-prime degree 420
+has a new length-16 top-bit tuple, verified outside all lower atoms
+and distributions; no length <=6 top-bit tuple exists at d=35 or
+420 by exhaustive exact signature tests. The uncovered prime-subset
+atoms and unrestricted arbitrary-X geometric source remain separate.
