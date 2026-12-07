@@ -736,3 +736,15 @@ Lefschetz then handles the upper degrees and nonprimitive middle.
 Hence the minimal-dimensional source gate is only even primitive
 middle degree 2p with p>=2, as required by the integral nodal-cut
 route; odd-dimensional minimal failure is excluded.
+
+[Linear-system base-source trace](gst-linear-system-base-source-trace.md)
+upgrades the preceding Hilbert return to possibly singular cut families
+with a fixed base locus Z: the entire ambient p-cycle cohomology image
+on a very-general member of |V| is exactly c1(L) times ambient
+(p+1)-dimensional cycles plus pushed p-dimensional cycles on Z.
+For primitive middle alpha and L a power of the polarization, the
+first term pairs to zero. Under the existing lower-dimensional
+resolution hypothesis this is an exact nonzero restriction criterion
+for very-general integral nodal members, with detecting cycles on Z.
+It does not rule out independent special-fiber sources or nonlinear
+families and does not assume universal base-cycle existence.
