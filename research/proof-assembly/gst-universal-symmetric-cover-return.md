@@ -244,3 +244,70 @@ actual graph carrier, the actual transfer, and the independent
 source birth. In particular allowing arbitrary sums of graphs,
 or changing the degree of the projection, cannot replace the
 last input by a merely formal primitive multiplicity.
+
+## 7. A target-independent ACTUAL correspondence projector
+
+There is a stronger geometric operator that does not require an
+algebraic projector onto the primitive Hodge space of X. This is
+useful for the H11 tensor-diagonal route, where a cohomological
+projector would otherwise risk assuming a standard conjecture.
+
+Write a=f^*h_P^p on X, b=q^*h_P^p on Y. Then ∫_X a²=N and
+∫_Y b²=N!. Define the larger middle Betti space
+W={x∈H^(2p)(X,Q): ∫_X x a=0}. No Hodge or primitivity assumption
+is needed for the arguments of Sections 2–3 on W: the trace
+zero formula, exact pull–push matrix, and tensor injection hold
+word for word, because the only use of primitivity there was
+the vanishing of the pairing with a. Write U_W=Σ_i r_i^*W.
+
+On middle cohomology of Y consider the following actual algebraic
+correspondences, where products of graph correspondences mean
+the ordinary Chow correspondence composition:
+
+    A = Σ_i transpose(Γ_(r_i)) ∘ Γ_(r_i),
+    B = (1/N!) (b_cycle × b_cycle),
+    c = N(N−2)!,
+    Π = (A − N! B)/c.
+
+Here b_cycle is the intersection of p pullback hyperplanes, an
+actual Chow class on Y. The map A acts as Σ_i r_i^*r_(i*),
+and B sends y to b (∫_Y y b)/N!. Both are represented by
+codimension-n rational cycles on Y×Y, since n=2p.
+On middle Betti cohomology, Π is precisely the orthogonal
+projector onto U_W. This is a cohomological idempotence statement;
+no equality of idempotents modulo rational equivalence is claimed.
+
+Proof: for y∈H^n(Y,Q), write r_(i*)y=w_i+λ_i a with w_i∈W.
+By projection formula,
+
+    λ_i = (∫_X r_(i*)y a)/N = (∫_Y y b)/N.
+
+Since r_i^*a=b, summing gives A y = Σ_i r_i^*w_i + b∫_Y yb.
+The second term is exactly N! B y. Thus the image of A−N!B
+lies in U_W. For x∈W and any j, apply (2) to obtain
+
+    A r_j^*x
+       = (N−1)! r_j^*x − (N−2)! Σ_(i≠j) r_i^*x
+       = c r_j^*x.
+
+Also B r_j^*x=0. Hence Π is identity on U_W, and has image
+exactly U_W and square Π in middle Betti cohomology. It is
+self-adjoint by the projection formula and the symmetry of B,
+so it is the orthogonal projector (the pairing on W is
+nondegenerate since a²=N≠0).
+
+This projector can actually be applied to an algebraic cycle on Y
+and returns an algebraic cycle with Betti class in the standard
+block; conversely applying it to a Hodge class alone does NOT
+prove that class algebraic. Unlike a projector onto the smaller
+P_X, Π uses only graphs and hyperplane intersections and exists
+uniformly without any inverse Lefschetz assumption. The
+standard multiplicity block includes the entire primitive middle
+Betti space, and the previous Gram return works on it. This gives
+an explicit native geometric sector projector independent of α;
+the source birth inside that sector is still the separate gate.
+
+Wolfram exact check of the sheet factor for N=2,...,10:
+all normalized matrices (NI−J)/N have rank N−1, are idempotent,
+kill the constant vector, and have trace N−1. This is a check
+of the arithmetic factor only, not of geometric hypotheses.

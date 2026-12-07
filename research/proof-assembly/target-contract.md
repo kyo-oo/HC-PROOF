@@ -504,3 +504,8 @@ pull–push coefficients, and Gram-weighted original-X transfer
 are proved mathematically. The geometry is not yet formalized
 in Lean. The graph algebra does not fill the independent
 multiplicity space; the original universal GST source gate is open.
+Section 7 of that note additionally constructs an actual
+target-independent graph-minus-ambient correspondence whose
+middle Betti action is the orthogonal projector onto the
+entire trace-zero standard block, with no inverse Lefschetz
+or standard conjecture assumption.
