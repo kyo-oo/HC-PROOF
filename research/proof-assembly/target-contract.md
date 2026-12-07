@@ -538,3 +538,30 @@ These classical geometric statements are not yet Lean-formalized.
 The universal source-existence gate remains exactly the
 construction of a nodal equation with Θ_D(alpha)≠0 (p>=2),
 with the existing codimension induction and original GST return.
+
+## Actual source bundles and the nodal source-energy return
+
+[High-twist bundle deformation and stable-sheaf target](gst-k0-deformation-source.md)
+identifies the normal obstruction H^1(N_Z/X) with H^2(End E)
+for high-twist rank-p regular zero loci on X^(2p). It proves the
+relative source continuation from one unobstructed actual seed,
+with genuine variable del Pezzo product fixtures; a pure-target
+topological K class cannot be realized by a slope-polystable
+bundle, even after twists. The alternative stable torsion-free
+sheaf source criterion allows lower Chern charges and is exact.
+
+[The nodal source-energy law](gst-nodal-source-energy.md)
+proves, on the actual resolved node packet, the canonical
+primitive original-X return Gram identity C_D=2L-mM with L,M
+positive definite and C_D positive semidefinite. Its rank is
+exactly the original primitive readout rank, not just node or
+adjoint defect dimension. The strict eigenvalues of L^-1 M
+below 2/m and the fixed-X quantized lattice periods distinguish
+true returns from null dependencies. The sharp coordinate-center
+construction on (P^1)^(2p) has an exact two-eigenvalue operator
+and a full-rank primitive tight frame, with explicitly counted
+null directions and a single actual nodal cut for high m.
+The arithmetic companion verifies finite instances, not the
+universal geometric existence. These new geometry proofs are
+not Lean-formalized. The remaining original-X gate requires a
+packet with nonzero period against each prescribed residual.
