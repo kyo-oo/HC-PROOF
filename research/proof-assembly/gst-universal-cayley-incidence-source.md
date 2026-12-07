@@ -345,3 +345,11 @@ hypersurface degeneration. It also determines the specific
 cycle problem on the degeneration: finding cycles in this
 new top-fiber summand, not transporting any combination of
 the smooth ambient classes.
+
+Exact independent Wolfram receipt: gst-cayley-incidence-check.wl
+computes the base column rank, the rank after adding the top
+ambient image line, and equality of the smooth specialization
+columns with the base columns, for p=1,...,8 and c=2,...,8.
+The kernel returned {56,56,{}} (all 56 parameter pairs passed).
+The arbitrary-parameter proof is section 6; this is a finite
+rank check of its grading and ambient intersection conventions.

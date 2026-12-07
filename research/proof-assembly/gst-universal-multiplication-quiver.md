@@ -444,3 +444,58 @@ for every formal monomial in degrees n-1 for n=2,...,7:
 each integer determinant is checked exactly. These receipts
 confirm the finite stated fixtures; the universal proof is
 the local regular-sequence and tree argument above.
+
+## 9. Exact two-sided bad-locus test and spectral return
+
+For the arbitrary acyclic quiver source criterion in section 6,
+write B_Ext for the closed locus where delta is not surjective.
+The proper-boundary hypothesis there is equivalent to the assertion
+that NO irreducible component of B_Ext dominates both factors G.
+Indeed if every component has a proper image in at least one
+factor, take the finite union of these proper closed images in G
+(the projections are projective). Outside that union on both
+sides, no component remains. The converse is immediate.
+Thus a minimal-dimensional possible Hodge failure forces a
+genuine two-sided dominant Ext-defect component in EVERY
+smooth quiver realization. This is considerably more specific
+than merely requiring a nonzero Ext group somewhere.
+
+There is an exact spectral extension of the same source theorem.
+Suppose the Euler expected dimension of G equals its actual
+smooth dimension n. Then delta is surjective along Delta
+(the tangent kernel has rank n), so B_Ext is disjoint from Delta.
+One has the Chow identity on the open complement of B_Ext
+of (8), and by localization an actual global identity
+
+    [Delta_G] = c_n(E0-E1) + C,
+
+where C is supported on B_Ext. If all two-sided dominant
+components of B_Ext of dimension at least n are contained
+in a finite union of graphs of known automorphisms g_i of G,
+the codimension-n cycle C is, modulo correspondences factoring
+through proper factor images, a rational combination of these
+graphs. (A dimension-n irreducible cycle contained in a graph
+of dimension n is the graph itself.) Under lower-dimensional
+Hodge algebraicity the other correspondences already have
+algebraic Hodge outputs by section 6. Thus on the quotient of
+rational Hodge classes by the actual algebraic image,
+
+    id = sum_i c_i (g_i)_*.
+
+Write T for the actual graph combination on the Hodge space.
+Every rational polynomial in T preserves the algebraic image.
+If a target Hodge class lies in a rational T-invariant subspace
+on which I-T is invertible, its algebraicity follows: already
+(I-T) sends every Hodge class to an actual algebraic class by
+the displayed diagonal identity; Cayley-Hamilton expresses
+the inverse on the indicated invariant subspace as a polynomial
+in T. The resulting polynomial preserves actual algebraic
+representatives. This is a direct partial source closure using
+the native spectral/graph compiler, not merely an abstract
+invertibility test on a fabricated carrier.
+
+This does not prove that a suitable graph model, the graph
+support hypothesis, or the absence of the eigenvalue 1 is
+universal. In the universal multiplication model the actual
+Euler dimension is usually negative, so even the first
+expected-dimension hypothesis of this extension fails.

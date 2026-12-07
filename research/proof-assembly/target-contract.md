@@ -925,3 +925,13 @@ bidegree-(d,1) hypersurface has image exactly the p+c ambient
 base lines, and its cokernel is the ENTIRE shifted H_(2p)(X)(N).
 This sharpens the earlier nonspecialization test with an exact
 dimension and source quotient.
+
+The graph proper-boundary criterion is equivalently absence of a
+two-sided dominant component of the Ext-failure locus. A spectral
+extension returns all Hodge directions in invariant blocks where
+I-T is invertible if the expected-dimension graph model's bad
+locus is supported on known automorphism graphs and proper-factor
+correspondences. This is a genuine conditional graph source formula;
+the unrestricted multiplication model fails the expected-dimension
+gate. Wolfram independently checked all 56 incidence rank cases
+in gst-cayley-incidence-check.wl.
