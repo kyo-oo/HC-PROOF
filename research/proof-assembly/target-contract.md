@@ -635,3 +635,24 @@ claim a new Lean proof of geometric source existence. The original
 arbitrary-X source gate remains the same Theta_D(alpha)!=0 / actual
 native residual source target. No transfer from the split-binary
 family to all X has been assumed.
+
+### Quadratic incidence and original-X nodal detectors
+
+- [Arbitrary quadratic presentations](gst-quadratic-incidence-return.md).
+  A primitive class on any smooth projective X maps to a cylinder that is
+  algebraic exactly when the original class is. The rank-stratum test in
+  section 6 specifies the remaining degrees on orientation covers. It
+  settles the rational Hodge source for base loci of up to four quadrics
+  and reduces the middle problem for smooth intersections of five or six
+  quadrics to surface classes on specific fourfolds.
+- [Every smooth intersection of two quadrics](gst-two-quadric-fold-and-nodal-detectors.md).
+  One native graph word and one plane give the full middle Krylov orbit.
+  For p>=2, the constructed degree-one cuts have exactly two ordinary
+  nodes and their actual stable-base images detect every primitive direction.
+- [Arbitrarily many Vandermonde quadrics](gst-vandermonde-quadric-source.md).
+  A finite product-of-curves map gives an all-fiber character calculation.
+  One plane supplies all the very-general Hodge sectors; special fibers
+  with additional Hodge tensors are outside this last conclusion.
+- [Exact arithmetic checks](gst-quadric-incidence-check.py).
+  Run with Python and SymPy. These calculations and the classical
+  derivations leave universal geometric source existence unproved.
