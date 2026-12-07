@@ -854,3 +854,19 @@ has a new length-16 top-bit tuple, verified outside all lower atoms
 and distributions; no length <=6 top-bit tuple exists at d=35 or
 420 by exhaustive exact signature tests. The uncovered prime-subset
 atoms and unrestricted arbitrary-X geometric source remain separate.
+
+
+### Connected and degree-balanced native sources on arbitrary original X
+
+[Connected balanced native sources](gst-connected-balanced-native-source.md)
+uses Eagon--Northcott and negative-twist cohomology vanishing to make
+each high-twist one-center determinantal source integral rather than
+possibly disconnected (p<n<=2p+1). The purified K0 return, applied
+simultaneously with opposite signs and common rank and twist, yields
+two integral p-folds on arbitrary smooth projective X of dimension 2p
+with classes A H^p +/- lambda z for any independently algebraic
+primitive z. The exact difference is 2 lambda z and the degrees are
+identical. Finite such pairs can share one high-degree integral nodal
+cut, with every center contained in the stable-base image by the
+all-power conormal-node inequality. This is equal-degree balancing of
+actual native sources, not existence of a source for every Hodge class.
