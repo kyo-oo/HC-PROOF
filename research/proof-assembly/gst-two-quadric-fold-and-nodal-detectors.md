@@ -328,3 +328,71 @@ period +2 or -2, since on Q^4 a plane has self-intersection 1 and
 intersection 0 with a general opposite plane. Thus this is an explicit
 original-X nonzero target period on the actual two-node stable base image.
 Wolfram independently returned the displayed determinant factors and 49/18.
+
+## 7. Exact hyperplane ranks and two simultaneous cuts
+
+The two-node detectors also give a direct reconstruction on primitive
+middle cohomology. In the notation of section 3 put Z_i^+ and Z_i^- equal
+to the inverse images of the two chosen maximal planes. Their sum in
+cohomology is h^p and their difference is delta_i. Orthogonality gives
+
+    alpha = ((-1)^p/2) sum_i (integral_(Z_i^+) alpha) delta_i.
+
+There is a more efficient choice if one wants to use as few hyperplanes
+as possible simultaneously. For ANY nonzero hyperplane b define J(b) as
+the indices i where the restricted pencil has corank two. Equivalently
+b_i=0 and sum_(j!=i) b_j^2/(a_j-a_i)=0: the vertex e_i lies in the
+hyperplane and its induced hyperplane on the nonsingular quotient is
+tangent to Q_i. No other parameter can have corank two. Treat B_b as a
+homogeneous binary form, including the root at infinity. Then the exact
+rank of restriction of primitive cohomology on X is
+
+    rank(primitive -> H^(2p)(D_b)) = |J(b)| + [B_b is a square].     (5)
+
+For the upper bound repeat the incidence argument of section 4. There
+are two inherited lines in H_(2p+2) of the pencil incidence. On its
+smooth parameter open the only extra term has dimension one for a split
+orientation cover, zero otherwise. Each corank-one fiber has zero extra
+terms. Each corank-two fiber has one extra term in this degree (vertex
+dimension one, quotient a smooth quadric of dimension 2p-2, cone fiber
+index 2+(p-1)=p+1). Localization makes the sum of these dimensions an
+upper bound. By (1) of the companion incidence note one inherited line
+is contributed by the ambient of the pencil; H_(2p)(D_b) has at most
+one inherited line plus these extra terms. The inherited line on D_b
+maps to h^p on X. This bounds the rank of the primitive restriction
+by the right side of (5), using homology/cohomology duality over Q.
+For the lower bound, at each i in J the two ruling pullbacks in the
+tangent cone supply delta_i, independent vectors supported on D_b.
+If B_b is square, take g with B_b=g^2 and choose signs on all nonzero
+b_i by interpolation, arbitrarily on the others. The resulting translate
+of P lies on D_b. Its primitive projection has a nonzero component in
+EVERY delta_i direction by section 2. Each i in J accounts for a root
+of multiplicity at least two (a matrix of corank two has determinant
+vanishing to order at least two along any pencil). Thus |J|<=p+1<L,
+and the plane gives one additional independent functional. This proves (5).
+
+In particular a single degree-one cut detects at most p+2 of the L
+primitive directions. To attain the bound choose any set J of p+1 indices
+and take g(t)=product_(i in J)(t-a_i), B_b=g^2, b_i=w_i g(a_i).
+Corank is exactly two at those p+1 parameters and nowhere else:
+at each zero derivative and b_i=0 the tangency criterion above applies.
+Each zero is exactly double, which gives two transverse lifts as in
+section 3. The resulting divisor is integral with 2(p+1) ordinary
+nodes. A common point singular for two different parameters would
+annihilate both restricted differentials, excluded by smoothness of X.
+Because the node set includes a complete pair from one double-cover
+projection, the sections vanishing to order 2k at every node form a
+subspace of the one-dimensional space computed in section 3. The k-th
+power of the actual divisor is in it, so Z_S=D_b again.
+
+Finally take two disjoint sets J_1,J_2 of p+1 indices. They cover all
+but one of the L=2p+3 indices. The two cut images together contain
+delta_i for every covered i and the primitive projection of a plane with
+nonzero coordinate in the last direction. Hence the combined restriction
+
+    P_X -> H^(2p)(Z_(S1),Q) + H^(2p)(Z_(S2),Q)
+
+is injective (the plus denotes a direct sum of targets). Exactly TWO
+integral hyperplane cuts are necessary and sufficient for simultaneous
+primitive detection on every member of this family. The two-node result
+instead minimizes nodes for detecting a single prescribed target.

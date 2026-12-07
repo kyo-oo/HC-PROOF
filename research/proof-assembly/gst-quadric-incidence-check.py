@@ -74,6 +74,26 @@ def constructed_hyperplanes(p):
         assert sum(b2/(aj-ai) for aj,b2 in zip(roots,squared) if aj != ai) == 0
         assert sum(b2/(aj-ai)**2 for aj,b2 in zip(roots,squared) if aj != ai) != 0
 
+    # Two square determinants with complementary sets of corank-two fibers.
+    first = tuple(roots[:p+1])
+    second = tuple(roots[p+1:2*p+2])
+    for packet in (first, second):
+        g = sp.Poly(prod(t-a for a in packet), t)
+        squared = check_form(g*g)
+        for i, ai in enumerate(roots):
+            if ai in packet:
+                assert squared[i] == 0
+                assert sum(b2/(aj-ai) for aj,b2 in zip(roots,squared) if aj != ai) == 0
+                assert sum(b2/(aj-ai)**2 for aj,b2 in zip(roots,squared) if aj != ai) != 0
+            else:
+                assert squared[i] != 0
+    # Each cut detects the indexed delta_i and the unflipped plane direction.
+    eye = sp.eye(length)
+    plane = sp.ones(1,length)
+    rows = [eye.row(roots.index(a)) for a in first+second]
+    assert sp.Matrix.vstack(*rows[:p+1],plane).rank() == p+2
+    assert sp.Matrix.vstack(*rows,plane).rank() == length
+
 
 def incidence_checks():
     v = sp.symbols("v")

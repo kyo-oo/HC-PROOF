@@ -649,6 +649,8 @@ family to all X has been assumed.
   One native graph word and one plane give the full middle Krylov orbit.
   For p>=2, the constructed degree-one cuts have exactly two ordinary
   nodes and their actual stable-base images detect every primitive direction.
+  Section 7 computes the exact rank for every hyperplane and constructs
+  two integral hyperplanes whose combined primitive restriction is injective.
 - [Arbitrarily many Vandermonde quadrics](gst-vandermonde-quadric-source.md).
   A finite product-of-curves map gives an all-fiber character calculation.
   One plane supplies all the very-general Hodge sectors; special fibers
