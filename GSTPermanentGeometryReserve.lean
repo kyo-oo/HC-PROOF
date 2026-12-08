@@ -216,8 +216,63 @@ theorem every_native_cycle_is_actual_graph_wave (k : Chart)
 
 def canonicalNShape (n : ℕ) : GSTNCohomology.NShape where
   holes := n
-  channel := Fin.val
-  distinct := fun i j hne heq => hne (Fin.ext heq)
+  channel := fun j => 2*j.val
+  distinct := by
+    intro i j hne heq
+    apply hne
+    apply Fin.ext
+    omega
+
+/-- The owner's actual ternary lattice has a single occupied digit at
+the power's own address, in every dimension. -/
+theorem digit3_single_power (k p : ℕ) :
+    GSTCanonicalSevenAxisBridge.digit3 (3^k) p = if p = k then 1 else 0 := by
+  unfold GSTCanonicalSevenAxisBridge.digit3
+  rcases lt_trichotomy p k with h | h | h
+  · have hk : k = p + (k-p-1+1) := by omega
+    have hpow : (3:ℕ)^k = 3^p * 3^(k-p-1+1) := by
+      conv_lhs => rw [hk, pow_add]
+    rw [if_neg (ne_of_lt h), hpow, Nat.mul_div_cancel_left _ (by positivity),
+      pow_succ, Nat.mul_comm (3^(k-p-1)) 3, Nat.mul_mod_right]
+  · subst p
+    rw [if_pos rfl, Nat.div_self (by positivity : 0 < (3:ℕ)^k)]
+  · rw [if_neg (ne_of_gt h), Nat.div_eq_of_lt
+      (pow_lt_pow_right' (by decide : 1 < (3:ℕ)) h)]
+    rfl
+
+/-- Genuine Wave II proposes its own full independent frame. The
+one-step gap between holes prevents cross-channel digit derivatives. -/
+theorem physical_tower_basis (r : ℕ) (j : Fin r) :
+    GSTNCohomologyV3.towerHoleCoefficients (3^(2*j.val)) (canonicalNShape r) =
+      GSTNCohomologyV3.independentHoleBasis (canonicalNShape r) j := by
+  funext i
+  change (GSTNCohomology.waveIIAmplitude (3^(2*j.val)) (2*i.val) : ℚ) =
+    if j = i then 1 else 0
+  rw [GSTNCohomology.waveIIAmplitude_eq, digit3_single_power, digit3_single_power]
+  have hodd : 2*i.val+1 ≠ 2*j.val := by omega
+  rw [if_neg hodd]
+  by_cases h : j = i
+  · subst j
+    simp
+  · have heven : 2*i.val ≠ 2*j.val := by
+      intro he
+      apply h
+      apply Fin.ext
+      omega
+    simp [h,heven]
+
+/-- Every independent rational N-hole vector is an exact finite
+superposition of the original, physically read Wave-II profiles. -/
+theorem physical_tower_reconstruct (r : ℕ)
+    (c : GSTNCohomologyV3.HoleCoordinates (canonicalNShape r)) (i : Fin r) :
+    (∑ j : Fin r, c j *
+      GSTNCohomologyV3.towerHoleCoefficients (3^(2*j.val)) (canonicalNShape r) i) = c i := by
+  simp only [physical_tower_basis]
+  exact GSTNCohomologyV3.independentHoleBasis_reconstruct (canonicalNShape r) c i
+
+#print axioms digit3_single_power
+#print axioms physical_tower_basis
+#print axioms physical_tower_reconstruct
 
 /-- Every finite cardinal packet is represented by independent holes
 of the owner's N-cohomology V3, regardless of the ambient cardinality.
@@ -239,7 +294,7 @@ theorem every_packet_has_N_hole_coordinates {I : Type*} (s : GSTPersistentDFold.
   have hmem : ∀ j, label j ∈ s.support := fun j => (e.symm j).2
   refine ⟨shape,label,c,hinj,?_⟩
   ext a
-  change (Finsupp.lapply a) (∑ j, Finsupp.single (label j) (c j)) = s a
+  change (Finsupp.lapply a : (I →₀ ℚ) →ₗ[ℚ] ℚ) (∑ j, Finsupp.single (label j) (c j)) = s a
   rw [map_sum]
   change (∑ j, (Finsupp.single (label j) (c j)) a) = s a
   by_cases ha : a ∈ s.support
@@ -258,6 +313,71 @@ theorem every_packet_has_N_hole_coordinates {I : Type*} (s : GSTPersistentDFold.
       intro h
       exact ha (h ▸ hmem j)
     simp [Finsupp.single_apply,hja]
+
+/-- Every permanent packet is the superposition of independently
+read, genuine tower profiles on an even-channel chart. -/
+theorem every_packet_has_physical_tower {I : Type*} (s : GSTPersistentDFold.Sigma I) :
+    ∃ (r : ℕ) (label : Fin r → I)
+      (c : GSTNCohomologyV3.HoleCoordinates (canonicalNShape r)),
+      Function.Injective label ∧
+      Program.holePacket (canonicalNShape r) label
+        (fun i => ∑ j : Fin r, c j *
+          GSTNCohomologyV3.towerHoleCoefficients (3^(2*j.val)) (canonicalNShape r) i) = s := by
+  classical
+  let T := {i : I // i ∈ s.support}
+  let r := Fintype.card T
+  let e : T ≃ Fin r := Fintype.equivFin T
+  let label : Fin r → I := fun j => (e.symm j).1
+  let c : GSTNCohomologyV3.HoleCoordinates (canonicalNShape r) := fun j => s (label j)
+  have hinj : Function.Injective label := by
+    intro i j h
+    exact e.symm.injective (Subtype.ext h)
+  have hmem : ∀ j, label j ∈ s.support := fun j => (e.symm j).2
+  refine ⟨r,label,c,hinj,?_⟩
+  have hc : (fun i : Fin r => ∑ j : Fin r, c j *
+      GSTNCohomologyV3.towerHoleCoefficients (3^(2*j.val)) (canonicalNShape r) i) = c :=
+    funext (physical_tower_reconstruct r c)
+  rw [hc]
+  ext a
+  change (Finsupp.lapply a : (I →₀ ℚ) →ₗ[ℚ] ℚ)
+    (∑ j, Finsupp.single (label j) (c j)) = s a
+  rw [map_sum]
+  change (∑ j, (Finsupp.single (label j) (c j)) a) = s a
+  by_cases ha : a ∈ s.support
+  · let j : Fin r := e ⟨a,ha⟩
+    have hj : label j = a := by simp [label,j]
+    rw [Finset.sum_eq_single j]
+    · simp [Finsupp.single_apply,hj,c]
+    · intro i _ hne
+      have hia : label i ≠ a := fun h => hne (hinj (h.trans hj.symm))
+      simp [Finsupp.single_apply,hia]
+    · simp
+  · rw [Finsupp.notMem_support_iff.mp ha]
+    apply Finset.sum_eq_zero
+    intro j _
+    have hja : label j ≠ a := fun h => ha (h ▸ hmem j)
+    simp [Finsupp.single_apply,hja]
+
+/-- Every genuine native cycle is the terminal wave of the original
+Graph V2 driven by genuine N-cohomology tower profiles on one Sigma. -/
+theorem every_native_cycle_is_physical_tower_graph_wave (k : Chart)
+    (H : HodgeBigradedBettiData k.1) (Z : codimensionCycles k.1.X k.2)
+    (R N start L : ℕ) :
+    ∃ (chart : GSTGraphV2NonEuclidean.SevenAxes → Address) (n r : ℕ)
+      (label : Fin r → Address)
+      (c : GSTNCohomologyV3.HoleCoordinates (canonicalNShape r)),
+      Function.Injective label ∧
+      (GraphWave.node (program k H) chart R N start L
+        (Program.holePacket (canonicalNShape r) label
+          (fun i => ∑ j : Fin r, c j *
+            GSTNCohomologyV3.towerHoleCoefficients (3^(2*j.val)) (canonicalNShape r) i),0,0)
+        n).2.2.2 = Z := by
+  obtain ⟨chart,n,s,hs⟩ := every_native_cycle_is_actual_graph_wave k H Z R N start L
+  obtain ⟨r,label,c,hinj,hpacket⟩ := every_packet_has_physical_tower s
+  exact ⟨chart,n,r,label,c,hinj,by rw [hpacket]; exact hs⟩
+
+#print axioms every_packet_has_physical_tower
+#print axioms every_native_cycle_is_physical_tower_graph_wave
 
 #print axioms every_packet_has_N_hole_coordinates
 

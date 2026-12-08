@@ -28,3 +28,22 @@ Module[{n=64,w,a,s,result},
     "ZeroMod3WeightsBeforeNormalization"->Count[Mod[w,3],0],
     "LargestWeight"->Max[w]|>
 ]
+
+(* Original Wave-II actual ternary tower readouts: independent holes. *)
+Module[{n=64,a},
+  a=Table[Mod[Quotient[3^(2j),3^(2i)],3]-
+          Mod[Quotient[3^(2j),3^(2i+1)],3],{i,0,n-1},{j,0,n-1}];
+  If[a!=IdentityMatrix[n],Abort[]];
+  <|"N"->n,"ExactIdentity"->(a==IdentityMatrix[n]),"Rank"->MatrixRank[a],
+    "Determinant"->Det[a]|>
+]
+
+(* Genuine projective product primitive coordinate formula. *)
+Module[{m=40,w,sg,z,ker},
+  w=Table[Fibonacci[m+1-j],{j,0,m}];
+  sg=Table[(-1)^j,{j,0,m}]/w;
+  z=w sg; ker=Most[z]+Rest[z];
+  If[z!=Table[(-1)^j,{j,0,m}]||ker!=ConstantArray[0,m],Abort[]];
+  <|"ProjectiveFactors"->{m,m},"PrimitiveWaveDepth"->m+1,
+    "ExactAlternating"->True,"LefschetzAnnihilated"->True,"NonzeroPrimitive"->(z[[1]]==1)|>
+]

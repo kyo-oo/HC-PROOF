@@ -404,3 +404,62 @@ This constructs the exact target class at arbitrary finite product
 dimension and codimension. That family is not the set of all
 smooth projective varieties; the example establishes genuine
 geometric operation of the new mechanism rather than universal HC.
+
+## 11. Owner Wave-II tower realizes the independent holes exactly
+
+This arithmetic realization uses the existing definition in
+waves/GSTNCohomology.lean, not an arbitrary assigned basis. Choose
+the r-hole shape with channels p_i=2i, and r tower energies R_j=3^(2j).
+The actual Wave-II amplitude is
+
+    A_ij = floor(R_j / 3^(2i)) mod 3
+         - floor(R_j / 3^(2i+1)) mod 3.
+
+If i=j, the first digit is 1 and the next is zero. If i<j, both
+quotients are positive powers of 3 and both digits vanish. If i>j,
+both quotients are zero. Therefore A_ij=delta_ij for EVERY finite r.
+Any rational independent N-hole coordinate vector is a finite
+rational superposition of these actual tower pulses. The rational
+weights belong to the packet, rather than claiming every rational
+coordinate is the digit of one integer tower. Wolfram at r=64
+returns the exact identity, rank 64, determinant 1. The arbitrary-r
+argument is the proof; the computation independently checks it.
+
+The previous GSTAllDimensionProjectivePrimitiveCycles.lean supplies
+the exact middle primitive generator on P^m×P^m, at every m:
+
+    Z_m = sum_(j=0)^m (-1)^j H1^(m-j) H2^j.
+
+In the new gated D-fold schedule, inject those m+1 monomials and
+choose the packet coefficients sigma_j=(-1)^j/F_(m+1-j).
+The terminal wave is exactly Z_m. Multiplication by H1+H2 cancels
+adjacent monomials; the native generator is nonzero and spans the
+entire middle primitive space by the existing branch's classification.
+Wolfram checked the exact 41-pulse instance m=40. This is genuine
+all-m source geometry, distinguished from arbitrary X.
+
+## 12. Adversarial self-review
+
+- Zero native packet and empty support: idle permits a total schedule;
+  depth zero produces zero. No nonzero claim outside admissible weight.
+- Source permanent does not mean every chart evaluates every address
+  nontrivially. A simultaneous section handles chartwise sources; the
+  finite packet domain handles genuine algebraic evaluation.
+- Reversibility applies to a fixed-carrier two-slot step, not to a
+  possibly noninjective cross-world transport.
+- Every cardinal packet is finite in each native observation.
+  A global Hilbert extension need not be bounded; the completion
+  argument applies only to bounded responses, or to finite observation
+  windows. In fact a bounded linear functional on ell²(I) has at most
+  countably many nonzero coordinates, so arbitrary cardinal source
+  families must not be assumed bounded globally without a proof.
+- Exact source extraction, full transcript observability, pulse
+  synthesis, native geometry encoding and the canonical square
+  concern actual native inputs and outputs, not merely Hodge symbols.
+- The explicit universal target is still the branch's original
+  single strict realized word and cyclic seed on every X,p. The
+  new carrier and wave laws do not alone prove a target Hodge class
+  occurs in the native image; the diagonal stores all directions at
+  cohomological tensor level but native contraction needs geometry.
+- The 3,64 and 41-pulse checks are exact finite experiments, not
+  evidence of unrestricted geometric source existence.
