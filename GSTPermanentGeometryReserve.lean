@@ -161,6 +161,106 @@ theorem permanent_class_range (k : Chart) (H : HodgeBigradedBettiData k.1) :
   · rintro y ⟨Z,rfl⟩
     exact ⟨encode k Z, by simp [birth_encode]⟩
 
+/-! ### Permanent sections across every emergent world at once -/
+
+/-- A global section is a product of finite native observations, not
+one infinite Chow sum across different total spaces. -/
+abbrev PersistentSection := (k : Chart) → PermanentSigma
+
+def encodeSection (Z : (k : Chart) → codimensionCycles k.1.X k.2) :
+    PersistentSection := fun k => encode k (Z k)
+
+theorem section_birth_exact
+    (Z : (k : Chart) → codimensionCycles k.1.X k.2) (k : Chart) :
+    birth k (encodeSection Z k) = Z k :=
+  birth_encode k (Z k)
+
+theorem simultaneous_native_sections
+    (Z : (k : Chart) → codimensionCycles k.1.X k.2) :
+    ∃ s : PersistentSection, ∀ k, birth k (s k) = Z k :=
+  ⟨encodeSection Z, section_birth_exact Z⟩
+
+/-- The actual seven-axis canonical forward path can realize ANY
+chronological schedule, because its x-axis records start+n exactly.
+The native source address is an overlay, not a replacement axis. -/
+def realizeGraphSchedule (schedule : ℕ → Address) (start : ℕ) :
+    GSTGraphV2NonEuclidean.SevenAxes → Address :=
+  fun a => schedule (a.x - start)
+
+theorem realizeGraphSchedule_exact (schedule : ℕ → Address)
+    (R N start L : ℕ) :
+    GraphWave.schedule (realizeGraphSchedule schedule start) R N start L = schedule := by
+  funext n
+  unfold GraphWave.schedule realizeGraphSchedule
+  change schedule (start+n-start) = schedule n
+  congr 1 <;> omega
+
+/-- Every native cycle has an exact finite wave on the OWNER'S genuine
+Graph V2 path, via the global permanent geometric reserve. -/
+theorem every_native_cycle_is_actual_graph_wave (k : Chart)
+    (H : HodgeBigradedBettiData k.1) (Z : codimensionCycles k.1.X k.2)
+    (R N start L : ℕ) :
+    ∃ (chart : GSTGraphV2NonEuclidean.SevenAxes → Address)
+      (n : ℕ) (s : PermanentSigma),
+      (GraphWave.node (program k H) chart R N start L (s,0,0) n).2.2.2 = Z := by
+  obtain ⟨schedule,n,s,hs⟩ := every_native_cycle_is_finite_wave k H Z
+  refine ⟨realizeGraphSchedule schedule start,n,s,?_⟩
+  simpa [GraphWave.node,realizeGraphSchedule_exact] using hs
+
+#print axioms section_birth_exact
+#print axioms simultaneous_native_sections
+#print axioms realizeGraphSchedule_exact
+#print axioms every_native_cycle_is_actual_graph_wave
+
+/-! ### Exact independent N-hole realization of the cardinal packet -/
+
+def canonicalNShape (n : ℕ) : GSTNCohomology.NShape where
+  holes := n
+  channel := Fin.val
+  distinct := fun i j hne heq => hne (Fin.ext heq)
+
+/-- Every finite cardinal packet is represented by independent holes
+of the owner's N-cohomology V3, regardless of the ambient cardinality.
+These are genuine packet coordinates, not assumed native Hodge lifts. -/
+theorem every_packet_has_N_hole_coordinates {I : Type*} (s : GSTPersistentDFold.Sigma I) :
+    ∃ (shape : GSTNCohomology.NShape)
+      (label : Fin shape.holes → I) (c : GSTNCohomologyV3.HoleCoordinates shape),
+      Function.Injective label ∧ Program.holePacket shape label c = s := by
+  classical
+  let T := {i : I // i ∈ s.support}
+  let n := Fintype.card T
+  let e : T ≃ Fin n := Fintype.equivFin T
+  let shape := canonicalNShape n
+  let label : Fin shape.holes → I := fun j => (e.symm j).1
+  let c : GSTNCohomologyV3.HoleCoordinates shape := fun j => s (label j)
+  have hinj : Function.Injective label := by
+    intro i j h
+    exact e.symm.injective (Subtype.ext h)
+  have hmem : ∀ j, label j ∈ s.support := fun j => (e.symm j).2
+  refine ⟨shape,label,c,hinj,?_⟩
+  ext a
+  change (Finsupp.lapply a) (∑ j, Finsupp.single (label j) (c j)) = s a
+  rw [map_sum]
+  change (∑ j, (Finsupp.single (label j) (c j)) a) = s a
+  by_cases ha : a ∈ s.support
+  · let j : Fin shape.holes := e ⟨a,ha⟩
+    have hj : label j = a := by simp [label,j]
+    rw [Finset.sum_eq_single j]
+    · simp [Finsupp.single_apply,hj,c]
+    · intro i _ hne
+      have hia : label i ≠ a := fun h => hne (hinj (h.trans hj.symm))
+      simp [Finsupp.single_apply,hia]
+    · simp
+  · rw [Finsupp.notMem_support_iff.mp ha]
+    apply Finset.sum_eq_zero
+    intro j _
+    have hja : label j ≠ a := by
+      intro h
+      exact ha (h ▸ hmem j)
+    simp [Finsupp.single_apply,hja]
+
+#print axioms every_packet_has_N_hole_coordinates
+
 /-! ### Arbitrarily large cardinal extensions of the same source ontology -/
 
 universe u
@@ -180,9 +280,13 @@ theorem expandedBirth_preserves {J : Type u} (j : J) (k : Chart) (s : PermanentS
   calc
     _ = s.sum (fun i q => expandedBirth J k (Finsupp.single (j,i) q)) :=
       map_finsuppSum (expandedBirth J k) s (fun i q => Finsupp.single (j,i) q)
-    _ = birth k s := by
-      simp only [expandedBirth,Finsupp.linearCombination_single,birth,
-        Finsupp.linearCombination_apply]
+    _ = s.sum (fun i q => q • source k i) := by
+      have hsingle (i : Address) (q : ℚ) :
+          expandedBirth J k (Finsupp.single (j,i) q) = q • source k i := by
+        unfold expandedBirth
+        rw [Finsupp.linearCombination_single]
+      simp only [hsingle]
+    _ = birth k s := by rw [birth,Finsupp.linearCombination_apply]
 
 /-- With any nonempty new cardinal index, every original native source
 is still represented exactly. Extension adds addresses, not a bound

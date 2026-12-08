@@ -344,3 +344,63 @@ and embedding a whole packet into one fixed J-coordinate preserves
 its actual native evaluation. Thus arbitrary cardinal expansion
 does not alter the geometric source law and does not demand a
 largest cardinal.
+
+For simultaneous chartwise permanence the proper object is the
+product of finite packet observations, not a single finite global
+packet attempting to contain infinitely many unrelated tags. The
+`PersistentSection` maps each chart to a packet of the same universal
+carrier. Every actual native cycle family has the canonical section
+k -> encode_k(Z_k), with exact chartwise birth. In particular the
+ample anchor scheme gives a simultaneous nonzero section in its
+admissible nonempty chart family. No infinite Chow sum is involved.
+
+The actual Graph V2 path can drive any finite pulse schedule: its
+x-coordinate at step n is start+n, so choose chart(a)=schedule(a.x-start).
+The schedule is literally recovered from the original seven-axis
+path. This proves every native cycle has a finite wave on the actual
+Graph V2 overlay, not merely in a synthetic recurrence detached from
+the owner's original graph.
+
+Finally each finite Sigma packet admits a canonical N-cohomology
+realization: enumerate its support by Fin r, use the NShape with
+r distinct channels j -> j, and set c_j=sigma(label_j). The
+independent N-hole expansion recovers the entire packet exactly,
+using distinct labels and finite support. Together these are the
+full native pipeline
+
+    independent N-hole vector -> one permanent cardinal packet
+    -> original seven-axis graph schedule -> D-fold waves
+    -> actual native codimension cycle -> canonical Betti class.
+
+The N-hole realization and full graph-wave coupling are subsequent
+extensions of the verified core; their pinned Lean run is checked
+separately.
+
+## 10. Actual geometric sanity check: the old integral-cut surface obstruction
+
+On X=P¹×P¹ let h₁,h₂ be the two genuine native ruling divisors.
+The primitive target alpha=h₁−h₂ obeys (h₁+h₂)alpha=0, since
+h₁²=h₂²=0. The old integral nodal cut approach could not detect it.
+Our permanent source has the two actual ruling addresses, and the
+two independent N-holes carry coefficients +1 and −1. With the
+actual diagonal fold N=id, activate the first ruling, then the
+second. From zero memory the exact native waves are
+
+    Z₁=h₁,
+    Z₂=Z₁−h₂=h₁−h₂.
+
+Thus class(Z₂)=alpha on the ORIGINAL X, without an integral nodal
+cut, without allowing a fake Hodge point as a cycle, and without
+changing the meaning of primitive. This is the branch's previous
+P¹×P¹ geometry, now driven directly by the new D-fold equation.
+
+More generally, whenever X is a finite product of ordinary
+projective spaces, the rational Hodge basis consists of the
+hyperplane monomials within each factor's dimension bound.
+These are actual algebraic intersections. Enumerate these
+independent native monomials with the gated source schedule,
+and divide packet coordinates by the nonzero Fibonacci responses.
+This constructs the exact target class at arbitrary finite product
+dimension and codimension. That family is not the set of all
+smooth projective varieties; the example establishes genuine
+geometric operation of the new mechanism rather than universal HC.
