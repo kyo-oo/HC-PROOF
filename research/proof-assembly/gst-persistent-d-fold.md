@@ -504,3 +504,16 @@ then give the original GST cyclicity and hence the preexisting
 implication. The actual geometric unit-readout theorem for every
 original X is not implied by tower independence alone: the digit
 readouts of the true Betti waves must be justified by the geometry.
+
+The strict readout can be checked edge by edge, not by providing all
+target cycles in advance. Write x ~ y when x-y is 3 times a vector of
+integral Hodge-basis coefficients. If the actual T preserves that
+lattice, the seed matches v_1 mod 3, v_0=0, and
+
+    T v_(n+1) + v_n + z ~ v_(n+2),
+
+then induction gives w_n ~ v_n at every step. Whenever the intended
+physical channels v_n cover the Hodge basis, the existing Worldtrace
+unit return makes the same strict word cyclic. This is an exact
+native target test; the congruences on original-X Betti data must not
+be inferred merely from abstract integer tower signals.

@@ -495,6 +495,24 @@ theorem forcedWave_span_eq_orbit (T : Module.End ℚ M) (z : M)
     rintro _ ⟨n,rfl⟩
     exact hUW n
 
+/-- Every linear commuting square transports the entire persistent wave,
+including the constant injection at each depth. -/
+theorem forcedWave_map {B : Type*} [AddCommGroup B] [Module ℚ B]
+    (f : M →ₗ[ℚ] B) (N : Module.End ℚ M) (T : Module.End ℚ B)
+    (z : M) (hn : ∀ x, f (N x) = T (f x)) :
+    ∀ n, f (forcedWave N z n) = forcedWave T (f z) n := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    match n with
+    | 0 => simp [forcedWave]
+    | 1 => simp [forcedWave]
+    | n+2 =>
+      rw [forcedWave,forcedWave,map_add,map_add,hn,
+        ih (n+1) (by omega),ih n (by omega)]
+
+#print axioms forcedWave_map
+
 end ForcedOrbit
 
 open GSTClassicalHodgeRealizedCorrespondenceKrylovFinale
@@ -558,16 +576,14 @@ theorem strictPermanent_wave_class
         (forcedWave (realizedWordPair C.word).cycleOperator C.seedCycle n) =
       (forcedWave C.hodgeOperator C.seed n).1 := by
   intro n
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    match n with
-    | 0 => simp [forcedWave]
-    | 1 => rfl
-    | n+2 =>
-      rw [forcedWave,forcedWave,map_add,map_add,
-        (realizedWordPair C.word).cycleClass_cycleOperator,
-        ih (n+1) (by omega),ih n (by omega)]
-      rfl
+  let U := rationalHodgeSubspace (H.hodgeBigrading p)
+  have hn := forcedWave_map (H.cycleClass p)
+    (realizedWordPair C.word).cycleOperator
+    (realizedWordPair C.word).cohomologyOperator C.seedCycle
+    (realizedWordPair C.word).cycleClass_cycleOperator n
+  have hH := forcedWave_map U.subtype C.hodgeOperator
+    (realizedWordPair C.word).cohomologyOperator C.seed (fun _ => rfl) n
+  exact hn.trans hH.symm
 
 /-- A true unit-digit readout of the permanent wave suffices for the
 ORIGINAL strict orbit hypothesis; no second operator is needed. -/
@@ -586,6 +602,60 @@ theorem strictPermanent_cyclic_of_unit_readouts
     rw [← forcedWave_span_eq_orbit C.hodgeOperator C.seed C.hodgeOrbit rfl (fun _ => rfl)]
     exact Submodule.subset_span ⟨n,rfl⟩
   exact ⟨_,hm,d,hd⟩
+
+/-- LOCAL physical readout curvature is sufficient: the same
+permanent source contributes at each edge. The proof transports
+one digit match from the root along the entire recursive wave. -/
+theorem forcedWave_digit_chain
+    (C : RealizedCorrespondenceKrylovCertificate V H p)
+    {ι : Type*} [Fintype ι] (b : Module.Basis ι ℚ (ClassicalHodgeFiber V H p))
+    (hT : GSTNativeWorldtraceCurvature.PreservesCarry b C.hodgeOperator)
+    (v : ℕ → ClassicalHodgeFiber V H p) (r : ℕ)
+    (hzero : v 0 = 0)
+    (hseed : GSTNativeWorldtraceCurvature.SameDigit b C.seed (v 1))
+    (hedge : ∀ n, n+2 ≤ r → GSTNativeWorldtraceCurvature.SameDigit b
+      (C.hodgeOperator (v (n+1)) + v n + C.seed) (v (n+2))) :
+    ∀ n, n ≤ r → GSTNativeWorldtraceCurvature.SameDigit b
+      (forcedWave C.hodgeOperator C.seed n) (v n) := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    intro hr
+    match n with
+    | 0 => simpa [forcedWave,hzero] using
+        GSTNativeWorldtraceCurvature.sameDigit_refl b (0 : ClassicalHodgeFiber V H p)
+    | 1 => simpa [forcedWave] using hseed
+    | n+2 =>
+      have ha := GSTNativeWorldtraceCurvature.sameDigit_map b C.hodgeOperator hT
+        (ih (n+1) (by omega) (by omega))
+      have hb := GSTNativeWorldtraceCurvature.sameDigit_add b ha (ih n (by omega) (by omega))
+      have hc := GSTNativeWorldtraceCurvature.sameDigit_add b hb
+        (GSTNativeWorldtraceCurvature.sameDigit_refl b C.seed)
+      simpa only [forcedWave] using
+        GSTNativeWorldtraceCurvature.sameDigit_trans b hc (hedge n hr)
+
+/-- One strict geometric word with the owner-native local digit
+curvature along a full basis readout yields the original GST
+cyclicity. No separate target-cycle assumptions are introduced. -/
+theorem strictPermanent_cyclic_of_digit_chain
+    (C : RealizedCorrespondenceKrylovCertificate V H p)
+    {ι : Type*} [Fintype ι] (b : Module.Basis ι ℚ (ClassicalHodgeFiber V H p))
+    (hT : GSTNativeWorldtraceCurvature.PreservesCarry b C.hodgeOperator)
+    (v : ℕ → ClassicalHodgeFiber V H p) (r : ℕ)
+    (hzero : v 0 = 0)
+    (hseed : GSTNativeWorldtraceCurvature.SameDigit b C.seed (v 1))
+    (hedge : ∀ n, n+2 ≤ r → GSTNativeWorldtraceCurvature.SameDigit b
+      (C.hodgeOperator (v (n+1)) + v n + C.seed) (v (n+2)))
+    (hcover : ∀ j : ι, ∃ n ≤ r, v n = b j) :
+    C.IsKrylovCyclic := by
+  apply strictPermanent_cyclic_of_unit_readouts C b
+  intro j
+  obtain ⟨n,hr,hn⟩ := hcover j
+  obtain ⟨d,hd⟩ := forcedWave_digit_chain C b hT v r hzero hseed hedge n hr
+  exact ⟨n,d,by rw [← hn]; exact hd⟩
+
+#print axioms forcedWave_digit_chain
+#print axioms strictPermanent_cyclic_of_digit_chain
 
 #print axioms strictPermanent_wave_class
 #print axioms strictPermanent_cyclic_of_unit_readouts
