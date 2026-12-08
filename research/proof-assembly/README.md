@@ -4,6 +4,16 @@ The target is the original single strict fold and one native seed at
 every codimension of every smooth projective complex variety. The
 hypothesis and its consequent are unchanged.
 
+## Owner's new persistent-source D-fold execution
+
+[GST permanent Sigma and D-fold wave calculus](gst-persistent-d-fold.md)
+combines the cardinal carrier, General Space chart ontology, N-hole
+waves, cross-world graded landing and native Worldtrace return.
+[GSTPersistentDFold](../../GSTPersistentDFold.lean) is the new
+diagnostic module, with exact Wolfram model
+[gst-persistent-d-fold-check.wl](gst-persistent-d-fold-check.wl).
+The original strict universal target is unchanged.
+
 ## Current owner-native execution
 
 Read [the single native execution note](gst-owner-native-execution.md)

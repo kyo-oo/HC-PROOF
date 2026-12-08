@@ -1,0 +1,185 @@
+# Owner GST persistent source space and D-fold wave calculus
+
+Base revision: 5ad55e7a1991cf7c456cbdf851652c0ada208fa4.
+Owner's new direction, 2026-12-08. This is a separate native research
+lane, not a replacement definition of GSTHypothesis. All proofs below
+are exact at their stated typed inputs; geometric source coverage is
+not a field of the ontology.
+
+## Original owner mathematics combined
+
+- General Space ontology: `GSTGeneralSpace.lean` and
+  `GSTGeneralSpaceSchemeDimensionObservation.lean`. The underlying
+  carrier has no intrinsic metric or dimension; projective dimension
+  is an observation. The present carrier has an infinite realization
+  by selecting an infinite source index (not a greatest cardinal).
+- Owner `HYPOTHESIS PROOF, PART 1.pdf`, p. 1: actual original-X
+  correspondence, native N / Betti T naturality, recursive wave
+  superposition Z=Z0+NZ0 and NZ=NZ0+N²Z0, and infinity/curvature control.
+- Owner `Cardinal_Worlds_Maths (1).pdf`, chapter 11, self-similar
+  constant, rigid paths, contraction and forced exit. Cardinal
+  indexing and finite support implement the self-feeding chain;
+  a genuine discrete decreasing potential implements forced exit.
+- `research/derivations/GST_owner_cardinal_world_Part1_HodgeStar_exact_20261111.tex`
+  records the earlier handwritten cardinal manipulation and chart
+  sum. No assumption of a largest infinite cardinal is needed.
+- `GSTCardinalIndexedNativeHodge.lean`, `GSTCardinalConnectedNavigation.lean`,
+  `GSTCardinalGradedIncidenceBirth.lean`: arbitrary cardinal indexing,
+  heterogeneous transport, and emergent grade compatibility.
+- `waves/GSTNCohomologyV3.lean`: true independent N-hole coordinates.
+  Independence of hole addresses is not independence of their landed
+  Hodge classes.
+- `GSTNativeCurvaturePath.lean`, `GSTNativeWorldtraceSourceReturn.lean`:
+  two-slot reversible memory and exact radix return.
+- `GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra.lean`: actual
+  strict realized geometric words, not arbitrary Hodge endomorphisms.
+
+## 1. Permanent Sigma, emergent charts and typed source map
+
+For every arbitrary index I set Sigma(I)=Q^(I), the direct sum of copies
+of Q. A state is (sigma,u,v) in Sigma(I) × A × A; A is the actual native
+cycle module on one selected target X, B its rational Betti carrier.
+There is an injection i -> delta_i into Sigma. Hence choosing infinite
+I gives an infinite state carrier; no finite projective dimension is
+assigned to General Space itself. The ambient General Space includes
+chart observations rather than imposing a metric or an intrinsic
+Euclidean structure. No greatest cardinal is asserted.
+
+Let D be an arbitrary index of D-fold charts. Each d has actual native
+fold N_d, Betti fold T_d, and a geometric source family z_(d,i) in A.
+The birth B_d(sigma)=sum_i sigma_i z_(d,i) uses finite support. There
+is no chosen inverse of cycle class and no target alpha in this data.
+
+A source can come from another projective world Y_i via an incidence
+Gamma_(d,i) and actual source cycle a_i. Its degree is checked by the
+existing law c+q=m+p (m=dim(Y_i), q=codim(a_i), c=codim(Gamma), p=target
+codim). Typed connected cardinal routes compose native and Betti maps.
+The source address itself stays fixed while its realization changes:
+z_(d,i)=route_native(d,i)(a_i). Both endpoints and the cycle naturality
+are required; an incidence between bare points alone is not algebraic
+transport. A zero source is permitted and must not be counted as a
+nonzero cycle.
+
+## 2. Unified recurrence
+
+    D_d(sigma,u,v) = (sigma, v, N_d v + u + B_d sigma)
+    D^B_d(sigma,x,y) = (sigma, y, T_d y + x + cl B_d sigma)
+
+With cl N_d = T_d cl, the commuting square is an equality of the
+entire state, not only its last coordinate. On every finite path
+the first coordinate is fixed. The inverse of the native memory
+operation is
+
+    D_d^-1(sigma,U,V) = (sigma, V - N_d U - B_d sigma, U).
+
+Both compositions are identities, including singular N_d. This is
+a memory inverse, not an assertion that a geometric correspondence
+is an isomorphism of schemes. The permanent source readout is
+
+    B_d sigma = Z_(n+1) - N_d Z_n - Z_(n-1).
+
+Thus destructive interference can hide an individual observation,
+but the full wave transcript recovers every actual injected source.
+In particular, all zero-wave responses occur iff all scheduled
+births of that sigma vanish. The equation is native, so subtraction
+and scalar operations are operations of rational cycle modules.
+
+An N-shape s with holes indexed by Fin s.holes enters through
+
+    sigma(c)=sum_j c_j delta_(label(j)),
+    B_d sigma(c)=sum_j c_j z_(d,label(j)).
+
+This is a literal bridge from N-cohomology to cardinal packet to
+native source, not an identification of holes with target cycles.
+
+## 3. Finite response and exact Worldtrace return
+
+Zero initial memory yields R_(-1)=R_0=0 and
+
+    R_(n+1)=N_(d_n) R_n + R_(n-1) + B_(d_n).
+
+Each R_n is an actual linear native cycle response. The cohomology
+response M_n=cl R_n is derived, not chosen. Fix one schedule and
+terminal n. Let W be the true rational Hodge fiber. If the response
+lands in W and a basis b_j has actual packets s_j with
+
+    M_n s_j = b_j + 3 decode_b(k_j),   k_j in Z^r,
+
+the existing owner Worldtrace unit-return theorem yields ONE finite
+packet sigma with M_n sigma=alpha for every alpha in W. This is a
+finite source assertion; no limit of Chow cycles is required.
+It is sufficient to verify actual Hodge-coordinate responses modulo
+3, not exact preimages of the basis.
+
+A second exact synthesis law uses a discrete potential rho with
+rho(r)=0 -> r=0. If each nonzero rho(r) admits a genuine D-fold
+response that strictly decreases rho after subtraction, induction
+gives a finite sum of packets whose response is r. This uses the
+owner's forced-exit idea rather than the old proper-sector argument.
+A standalone decrease law must be proved from geometry; defining rho
+or assigning an abstract correction does not prove existence.
+
+## 4. Unlimited depth and Hilbert realization
+
+The recursion allows every finite depth, arbitrary cardinal chart
+and source sets, and compatible finite windows. No actual algebraic
+cycle is an untyped infinite Chow sum. For a genuinely unbounded
+cardinal universe use a compatible family of carriers, not a set of
+all cardinals. Emergent projective codimension remains finite at
+each chart and obeys the graded incidence equation.
+
+For a Hilbert observation take the real Hilbert completion
+ell^2(I,R) of finitely supported real packets. Rational finite packets
+remain the native source domain. Suppose a real-linear bounded
+response M extends a rational native response into a finite-dimensional
+real Hodge space W_R. The real image of the completed response equals
+the real span of the finite native images: finite packets are dense,
+continuity gives containment in that span, and the span is a closed
+finite-dimensional subspace. Conversely every finite real combination
+is the image of a finitely supported real packet. If a rational target
+lies in that span, select a finite rational basis of its image and
+solve the resulting rational linear equations; thus a rational finite
+packet suffices. Completion preserves exact attainable directions; it
+does not produce algebraicity from a bare Hilbert-space coordinate.
+A Hilbert-scheme parameter space and a Hilbert vector space are distinct
+realizations.
+
+## 5. Exact computational discriminator (Wolfram)
+
+Use three rank-one births B_i=e_i e_i^t and the varying integer folds
+I, [[1,0,0],[2,1,0],[0,0,1]], [[1,0,0],[0,1,0],[1,3,1]].
+The terminal matrix is [[2,0,0],[2,1,0],[7,3,1]].
+Det=2, nonzero also mod 3. For alpha=(7,-5,11), one fixed packet is
+(7/2,-12,45/2). Native readout yields the final injection (0,0,45/2)
+exactly. All three births independently have rank 1. This shows that
+D-fold accumulation can attain full response rank without any one
+birth filling the entire space. It is a finite algebraic model,
+not geometry for arbitrary X. See gst-persistent-d-fold-check.wl.
+
+## 6. Acceptance boundary
+
+The original exact branch goal remains
+`GSTHodgeProofSpine.GSTHypothesis data`, the same strict word and
+one seed with cyclic orbit at every X,p, with canonical Hodge data.
+
+The new D-fold construction provides an actual bundle of source
+transport and extraction laws. Its full source-surjectivity would
+supply algebraic source representatives. The existing mathematical
+strict converse (universal-strict-converse.md) explains how such
+representatives feed the original strict single-fold goal; its
+independent geometric and formalization requirements still apply.
+Neither varying folds nor a new reservoir definition may be silently
+substituted for that original goal.
+
+To universally establish the new source mechanism, construct actual
+graded incidence letters on every target X with genuine N-hole
+responses satisfying the unit-digit criterion (or establish the
+strict decrease law). A universal address is not itself a cycle
+realization. Lie in the source space permanently does not mean that
+every address yields a nonzero cycle in every emergent chart. In
+particular there is no proof of universal GST here merely from
+infinity, formal recursion or Hilbert completion.
+
+Lean candidate: GSTPersistentDFold.lean. The exact workflow checks
+all of its declarations. Until the pinned CI succeeds, its Lean
+status is pending. No sorries or new axioms are inserted.
