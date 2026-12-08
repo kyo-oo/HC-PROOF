@@ -132,6 +132,49 @@ theorem gram_range_le_native {ι N V : Type*} [Fintype ι]
   rintro y ⟨i, rfl⟩
   exact ⟨Z i, rfl⟩
 
+/-- The linear part of graph-trace source descent. The actual source and
+the period-zero geometric support error are inputs. -/
+theorem detector_of_trace_mod_zero_period
+    {NX NY VX VY : Type*}
+    [AddCommGroup NX] [Module ℚ NX] [AddCommGroup NY] [Module ℚ NY]
+    [AddCommGroup VX] [Module ℚ VX] [AddCommGroup VY] [Module ℚ VY]
+    (clX : NX →ₗ[ℚ] VX) (clY : NY →ₗ[ℚ] VY)
+    (nativePush : NY →ₗ[ℚ] NX) (bettiPush : VY →ₗ[ℚ] VX)
+    (beta : VY) (alpha err : VX) (degree : ℚ) (period : VX →ₗ[ℚ] ℚ)
+    (hcompat : ∀ z, clX (nativePush z) = bettiPush (clY z))
+    (hsource : ∃ z, clY z = beta)
+    (htrace : bettiPush beta = degree • alpha + err)
+    (hdegree : degree ≠ 0) (hperiod : period alpha ≠ 0)
+    (herr : period err = 0) :
+    ∃ z, period (clX z) ≠ 0 := by
+  obtain ⟨z, hz⟩ := hsource
+  refine ⟨nativePush z, ?_⟩
+  rw [hcompat, hz, htrace, map_add, map_smul, herr, add_zero, smul_eq_mul]
+  exact mul_ne_zero hdegree hperiod
+
+/-- Once the geometric support error itself has an actual cycle, the
+degree-normalized graph trace returns the exact original class. -/
+theorem exact_source_of_trace_and_supported_source
+    {NX NY VX VY : Type*}
+    [AddCommGroup NX] [Module ℚ NX] [AddCommGroup NY] [Module ℚ NY]
+    [AddCommGroup VX] [Module ℚ VX] [AddCommGroup VY] [Module ℚ VY]
+    (clX : NX →ₗ[ℚ] VX) (clY : NY →ₗ[ℚ] VY)
+    (nativePush : NY →ₗ[ℚ] NX) (bettiPush : VY →ₗ[ℚ] VX)
+    (beta : VY) (alpha err : VX) (degree : ℚ)
+    (hcompat : ∀ z, clX (nativePush z) = bettiPush (clY z))
+    (hsource : ∃ z, clY z = beta) (herr : ∃ z, clX z = err)
+    (htrace : bettiPush beta = degree • alpha + err)
+    (hdegree : degree ≠ 0) :
+    ∃ z, clX z = alpha := by
+  obtain ⟨z, hz⟩ := hsource
+  obtain ⟨w, hw⟩ := herr
+  refine ⟨degree⁻¹ • (nativePush z - w), ?_⟩
+  rw [map_smul, map_sub, hcompat, hz, htrace, hw, add_sub_cancel_right,
+    smul_smul, inv_mul_cancel₀ hdegree, one_smul]
+
+#print axioms detector_of_trace_mod_zero_period
+#print axioms exact_source_of_trace_and_supported_source
+
 #print axioms gram_range_eq_span
 #print axioms gram_range_le_native
 #print axioms sum_squares_positive

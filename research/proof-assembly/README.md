@@ -194,6 +194,25 @@ constant-CM cyclic-fibration criterion for algebraizing matched profiles.
 It supplies a direct original-degree-39 curve-divisor source, but does
 not assert that the new higher correspondence targets are all algebraic.
 
+The December 8 continuation checks the 115 remote heads and identifies
+Dot's saved proof-round as a handoff without a push. The
+[CM/Fermat/Delsarte proof](gst-cm-fermat-delsarte-closure.md)
+uses the external CM theorem for full geometric source return on Fermat,
+Delsarte, elliptic and Kummer products. The
+[graph trace on residual cohomology](gst-rational-cover-residual-transfer.md)
+works for any dominant rational map, including covers of higher dimension.
+The [Tate-fiber source descent](gst-tate-fiber-source-descent.md)
+returns actual cycles from a varying family with a geometric cohomology
+basis and resolves the boundary by lower-codimension sources. The
+[curve-base return](gst-pencil-niveau-source-return.md) treats actual
+relative lower-degree sources and tests the scope on a Fermat pencil.
+The [bounded integral marking theorem](gst-integral-mark-source-budget.md)
+gives finite effective source budgets when generic detectors exist.
+The [Weil obstruction rank](gst-weil-atiyah-obstruction-rank.md)
+and [Mumford adjoint source test](gst-mumford-kuga-satake-source-test.md)
+specify the actual local obligations for those two source constructions.
+These scoped results leave universal original-X source existence open.
+
 ## Single live status and complete inventory
 
 - [Target contract and dependency gates](target-contract.md): the only
