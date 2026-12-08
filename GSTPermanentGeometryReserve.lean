@@ -1,5 +1,6 @@
 import GSTPersistentDFoldGraph
 import GSTClassicalHodgePointNormalForm
+import GSTHodgeNativeWorldtraceOrbit
 
 /-!
 # GST universal permanent geometry reserve
@@ -214,7 +215,7 @@ theorem every_native_cycle_is_actual_graph_wave (k : Chart)
 
 /-! ### Exact independent N-hole realization of the cardinal packet -/
 
-def canonicalNShape (n : ℕ) : GSTNCohomology.NShape where
+abbrev canonicalNShape (n : ℕ) : GSTNCohomology.NShape where
   holes := n
   channel := fun j => 2*j.val
   distinct := by
@@ -237,17 +238,17 @@ theorem digit3_single_power (k p : ℕ) :
   · subst p
     rw [if_pos rfl, Nat.div_self (by positivity : 0 < (3:ℕ)^k)]
   · rw [if_neg (ne_of_gt h), Nat.div_eq_of_lt
-      (pow_lt_pow_right' (by decide : 1 < (3:ℕ)) h)]
-    rfl
+      (Nat.pow_lt_pow_right (by decide : 1 < (3:ℕ)) h)]
 
 /-- Genuine Wave II proposes its own full independent frame. The
 one-step gap between holes prevents cross-channel digit derivatives. -/
 theorem physical_tower_basis (r : ℕ) (j : Fin r) :
     GSTNCohomologyV3.towerHoleCoefficients (3^(2*j.val)) (canonicalNShape r) =
       GSTNCohomologyV3.independentHoleBasis (canonicalNShape r) j := by
+  classical
   funext i
-  change (GSTNCohomology.waveIIAmplitude (3^(2*j.val)) (2*i.val) : ℚ) =
-    if j = i then 1 else 0
+  simp only [GSTNCohomologyV3.towerHoleCoefficients,
+    GSTNCohomologyV3.independentHoleBasis, canonicalNShape]
   rw [GSTNCohomology.waveIIAmplitude_eq, digit3_single_power, digit3_single_power]
   have hodd : 2*i.val+1 ≠ 2*j.val := by omega
   rw [if_neg hodd]
@@ -277,10 +278,10 @@ theorem physical_tower_reconstruct (r : ℕ)
 /-- Every finite cardinal packet is represented by independent holes
 of the owner's N-cohomology V3, regardless of the ambient cardinality.
 These are genuine packet coordinates, not assumed native Hodge lifts. -/
-theorem every_packet_has_N_hole_coordinates {I : Type*} (s : GSTPersistentDFold.Sigma I) :
-    ∃ (shape : GSTNCohomology.NShape)
-      (label : Fin shape.holes → I) (c : GSTNCohomologyV3.HoleCoordinates shape),
-      Function.Injective label ∧ Program.holePacket shape label c = s := by
+theorem every_packet_has_canonical_holes {I : Type*} (s : GSTPersistentDFold.Sigma I) :
+    ∃ (n : ℕ) (label : Fin n → I)
+      (c : GSTNCohomologyV3.HoleCoordinates (canonicalNShape n)),
+      Function.Injective label ∧ Program.holePacket (canonicalNShape n) label c = s := by
   classical
   let T := {i : I // i ∈ s.support}
   let n := Fintype.card T
@@ -292,7 +293,7 @@ theorem every_packet_has_N_hole_coordinates {I : Type*} (s : GSTPersistentDFold.
     intro i j h
     exact e.symm.injective (Subtype.ext h)
   have hmem : ∀ j, label j ∈ s.support := fun j => (e.symm j).2
-  refine ⟨shape,label,c,hinj,?_⟩
+  refine ⟨n,label,c,hinj,?_⟩
   ext a
   change (Finsupp.lapply a : (I →₀ ℚ) →ₗ[ℚ] ℚ) (∑ j, Finsupp.single (label j) (c j)) = s a
   rw [map_sum]
@@ -314,6 +315,13 @@ theorem every_packet_has_N_hole_coordinates {I : Type*} (s : GSTPersistentDFold.
       exact ha (h ▸ hmem j)
     simp [Finsupp.single_apply,hja]
 
+theorem every_packet_has_N_hole_coordinates {I : Type*} (s : GSTPersistentDFold.Sigma I) :
+    ∃ (shape : GSTNCohomology.NShape)
+      (label : Fin shape.holes → I) (c : GSTNCohomologyV3.HoleCoordinates shape),
+      Function.Injective label ∧ Program.holePacket shape label c = s := by
+  obtain ⟨n,label,c,hinj,h⟩ := every_packet_has_canonical_holes s
+  exact ⟨canonicalNShape n,label,c,hinj,h⟩
+
 /-- Every permanent packet is the superposition of independently
 read, genuine tower profiles on an even-channel chart. -/
 theorem every_packet_has_physical_tower {I : Type*} (s : GSTPersistentDFold.Sigma I) :
@@ -323,40 +331,13 @@ theorem every_packet_has_physical_tower {I : Type*} (s : GSTPersistentDFold.Sigm
       Program.holePacket (canonicalNShape r) label
         (fun i => ∑ j : Fin r, c j *
           GSTNCohomologyV3.towerHoleCoefficients (3^(2*j.val)) (canonicalNShape r) i) = s := by
-  classical
-  let T := {i : I // i ∈ s.support}
-  let r := Fintype.card T
-  let e : T ≃ Fin r := Fintype.equivFin T
-  let label : Fin r → I := fun j => (e.symm j).1
-  let c : GSTNCohomologyV3.HoleCoordinates (canonicalNShape r) := fun j => s (label j)
-  have hinj : Function.Injective label := by
-    intro i j h
-    exact e.symm.injective (Subtype.ext h)
-  have hmem : ∀ j, label j ∈ s.support := fun j => (e.symm j).2
+  obtain ⟨r,label,c,hinj,h⟩ := every_packet_has_canonical_holes s
   refine ⟨r,label,c,hinj,?_⟩
   have hc : (fun i : Fin r => ∑ j : Fin r, c j *
       GSTNCohomologyV3.towerHoleCoefficients (3^(2*j.val)) (canonicalNShape r) i) = c :=
     funext (physical_tower_reconstruct r c)
   rw [hc]
-  ext a
-  change (Finsupp.lapply a : (I →₀ ℚ) →ₗ[ℚ] ℚ)
-    (∑ j, Finsupp.single (label j) (c j)) = s a
-  rw [map_sum]
-  change (∑ j, (Finsupp.single (label j) (c j)) a) = s a
-  by_cases ha : a ∈ s.support
-  · let j : Fin r := e ⟨a,ha⟩
-    have hj : label j = a := by simp [label,j]
-    rw [Finset.sum_eq_single j]
-    · simp [Finsupp.single_apply,hj,c]
-    · intro i _ hne
-      have hia : label i ≠ a := fun h => hne (hinj (h.trans hj.symm))
-      simp [Finsupp.single_apply,hia]
-    · simp
-  · rw [Finsupp.notMem_support_iff.mp ha]
-    apply Finset.sum_eq_zero
-    intro j _
-    have hja : label j ≠ a := fun h => ha (h ▸ hmem j)
-    simp [Finsupp.single_apply,hja]
+  exact h
 
 /-- Every genuine native cycle is the terminal wave of the original
 Graph V2 driven by genuine N-cohomology tower profiles on one Sigma. -/
@@ -434,5 +415,184 @@ theorem cardinal_index_embeds (J : Type u) :
 #print axioms every_native_cycle_is_finite_wave
 #print axioms wave_source_iff_native_representative
 #print axioms permanent_class_range
+
+
+/-! ### Persistent forcing with one and the same strict correspondence -/
+
+section ForcedOrbit
+
+variable {M : Type*} [AddCommGroup M] [Module ℚ M]
+
+/-- Constant birth, two-memory D-fold. Unlike gated synthesis this
+keeps the same fold and the same seed at EVERY step. -/
+def forcedWave (T : Module.End ℚ M) (z : M) : ℕ → M
+  | 0 => 0
+  | 1 => z
+  | n+2 => T (forcedWave T z (n+1)) + forcedWave T z n + z
+
+/-- This is an exact change of basis of the strict orbit, not the
+insertion of extra source directions. -/
+theorem forcedWave_span_eq_orbit (T : Module.End ℚ M) (z : M)
+    (orbit : ℕ → M) (hzero : orbit 0 = z)
+    (hsucc : ∀ n, orbit (n+1) = T (orbit n)) :
+    Submodule.span ℚ (Set.range (forcedWave T z)) =
+      Submodule.span ℚ (Set.range orbit) := by
+  let U := Submodule.span ℚ (Set.range orbit)
+  let W := Submodule.span ℚ (Set.range (forcedWave T z))
+  have hU (n : ℕ) : orbit n ∈ U := Submodule.subset_span ⟨n,rfl⟩
+  have hzU : z ∈ U := hzero ▸ hU 0
+  have hTU : ∀ x ∈ U, T x ∈ U := by
+    have hm : U.map T ≤ U := by
+      change Submodule.map T (Submodule.span ℚ (Set.range orbit)) ≤ U
+      rw [Submodule.map_span]
+      apply Submodule.span_le.mpr
+      rintro _ ⟨_,⟨n,rfl⟩,rfl⟩
+      rw [← hsucc]
+      exact hU _
+    intro x hx
+    exact hm (Submodule.mem_map.mpr ⟨x,hx,rfl⟩)
+  have hW (n : ℕ) : forcedWave T z n ∈ W :=
+    Submodule.subset_span ⟨n,rfl⟩
+  have hzW : z ∈ W := by simpa [forcedWave] using hW 1
+  have hTW : ∀ x ∈ W, T x ∈ W := by
+    have hm : W.map T ≤ W := by
+      change Submodule.map T (Submodule.span ℚ (Set.range (forcedWave T z))) ≤ W
+      rw [Submodule.map_span]
+      apply Submodule.span_le.mpr
+      rintro _ ⟨_,⟨n,rfl⟩,rfl⟩
+      cases n with
+      | zero => simpa [forcedWave] using W.zero_mem
+      | succ n =>
+        have h : T (forcedWave T z (n+1)) =
+            forcedWave T z (n+2) - forcedWave T z n - z := by
+          rw [forcedWave]
+          abel
+        rw [h]
+        exact W.sub_mem (W.sub_mem (hW (n+2)) (hW n)) hzW
+    intro x hx
+    exact hm (Submodule.mem_map.mpr ⟨x,hx,rfl⟩)
+  have hWU : ∀ n, forcedWave T z n ∈ U := by
+    intro n
+    induction n using Nat.strong_induction_on with
+    | h n ih =>
+      match n with
+      | 0 => simpa [forcedWave] using U.zero_mem
+      | 1 => simpa [forcedWave] using hzU
+      | n+2 =>
+        rw [forcedWave]
+        exact U.add_mem (U.add_mem
+          (hTU _ (ih (n+1) (by omega))) (ih n (by omega))) hzU
+  have hUW : ∀ n, orbit n ∈ W := by
+    intro n
+    induction n with
+    | zero => rw [hzero]; exact hzW
+    | succ n ih => rw [hsucc]; exact hTW _ ih
+  apply le_antisymm
+  · apply Submodule.span_le.mpr
+    rintro _ ⟨n,rfl⟩
+    exact hWU n
+  · apply Submodule.span_le.mpr
+    rintro _ ⟨n,rfl⟩
+    exact hUW n
+
+end ForcedOrbit
+
+open GSTClassicalHodgeRealizedCorrespondenceKrylovFinale
+open GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra
+open GSTClassicalHodgeFiberedCosmology
+
+variable {V : SmoothProjectiveComplexScheme} {H : HodgeBigradedBettiData V}
+variable {p : ℕ}
+
+/-- One strict word, with the entire global reserve interpreted on
+the original X. Its fixed packet is the encoded actual seed cycle. -/
+def strictPermanentProgram (C : RealizedCorrespondenceKrylovCertificate V H p) :
+    Program Address Unit (codimensionCycles V.X p)
+      (RationalSingularCohomology H.analytification (2*p)) (H.cycleClass p) :=
+  originalXProgram H p (fun _ => C.word) (fun _ => source (V,p))
+
+theorem strictPermanent_birth (C : RealizedCorrespondenceKrylovCertificate V H p) :
+    (strictPermanentProgram C).birth () (encode (V,p) C.seedCycle) = C.seedCycle :=
+  birth_encode (V,p) C.seedCycle
+
+/-- The actual permanent native source is repeated, not consumed.
+Each output reads the same strict fold's two-memory recurrence. -/
+theorem strictPermanent_run (C : RealizedCorrespondenceKrylovCertificate V H p) :
+    ∀ n, (strictPermanentProgram C).nativeRun (fun _ => ())
+      (encode (V,p) C.seedCycle,0,0) (n+1) =
+      (encode (V,p) C.seedCycle,
+        forcedWave (realizedWordPair C.word).cycleOperator C.seedCycle n,
+        forcedWave (realizedWordPair C.word).cycleOperator C.seedCycle (n+1)) := by
+  intro n
+  induction n with
+  | zero =>
+    change (encode (V,p) C.seedCycle,0,
+      (realizedWordPair C.word).cycleOperator 0 + 0 +
+        (strictPermanentProgram C).birth () (encode (V,p) C.seedCycle)) = _
+    rw [strictPermanent_birth]
+    simp [forcedWave]
+  | succ n ih =>
+    rw [Program.nativeRun,ih]
+    change (encode (V,p) C.seedCycle,
+      forcedWave (realizedWordPair C.word).cycleOperator C.seedCycle (n+1),
+      (realizedWordPair C.word).cycleOperator
+        (forcedWave (realizedWordPair C.word).cycleOperator C.seedCycle (n+1)) +
+        forcedWave (realizedWordPair C.word).cycleOperator C.seedCycle n +
+        (strictPermanentProgram C).birth () (encode (V,p) C.seedCycle)) = _
+    rw [strictPermanent_birth]
+    simp only [forcedWave]
+
+/-- The permanent forcing does not alter the original GST cyclicity
+condition on the actual rational Hodge fiber. -/
+theorem strictPermanent_cyclic_iff
+    (C : RealizedCorrespondenceKrylovCertificate V H p) :
+    Submodule.span ℚ (Set.range (forcedWave C.hodgeOperator C.seed)) = ⊤ ↔
+      C.IsKrylovCyclic := by
+  change _ = ⊤ ↔ Submodule.span ℚ (Set.range C.hodgeOrbit) = ⊤
+  rw [forcedWave_span_eq_orbit C.hodgeOperator C.seed C.hodgeOrbit rfl (fun _ => rfl)]
+
+/-- Exact native/Betti comparison for the persistent forcing law. -/
+theorem strictPermanent_wave_class
+    (C : RealizedCorrespondenceKrylovCertificate V H p) :
+    ∀ n, H.cycleClass p
+        (forcedWave (realizedWordPair C.word).cycleOperator C.seedCycle n) =
+      (forcedWave C.hodgeOperator C.seed n).1 := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    match n with
+    | 0 => simp [forcedWave]
+    | 1 => rfl
+    | n+2 =>
+      rw [forcedWave,forcedWave,map_add,map_add,
+        (realizedWordPair C.word).cycleClass_cycleOperator,
+        ih (n+1) (by omega),ih n (by omega)]
+      rfl
+
+/-- A true unit-digit readout of the permanent wave suffices for the
+ORIGINAL strict orbit hypothesis; no second operator is needed. -/
+theorem strictPermanent_cyclic_of_unit_readouts
+    (C : RealizedCorrespondenceKrylovCertificate V H p)
+    {ι : Type*} [Fintype ι] (b : Module.Basis ι ℚ (ClassicalHodgeFiber V H p))
+    (hunit : ∀ j : ι, ∃ n : ℕ, ∃ d : ι → ℤ,
+      forcedWave C.hodgeOperator C.seed n =
+        b j + (3 : ℚ) • GSTNativeWorldtraceSourceReturn.decode b d) :
+    C.IsKrylovCyclic := by
+  apply GSTHodgeProofSpine.cyclic_of_native_worldtrace_unit_orbit C b
+  intro j
+  obtain ⟨n,d,hd⟩ := hunit j
+  have hm : forcedWave C.hodgeOperator C.seed n ∈
+      Submodule.span ℚ (Set.range C.hodgeOrbit) := by
+    rw [← forcedWave_span_eq_orbit C.hodgeOperator C.seed C.hodgeOrbit rfl (fun _ => rfl)]
+    exact Submodule.subset_span ⟨n,rfl⟩
+  exact ⟨_,hm,d,hd⟩
+
+#print axioms strictPermanent_wave_class
+#print axioms strictPermanent_cyclic_of_unit_readouts
+
+#print axioms forcedWave_span_eq_orbit
+#print axioms strictPermanent_birth
+#print axioms strictPermanent_run
+#print axioms strictPermanent_cyclic_iff
 
 end GSTPermanentGeometryReserve

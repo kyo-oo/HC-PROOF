@@ -47,3 +47,17 @@ Module[{m=40,w,sg,z,ker},
   <|"ProjectiveFactors"->{m,m},"PrimitiveWaveDepth"->m+1,
     "ExactAlternating"->True,"LefschetzAnnihilated"->True,"NonzeroPrimitive"->(z[[1]]==1)|>
 ]
+
+(* Persistent forcing is a triangular change of orbit coordinates. *)
+Module[{n=18,t,z,w,orb,cm},
+  t=DiagonalMatrix[Range[n]]+DiagonalMatrix[ConstantArray[1,n-1],-1];
+  z=UnitVector[n,1];
+  w=FoldList[Function[{p,k},{p[[2]],t.p[[2]]+p[[1]]+z}],
+    {ConstantArray[0,n],ConstantArray[0,n]},Range[n]];
+  orb=NestList[t.#&,z,n-1];
+  cm=Transpose[Rest[w][[All,2]]];
+  If[Det[cm]!=Det[Transpose[orb]]||MatrixRank[cm]!=n,Abort[]];
+  <|"RankForced"->MatrixRank[cm],"RankOrbit"->MatrixRank[Transpose[orb]],
+    "ForcedDet"->Det[cm],"OrbitDet"->Det[Transpose[orb]],
+    "RankModulo3"->MatrixRank[Mod[cm,3],Modulus->3]|>
+]

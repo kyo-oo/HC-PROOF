@@ -463,3 +463,44 @@ all-m source geometry, distinguished from arbitrary X.
   cohomological tensor level but native contraction needs geometry.
 - The 3,64 and 41-pulse checks are exact finite experiments, not
   evidence of unrestricted geometric source existence.
+
+## 13. Strict permanent forcing: one single word is retained
+
+The physical tower theorem now uses actual even channels, with the
+finite exact superposition supplied to the permanent source packet.
+The arbitrary-r digit identity, the N-hole reconstruction, and the
+finite packet encoding have been checked with the pinned Lean kernel
+in an isolated replay of the original definitions. The old type
+annotation and reducibility issues are fixed.
+
+A new companion law uses the same strict realized correspondence word
+C.word at every step, rather than switching gated letters. Set the one
+permanent packet to encode(X,p,C.seedCycle). Its native birth is exactly
+the seed z at every time. A forced wave is
+
+    w_0 = 0, w_1 = z,
+    w_(n+2) = T w_(n+1) + w_n + z.
+
+For any rational linear T, write U=span{T^n z} and
+W=span{w_n}. Every w_n is in U by induction and T-invariance.
+Conversely W contains z and is T-invariant, since
+
+    T w_(n+1) = w_(n+2) - w_n - z.
+
+Consequently W=U, without a rank restriction, and no change to the
+strict GST cyclicity proposition. The stronger finite-prefix identity
+follows by triangular elimination: w_(n+1)=T^n z + lower powers.
+The leading coefficient is one, so both finite prefix matrices have
+the same determinant whenever square. Wolfram at rank 18 confirms
+determinant 1 and rank 18 on a genuine abstract companion test.
+
+The original commuting native/Betti square implies that the actual
+cycle class of the forced native wave is the forced Hodge wave,
+by the recursion. Therefore the earlier GST Worldtrace unit-digit
+criterion now applies directly to a permanent-source strict wave:
+for each Hodge basis address j it suffices that one such wave equals
+b_j plus 3 times an integral basis packet. One fixed word and seed
+then give the original GST cyclicity and hence the preexisting
+implication. The actual geometric unit-readout theorem for every
+original X is not implied by tower independence alone: the digit
+readouts of the true Betti waves must be justified by the geometry.
