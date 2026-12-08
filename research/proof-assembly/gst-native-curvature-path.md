@@ -132,3 +132,35 @@ of the product DA, AD or their difference. The curvature construction of
 sections 1--3 is still available if the actual curvature word itself can
 be built. The missing universal original-X construction is the actual
 edge visibility (and filtration condition), not the fusion equation.
+
+## 6. Source-existence return without bounded denominators
+
+The owner's separator law (`GSTClassicalHodgeAtomicAnnihilator`) also
+improves the direct native source attempt, independently of the above
+operator folds. Fix one actual finite rational Betti basis b_1,...,b_n
+and a prescribed rational class alpha on X. Let U be the canonical
+cycle-class image. If arbitrarily close ACTUAL rational cycles on the
+same X exist, no bound on their denominators, degrees, or number of
+components is necessary for exact return.
+
+Indeed if alpha is outside U, the owner's rational separator supplies
+ell with ell|_U=0 and ell(alpha)!=0. Put S=sum_j |ell(b_j)|, and define
+a positive rational threshold epsilon=|ell(alpha)|/(S+1). For an actual
+source class z with all coordinates of alpha-z bounded by epsilon,
+
+    |ell(alpha)| = |ell(alpha-z)| <= epsilon*S
+               < epsilon*(S+1) = |ell(alpha)|,
+
+a contradiction. Therefore alpha is in U, which means an actual
+rational cycle has class alpha. This replaces the earlier quantized
+lattice return's bounded-denominator condition by arbitrary accuracy
+on the original X. It does not assert that the approximants exist or
+turn approximate analytic currents, worldtrace values, or varying
+fiber signals into actual algebraic cycles. The required new geometric
+construction is now allowed arbitrary degree and denominators, so long
+as its canonical period error can be made arbitrarily small on X.
+
+The precise Lean declarations are `mem_of_arbitrarily_close_native_sources`
+and `actual_native_source_of_arbitrary_approximation` in
+GSTHodgeOrbitFrontier.lean. They use the existing native separator, not
+an additional geometric axiom.

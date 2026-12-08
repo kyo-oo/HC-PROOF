@@ -135,6 +135,72 @@ theorem span_eq_top_of_approximate_frame
       intro i hi
       rw [map_smul, hzBasis i, smul_zero]
 
+/-- GST single-target native approximation return. Unlike the bounded
+lattice test, the denominator and degree of the approximants may be
+unbounded. The finite rational separator gives a strictly positive
+error threshold whenever the target is outside the actual source span. -/
+theorem mem_of_arbitrarily_close_native_sources
+    {M : Type*} [AddCommGroup M] [Module ℚ M]
+    {ι : Type*} [Fintype ι]
+    (b : Module.Basis ι ℚ M) (U : Submodule ℚ M) (x : M)
+    (happrox : ∀ ε : ℚ, 0 < ε → ∃ z ∈ U,
+      ∀ j, |b.repr (x - z) j| ≤ ε) : x ∈ U := by
+  classical
+  by_contra hx
+  obtain ⟨ell, hell, hdetect⟩ :=
+    GSTClassicalHodgeAtomicAnnihilator.exists_linearFunctional_separating_submodule U x hx
+  let S : ℚ := ∑ j : ι, |ell (b j)|
+  have hS : 0 ≤ S := Finset.sum_nonneg (fun _ _ => abs_nonneg _)
+  have hS' : 0 < S + 1 := by linarith
+  let ε : ℚ := |ell x| / (S + 1)
+  have heps : 0 < ε := div_pos (abs_pos.mpr hdetect) hS'
+  obtain ⟨z, hz, herr⟩ := happrox ε heps
+  have heq : ell x = ∑ j : ι, b.repr (x - z) j * ell (b j) := by
+    calc
+      ell x = ell (x - z) := by rw [map_sub, hell _ hz, sub_zero]
+      _ = _ := by
+        conv_lhs => rw [← b.sum_repr (x - z)]
+        simp only [map_sum, map_smul, smul_eq_mul]
+  have hbound : |ell x| ≤ ε * S := by
+    rw [heq]
+    calc
+      |∑ j : ι, b.repr (x - z) j * ell (b j)| ≤
+          ∑ j : ι, |b.repr (x - z) j * ell (b j)| :=
+        Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ j : ι, ε * |ell (b j)| := by
+        apply Finset.sum_le_sum
+        intro j hj
+        rw [abs_mul]
+        exact mul_le_mul_of_nonneg_right (herr j) (abs_nonneg _)
+      _ = ε * S := by rw [Finset.mul_sum]
+  have hprod : ε * (S + 1) = |ell x| := by
+    dsimp [ε]
+    exact div_mul_cancel₀ _ (ne_of_gt hS')
+  have hstrict : ε * S < |ell x| := by
+    rw [← hprod]
+    exact mul_lt_mul_of_pos_left (by linarith) heps
+  exact (not_lt_of_ge hbound) hstrict
+
+/-- Return an actual cycle on the unchanged X from arbitrarily fine
+approximation by actual native cycles. This removes the denominator
+bound from the geometric source criterion, but never replaces actual
+native approximants with information-space signals. -/
+theorem actual_native_source_of_arbitrary_approximation
+    {ι : Type*} [Fintype ι]
+    (b : Module.Basis ι ℚ (RationalSingularCohomology H.analytification (2 * p)))
+    (alpha : RationalSingularCohomology H.analytification (2 * p))
+    (happrox : ∀ ε : ℚ, 0 < ε → ∃ Z : codimensionCycles V.X p,
+      ∀ j, |b.repr (alpha - H.cycleClass p Z) j| ≤ ε) :
+    ∃ Z : codimensionCycles V.X p, H.cycleClass p Z = alpha := by
+  change alpha ∈ LinearMap.range (H.cycleClass p)
+  apply mem_of_arbitrarily_close_native_sources b (LinearMap.range (H.cycleClass p)) alpha
+  intro ε hε
+  obtain ⟨Z, hZ⟩ := happrox ε hε
+  exact ⟨H.cycleClass p Z, ⟨Z, rfl⟩, hZ⟩
+
+#print axioms mem_of_arbitrarily_close_native_sources
+#print axioms actual_native_source_of_arbitrary_approximation
+
 /-- Work only in the still-missing GST residual directions. The old
 source subspace W is already present inside U; an approximate frame in
 the quotient by W then forces U to be the entire original fiber. -/
