@@ -183,3 +183,62 @@ infinity, formal recursion or Hilbert completion.
 Lean candidate: GSTPersistentDFold.lean. The exact workflow checks
 all of its declarations. Until the pinned CI succeeds, its Lean
 status is pending. No sorries or new axioms are inserted.
+
+## 7. Graph V2 synchronization and heterogeneous D-fold upgrade
+
+The companion GSTPersistentDFoldGraph.lean uses the original
+`GSTGraphV2NonEuclidean.SevenAxes`, `ForwardEdge` and `forwardPath`.
+A node is (seven original axes, sigma, u, v), and its event requires
+both the actual ForwardEdge and the native D-fold step. The familiar
+seven axes remain observations, with the original NULL/ALT-/GST+
+sector unchanged. A chart realization sends each vertex to a chosen
+geometric fold letter. Along the canonical forward path all steps are
+genuine graph events; sigma is fixed and the native-Betti square holds.
+
+The generalized crossing between genuinely different world carriers is
+
+    (sigma; u_a,v_a) -> (sigma; F_ab v_a,
+         N_b F_ab v_a + F_ab u_a + B_b sigma).
+
+The two memory waves are transported to the new chart before addition.
+The birth is in the new chart's codimension. The same universal source
+packet is not retyped or consumed. With the two canonical squares the
+entire heterogeneous step commutes with cycle class. This does not
+require or assert that a crossing reverses the geometric dimension.
+
+In the owner's `SelfExpandingCosmos` the permanent state on each
+world is Sigma × C.State(world). The existing arbitrary-arity
+generated-world induction proves availability of the same reserve
+through every generated world given internal root and birth
+witnesses. Neither a cardinal-arity event nor an internal state
+alone represents an algebraic cycle.
+
+### 7a. A genuine permanent nonzero source
+
+A fixed coordinate e_i can represent the hyperplane source h_X^p in
+each nonempty projective chart with 0≤p≤dim X. The owner branch's
+`all_hyperplane_sources_of_top_intersection` proves that all these
+powers are nonzero from the positive top degree, since
+h^p=0 => h^dim=0. Thus the common packet is permanently nonzero
+in every such chart although its actual cycle realization changes.
+The theorem `Anchor.permanent_nonzero_source` detects that packet
+by the native wave extraction at every depth even if the total
+wave experiences cancellation. This is an actual nonzero anchor,
+not a promised arbitrary primitive direction.
+
+### 7b. Finite all-rank pulse synthesis
+
+One address is activated per graph step, with B_d(sigma)=sigma_d z_d
+and N_d=id. The recurrence transports its scalar channel by
+
+    (a,b) -> (b, b+a+1_{d=i}).
+
+Every coefficient is nonnegative. Once i fires, its coefficient is
+strictly positive at all subsequent terminal depths. Divide the
+permanent address coefficient by that exact scalar; the terminal
+wave reproduces z_i. Hence every finite combination of independently
+available source letters activated by a common schedule is synthesized
+by ONE persistent packet at ONE terminal depth. No chosen Hodge lift
+is used. This is a general theorem, not restricted to the rank-three
+Wolfram example. The existence of the independent geometric letters
+for every primitive target remains a distinct geometric question.

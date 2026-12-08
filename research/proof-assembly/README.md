@@ -9,8 +9,9 @@ hypothesis and its consequent are unchanged.
 [GST permanent Sigma and D-fold wave calculus](gst-persistent-d-fold.md)
 combines the cardinal carrier, General Space chart ontology, N-hole
 waves, cross-world graded landing and native Worldtrace return.
-[GSTPersistentDFold](../../GSTPersistentDFold.lean) is the new
-diagnostic module, with exact Wolfram model
+[GSTPersistentDFold](../../GSTPersistentDFold.lean) and
+[GSTPersistentDFoldGraph](../../GSTPersistentDFoldGraph.lean) are the new
+diagnostic modules, with exact Wolfram model
 [gst-persistent-d-fold-check.wl](gst-persistent-d-fold-check.wl).
 The original strict universal target is unchanged.
 

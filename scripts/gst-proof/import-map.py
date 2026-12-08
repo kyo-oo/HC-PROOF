@@ -25,6 +25,7 @@ LANES = {
     "effective Chow budget": "GSTNativeEffectiveChowBudget",
     "relative Gram trace": "GSTRelativeGramTrace",
     "persistent D-fold wave": "GSTPersistentDFold",
+    "persistent D-fold graph": "GSTPersistentDFoldGraph",
     "native curvature path": "GSTNativeCurvaturePath",
     "calibration cancellation": "GSTNativeCalibrationCancellation",
     "local excess branch": "GSTNativeLocalExcessBranch",
@@ -51,7 +52,7 @@ ACTIVE = {
     "Weil degree-dual arithmetic", "original-X forward graph",
     "invariant seed frontier", "native worldtrace source return", "native worldtrace orbit landing",
 }
-DIAGNOSTICS = {"persistent D-fold wave", "native curvature path", "relative Gram trace", "effective Chow budget", "calibration cancellation",
+DIAGNOSTICS = {"persistent D-fold wave", "persistent D-fold graph", "native curvature path", "relative Gram trace", "effective Chow budget", "calibration cancellation",
                "local excess branch", "Weil seed discriminator",
                "codimension-one readout", "concentration budget", "middle Chow support",
                "middle telescoping", "special cut defect", "collision recursion", "strict fiber padding"}
