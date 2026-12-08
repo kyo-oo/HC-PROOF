@@ -28,6 +28,7 @@ LANES = {
     "persistent D-fold graph": "GSTPersistentDFoldGraph",
     "permanent geometry reserve": "GSTPermanentGeometryReserve",
     "permanent Hilbert return": "GSTPersistentHilbertReturn",
+    "bounded atomic family return": "GSTHilbertFamilyReturn",
     "native curvature path": "GSTNativeCurvaturePath",
     "calibration cancellation": "GSTNativeCalibrationCancellation",
     "local excess branch": "GSTNativeLocalExcessBranch",

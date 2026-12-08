@@ -1,0 +1,132 @@
+import GSTPersistentHilbertReturn
+noncomputable section
+open scoped BigOperators Topology
+open Filter Set
+namespace GSTHilbertFamilyReturn
+open GSTPersistentHilbertReturn
+
+variable {T S L : Type*} [TopologicalSpace T] [TopologicalSpace S]
+  [TopologicalSpace L] [DiscreteTopology L]
+
+/-- All bounded-complexity geometric parameters over nearby fibers
+have labels that already occur on the central fiber. Properness
+is used only via its closed-map consequence. -/
+theorem closedFamily_nearby_labels
+    (f : T → S) (hf : IsClosedMap f) (label : T → L)
+    (hl : Continuous label) (s : S) :
+    ∃ U : Set S, IsOpen U ∧ s ∈ U ∧
+      ∀ t : T, f t ∈ U → ∃ t₀ : T, f t₀ = s ∧ label t₀ = label t := by
+  let E := label '' (f ⁻¹' {s})
+  let bad := label ⁻¹' Eᶜ
+  have hbad : IsClosed bad := by
+    exact (isClosed_discrete Eᶜ).preimage hl
+  refine ⟨(f '' bad)ᶜ, (hf bad hbad).isOpen_compl, ?_, ?_⟩
+  · rintro ⟨t,ht,he⟩
+    apply ht
+    exact ⟨t,he,rfl⟩
+  · intro t ht
+    have hmem : label t ∈ E := by
+      by_contra he
+      apply ht
+      exact ⟨t,he,rfl⟩
+    obtain ⟨t₀,ht₀,he⟩ := hmem
+    exact ⟨t₀,ht₀,he⟩
+
+/-- Compact central fibers give a finite pool of actual native labels. -/
+omit [TopologicalSpace S] in
+theorem compactFiber_labels_finite
+    (f : T → S) (label : T → L) (hl : Continuous label) (s : S)
+    (hc : IsCompact (f ⁻¹' {s})) :
+    (label '' (f ⁻¹' {s})).Finite :=
+  (hc.image hl).finite DiscreteTopology.isDiscrete
+
+variable {B : Type*} [AddCommGroup B] [Module ℚ B]
+  [TopologicalSpace B] [DiscreteTopology B]
+
+/-- Uniform finite native span return: arbitrary signed rational
+coefficients and arbitrary finite number of atoms need not be bounded. -/
+theorem closedFamily_nearby_spans
+    (f : T → S) (hf : IsClosedMap f) (label : T → B)
+    (hl : Continuous label) (s : S) :
+    ∃ U : Set S, IsOpen U ∧ s ∈ U ∧
+      ∀ s' ∈ U,
+        Submodule.span ℚ (label '' (f ⁻¹' {s'})) ≤
+          Submodule.span ℚ (label '' (f ⁻¹' {s})) := by
+  obtain ⟨U,hU,hs,hret⟩ := closedFamily_nearby_labels f hf label hl s
+  refine ⟨U,hU,hs,?_⟩
+  intro s' hs'
+  apply Submodule.span_mono
+  rintro _ ⟨t,ht,rfl⟩
+  have he : f t = s' := ht
+  have hnear : f t ∈ U := by rw [he]; exact hs'
+  obtain ⟨t₀,ht₀,he₀⟩ := hret t hnear
+  exact ⟨t₀,ht₀,he₀⟩
+
+theorem closedFamily_nearby_rank
+    [FiniteDimensional ℚ B]
+    (f : T → S) (hf : IsClosedMap f) (label : T → B)
+    (hl : Continuous label) (s : S) :
+    ∃ U : Set S, IsOpen U ∧ s ∈ U ∧
+      ∀ s' ∈ U,
+        Module.finrank ℚ (Submodule.span ℚ (label '' (f ⁻¹' {s'}))) ≤
+          Module.finrank ℚ (Submodule.span ℚ (label '' (f ⁻¹' {s}))) := by
+  obtain ⟨U,hU,hs,hret⟩ := closedFamily_nearby_spans f hf label hl s
+  exact ⟨U,hU,hs,fun s' hs' => Submodule.finrank_mono (hret s' hs')⟩
+
+/-- A rational limit of arbitrary signed combinations of nearby
+bounded-complexity sources returns exactly to the central source span. -/
+theorem closedFamily_hilbert_return
+    {d : ℕ} (b : Module.Basis (Fin d) ℚ B)
+    (f : T → S) (hf : IsClosedMap f) (label : T → B)
+    (hl : Continuous label) (s : S)
+    {ι : Type*} (F : Filter ι) [NeBot F] (sseq : ι → S)
+    (hsseq : Tendsto sseq F (𝓝 s))
+    (aseq : ι → B)
+    (ha : ∀ n, aseq n ∈ Submodule.span ℚ (label '' (f ⁻¹' {sseq n})))
+    (x : B) (hlim : Tendsto (fun n => realChart b (aseq n)) F (𝓝 (realChart b x))) :
+    x ∈ Submodule.span ℚ (label '' (f ⁻¹' {s})) := by
+  obtain ⟨U,hU,hs,hret⟩ := closedFamily_nearby_spans f hf label hl s
+  have hev : ∀ᶠ n in F, sseq n ∈ U := hsseq.eventually (hU.mem_nhds hs)
+  have hevc : ∀ᶠ n in F, realChart b (aseq n) ∈
+      closure (realChart b '' (Submodule.span ℚ (label '' (f ⁻¹' {s})) : Set B)) := by
+    filter_upwards [hev] with n hn
+    exact subset_closure ⟨aseq n,hret _ hn (ha n),rfl⟩
+  exact (rationalChart_mem_closure_iff b _ x).mp
+    (isClosed_closure.mem_of_tendsto hlim hevc)
+
+#print axioms closedFamily_hilbert_return
+
+#print axioms closedFamily_nearby_rank
+#print axioms closedFamily_nearby_labels
+#print axioms compactFiber_labels_finite
+#print axioms closedFamily_nearby_spans
+/-- Bounded total effective trace controls every atom whenever
+its nonzero coefficient is bounded below. -/
+theorem atom_degree_le_of_mass
+    {I : Type*} (S : Finset I) (c deg : I → ℝ)
+    (δ M : ℝ) (hδ : 0 < δ)
+    (hc : ∀ i ∈ S, δ ≤ c i)
+    (hd : ∀ i ∈ S, 0 ≤ deg i)
+    (hM : ∑ i ∈ S, c i * deg i ≤ M)
+    (i : I) (hi : i ∈ S) : deg i ≤ M / δ := by
+  have hnon : ∀ j ∈ S, 0 ≤ c j * deg j := fun j hj =>
+    mul_nonneg (le_trans hδ.le (hc j hj)) (hd j hj)
+  have hb : c i * deg i ≤ ∑ j ∈ S, c j * deg j :=
+    Finset.single_le_sum hnon hi
+  apply (le_div_iff₀ hδ).mpr
+  calc
+    deg i * δ = δ * deg i := mul_comm _ _
+    _ ≤ c i * deg i := mul_le_mul_of_nonneg_right (hc i hi) (hd i hi)
+    _ ≤ M := hb.trans hM
+
+/-- A bounded normalized trace, with no integrality floor, gives
+no bound on the degree of the underlying integral atom. -/
+theorem small_coeff_unbounded_degree (N : ℕ) :
+    ∃ (q : ℝ) (d : ℕ), 0 < q ∧ N < d ∧ q * (d : ℝ) = 1 := by
+  refine ⟨((N+1 : ℕ) : ℝ)⁻¹,N+1,by positivity,by omega,?_⟩
+  exact inv_mul_cancel₀ (by positivity)
+
+#print axioms atom_degree_le_of_mass
+#print axioms small_coeff_unbounded_degree
+
+end GSTHilbertFamilyReturn

@@ -2160,7 +2160,7 @@ roots = ["GSTHodgeOrbitFrontier", "GSTNativeWorldtraceSourceReturn", "GSTHodgeNa
          "GSTCardinalSimultaneousOriginalXCompiler", "GSTCardinalHilbertComponentSource",
          "GSTCardinalGradedIncidenceBirth", "GSTUniversalHyperplaneAndCMObstruction",
          "GSTPersistentDFold", "GSTPersistentDFoldGraph", "GSTPermanentGeometryReserve",
-         "GSTPersistentHilbertReturn"]
+         "GSTPersistentHilbertReturn", "GSTHilbertFamilyReturn"]
 
 # Isolated arithmetic/local tests. No universal geometric witness is asserted.
 [[lean_lib]]
