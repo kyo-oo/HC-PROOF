@@ -137,3 +137,19 @@ det(F) mod 3=1, exact coefficients
 zero errors modulo their respective powers of 3, while ordinary
 errors grew. This is a numeric check of the arithmetic, not a new
 original-X geometric witness.
+
+## Native curvature plus radix carry
+
+For consecutive owner spectral addresses the original gap is 10,
+which is 1 modulo 3. Use the already defined two-state native carry
+with unit gap: (prev,current) goes to (current,T current+prev).
+If the same realized fold preserves integral address carries and
+its seed and local curvature equations agree with the target
+channels modulo three, induction gives a ternary unit source in
+its SAME orbit for every channel. Arbitrarily large carry errors
+are allowed at every step. There is no need for exact pivot values,
+a different correspondence at every channel, or an auxiliary
+variety. The exact old curvature law is stronger than these
+residue equations; the residue law is a new possible geometric
+landing test for the original owner's fold, not evidence that the
+required original-X geometry already exists.
