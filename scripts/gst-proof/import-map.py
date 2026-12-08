@@ -20,6 +20,7 @@ LANES = {
     "Weil degree-dual arithmetic": "GSTQuadraticBlockOrbit",
     "original-X forward graph": "GSTHodgeWeilForwardOrbit",
     "invariant seed frontier": "GSTHodgeOrbitFrontier",
+    "native worldtrace source return": "GSTNativeWorldtraceSourceReturn",
     "effective Chow budget": "GSTNativeEffectiveChowBudget",
     "relative Gram trace": "GSTRelativeGramTrace",
     "native curvature path": "GSTNativeCurvaturePath",
@@ -46,7 +47,7 @@ ACTIVE = {
     "implication", "readout", "scope check", "triangular elimination",
     "original-X triangular discharge", "original-X curvature path", "receipts", "one-sided orbit bridge",
     "Weil degree-dual arithmetic", "original-X forward graph",
-    "invariant seed frontier",
+    "invariant seed frontier", "native worldtrace source return",
 }
 DIAGNOSTICS = {"native curvature path", "relative Gram trace", "effective Chow budget", "calibration cancellation",
                "local excess branch", "Weil seed discriminator",

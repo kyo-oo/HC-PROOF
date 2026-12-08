@@ -4,6 +4,8 @@ Base integration commit: acebccbff47f3ec639e2a35e9d8a821614728439.
 Only existing GST mathematics and deductions from it are admitted.
 No twelve-cell seed, no surrogate carrier, no new geometric axioms.
 
+**Current execution:** [owner-native source return](gst-owner-native-execution.md). The sections below recording classical-first trials are preserved as historical research, not authorization to substitute a different proof route.
+
 ## Exact implications, never interchangeable
 
 | Gate | Exact declaration / required witness | Scope |

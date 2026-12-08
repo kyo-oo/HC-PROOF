@@ -11,6 +11,8 @@ tests from unformalized geometric claims.
 
 ## Owner-native research route
 
+**Active owner-native execution:** [single proof line and Worldtrace source return](gst-owner-native-execution.md). The historical classical-first investigations below do not enter this execution.
+
 Resume the original GST wave/CM/N-cohomology and cardinal-world construction
 from [the pure-curvature path law](gst-native-curvature-path.md). It derives
 the all-N single-fold recurrence directly from the original wave readout and
