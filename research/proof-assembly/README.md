@@ -213,6 +213,16 @@ and [Mumford adjoint source test](gst-mumford-kuga-satake-source-test.md)
 specify the actual local obligations for those two source constructions.
 These scoped results leave universal original-X source existence open.
 
+The [arithmetic rank test](gst-arithmetic-horizontal-source-rank.md)
+identifies exactly when a finite Hilbert list supports a horizontal
+detector. The [fixed-model degree theorem](gst-arithmetic-extra-cycle-degree.md)
+computes the least effective degree of any reduction-only divisor
+on a non-CM elliptic square and proves its divergence. The
+[Mumford specialization test](gst-mumford-specialization-lefschetz-test.md)
+shows that a maximal Lefschetz torus cannot turn an exceptional Mumford
+class into a divisor product. The [stabilization sign audit](gst-stabilization-sign-audit.md)
+checks two proposed repairs to the separate split-Weil mirror route.
+
 ## Single live status and complete inventory
 
 - [Target contract and dependency gates](target-contract.md): the only
