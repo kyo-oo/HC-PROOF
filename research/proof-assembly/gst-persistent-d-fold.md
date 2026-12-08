@@ -576,3 +576,29 @@ ordinary finite coefficient presentation. The new Lean theorem
 every_native_cycle_is_recursive_tower_graph_wave gives this full
 combined pipeline for every actual codimension-p native cycle in
 every bundled smooth projective chart.
+
+## 16. Literal linear subspace and seven-axis readout
+
+The global field is not just a coefficient container: the set of all
+dependent functions with chartwise finite support is a rational
+submodule of the whole dependent function space.
+`globalSigmaLinearEquiv` is a linear equivalence from the product of
+finitely supported rational packets to that submodule. Its inverse is
+the chartwise finite-support reconstruction. No finite global rank is
+assumed.
+
+The exact original Graph V2 non-Euclidean z-axis difference obeys
+
+    z(p) - z(p+1) = A(R,p)
+
+in integer arithmetic, for every energy, N, L, and channel p.
+`graph_waveII_readout` proves this from the native coordinate law.
+`single_tower_graph_reads` shows that the pair of adjacent z-axis
+observations at 2i and 2i+1 reads exactly a_i from one energy E(a).
+This identifies the rational recursive residue chain with the actual
+graph path, rather than a surrogate graph or an assumed readout.
+
+The original universal GST hypothesis has not been replaced by the
+new reserve theorem: the reserve encodes actual native cycles, and
+the strict D-fold orbit must still produce every Hodge direction.
+The forced-wave span is exactly the original single-fold Krylov span.

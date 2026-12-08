@@ -2,6 +2,7 @@ import GSTPersistentDFoldGraph
 import GSTClassicalHodgePointNormalForm
 import GSTHodgeNativeWorldtraceOrbit
 import GSTGraphV2PerfectPowerBlockProbe
+import Mathlib.LinearAlgebra.Pi
 
 /-!
 # GST universal permanent geometry reserve
@@ -250,6 +251,68 @@ theorem ofPackets_observe (s : LocallyFiniteSigma K I) :
 
 end LocallyFiniteSigma
 
+/-- Sigma is literally a rational subspace of the general space's
+coefficient observations, with local rather than global finite support.
+There is no chosen largest finite dimension. -/
+def globalSigmaSubmodule (K : Type*) (I : K → Type*) :
+    Submodule ℚ ((k : K) → I k → ℚ) where
+  carrier := {s | ∀ k, (Function.support (s k)).Finite}
+  zero_mem' := by
+    intro k
+    simp
+  add_mem' := by
+    intro s t hs ht k
+    let a := Finsupp.ofSupportFinite (s k) (hs k)
+    let b := Finsupp.ofSupportFinite (t k) (ht k)
+    have h : (Function.support (⇑(a+b))).Finite := (a+b).hasFiniteSupport
+    change (Function.support (s k + t k)).Finite
+    simpa [a,b,Finsupp.coe_add,Finsupp.ofSupportFinite_coe] using h
+  smul_mem' := by
+    intro q s hs k
+    let a := Finsupp.ofSupportFinite (s k) (hs k)
+    have h : (Function.support (⇑(q • a))).Finite := (q • a).hasFiniteSupport
+    change (Function.support (q • s k)).Finite
+    simpa [a,Finsupp.coe_smul,Finsupp.ofSupportFinite_coe] using h
+
+/-- The original product of finite cardinal packets embeds linearly
+and surjectively into the literal permanent subspace. -/
+def globalSigmaLinearMap (K : Type*) (I : K → Type*) :
+    ((k : K) → I k →₀ ℚ) →ₗ[ℚ] globalSigmaSubmodule K I where
+  toFun f := ⟨fun k => f k, fun k => (f k).hasFiniteSupport⟩
+  map_add' := by
+    intro f g
+    apply Subtype.ext
+    funext k i
+    rfl
+  map_smul' := by
+    intro q f
+    apply Subtype.ext
+    funext k i
+    rfl
+
+theorem globalSigmaLinearMap_bijective (K : Type*) (I : K → Type*) :
+    Function.Bijective (globalSigmaLinearMap K I) := by
+  constructor
+  · intro a b h
+    funext k
+    ext i
+    exact congrArg (fun v : globalSigmaSubmodule K I => v.val k i) h
+  · intro s
+    refine ⟨fun k => Finsupp.ofSupportFinite (s.val k) (s.property k),?_⟩
+    apply Subtype.ext
+    funext k i
+    rfl
+
+/-- Exact linear identification of the permanent subspace with the
+cardinal product of all locally finite projective source fibers. -/
+def globalSigmaLinearEquiv (K : Type*) (I : K → Type*) :
+    ((k : K) → I k →₀ ℚ) ≃ₗ[ℚ] globalSigmaSubmodule K I :=
+  LinearEquiv.ofBijective (globalSigmaLinearMap K I) (globalSigmaLinearMap_bijective K I)
+
+#print axioms globalSigmaLinearMap_bijective
+#print axioms globalSigmaLinearEquiv
+
+
 /-- The global source has the same genuine geometric address type on
 all observations; the chart coordinate distinguishes unrelated worlds. -/
 abbrev GlobalSigma := LocallyFiniteSigma Chart (fun _ => Address)
@@ -405,6 +468,29 @@ theorem single_tower_N_coordinates (r : ℕ) (a : Fin r → ℕ)
 #print axioms waveII_evenTower_tail
 #print axioms single_tower_full_packet
 #print axioms single_tower_N_coordinates
+
+/-- Wave-II is the signed difference of two consecutive actual
+z-axis observations of the original seven-axis graph. -/
+theorem graph_waveII_readout (R N L p : ℕ) :
+    (((GSTGraphV2NonEuclidean.forwardPath R N 0 L).node p).z : ℤ) -
+      (((GSTGraphV2NonEuclidean.forwardPath R N 0 L).node (p+1)).z : ℤ) =
+        GSTNCohomology.waveIIAmplitude R p := by
+  simp only [GSTGraphV2NonEuclidean.forwardPath, GSTGraphV2NonEuclidean.axes, zero_add]
+  exact (GSTNCohomology.waveIIAmplitude_eq R p).symm
+
+/-- One actual seven-axis forward path reads the entire trit plane,
+with no replacement graph or freely assigned independent coordinates. -/
+theorem single_tower_graph_reads (r : ℕ) (a : Fin r → ℕ)
+    (ha : ∀ j, a j < 3) (j : Fin r) (N L : ℕ) :
+    (((GSTGraphV2NonEuclidean.forwardPath (encodeEvenTower r a) N 0 L).node
+      (2*j.val)).z : ℤ) -
+    (((GSTGraphV2NonEuclidean.forwardPath (encodeEvenTower r a) N 0 L).node
+      (2*j.val+1)).z : ℤ) = (a j : ℤ) := by
+  rw [graph_waveII_readout]
+  exact single_tower_full_packet r a ha j
+
+#print axioms graph_waveII_readout
+#print axioms single_tower_graph_reads
 
 theorem nat_lt_three_power (n : ℕ) : n < 3^n := by
   induction n with
