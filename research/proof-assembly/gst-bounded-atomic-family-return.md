@@ -89,3 +89,48 @@ and number of source atoms. It does not manufacture those approximating
 atoms for an arbitrary Hodge target. The full original universal
 claim is therefore not inferred merely from compactness or from the
 permanent Sigma definition.
+
+## Aleph-one upgrade: remove even the individual-degree bound on a curve
+
+Let S be a connected analytic disk in a smooth algebraic curve that
+parametrizes a smooth projective family, with the integral local
+system trivialized as above. Fix a rational cohomology label a, and
+consider the locus L_a of fibers where a is represented by some actual
+rational algebraic cycle.
+
+This is a countable union of closed analytic loci: choose a finite list
+of relative Chow degrees and a finite list of rational coefficients,
+form the corresponding fiber product of the proper relative Chow
+spaces, and keep the open-and-closed subset where the class of the
+specified rational combination is a. The class is locally constant.
+The restricted parameter map is proper and holomorphic; its image is
+a closed analytic subset of S by the proper mapping theorem. There are
+countably many finite degree/coefficient profiles. A proper closed
+analytic subset of a connected disk is discrete, hence countable.
+Consequently
+
+    L_a uncountable  =>  L_a = S.                         (4)
+
+This is the analytic-disk version of the owner's actual aleph-one
+Chow descent and does not require global flat marking or a uniform
+degree bound. It uses the geometric proper mapping theorem.
+
+Now let alpha be rational, and suppose for each Hilbert neighborhood U
+of j(alpha), uncountably many DISTINCT fibers s carry some actual
+rational source y_s with j(y_s) in U. The finite-dimensional rational
+coordinate space is countable. By the owner's aleph-one argument there
+is one y in that neighborhood occurring on uncountably many distinct
+fibers. Equation (4) returns y to the original fiber, independently for
+each U. Thus j(alpha) is in the Hilbert closure of actual native
+classes of the original X; the rational return law gives an exact
+finite native cycle of class alpha. No bounds on individual degrees,
+denominators, number of atoms, or signed total degree are required.
+
+The generic kernel-checked implication is
+GSTHilbertFamilyReturn.uncountable_hilbert_return. Its input hdesc is
+exactly (4), not universal source existence. Its approximation premise
+does not follow merely from the infinitude of the ambient GST space:
+the uncountable set must contain distinct actual fibers with actual
+native sources at each tolerance. This is stronger than mere
+countable sequential density but weaker than exact target matching on
+uncountably many fibers.

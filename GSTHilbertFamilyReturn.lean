@@ -33,7 +33,6 @@ theorem closedFamily_nearby_labels
     exact ⟨t₀,ht₀,he⟩
 
 /-- Compact central fibers give a finite pool of actual native labels. -/
-omit [TopologicalSpace S] in
 theorem compactFiber_labels_finite
     (f : T → S) (label : T → L) (hl : Continuous label) (s : S)
     (hc : IsCompact (f ⁻¹' {s})) :
@@ -128,5 +127,71 @@ theorem small_coeff_unbounded_degree (N : ℕ) :
 
 #print axioms atom_degree_le_of_mass
 #print axioms small_coeff_unbounded_degree
+
+section CardinalReturn
+variable {S₁ B₁ : Type*} [AddCommGroup B₁] [Module ℚ B₁]
+
+/-- Every neighborhood of the rational target contains a source
+which occurs on uncountably many distinct fibers. Unlike sequence
+return, no uniform degree/denominator bound is imposed. -/
+theorem uncountable_approximation_return
+    [Countable B₁]
+    (A : S₁ → Submodule ℚ B₁) (s₀ : S₁)
+    (hdesc : ∀ x : B₁, ¬ {s : S₁ | x ∈ A s}.Countable → x ∈ A s₀)
+    {Y : Type*} [TopologicalSpace Y] (j : B₁ → Y) (x : B₁)
+    (happrox : ∀ U : Set Y, IsOpen U → j x ∈ U →
+      ¬ {s : S₁ | ∃ y ∈ A s, j y ∈ U}.Countable) :
+    j x ∈ closure (j '' (A s₀ : Set B₁)) := by
+  rw [mem_closure_iff]
+  intro U hU hx
+  by_contra hdis
+  have hnone : ∀ y : B₁, j y ∈ U → y ∉ A s₀ := by
+    intro y hy hmem
+    exact hdis ⟨j y,hy,⟨y,hmem,rfl⟩⟩
+  have hcount : ∀ y : B₁, ({s : S₁ | y ∈ A s ∧ j y ∈ U}).Countable := by
+    intro y
+    by_cases hy : j y ∈ U
+    · have hcy : {s : S₁ | y ∈ A s}.Countable := by
+        by_contra hn
+        exact hnone y hy (hdesc y hn)
+      exact hcy.mono (fun _ hs => hs.1)
+    · have he : {s : S₁ | y ∈ A s ∧ j y ∈ U} = ∅ := by
+        ext s
+        simp [hy]
+      rw [he]
+      exact Set.countable_empty
+  apply happrox U hU hx
+  apply (Set.countable_iUnion hcount).mono
+  rintro s ⟨y,hy,hyU⟩
+  exact Set.mem_iUnion.mpr ⟨y,hy,hyU⟩
+
+/-- Finite rational Hilbert fibers are countable without an assumption
+on the cardinality of the ambient permanent space. -/
+theorem chart_countable {d : ℕ} (b : Module.Basis (Fin d) ℚ B₁) : Countable B₁ := by
+  exact Function.Injective.countable (f := fun x : B₁ => fun i : Fin d => b.repr x i)
+    (fun x y h => b.repr.injective (Finsupp.ext fun i => congrFun h i))
+
+#print axioms chart_countable
+#print axioms uncountable_approximation_return
+
+
+/-- Owner's aleph-one source return: uncountably many distinct
+source fibers at each Hilbert tolerance suffice, without global
+degree or denominator control. The curve descent hypothesis is the
+independently geometric specialization statement. -/
+theorem uncountable_hilbert_return
+    {d : ℕ} (b : Module.Basis (Fin d) ℚ B₁)
+    (A : S₁ → Submodule ℚ B₁) (s₀ : S₁)
+    (hdesc : ∀ x : B₁, ¬ {s : S₁ | x ∈ A s}.Countable → x ∈ A s₀)
+    (x : B₁)
+    (happrox : ∀ U : Set (Fin d → ℝ), IsOpen U → realChart b x ∈ U →
+      ¬ {s : S₁ | ∃ y ∈ A s, realChart b y ∈ U}.Countable) :
+    x ∈ A s₀ := by
+  let : Countable B₁ := chart_countable b
+  exact (rationalChart_mem_closure_iff b _ x).mp
+    (uncountable_approximation_return A s₀ hdesc (realChart b) x happrox)
+
+#print axioms uncountable_hilbert_return
+end CardinalReturn
 
 end GSTHilbertFamilyReturn
