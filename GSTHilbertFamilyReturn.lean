@@ -1,4 +1,5 @@
 import GSTPersistentHilbertReturn
+import GSTNativeWorldtraceSourceReturn
 noncomputable section
 open scoped BigOperators Topology
 open Filter Set
@@ -193,5 +194,56 @@ theorem uncountable_hilbert_return
 
 #print axioms uncountable_hilbert_return
 end CardinalReturn
+
+section CardinalDigitReturn
+open GSTNativeWorldtraceSourceReturn
+variable {S₂ M A : Type*} [AddCommGroup M] [Module ℚ M]
+  [AddCommGroup A] [Module ℚ A]
+
+/-- One ternary unit channel may be supplied by any one of an
+uncountable collection of genuinely distinct geometry worlds. The
+carry, degree and denominator may vary independently between worlds. -/
+theorem uncountable_unit_digit_return {d : ℕ}
+    (b : Module.Basis (Fin d) ℚ M)
+    (U : S₂ → Submodule ℚ M) (s₀ : S₂)
+    (hdesc : ∀ x : M, ¬ {s : S₂ | x ∈ U s}.Countable → x ∈ U s₀)
+    (j : Fin d)
+    (hunit : ¬ {s : S₂ | ∃ e : Fin d → ℤ,
+      b j + (3 : ℚ) • decode b e ∈ U s}.Countable) :
+    ∃ e : Fin d → ℤ, b j + (3 : ℚ) • decode b e ∈ U s₀ := by
+  by_contra hn
+  have hall : ∀ e : Fin d → ℤ,
+      ({s : S₂ | b j + (3 : ℚ) • decode b e ∈ U s}).Countable := by
+    intro e
+    by_contra h
+    exact hn ⟨e,hdesc _ h⟩
+  apply hunit
+  apply (Set.countable_iUnion hall).mono
+  rintro s ⟨e,he⟩
+  exact Set.mem_iUnion.mpr ⟨e,he⟩
+
+/-- Each digit may use a DIFFERENT one-dimensional geometric family.
+Every central fiber is read into the SAME original native class map.
+No exact target match, common source degree, or Hilbert limit is
+required. The proof fuses aleph-one descent with the owner's base-three
+carry theorem. -/
+theorem uncountable_unit_digits_surjective {d : ℕ}
+    (cl : A →ₗ[ℚ] M) (b : Module.Basis (Fin d) ℚ M)
+    (U : Fin d → S₂ → Submodule ℚ M) (s₀ : Fin d → S₂)
+    (hdesc : ∀ j x, ¬ {s : S₂ | x ∈ U j s}.Countable → x ∈ U j (s₀ j))
+    (hcentral : ∀ j, U j (s₀ j) ≤ LinearMap.range cl)
+    (hunit : ∀ j, ¬ {s : S₂ | ∃ e : Fin d → ℤ,
+      b j + (3 : ℚ) • decode b e ∈ U j s}.Countable) :
+    Function.Surjective cl := by
+  apply actual_source_of_unit_digit_sources cl b
+  intro j
+  obtain ⟨e,he⟩ := uncountable_unit_digit_return b (U j) (s₀ j)
+    (hdesc j) j (hunit j)
+  obtain ⟨Z,hZ⟩ := hcentral j he
+  exact ⟨Z,e,hZ⟩
+
+#print axioms uncountable_unit_digit_return
+#print axioms uncountable_unit_digits_surjective
+end CardinalDigitReturn
 
 end GSTHilbertFamilyReturn

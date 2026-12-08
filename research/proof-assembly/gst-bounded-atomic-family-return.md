@@ -134,3 +134,39 @@ the uncountable set must contain distinct actual fibers with actual
 native sources at each tolerance. This is stronger than mere
 countable sequential density but weaker than exact target matching on
 uncountably many fibers.
+
+## The actual owner-mathematics fusion: one ternary digit per channel
+
+The real Hilbert return can now be replaced by the owner's
+GSTNativeWorldtraceSourceReturn.actual_source_of_unit_digit_sources.
+Let b_1,...,b_d be the fixed rational basis of the original primitive
+target chart. For each j, it is enough to construct (possibly in a
+DIFFERENT marked one-dimensional family through the same X) actual
+cycle classes in the marked rational target fiber of the form
+
+    b_j + 3 decode_b(e_s),    e_s in Z^d,
+
+on an uncountable set of distinct fibers. No smallness of e_s, no
+Euclidean approximation, no bound on the support/degree/denominator,
+and no agreement between the different parameter curves are required.
+
+The finite-dimensional integral carry lattice is countable. Thus one
+fixed carry e occurs on uncountably many fibers. The analytic curve
+return (4) yields that precise carry-shifted class on X. Applying the
+owner's original unit-digit theorem then gives surjectivity of the
+native class map onto the primitive chart. Applying the permanent
+Sigma encoding, strict successor synthesis and primitive-middle
+reduction gives the original GST conclusion if this construction is
+done on every required chart.
+
+The new Lean theorem uncountable_unit_digits_surjective proves this
+composition directly with the original native Worldtrace theorem.
+There are precisely d geometric unit-channel requests rather than
+3^d, infinitely many precision windows, or every target class.
+
+This theorem supplies the fusion and actual return from the stated
+witnesses. It does not assert the uncountable unit-channel premise
+for arbitrary X. In particular, repeated copies of a single source
+fiber, parameter relabelings in the infinite ambient GST graph,
+or an abstract integral address in N-cohomology cannot substitute
+for the actual geometric fibers and genuine Chow classes.
