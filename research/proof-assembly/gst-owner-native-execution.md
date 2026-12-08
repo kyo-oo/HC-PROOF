@@ -153,3 +153,42 @@ variety. The exact old curvature law is stronger than these
 residue equations; the residue law is a new possible geometric
 landing test for the original owner's fold, not evidence that the
 required original-X geometry already exists.
+
+The stress script gst-native-worldtrace-curvature-check.wl was executed
+exactly in Wolfram at ranks 1, 2, 3, 4, 8, 14, 24, 32. Every determinant
+was 1 modulo 3; every frame equaled the identity modulo 3. The largest
+coordinate carry error had 65 decimal digits at rank 32. This confirms
+the arithmetic even far from the target in the ordinary topology.
+
+## Owner fold-pair scale normalization (mathematical consequence)
+
+A unit residue need not arrive with coefficient one. Suppose a true
+residual class satisfies
+
+    cl(Z_j) = s_j B_j + 3^k dec(d_j),
+
+with integer s_j nonzero and its ternary valuation v strictly less
+than k. Write s_j=3^v u with u not divisible by 3. Then the actual
+rational native cycle 3^(-v) Z_j has residual class
+
+    u B_j + 3^(k-v) dec(d_j).
+
+Choose t=1 or 2 such that tu=1 mod 3, so tu=1+3c for an integer c.
+Multiplication of that actual native cycle by t has class
+
+    B_j + 3 (c B_j + t 3^(k-v-1) dec(d_j)).
+
+Everything in parentheses is an integral decoded address. Thus the
+same exact source-return law accepts differently scaled owner-native
+fold-pair witnesses, provided the first live ternary digit is not
+contaminated by its higher carry. This calculation does not assert
+the universal geometric birth of those witnesses.
+
+## Verification receipt
+
+At commit 7ea497f27237ba9f4ba7c9136ae49f5a786fe267,
+GST Proof Spine run 48053158674 completed successfully (8930 jobs).
+In particular GSTHodgeNativeWorldtraceOrbit and its actual original
+GST landing were kernel checked. The new theorems have only the
+standard foundational axioms propext, Classical.choice, Quot.sound
+in their receipts; no sorryAx or new source axiom.
