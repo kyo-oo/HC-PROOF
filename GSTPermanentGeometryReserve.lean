@@ -1,6 +1,7 @@
 import GSTPersistentDFoldGraph
 import GSTClassicalHodgePointNormalForm
 import GSTHodgeNativeWorldtraceOrbit
+import GSTGraphV2PerfectPowerBlockProbe
 
 /-!
 # GST universal permanent geometry reserve
@@ -338,6 +339,153 @@ theorem physical_tower_reconstruct (r : ℕ)
 #print axioms physical_tower_basis
 #print axioms physical_tower_reconstruct
 
+
+/-- One tower carries the entire finite ternary packet, not merely
+its separately superposed unit profiles. The blank odd digits leave
+each topological Wave-II hole fully isolated. -/
+def encodeEvenTower : (r : ℕ) → (Fin r → ℕ) → ℕ
+  | 0, _ => 0
+  | r+1, a => a 0 + 9 * encodeEvenTower r (fun i => a i.succ)
+
+theorem waveII_evenTower_head (a R : ℕ) (ha : a < 3) :
+    GSTNCohomology.waveIIAmplitude (a+9*R) 0 = (a : ℤ) := by
+  rw [GSTNCohomology.waveIIAmplitude_eq]
+  unfold GSTCanonicalSevenAxisBridge.digit3
+  simp only [pow_zero,Nat.div_one,zero_add,pow_one]
+  have h0 : (a+9*R)%3 = a := by omega
+  have h1 : (a+9*R)/3 = 3*R := by omega
+  rw [h0,h1,Nat.mul_mod_right]
+  simp
+
+theorem evenTower_shift_quotient (a R p : ℕ) (ha : a < 3) :
+    (a+9*R)/3^(p+2) = R/3^p := by
+  have hd : (a+9*R)/9 = R := by omega
+  rw [pow_add, show (3:ℕ)^2 = 9 from rfl, Nat.mul_comm (3^p) 9,
+    ← Nat.div_div_eq_div_mul,hd]
+
+theorem waveII_evenTower_tail (a R p : ℕ) (ha : a < 3) :
+    GSTNCohomology.waveIIAmplitude (a+9*R) (p+2) =
+      GSTNCohomology.waveIIAmplitude R p := by
+  rw [GSTNCohomology.waveIIAmplitude_eq,GSTNCohomology.waveIIAmplitude_eq]
+  unfold GSTCanonicalSevenAxisBridge.digit3
+  rw [evenTower_shift_quotient a R p ha,
+    show p+2+1 = (p+1)+2 by omega,
+    evenTower_shift_quotient a R (p+1) ha]
+
+/-- Exact one-energy realization of ALL finite ternary hole packets,
+for the original N-cohomology, at arbitrary emergent rank. -/
+theorem single_tower_full_packet (r : ℕ) (a : Fin r → ℕ)
+    (ha : ∀ j, a j < 3) (j : Fin r) :
+    GSTNCohomology.waveIIAmplitude (encodeEvenTower r a) (2*j.val) = (a j : ℤ) := by
+  induction r with
+  | zero => exact Fin.elim0 j
+  | succ r ih =>
+    refine Fin.cases ?_ (fun i => ?_) j
+    · change GSTNCohomology.waveIIAmplitude
+        (a 0+9*encodeEvenTower r (fun i => a i.succ)) 0 = (a 0 : ℤ)
+      exact waveII_evenTower_head _ _ (ha 0)
+    · change GSTNCohomology.waveIIAmplitude
+        (a 0+9*encodeEvenTower r (fun j => a j.succ)) (2*(i.val+1)) =
+        (a i.succ : ℤ)
+      rw [show 2*(i.val+1) = 2*i.val+2 by omega,
+        waveII_evenTower_tail _ _ _ (ha 0)]
+      exact ih (fun j => a j.succ) (fun j => ha j.succ) i
+
+theorem single_tower_N_coordinates (r : ℕ) (a : Fin r → ℕ)
+    (ha : ∀ j, a j < 3) :
+    GSTNCohomologyV3.towerHoleCoefficients (encodeEvenTower r a) (canonicalNShape r)
+      = fun j => (a j : ℚ) := by
+  funext j
+  simp only [GSTNCohomologyV3.towerHoleCoefficients,canonicalNShape]
+  rw [single_tower_full_packet r a ha j]
+  simp
+
+#print axioms waveII_evenTower_head
+#print axioms evenTower_shift_quotient
+#print axioms waveII_evenTower_tail
+#print axioms single_tower_full_packet
+#print axioms single_tower_N_coordinates
+
+theorem nat_lt_three_power (n : ℕ) : n < 3^n := by
+  induction n with
+  | zero => decide
+  | succ n ih => rw [pow_succ]; omega
+
+/-- Any integral coefficient vector, of either sign and unbounded
+magnitude, is an exact finite recursive chain of single-energy
+Wave-II profiles. Each profile carries an entire ternary digit plane. -/
+theorem integer_tower_chain (r : ℕ) (z : Fin r → ℤ) :
+    ∃ (K : ℕ) (positive negative : ℕ → ℕ), ∀ j : Fin r,
+      (z j : ℚ) =
+        ∑ k ∈ Finset.range K, (3:ℚ)^k *
+          (GSTNCohomologyV3.towerHoleCoefficients (positive k) (canonicalNShape r) j -
+           GSTNCohomologyV3.towerHoleCoefficients (negative k) (canonicalNShape r) j) := by
+  classical
+  let K : ℕ := ∑ i : Fin r, ((z i).toNat + (-z i).toNat)
+  let dp := fun (k : ℕ) (i : Fin r) =>
+    GSTCanonicalSevenAxisBridge.digit3 (z i).toNat k
+  let dn := fun (k : ℕ) (i : Fin r) =>
+    GSTCanonicalSevenAxisBridge.digit3 (-z i).toNat k
+  refine ⟨K,fun k => encodeEvenTower r (dp k),
+    fun k => encodeEvenTower r (dn k),?_⟩
+  intro j
+  have hbound : (z j).toNat + (-z j).toNat ≤ K := by
+    exact Finset.single_le_sum (f := fun i : Fin r => (z i).toNat + (-z i).toNat)
+      (fun i _ => Nat.zero_le _) (Finset.mem_univ j)
+  have hp : (z j).toNat < 3^K := by
+    have h := nat_lt_three_power K
+    omega
+  have hn : (-z j).toNat < 3^K := by
+    have h := nat_lt_three_power K
+    omega
+  have hdp : ∀ k i, dp k i < 3 := by
+    intro k i
+    exact Nat.mod_lt _ (by decide)
+  have hdn : ∀ k i, dn k i < 3 := by
+    intro k i
+    exact Nat.mod_lt _ (by decide)
+  have hpos := GSTGraphV2PerfectPowerBlock.digit3_weighted_prefix_nat (z j).toNat K
+  have hneg := GSTGraphV2PerfectPowerBlock.digit3_weighted_prefix_nat (-z j).toNat K
+  rw [Nat.mod_eq_of_lt hp] at hpos
+  rw [Nat.mod_eq_of_lt hn] at hneg
+  have hposQ : (∑ k ∈ Finset.range K, (3:ℚ)^k * (dp k j : ℚ)) =
+      ((z j).toNat : ℚ) := by
+    dsimp [dp]
+    exact_mod_cast hpos
+  have hnegQ : (∑ k ∈ Finset.range K, (3:ℚ)^k * (dn k j : ℚ)) =
+      ((-z j).toNat : ℚ) := by
+    dsimp [dn]
+    exact_mod_cast hneg
+  have hreadP (k : ℕ) : GSTNCohomologyV3.towerHoleCoefficients
+      (encodeEvenTower r (dp k)) (canonicalNShape r) j = (dp k j : ℚ) :=
+    congrFun (single_tower_N_coordinates r (dp k) (hdp k)) j
+  have hreadN (k : ℕ) : GSTNCohomologyV3.towerHoleCoefficients
+      (encodeEvenTower r (dn k)) (canonicalNShape r) j = (dn k j : ℚ) :=
+    congrFun (single_tower_N_coordinates r (dn k) (hdn k)) j
+  simp_rw [hreadP,hreadN]
+  simp_rw [mul_sub,Finset.sum_sub_distrib]
+  rw [hposQ,hnegQ]
+  have hz : (z j : ℤ) = ((z j).toNat : ℤ) - ((-z j).toNat : ℤ) := by omega
+  exact_mod_cast hz
+
+
+/-- Every rational N-hole vector (not just integer or three-valued)
+is an exact finite tower chain after ONE common denominator. -/
+theorem rational_tower_chain (r : ℕ)
+    (c : GSTNCohomologyV3.HoleCoordinates (canonicalNShape r)) :
+    ∃ (D K : ℕ) (positive negative : ℕ → ℕ), 0 < D ∧ ∀ j : Fin r,
+      (D:ℚ) * c j =
+        ∑ k ∈ Finset.range K, (3:ℚ)^k *
+          (GSTNCohomologyV3.towerHoleCoefficients (positive k) (canonicalNShape r) j -
+           GSTNCohomologyV3.towerHoleCoefficients (negative k) (canonicalNShape r) j) := by
+  obtain ⟨D,hD,z,hz⟩ :=
+    GSTClassicalHodgeIntegralSquareLocalization.finite_rational_clear_denominators c
+  obtain ⟨K,pos,neg,h⟩ := integer_tower_chain r z
+  exact ⟨D,K,pos,neg,hD,fun j => (hz j).trans (h j)⟩
+
+#print axioms integer_tower_chain
+#print axioms rational_tower_chain
+
 /-- Every finite cardinal packet is represented by independent holes
 of the owner's N-cohomology V3, regardless of the ambient cardinality.
 These are genuine packet coordinates, not assumed native Hodge lifts. -/
@@ -402,6 +550,30 @@ theorem every_packet_has_physical_tower {I : Type*} (s : GSTPersistentDFold.Sigm
   rw [hc]
   exact h
 
+/-- The complete recursive cardinal Wave-II chain representation of a
+permanent packet, with exact signed rational weights. -/
+theorem every_packet_has_recursive_tower_chain {I : Type*}
+    (s : GSTPersistentDFold.Sigma I) :
+    ∃ (r D K : ℕ) (label : Fin r → I) (positive negative : ℕ → ℕ),
+      0 < D ∧ Function.Injective label ∧
+      Program.holePacket (canonicalNShape r) label
+        (fun j => (D:ℚ)⁻¹ * ∑ k ∈ Finset.range K, (3:ℚ)^k *
+          (GSTNCohomologyV3.towerHoleCoefficients (positive k) (canonicalNShape r) j -
+           GSTNCohomologyV3.towerHoleCoefficients (negative k) (canonicalNShape r) j)) = s := by
+  obtain ⟨r,label,c,hinj,hpacket⟩ := every_packet_has_canonical_holes s
+  obtain ⟨D,K,pos,neg,hD,hcoord⟩ := rational_tower_chain r c
+  refine ⟨r,D,K,label,pos,neg,hD,hinj,?_⟩
+  have hDq : (D:ℚ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hD)
+  have hc : (fun j : Fin r => (D:ℚ)⁻¹ * ∑ k ∈ Finset.range K, (3:ℚ)^k *
+      (GSTNCohomologyV3.towerHoleCoefficients (pos k) (canonicalNShape r) j -
+       GSTNCohomologyV3.towerHoleCoefficients (neg k) (canonicalNShape r) j)) = c := by
+    funext j
+    rw [← hcoord j, ← mul_assoc, inv_mul_cancel₀ hDq, one_mul]
+  rw [hc]
+  exact hpacket
+
+#print axioms every_packet_has_recursive_tower_chain
+
 /-- Every genuine native cycle is the terminal wave of the original
 Graph V2 driven by genuine N-cohomology tower profiles on one Sigma. -/
 theorem every_native_cycle_is_physical_tower_graph_wave (k : Chart)
@@ -419,6 +591,26 @@ theorem every_native_cycle_is_physical_tower_graph_wave (k : Chart)
   obtain ⟨chart,n,s,hs⟩ := every_native_cycle_is_actual_graph_wave k H Z R N start L
   obtain ⟨r,label,c,hinj,hpacket⟩ := every_packet_has_physical_tower s
   exact ⟨chart,n,r,label,c,hinj,by rw [hpacket]; exact hs⟩
+
+/-- The full original Graph V2 / permanent Sigma / recursive N-wave
+chain, with actual algebraic cycles as terminal geometry. -/
+theorem every_native_cycle_is_recursive_tower_graph_wave (k : Chart)
+    (H : HodgeBigradedBettiData k.1) (Z : codimensionCycles k.1.X k.2)
+    (R N start L : ℕ) :
+    ∃ (chart : GSTGraphV2NonEuclidean.SevenAxes → Address)
+      (n r D K : ℕ) (label : Fin r → Address) (positive negative : ℕ → ℕ),
+      0 < D ∧ Function.Injective label ∧
+      (GraphWave.node (program k H) chart R N start L
+        (Program.holePacket (canonicalNShape r) label
+          (fun j => (D:ℚ)⁻¹ * ∑ t ∈ Finset.range K, (3:ℚ)^t *
+            (GSTNCohomologyV3.towerHoleCoefficients (positive t) (canonicalNShape r) j -
+             GSTNCohomologyV3.towerHoleCoefficients (negative t) (canonicalNShape r) j)),0,0)
+        n).2.2.2 = Z := by
+  obtain ⟨chart,n,s,hs⟩ := every_native_cycle_is_actual_graph_wave k H Z R N start L
+  obtain ⟨r,D,K,label,pos,neg,hD,hinj,hpacket⟩ := every_packet_has_recursive_tower_chain s
+  exact ⟨chart,n,r,D,K,label,pos,neg,hD,hinj,by rw [hpacket]; exact hs⟩
+
+#print axioms every_native_cycle_is_recursive_tower_graph_wave
 
 #print axioms every_packet_has_physical_tower
 #print axioms every_native_cycle_is_physical_tower_graph_wave

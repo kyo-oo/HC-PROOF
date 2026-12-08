@@ -61,3 +61,14 @@ Module[{n=18,t,z,w,orb,cm},
     "ForcedDet"->Det[cm],"OrbitDet"->Det[Transpose[orb]],
     "RankModulo3"->MatrixRank[Mod[cm,3],Modulus->3]|>
 ]
+
+(* One exact energy represents all 128 ternary holes simultaneously. *)
+Module[{n=128,a,e,read},
+  a=Table[Mod[j^2+2j+1,3],{j,0,n-1}];
+  e=Sum[a[[j+1]]*9^j,{j,0,n-1}];
+  read=Table[Mod[Quotient[e,3^(2i)],3]-
+    Mod[Quotient[e,3^(2i+1)],3],{i,0,n-1}];
+  If[read!=a,Abort[]];
+  <|"Holes"->n,"ExactAllCoordinates"->True,
+    "EnergyDigitsBase10"->IntegerLength[e],"MaxError"->Max[Abs[read-a]]|>
+]

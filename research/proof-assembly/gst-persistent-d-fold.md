@@ -537,3 +537,42 @@ observation at every chart has a finite terminal D-fold wave exactly
 equal to Z(k). The theorem quantifies over all charts at once, with
 arbitrary finite depths and ranks rather than a fixed-dimensional
 ambient space.
+
+## 15. The full signed rational recursive geometric cardinal wave chain
+
+A stronger original Wave-II law uses one integer tower energy for ALL
+holes simultaneously. For any a_i in {0,1,2}, set
+
+    E(a) = sum_i a_i 9^i.
+
+The actual ternary digit d_(2i) of E is a_i and d_(2i+1)=0.
+Consequently A(E,2i)=a_i, with no collisions at any finite rank.
+The proof uses the recursive identity E(a)=a_0+9 E(tail(a)).
+Dividing by 9 removes exactly one pair of channels. This gives the
+single-energy full-packet law by induction. Wolfram checked the
+128-hole instance exactly (122 decimal digits of energy, zero error).
+
+Now for arbitrary rational packet c choose a common denominator D>0
+via the owner's integral-square localization. Write z_i=D c_i.
+For each digit depth t form two ternary vectors from the positive
+and negative integer parts:
+
+    a^+_(t,i) = digit3(max(z_i,0),t)
+    a^-_(t,i) = digit3(max(-z_i,0),t)
+    E_t^+ = E(a^+_t), E_t^- = E(a^-_t).
+
+The owner's actual digit3_weighted_prefix_nat reconstructs z_i from
+these two finite residue chains once 3^K exceeds the integers. Hence
+
+    c_i = (1/D) sum_(t<K) 3^t [A(E_t^+,2i)-A(E_t^-,2i)].
+
+This is the requested recursive cardinal wave chain: one true tower
+energy per digit plane, a common permanent rational packet, and
+chronological D-fold response on the genuine seven-axis graph.
+All ranks, signs, magnitudes, and finite rational coefficients are
+covered. The D-fold birth and response operators are linear, so
+this packet yields exactly the same native terminal cycle as its
+ordinary finite coefficient presentation. The new Lean theorem
+every_native_cycle_is_recursive_tower_graph_wave gives this full
+combined pipeline for every actual codimension-p native cycle in
+every bundled smooth projective chart.
