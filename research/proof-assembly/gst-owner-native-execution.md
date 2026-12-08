@@ -70,3 +70,34 @@ The new law proves the return from all native congruent witnesses;
 it does not assert such witnesses exist for arbitrary X. Therefore
 the universal GST hypothesis is not discharged by this module alone.
 This explicit distinction protects the original modus ponens.
+
+## Finite digit construction on the native residual
+
+A stronger deduction uses only one ternary digit. If the native
+cycle-class map returns an integral address a modulo 3, write its
+actual class as dec(a+3r), and choose a native return for r modulo
+3^k, say cl(Y)=dec(r+3^k e). Then the ACTUAL cycle Z-3Y has class
+
+    dec(a+3r)-3 dec(r+3^k e) = dec(a-3^(k+1)e).
+
+Starting with the zero cycle at depth zero, this constructs the
+arbitrarily deep returns by induction. A base-three request need
+only be made for an address with digits 0,1,2: subtract the integer
+quotient of each input address by 3 to express the same actual
+cycle in the original coordinates.
+
+In fact, only the n unit digit sources are required in a rank-n
+residual. Given actual cycles Z_j whose residual readings are
+B_j+3 dec(d_j), the integer combination sum a_j Z_j has residual
+address a+3 sum a_j d_j. Thus all digit packets are constructed
+from these n source cycles. The same result works modulo the
+old genuine algebraic subspace W, and then a cycle from W corrects
+the final error. No assumption of an exact representative of any
+basis target is made; each input may contain unbounded errors in
+the usual absolute-value topology.
+
+These are algebraic source-construction operations on already
+genuine native witnesses. The remaining geometric input is the
+existence of the n unit-digit witnesses on every actual original-X
+primitive residual. As an equivalent criterion, it is not itself
+a new proof of their unrestricted existence.

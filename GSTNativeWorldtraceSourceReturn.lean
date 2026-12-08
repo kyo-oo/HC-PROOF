@@ -117,6 +117,167 @@ theorem actual_source_of_native_worldtrace_windows
   refine ⟨(D : ℚ)⁻¹ • Z, ?_⟩
   rw [map_smul, hZ, ← ha, smul_smul, inv_mul_cancel₀ hDq, one_smul]
 
+/-- One digit source return can be iterated using actual native subtraction.
+No new geometric source is requested at a higher modulus: at every
+stage the only source request is the same base-three digit law. -/
+theorem actual_windows_of_one_digit_source
+    {A : Type*} [AddCommGroup A] [Module ℚ A]
+    (cl : A →ₗ[ℚ] M) (b : Module.Basis ι ℚ M)
+    (hone : ∀ a : ι → ℤ, ∃ (Z : A) (d : ι → ℤ),
+      cl Z = decode b (fun i => a i + 3 * d i)) :
+    ∀ (k : ℕ) (a : ι → ℤ), ∃ (Z : A) (d : ι → ℤ),
+      cl Z = decode b (fun i => a i + (3 : ℤ)^k * d i) := by
+  intro k
+  induction k with
+  | zero =>
+    intro a
+    refine ⟨0, fun i => -a i, ?_⟩
+    simp [decode]
+  | succ k ih =>
+    intro a
+    obtain ⟨Z, r, hZ⟩ := hone a
+    obtain ⟨Y, e, hY⟩ := ih r
+    refine ⟨Z - (3 : ℚ) • Y, fun i => -e i, ?_⟩
+    rw [map_sub, map_smul, hZ, hY]
+    unfold decode
+    rw [Finset.smul_sum, ← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro i hi
+    rw [smul_smul, ← sub_smul]
+    congr 1
+    push_cast
+    rw [pow_succ]
+    ring
+
+/-- The one-digit requests need only the finite original GST digit
+alphabet: vectors with coordinates 0, 1, 2. Every integral address
+reduces to one of these without changing any actual source cycle. -/
+theorem all_addresses_of_ternary_digit_sources
+    {A : Type*} [AddCommGroup A] [Module ℚ A]
+    (cl : A →ₗ[ℚ] M) (b : Module.Basis ι ℚ M)
+    (hdigit : ∀ a : ι → ℤ, (∀ i, 0 ≤ a i ∧ a i < 3) →
+      ∃ (Z : A) (d : ι → ℤ), cl Z = decode b (fun i => a i + 3 * d i)) :
+    ∀ a : ι → ℤ, ∃ (Z : A) (d : ι → ℤ),
+      cl Z = decode b (fun i => a i + 3 * d i) := by
+  intro a
+  let r : ι → ℤ := fun i => a i % 3
+  have hr : ∀ i, 0 ≤ r i ∧ r i < 3 := by
+    intro i
+    dsimp [r]
+    omega
+  obtain ⟨Z, d, hZ⟩ := hdigit r hr
+  refine ⟨Z, fun i => d i - a i / 3, ?_⟩
+  rw [hZ]
+  apply congrArg (decode b)
+  funext i
+  dsimp [r]
+  omega
+
+/-- The exact native source theorem reduces to ONE ternary digit
+alphabet, at every finite Hodge rank. No height, degree or magnitude
+bound on the actual witness cycles is needed. -/
+theorem actual_source_of_ternary_digit_sources
+    {A : Type*} [AddCommGroup A] [Module ℚ A]
+    (cl : A →ₗ[ℚ] M) (b : Module.Basis ι ℚ M)
+    (hdigit : ∀ a : ι → ℤ, (∀ i, 0 ≤ a i ∧ a i < 3) →
+      ∃ (Z : A) (d : ι → ℤ), cl Z = decode b (fun i => a i + 3 * d i)) :
+    Function.Surjective cl := by
+  intro alpha
+  obtain ⟨D, hD, a, ha⟩ :=
+    finite_rational_clear_denominators (fun i => b.repr alpha i)
+  have halpha : (D : ℚ) • alpha = decode b a := by
+    unfold decode
+    conv_lhs => rw [← b.sum_repr alpha]
+    rw [Finset.smul_sum]
+    apply Finset.sum_congr rfl
+    intro i hi
+    rw [smul_smul, ha i]
+  apply actual_source_of_native_worldtrace_windows cl b alpha D hD a halpha
+  intro k
+  exact actual_windows_of_one_digit_source cl b
+    (all_addresses_of_ternary_digit_sources cl b hdigit) k a
+
+/-- Native digit packets are additive under integral channel weights.
+This uses the original finite world support, not a new geometric model. -/
+theorem decode_weighted_packets (b : Module.Basis ι ℚ M)
+    (a : ι → ℤ) (d : ι → ι → ℤ) :
+    decode b (fun i => ∑ j, a j * d j i) =
+      ∑ j, (a j : ℚ) • decode b (d j) := by
+  unfold decode
+  simp only [Int.cast_sum, Int.cast_mul, Finset.sum_smul, Finset.smul_sum, smul_smul]
+  exact Finset.sum_comm
+
+/-- The exact decode rule for a ternary address and one carry packet. -/
+theorem decode_ternary_carry (b : Module.Basis ι ℚ M) (a d : ι → ℤ) :
+    decode b (fun i => a i + 3 * d i) =
+      decode b a + (3 : ℚ) • decode b d := by
+  unfold decode
+  push_cast
+  simp only [add_smul, Finset.sum_add_distrib, Finset.smul_sum, smul_smul]
+
+/-- ONE actual witness for each directed residual unit digit suffices
+for all ternary packets. There are only as many witness requests as
+independent channels, not 3^n requests and not a target preimage. -/
+theorem actual_source_of_unit_digit_sources
+    {A : Type*} [AddCommGroup A] [Module ℚ A]
+    (cl : A →ₗ[ℚ] M) (b : Module.Basis ι ℚ M)
+    (hunit : ∀ j : ι, ∃ (Z : A) (d : ι → ℤ),
+      cl Z = b j + (3 : ℚ) • decode b d) :
+    Function.Surjective cl := by
+  classical
+  choose Z d hZ using hunit
+  apply actual_source_of_ternary_digit_sources cl b
+  intro a _
+  refine ⟨∑ j, (a j : ℚ) • Z j, fun i => ∑ j, a j * d j i, ?_⟩
+  rw [decode_ternary_carry, decode_weighted_packets, map_sum]
+  calc
+    (∑ j, cl ((a j : ℚ) • Z j)) =
+        ∑ j, (a j : ℚ) • (b j + (3 : ℚ) • decode b (d j)) := by
+      apply Finset.sum_congr rfl
+      intro j hj
+      rw [map_smul, hZ j]
+    _ = decode b a + (3 : ℚ) • ∑ j, (a j : ℚ) • decode b (d j) := by
+      change _ = (∑ j, (a j : ℚ) • b j) + _
+      simp only [smul_add, Finset.sum_add_distrib, Finset.smul_sum, smul_smul]
+      congr 1
+      apply Finset.sum_congr rfl
+      intro j hj
+      rw [mul_comm (a j : ℚ) 3]
+
+/-- Work only on the genuine unresolved residual, after the old
+algebraic channels have been removed. Every digit witness is an
+actual original-source element; the final correction uses the old
+native subspace, not any unknown primitive preimage. -/
+theorem actual_source_of_residual_unit_digit_sources
+    {A : Type*} [AddCommGroup A] [Module ℚ A]
+    (cl : A →ₗ[ℚ] M) (W : Submodule ℚ M)
+    (hW : W ≤ LinearMap.range cl) (b : Module.Basis ι ℚ (M ⧸ W))
+    (hunit : ∀ j : ι, ∃ (Z : A) (d : ι → ℤ),
+      W.mkQ (cl Z) = b j + (3 : ℚ) • decode b d) :
+    Function.Surjective cl := by
+  have hsurj : Function.Surjective (W.mkQ.comp cl) := by
+    apply actual_source_of_unit_digit_sources (W.mkQ.comp cl) b
+    exact hunit
+  intro alpha
+  obtain ⟨Z, hZ⟩ := hsurj (W.mkQ alpha)
+  change W.mkQ (cl Z) = W.mkQ alpha at hZ
+  have hdiff : alpha - cl Z ∈ W := by
+    apply (Submodule.Quotient.mk_eq_zero W).mp
+    change W.mkQ (alpha - cl Z) = 0
+    rw [map_sub, hZ, sub_self]
+  obtain ⟨Y, hY⟩ := hW hdiff
+  refine ⟨Y + Z, ?_⟩
+  rw [map_add, hY, sub_add_cancel]
+
+#print axioms decode_weighted_packets
+#print axioms decode_ternary_carry
+#print axioms actual_source_of_unit_digit_sources
+#print axioms actual_source_of_residual_unit_digit_sources
+
+#print axioms actual_windows_of_one_digit_source
+#print axioms all_addresses_of_ternary_digit_sources
+#print axioms actual_source_of_ternary_digit_sources
+
 #print axioms decoded_integral_readout
 #print axioms ternary_window_detects
 #print axioms mem_of_native_worldtrace_windows
