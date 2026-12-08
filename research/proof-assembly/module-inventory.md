@@ -642,7 +642,7 @@ Total modules: 1084; active cone: 228; diagnostic-only cone: 48.
 | [GSTGraphV2UnifiedVerticalTelescope](../../GSTGraphV2UnifiedVerticalTelescope.lean) | active | finite line, original X, quadric | 1 | 4 |
 | [GSTGraphV2WaveNShapeCompiler](../../GSTGraphV2WaveNShapeCompiler.lean) | research/archive | — | 1 | 0 |
 | [GSTHigherDimensionalStressTest](../../GSTHigherDimensionalStressTest.lean) | research/archive | quadric | 11 | 1 |
-| [GSTHilbertFamilyReturn](../../GSTHilbertFamilyReturn.lean) | research/archive | — | 2 | 1 |
+| [GSTHilbertFamilyReturn](../../GSTHilbertFamilyReturn.lean) | research/archive | — | 3 | 1 |
 | [GSTHodgeAssault](../../GSTHodgeAssault.lean) | active | finite line, original X, quadric | 5 | 4 |
 | [GSTHodgeAssaultV2](../../GSTHodgeAssaultV2.lean) | active | finite line, original X, quadric | 1 | 4 |
 | [GSTHodgeBigradedCosmology](../../GSTHodgeBigradedCosmology.lean) | active | finite line, original X, quadric | 3 | 4 |

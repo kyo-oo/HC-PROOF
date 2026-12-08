@@ -220,3 +220,32 @@ targets exactly GSTHodgeProofSpine.GSTHypothesis data, without changing
 its definition. This is the exact integration path for the new route;
 its chart-level geometric supply and canonical interpretation must
 still be justified independently.
+
+## Stronger single-predicate return for the three-channel Weil fixture
+
+The cardinal theorem is not restricted to exact unit congruences.
+For any predicate P on the marked rational Hodge fiber, a
+non-negligible set of fibers containing actual native classes
+satisfying P supplies one such class on the original X. To prove it,
+enumerate ALL rational coordinate vectors satisfying P, a countable
+index set. If every one had negligible support in the family, the
+union would be negligible. Thus one exact label satisfies P and
+descends. This is negligibleWorlds_coordinate_predicate_return.
+
+For the actual earlier three-channel Weil block (ambient, e, T e),
+choose P(x) to mean that x=a ambient+b e+c T e, with a nonzero and
+(b,c) not (0,0). The exact forward-graph compiler
+forwardGraph_weight_discharge_mixed_seed then handles the entire
+three-dimensional fiber from that one returned class. This is
+originalX_Weil_cyclic_of_cardinal_mixed_sources.
+
+In this concrete block, it is enough to find one nonzero exceptional
+component on each of the required distinct source fibers: if the
+ambient component vanishes, add the algebraic polarization square,
+assuming its nonzero ambient class is fixed in the same marking.
+The numerical determinant discriminator is the existing
+1600 a ((b-7c)^2+576c^2), nonzero under precisely these two
+conditions. The analytic class profile descent uses the true
+family of fourfolds, not a family of synthetic rank-three matrices.
+The source population itself is not asserted on a very-general
+simple Weil fourfold.
