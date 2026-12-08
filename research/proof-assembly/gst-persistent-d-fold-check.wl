@@ -15,3 +15,16 @@ Module[{b,t,r0,r1,r2,r3,a,s,extract},
     "Mod3Det"->Mod[Det[r3],3],"Packet"->s,"Return"->r3.s,
     "Extraction"->extract,"ExpectedBirth"->b[[3]].s|>
 ]
+
+(* Unbounded family of finite rank-one pulse schedules. *)
+Module[{n=64,w,a,s,result},
+  w=Table[Fibonacci[n-i+1],{i,n}];
+  a=Table[(-1)^i(2 i+1),{i,n}];
+  s=a/w;
+  result=w*s;
+  If[!(And@@(#>0& /@w))||result!=a,Abort[]];
+  <|"Dimensions"->n,"TerminalRank"->Count[w,Except[0]],
+    "ExactPacketReturn"->(result==a),
+    "ZeroMod3WeightsBeforeNormalization"->Count[Mod[w,3],0],
+    "LargestWeight"->Max[w]|>
+]

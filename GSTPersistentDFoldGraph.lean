@@ -3,6 +3,7 @@ import GSTGraphV2GeneralSpaceRealization
 import GSTGraphV2SelfExpandingCosmology
 import GSTGeneralSpaceSchemeDimensionObservation
 import GSTUniversalHyperplaneAndCMObstruction
+import GSTClassicalHodgeActualGeometricIdentityClosure
 
 /-!
 # GST D-fold: the owner's actual Graph V2 and changing-dimensional worlds
@@ -278,6 +279,31 @@ theorem exact_finite_pulse_synthesis (z : I → A) (schedule : ℕ → I)
 
 end GatedPulses
 
+/-! The identity fold used by the arbitrary-rank pulse theorem is a
+genuine geometric diagonal on the original X, not an invented operator. -/
+
+open AlgebraicGeometry
+open GSTProjectiveOverC GSTGeometricRealizationStage2D
+open GSTGeometricRealizationStage2F GSTGeometricRealizationStage2G
+open GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra
+open GSTClassicalHodgeDiagonalIdentityCorrespondence
+open GSTClassicalHodgeActualGeometricIdentityClosure
+
+theorem native_gated_fold_is_actual_diagonal
+    {V : SmoothProjectiveComplexScheme} (H : HodgeBigradedBettiData V) (p : ℕ)
+    [DecidableEq I] (z : I → codimensionCycles V.X p) (i : I) :
+    (GatedPulses.program (cl := H.cycleClass p) z).nativeFold i =
+      (diagonalRealized (V := V) (H := H) (p := p)).operatorPair.cycleOperator := by
+  symm
+  rw [RealizedFiniteClosedCorrespondence.operatorPair_cycle]
+  exact diagonalGraph_native_eq_id V p
+
+theorem betti_gated_fold_is_actual_diagonal
+    {V : SmoothProjectiveComplexScheme} (H : HodgeBigradedBettiData V) (p : ℕ)
+    [DecidableEq I] (z : I → codimensionCycles V.X p) (i : I) :
+    (GatedPulses.program (cl := H.cycleClass p) z).bettiFold i =
+      (diagonalRealized (V := V) (H := H) (p := p)).operatorPair.cohomologyOperator := rfl
+
 /-! ### Permanent Sigma over the owner's arbitrary-arity expanding cosmos -/
 
 open GSTGraphV2SelfExpandingCosmology
@@ -308,7 +334,11 @@ theorem persistent_in_generated_worlds (C : SelfExpandingCosmos.{a,b,c,e})
     (hBirth : C.WorldClosed (fun W => Nonempty (C.State W)))
     {W : C.World} (hW : C.Generated W) :
     ∃ x : PersistentState C I W, x.1 = sigma := by
-  obtain ⟨x⟩ := C.generated_induction hRoot hBirth hW
+  have hs : Nonempty (C.State W) := by
+    apply C.generated_induction (P := fun U => Nonempty (C.State U)) hRoot _ hW
+    intro J src target e hs
+    exact @hBirth J src target e hs
+  obtain ⟨x⟩ := hs
   exact ⟨(sigma,x),rfl⟩
 
 #print axioms GraphWave.node_edge
@@ -324,6 +354,8 @@ theorem persistent_in_generated_worlds (C : SelfExpandingCosmos.{a,b,c,e})
 #print axioms GatedPulses.response_on_address
 #print axioms GatedPulses.exact_address_at_terminal
 #print axioms GatedPulses.exact_finite_pulse_synthesis
+#print axioms native_gated_fold_is_actual_diagonal
+#print axioms betti_gated_fold_is_actual_diagonal
 #print axioms persistentTransport_reserve
 #print axioms persistent_in_generated_worlds
 

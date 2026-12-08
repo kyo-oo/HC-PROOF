@@ -242,3 +242,51 @@ by ONE persistent packet at ONE terminal depth. No chosen Hodge lift
 is used. This is a general theorem, not restricted to the rank-three
 Wolfram example. The existence of the independent geometric letters
 for every primitive target remains a distinct geometric question.
+
+The identity action in this pulse mechanism is not merely assumed
+geometric: the branch already proves `diagonalGraph_native_eq_id`
+in GSTClassicalHodgeActualGeometricIdentityClosure. The associated
+actual correspondence is the graph of the identity endomorphism.
+The companion adapters identify BOTH native and Betti pulse folds
+with this actual diagonal.
+
+For a finite list of n distinct pulse addresses in order, the terminal
+coefficient of address i (one-based) is F_(n-i+1), the Fibonacci number,
+by the exact two-slot recursion. Hence the full diagonal response
+matrix is diag(F_n,...,F_1). At n=64 Wolfram verified full rank and
+exact rational target return, with largest coefficient 10610209857723.
+Sixteen unnormalized coefficients vanish mod 3; dividing by their
+nonzero rational values avoids incorrectly treating these channels
+as zero Hodge directions. This is a general algebraic synthesis rule
+for any independently available source letters.
+
+## 8. Hilbert dual-control equation
+
+Let F be a finite collection of genuine source addresses and write
+M_(n,F) for the rational response matrix in a rational coordinate basis
+of the target Hodge fiber. Define the finite wave Gram
+G_(n,F)=M_(n,F) M_(n,F)^t in the ordinary rational coordinate pairing.
+If G_(n,F) is invertible, the packet
+
+    sigma_alpha = i_F M_(n,F)^t G_(n,F)^(-1) alpha
+    Z_alpha     = R_n(sigma_alpha)
+
+is an actual finite rational cycle response with class alpha, because
+M M^t G^(-1)=id. This is a finite rational version of the Hilbert
+minimum-norm right inverse. The Hilbert norm need not be intrinsic
+to General Space. The actual finite packet is explicitly recovered;
+an infinite Hilbert-completion vector is not asserted to define a
+Chow cycle.
+
+One particularly strong permanent CARRIER is the actual geometric
+diagonal Delta_X on the emergent self-product world X×X, which exists
+independently of the target alpha and whose Betti correspondence
+identity stores all directions simultaneously. Its formal contraction
+with a Hodge input alpha returns alpha at the cohomological level.
+An algebraic contraction requires a genuine native source insertion
+or a separately proved new algebraic contraction operation. Treating
+the Hodge input itself as a native cycle would be circular. Thus the
+diagonal is a target-independent all-direction information carrier,
+whereas h_X^p is an unconditional nonzero native anchor on X itself.
+Those are two different properties and neither alone proves every
+individual direction has an actual source.
