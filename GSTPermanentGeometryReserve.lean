@@ -3,6 +3,7 @@ import GSTClassicalHodgePointNormalForm
 import GSTHodgeNativeWorldtraceOrbit
 import GSTGraphV2PerfectPowerBlockProbe
 import Mathlib.LinearAlgebra.Pi
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # GST universal permanent geometry reserve
@@ -836,6 +837,169 @@ theorem forcedWave_span_eq_orbit (T : Module.End ℚ M) (z : M)
     rintro _ ⟨n,rfl⟩
     exact hUW n
 
+
+/-- Finite chronological span, with an exclusive upper bound. -/
+def wavePrefixSpan (f : ℕ → M) (r : ℕ) : Submodule ℚ M :=
+  Submodule.span ℚ {x | ∃ i < r, f i = x}
+
+theorem wavePrefix_mem (f : ℕ → M) {i r : ℕ} (hi : i < r) :
+    f i ∈ wavePrefixSpan f r :=
+  Submodule.subset_span ⟨i,hi,rfl⟩
+
+theorem wavePrefix_mono (f : ℕ → M) {r s : ℕ} (h : r ≤ s) :
+    wavePrefixSpan f r ≤ wavePrefixSpan f s := by
+  apply Submodule.span_le.mpr
+  rintro _ ⟨i,hi,rfl⟩
+  exact wavePrefix_mem f (lt_of_lt_of_le hi h)
+
+/-- At every finite depth, persistent forcing has exactly the same
+span as the original orbit prefix. The single initial zero costs no
+rank; there is no need to pass to an infinite completion. -/
+theorem forcedWave_prefix_eq_orbit (T : Module.End ℚ M) (z : M)
+    (o : ℕ → M) (hzero : o 0 = z) (hsucc : ∀ n, o (n+1) = T (o n))
+    (r : ℕ) :
+    wavePrefixSpan (forcedWave T z) (r+1) = wavePrefixSpan o r := by
+  let w := forcedWave T z
+  have hT (n : ℕ) (x : M) (hx : x ∈ wavePrefixSpan o n) :
+      T x ∈ wavePrefixSpan o (n+1) := by
+    have hm : (wavePrefixSpan o n).map T ≤ wavePrefixSpan o (n+1) := by
+      unfold wavePrefixSpan
+      rw [Submodule.map_span]
+      apply Submodule.span_le.mpr
+      rintro _ ⟨_,⟨i,hi,rfl⟩,rfl⟩
+      rw [← hsucc]
+      exact wavePrefix_mem o (by omega)
+    exact hm (Submodule.mem_map.mpr ⟨x,hx,rfl⟩)
+  have hTw (n : ℕ) (x : M) (hx : x ∈ wavePrefixSpan w (n+2)) :
+      T x ∈ wavePrefixSpan w (n+3) := by
+    have hm : (wavePrefixSpan w (n+2)).map T ≤ wavePrefixSpan w (n+3) := by
+      unfold wavePrefixSpan
+      rw [Submodule.map_span]
+      apply Submodule.span_le.mpr
+      rintro _ ⟨_,⟨i,hi,rfl⟩,rfl⟩
+      cases i with
+      | zero => simpa [w,forcedWave] using (wavePrefixSpan w (n+3)).zero_mem
+      | succ i =>
+        have he : T (w (i+1)) = w (i+2) - w i - z := by
+          change T (forcedWave T z (i+1)) = _
+          change _ = forcedWave T z (i+2) - forcedWave T z i - z
+          rw [forcedWave]
+          abel
+        have hz : z ∈ wavePrefixSpan w (n+3) := by
+          simpa [w,forcedWave] using
+            (wavePrefix_mem w (i := 1) (r := n+3) (by omega))
+        rw [he]
+        exact (wavePrefixSpan w (n+3)).sub_mem
+          ((wavePrefixSpan w (n+3)).sub_mem
+            (wavePrefix_mem w (by omega)) (wavePrefix_mem w (by omega))) hz
+    exact hm (Submodule.mem_map.mpr ⟨x,hx,rfl⟩)
+  have hwo : ∀ n, w n ∈ wavePrefixSpan o n := by
+    intro n
+    induction n using Nat.strong_induction_on with
+    | h n ih =>
+      match n with
+      | 0 => simpa [w,forcedWave] using (wavePrefixSpan o 0).zero_mem
+      | 1 => simpa [w,forcedWave,hzero] using
+          (wavePrefix_mem o (i := 0) (r := 1) (by omega))
+      | n+2 =>
+        change T (w (n+1)) + w n + z ∈ wavePrefixSpan o (n+2)
+        exact (wavePrefixSpan o (n+2)).add_mem
+          ((wavePrefixSpan o (n+2)).add_mem
+            (hT (n+1) _ (ih (n+1) (by omega)))
+            (wavePrefix_mono o (by omega) (ih n (by omega))))
+          (hzero ▸ wavePrefix_mem o (i := 0) (r := n+2) (by omega))
+  have how : ∀ n, o n ∈ wavePrefixSpan w (n+2) := by
+    intro n
+    induction n with
+    | zero =>
+      rw [hzero]
+      simpa [w,forcedWave] using (wavePrefix_mem w (i := 1) (r := 2) (by omega))
+    | succ n ih => rw [hsucc]; exact hTw n _ ih
+  apply le_antisymm <;> apply Submodule.span_le.mpr
+  · rintro _ ⟨i,hi,rfl⟩
+    exact wavePrefix_mono o (by omega) (hwo i)
+  · rintro _ ⟨i,hi,rfl⟩
+    exact wavePrefix_mono w (by omega) (how i)
+
+#print axioms forcedWave_prefix_eq_orbit
+
+/-- Once an actual single-fold orbit prefix stops increasing, it
+contains the whole orbit. -/
+theorem orbitPrefix_stabilizes (T : Module.End ℚ M) (o : ℕ → M)
+    (hsucc : ∀ n, o (n+1) = T (o n)) (n : ℕ)
+    (heq : wavePrefixSpan o n = wavePrefixSpan o (n+1)) :
+    Submodule.span ℚ (Set.range o) = wavePrefixSpan o n := by
+  let U := wavePrefixSpan o n
+  have hz : o 0 ∈ U := by
+    change o 0 ∈ wavePrefixSpan o n
+    rw [heq]
+    exact wavePrefix_mem o (by omega)
+  have hT : U.map T ≤ U := by
+    change (wavePrefixSpan o n).map T ≤ wavePrefixSpan o n
+    conv_rhs => rw [heq]
+    unfold wavePrefixSpan
+    rw [Submodule.map_span]
+    apply Submodule.span_le.mpr
+    rintro _ ⟨_,⟨i,hi,rfl⟩,rfl⟩
+    rw [← hsucc]
+    exact wavePrefix_mem o (by omega)
+  have hall : ∀ i, o i ∈ U := by
+    intro i
+    induction i with
+    | zero => exact hz
+    | succ i ih =>
+      rw [hsucc]
+      exact hT (Submodule.mem_map.mpr ⟨o i,ih,rfl⟩)
+  apply le_antisymm <;> apply Submodule.span_le.mpr
+  · rintro _ ⟨i,rfl⟩
+    exact hall i
+  · rintro _ ⟨i,hi,rfl⟩
+    exact Submodule.subset_span ⟨i,rfl⟩
+
+/-- Exactly dim(M) noninitial-zero persistent observations suffice
+whenever (and only whenever) the original strict orbit is cyclic. -/
+theorem forcedWave_finrank_iff (T : Module.End ℚ M) (z : M)
+    (o : ℕ → M) (hzero : o 0 = z) (hsucc : ∀ n, o (n+1) = T (o n))
+    [FiniteDimensional ℚ M] :
+    wavePrefixSpan (forcedWave T z) (Module.finrank ℚ M+1) = ⊤ ↔
+      Submodule.span ℚ (Set.range o) = ⊤ := by
+  rw [forcedWave_prefix_eq_orbit T z o hzero hsucc]
+  constructor
+  · intro h
+    apply top_unique
+    rw [← h]
+    apply Submodule.span_le.mpr
+    rintro _ ⟨i,hi,rfl⟩
+    exact Submodule.subset_span ⟨i,rfl⟩
+  · intro h
+    by_contra hnot
+    let d := Module.finrank ℚ M
+    have hlt (n : ℕ) (hn : n < d) :
+        wavePrefixSpan o n < wavePrefixSpan o (n+1) := by
+      refine lt_of_le_of_ne (wavePrefix_mono o (by omega)) ?_
+      intro he
+      have hnTop : wavePrefixSpan o n = ⊤ :=
+        (orbitPrefix_stabilizes T o hsucc n he).symm.trans h
+      apply hnot
+      apply top_unique
+      rw [← hnTop]
+      exact wavePrefix_mono o (by omega)
+    have hr : ∀ n ≤ d, n ≤ Module.finrank ℚ (wavePrefixSpan o n) := by
+      intro n
+      induction n with
+      | zero => omega
+      | succ n ih =>
+        intro hn
+        have ha := ih (by omega)
+        have hb := Submodule.finrank_lt_finrank_of_lt (hlt n (by omega))
+        omega
+    apply hnot
+    exact Submodule.eq_top_of_finrank_eq
+      (le_antisymm (Submodule.finrank_le _) (hr d le_rfl))
+
+#print axioms orbitPrefix_stabilizes
+#print axioms forcedWave_finrank_iff
+
 /-- Every linear commuting square transports the entire persistent wave,
 including the constant injection at each depth. -/
 theorem forcedWave_map {B : Type*} [AddCommGroup B] [Module ℚ B]
@@ -909,6 +1073,19 @@ theorem strictPermanent_cyclic_iff
       C.IsKrylovCyclic := by
   change _ = ⊤ ↔ Submodule.span ℚ (Set.range C.hodgeOrbit) = ⊤
   rw [forcedWave_span_eq_orbit C.hodgeOperator C.seed C.hodgeOrbit rfl (fun _ => rfl)]
+
+/-- The finite Hodge rank is the exact test depth for the original
+single-fold hypothesis, even after introducing permanent Sigma. -/
+theorem strictPermanent_finrank_iff
+    (C : RealizedCorrespondenceKrylovCertificate V H p)
+    [FiniteDimensional ℚ (ClassicalHodgeFiber V H p)] :
+    wavePrefixSpan (forcedWave C.hodgeOperator C.seed)
+      (Module.finrank ℚ (ClassicalHodgeFiber V H p)+1) = ⊤ ↔
+      C.IsKrylovCyclic := by
+  change _ ↔ Submodule.span ℚ (Set.range C.hodgeOrbit) = ⊤
+  exact forcedWave_finrank_iff C.hodgeOperator C.seed C.hodgeOrbit rfl (fun _ => rfl)
+
+#print axioms strictPermanent_finrank_iff
 
 /-- Exact native/Betti comparison for the persistent forcing law. -/
 theorem strictPermanent_wave_class

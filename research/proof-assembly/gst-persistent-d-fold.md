@@ -602,3 +602,28 @@ The original universal GST hypothesis has not been replaced by the
 new reserve theorem: the reserve encodes actual native cycles, and
 the strict D-fold orbit must still produce every Hodge direction.
 The forced-wave span is exactly the original single-fold Krylov span.
+
+## 17. Exact finite-dimensional rank test for the original hypothesis
+
+For P_r(f) = span_Q {f(i) | 0 <= i < r}, the strict permanent
+recurrence w(0)=0, w(1)=z, w(n+2)=T w(n+1)+w(n)+z satisfies
+
+    P_(r+1)(w) = P_r(o),    o(0)=z, o(n+1)=T o(n),
+
+for every finite r. This is stronger than the infinite-span identity
+because it loses no chronological rank at any depth.
+
+If the orbit prefixes stabilize at n and n+1, the common prefix is
+T-invariant and contains the seed; hence it contains the whole orbit.
+If the orbit is cyclic and the ambient rank is d, every prefix before
+d must therefore strictly increase in dimension unless already full.
+The rank bound forces P_d(o) to be the whole space. Thus
+
+    span_Q{w(1),...,w(d)} = HodgeFiber
+        iff the SAME original realized correspondence is Krylov-cyclic.
+
+The theorem `strictPermanent_finrank_iff` needs only the finite-dimensional
+instance on the actual Hodge fiber for this exact depth bound; it does
+not assume the original orbit is cyclic. It narrows the universal
+geometric existence problem to exactly d actual wave observations,
+without permitting extra operators or auxiliary basis sources.
