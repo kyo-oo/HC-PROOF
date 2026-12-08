@@ -101,3 +101,39 @@ genuine native witnesses. The remaining geometric input is the
 existence of the n unit-digit witnesses on every actual original-X
 primitive residual. As an equivalent criterion, it is not itself
 a new proof of their unrestricted existence.
+
+## Direct original GST landing and finite cycle formula
+
+The adapter GSTHodgeNativeWorldtraceOrbit uses the exact strict,
+realized correspondence certificate C. Its orbit span U is a rational
+subspace containing only actual cycle classes. The owner radix result
+can be applied directly to U, or to the quotient by known orbit
+channels W. If the unit witnesses are obtained from this SAME orbit,
+the unchanged IsKrylovCyclic holds; GST_of_native_worldtrace_iterates
+then produces the exact GSTHypothesis for the unchanged family.
+
+One can compute the final source coefficients without any search after
+the unit-digit witnesses are constructed. Place the integer residual
+coordinate columns d_j in E. The actual witness classes have matrix
+
+    F = I + 3 E.
+
+The determinant is 1 modulo 3 by its permutation expansion; hence it
+is a nonzero rational integer. For any rational coordinate vector v,
+the explicit native packet is
+
+    Z(v) = sum_j (adj(F) v)_j / det(F) * Z_j.
+
+Its residual class is exactly v by the adjugate identity. If this is
+a quotient, the remaining difference lies in the old native sector W
+and is removed by an actual old cycle. If the witnesses were finite
+linear combinations of the orbit, the entire construction remains in
+the SAME orbit, and no further strict correspondence is required.
+
+Wolfram exact check (script gst-native-worldtrace-check.wl):
+E={{2,-3,5},{4,0,-7},{1,5,2}}, v={11,-19,25}, det(F)=6232,
+det(F) mod 3=1, exact coefficients
+{605/1558,3241/3116,3665/3116}. All seven residue depths returned
+zero errors modulo their respective powers of 3, while ordinary
+errors grew. This is a numeric check of the arithmetic, not a new
+original-X geometric witness.
