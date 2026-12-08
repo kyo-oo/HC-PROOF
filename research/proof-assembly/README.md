@@ -223,6 +223,11 @@ shows that a maximal Lefschetz torus cannot turn an exceptional Mumford
 class into a divisor product. The [stabilization sign audit](gst-stabilization-sign-audit.md)
 checks two proposed repairs to the separate split-Weil mirror route.
 
+The [affine interior residual](gst-affine-interior-residual.md)
+identifies a single geometric affine complement carrying precisely
+the residual Hodge structure and records the remaining universal
+source obligation and checked routes.
+
 ## Single live status and complete inventory
 
 - [Target contract and dependency gates](target-contract.md): the only
