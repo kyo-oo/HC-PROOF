@@ -657,7 +657,7 @@ Total modules: 1077; active cone: 226; diagnostic-only cone: 11.
 | [GSTHodgeGSTGeometricGramSource](../../GSTHodgeGSTGeometricGramSource.lean) | research/archive | — | 1 | 0 |
 | [GSTHodgeGSTUnifiedPrimitiveWaveRank](../../GSTHodgeGSTUnifiedPrimitiveWaveRank.lean) | research/archive | — | 7 | 0 |
 | [GSTHodgeGSTWaveGeometricCompiler](../../GSTHodgeGSTWaveGeometricCompiler.lean) | research/archive | — | 5 | 0 |
-| [GSTHodgeNativeCurvaturePath](../../GSTHodgeNativeCurvaturePath.lean) | active | — | 2 | 1 |
+| [GSTHodgeNativeCurvaturePath](../../GSTHodgeNativeCurvaturePath.lean) | active | — | 3 | 1 |
 | [GSTHodgeOneSidedOrbitBridge](../../GSTHodgeOneSidedOrbitBridge.lean) | active | — | 2 | 1 |
 | [GSTHodgeOrbitFrontier](../../GSTHodgeOrbitFrontier.lean) | active | — | 2 | 1 |
 | [GSTHodgePoincareStrands](../../GSTHodgePoincareStrands.lean) | active | finite line, original X, quadric | 2 | 4 |

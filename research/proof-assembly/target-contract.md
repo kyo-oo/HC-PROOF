@@ -100,9 +100,12 @@ change to the acceptance contract.
 
 ## Owner-authorized classical–GST phase
 
-The earlier GST-only restriction is historical. Classical mathematics
-is now authorized alongside GST. The exact original individually realized
-word type and GST target declarations are unchanged. See
+Historical phase: classical mathematics was authorized alongside GST.
+As of the owner correction on 2026-12-08, the active route returns to
+owner GST definitions and deductions first; classical mathematics is
+allowed only in direct support of a native geometric step. The historical
+classical notes remain preserved but are not the active proof program.
+The exact original individually realized word type and GST target declarations are unchanged. See
 [classical finite determinantal fold](classical-finite-determinantal-fold.md)
 and [classical Weil graph closure](classical-weil-graph.md).
 The corrected aggregate category is NOT substituted for the original

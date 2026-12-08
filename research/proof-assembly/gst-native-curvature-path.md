@@ -95,3 +95,40 @@ worlds does not fill this input. The source-existence construction must
 still produce at least one new original-X primitive component whenever
 there is one outside the reached span. The universal hypothesis has not
 been discharged by (1)-(3).
+
+## 5. New native pivot fusion: use multiple locally born words, not one prebuilt curvature
+
+The original connected-curvature chain lets the native edge operator vary
+with its channel. The exact GST target, however, wants one rational word.
+A direct bridge needs no composition in the strict correspondence category.
+Let v_0,...,v_r be an ordered spanning list, let F_k be the span of
+v_0,...,v_k, and let S be a rational subspace of the already-realized
+strict Hodge word span. Suppose each admissible operator is triangular:
+
+    T v_k lies in F_(k+1) for all T in S and k<r.              (4)
+
+For each k, different independently constructed actual words may be used;
+require only that some T_k in S sends v_k outside F_k. No one T_k need
+be cyclic. The set B_k={T in S : T v_k in F_k} is a proper rational
+linear subspace. The existing finite hyperplane avoidance from owner
+`GSTClassicalHodgeCoordinatewiseSeedAssembly` implies that finitely many
+proper B_k cannot cover S. Choose T outside their union. Equation (4)
+then gives a nonzero triangular pivot at every k, so the existing native
+triangular elimination proves cyclicity. All T in S are already in the
+strict word span: the existing exact rational-sum compiler returns the
+word on original X without treating composition as a strict letter.
+
+Thus one can construct the native edges independently, while the fusion
+law returns the single fixed GST word required by the actual hypothesis.
+The one initial seed is unchanged. `simultaneous_native_pivots` and
+`weight_of_native_pivot_fusion` formalize these two steps.
+
+As a special case, on the original all-N channels, D=diag(lambda_i) and
+A=coefficientNeighbor both respect the ordered prefix. The rational sum
+D+tA (t nonzero) has forward pivot t (not spectral gap). Its native
+recurrence is Z_(i+1)=(N Z_i-lambda_i Z_i-t Z_(i-1))/t when both D and A
+are realized strict words on actual X. This route needs NO realization
+of the product DA, AD or their difference. The curvature construction of
+sections 1--3 is still available if the actual curvature word itself can
+be built. The missing universal original-X construction is the actual
+edge visibility (and filtration condition), not the fusion equation.

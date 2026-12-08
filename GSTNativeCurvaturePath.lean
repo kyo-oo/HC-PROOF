@@ -1,5 +1,6 @@
 import GSTTriangularNativeOrbit
 import Mathlib.Tactic.Abel
+import Mathlib.GroupTheory.CosetCover
 
 /-! The owner's all-N adjacent curvature has gap coefficients
 `g(k) = channelShift(k+1) - channelShift(k)`.  Use one native fold
@@ -99,5 +100,67 @@ theorem curvature_orbit_spans
 #print axioms carry_classes
 #print axioms source_for_each_channel
 #print axioms curvature_orbit_spans
+
+end GSTNativeCurvaturePath
+
+/-! One-step native folds may be constructed separately in different GST
+worlds. Fuse them in the existing rational STRICT word span instead of
+composing geometric relations or demanding one letter born with every pivot. -/
+namespace GSTNativeCurvaturePath
+
+variable {B : Type*} [AddCommGroup B] [Module ℚ B]
+
+/-- GST simultaneous pivot fusion: all admissible letters respect the ordered
+prefix, and each edge admits some letter crossing that prefix. The letters
+may vary with the edge. One rational word in their span crosses ALL edges.
+The proof uses the same finite hyperplane avoidance as the owner's
+`GSTClassicalHodgeCoordinatewiseSeedAssembly`. -/
+theorem simultaneous_native_pivots
+    (S : Submodule ℚ (Module.End ℚ B)) (v : ℕ → B) (r : ℕ)
+    (htri : ∀ T : S, ∀ k : Fin r, ∃ a : ℚ,
+      T.1 (v k.val) - a • v (k.val + 1) ∈
+        GSTTriangularNativeOrbit.channelPrefix v (k.val + 1))
+    (hvisible : ∀ k : Fin r, ∃ T : S,
+      T.1 (v k.val) ∉ GSTTriangularNativeOrbit.channelPrefix v (k.val + 1)) :
+    ∃ T : S, ∀ k : Fin r, ∃ a : ℚ, a ≠ 0 ∧
+      T.1 (v k.val) - a • v (k.val + 1) ∈
+        GSTTriangularNativeOrbit.channelPrefix v (k.val + 1) := by
+  let read (k : Fin r) : S →ₗ[ℚ] B := {
+    toFun := fun T => T.1 (v k.val)
+    map_add' := by intro T U; rfl
+    map_smul' := by intro q T; rfl }
+  let bad (k : Fin r) : Submodule ℚ S :=
+    (GSTTriangularNativeOrbit.channelPrefix v (k.val + 1)).comap (read k)
+  have hproper : ∀ k, bad k ≠ ⊤ := by
+    intro k ht
+    obtain ⟨T, hT⟩ := hvisible k
+    apply hT
+    have hmem : T ∈ bad k := by rw [ht]; trivial
+    exact hmem
+  have hnotcover : (⋃ k, (bad k : Set S)) ≠ Set.univ := by
+    intro hcover
+    obtain ⟨k, hk⟩ := Subspace.exists_eq_top_of_iUnion_eq_univ hcover
+    exact hproper k hk
+  obtain ⟨T, hT⟩ : ∃ T : S, T ∉ ⋃ k, (bad k : Set S) := by
+    by_contra hnone
+    apply hnotcover
+    ext T
+    constructor
+    · intro _; trivial
+    · intro _
+      by_contra hbad
+      exact hnone ⟨T, hbad⟩
+  refine ⟨T, ?_⟩
+  intro k
+  obtain ⟨a, ha⟩ := htri T k
+  refine ⟨a, ?_, ha⟩
+  intro hz
+  apply hT
+  simp only [Set.mem_iUnion]
+  refine ⟨k, ?_⟩
+  change T.1 (v k.val) ∈ GSTTriangularNativeOrbit.channelPrefix v (k.val + 1)
+  simpa [hz] using ha
+
+#print axioms simultaneous_native_pivots
 
 end GSTNativeCurvaturePath
