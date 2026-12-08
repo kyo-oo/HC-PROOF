@@ -180,9 +180,12 @@ every address yields a nonzero cycle in every emergent chart. In
 particular there is no proof of universal GST here merely from
 infinity, formal recursion or Hilbert completion.
 
-Lean candidate: GSTPersistentDFold.lean. The exact workflow checks
-all of its declarations. Until the pinned CI succeeds, its Lean
-status is pending. No sorries or new axioms are inserted.
+Lean validation: the core and Graph V2 companion passed
+GST Proof Spine run 48076252661 on
+3afcb020b534507c98c4af1b8e411dcd19d30505. The workflow audits
+the theorem dependencies for sorryAx. The global reserve below
+is a subsequent candidate awaiting its own pinned run. No
+sorries or new axioms are inserted.
 
 ## 7. Graph V2 synchronization and heterogeneous D-fold upgrade
 
@@ -290,3 +293,54 @@ diagonal is a target-independent all-direction information carrier,
 whereas h_X^p is an unconditional nonzero native anchor on X itself.
 Those are two different properties and neither alone proves every
 individual direction has an actual source.
+
+## 9. Construct the actual global permanent source space
+
+The generic programs above take native source letters as typed data.
+The new GSTPermanentGeometryReserve.lean eliminates that freedom for
+the basic chart-local source family. Set
+
+    K = {(X,p) : X smooth projective over C, p natural},
+    I = disjoint union over K of the actual codimension-p points of X,
+    Sigma_GST = direct_sum_(I plus idle) Q.
+
+Here a true codimension point is the native generic-point generator
+already used in the branch's Mathlib AlgebraicCycle presentation.
+The idle address contributes zero. In chart (X,p), an address tagged
+by this chart yields the actual unit point cycle, and an address of
+another chart gives zero unless an additional genuine crossing is
+constructed. This is a concrete fixed global source space built from
+all native geometry in the chosen Lean universe, not an axiom that
+every desired target Hodge class has a source.
+
+The owner branch's compact-native point-presentation roundtrip
+supplies the genuine finite coefficients of any native cycle Z.
+The global encoding is explicitly
+
+    encode_(X,p)(Z) = sum_(x in support Z) coeff_Z(x) e_(X,p,x).
+
+Then birth_(X,p)(encode_(X,p)(Z)) = Z exactly. Hence the single
+Sigma_GST surjects onto EVERY native algebraic-cycle module at EVERY
+projective chart. The finite support can be enumerated in a schedule
+of gated rank-one wave pulses, dividing each packet coordinate by its
+strictly positive terminal coefficient. This gives a finite D-fold
+wave for every native Z without a scheduling assumption.
+
+The exact semantic contract for a rational class alpha is therefore:
+
+    alpha is a terminal D-fold class  <=>  alpha has a native
+    codimension-p algebraic cycle representative on its original X.
+
+This builds the permanent source ontology at actual native-cycle
+level. It is no longer an arbitrary source-family interface. The
+universality is about actual algebraic cycles, not the assertion that
+all rational Hodge classes occur in that already-constructed reserve.
+The latter is precisely the independent geometric emergence theorem
+still needed for the owner's ultimate GST target.
+
+For any additional cardinal J, the expanded reservoir is
+Q^(J × (I plus idle)). The map j -> e_(j,idle) is injective,
+and embedding a whole packet into one fixed J-coordinate preserves
+its actual native evaluation. Thus arbitrary cardinal expansion
+does not alter the geometric source law and does not demand a
+largest cardinal.

@@ -11,7 +11,8 @@ combines the cardinal carrier, General Space chart ontology, N-hole
 waves, cross-world graded landing and native Worldtrace return.
 [GSTPersistentDFold](../../GSTPersistentDFold.lean) and
 [GSTPersistentDFoldGraph](../../GSTPersistentDFoldGraph.lean) are the new
-diagnostic modules, with exact Wolfram model
+diagnostic modules. [GSTPermanentGeometryReserve](../../GSTPermanentGeometryReserve.lean)
+constructs one native reservoir on all original charts, with exact Wolfram model
 [gst-persistent-d-fold-check.wl](gst-persistent-d-fold-check.wl).
 The original strict universal target is unchanged.
 

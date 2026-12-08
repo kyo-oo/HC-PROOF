@@ -1,0 +1,214 @@
+import GSTPersistentDFoldGraph
+import GSTClassicalHodgePointNormalForm
+
+/-!
+# GST universal permanent geometry reserve
+
+One and the same cardinal source carrier contains every genuine
+codimension-p scheme-point address on every bundled smooth projective
+complex scheme. Unlike the generic D-fold Program, this reservoir is
+constructed from native geometry, not supplied as a family of cycles.
+
+We prove explicit encode/decode for EVERY already native algebraic
+cycle, with all finite supports furnished by compactness of the actual
+projective schemes. This is universality of the native source domain;
+it is not a surjectivity statement onto arbitrary rational Hodge data.
+-/
+
+noncomputable section
+open scoped BigOperators
+open AlgebraicGeometry
+open GSTProjectiveOverC GSTGeometricRealizationStage2D
+open GSTGeometricRealizationStage2F GSTGeometricRealizationStage2G
+open GSTNativeCodimensionCyclePresentation GSTCompactNativeCyclePresentation
+open GSTClassicalHodgePointNormalForm GSTPersistentDFold
+open GSTPersistentDFoldGraph
+
+namespace GSTPermanentGeometryReserve
+
+/-- Emergent scheme and codimension, recorded only in the world chart. -/
+abbrev Chart := SmoothProjectiveComplexScheme × ℕ
+
+/-- All original projective charts and all genuine codimension points.
+The source space is one fixed dependent cardinal sum across the charts. -/
+abbrev GeometricAddress := Σ k : Chart, CodimensionPoint k.1.X k.2
+
+/-- Idle is an empty pulse, not an algebraic generator. It permits
+a total chronological schedule after the finite nonzero support ends. -/
+abbrev Address := Option GeometricAddress
+
+abbrev PermanentSigma := GSTPersistentDFold.Sigma Address
+
+/-- Interpret one global source address in a given actual native world.
+No target Hodge datum or arbitrary cycle preimage is needed. -/
+def source (k : Chart) (a : Address) : codimensionCycles k.1.X k.2 := by
+  classical
+  exact match a with
+    | none => 0
+    | some a => if h : a.1 = k then codimensionPointCycle k.1.X k.2 (h ▸ a.2) else 0
+
+@[simp] theorem source_self (k : Chart) (x : CodimensionPoint k.1.X k.2) :
+    source k (some ⟨k,x⟩) = codimensionPointCycle k.1.X k.2 x := by
+  simp [source]
+
+def birth (k : Chart) : PermanentSigma →ₗ[ℚ] codimensionCycles k.1.X k.2 :=
+  Finsupp.linearCombination ℚ (source k)
+
+/-- Every original native cycle has a canonical finite address packet in
+the same global reservoir. Compactness, not an assumed Hodge preimage,
+supplies finite support. -/
+def encode (k : Chart) (Z : codimensionCycles k.1.X k.2) : PermanentSigma := by
+  classical
+  letI : CompactSpace k.1.X := smoothProjectiveCompactSpace k.1
+  exact (presentationOfNativeCycle k.1.X k.2 Z).sum fun x q =>
+    Finsupp.single (some ⟨k,x⟩ : Address) q
+
+theorem birth_encode (k : Chart) (Z : codimensionCycles k.1.X k.2) :
+    birth k (encode k Z) = Z := by
+  classical
+  letI : CompactSpace k.1.X := smoothProjectiveCompactSpace k.1
+  let φ := presentationOfNativeCycle k.1.X k.2 Z
+  change birth k (φ.sum (fun x q => Finsupp.single (some ⟨k,x⟩ : Address) q)) = Z
+  calc
+    _ = φ.sum (fun x q => birth k (Finsupp.single (some ⟨k,x⟩ : Address) q)) :=
+      map_finsuppSum (birth k) φ (fun x q => Finsupp.single (some ⟨k,x⟩ : Address) q)
+    _ = realizeFiniteCodimensionPresentation k.1.X k.2 φ := by
+      simp [birth, Finsupp.linearCombination_single, realizeFiniteCodimensionPresentation]
+    _ = Z := realize_presentationOfNativeCycle k.1.X k.2 Z
+
+/-- Genuine native-surjectivity, simultaneously on EVERY chart. -/
+theorem every_native_cycle_has_permanent_packet :
+    ∀ k : Chart, Function.Surjective (birth k) :=
+  fun k Z => ⟨encode k Z, birth_encode k Z⟩
+
+/-- Fold program directly on this constructed permanent reservoir.
+The geometry letters are the actual codimension-point cycle generators. -/
+def program (k : Chart) (H : HodgeBigradedBettiData k.1) :
+    Program Address Address (codimensionCycles k.1.X k.2)
+      (RationalSingularCohomology H.analytification (2*k.2)) (H.cycleClass k.2) :=
+  by
+    classical
+    exact GatedPulses.program (cl := H.cycleClass k.2) (source k)
+
+/-- If a chart schedule activates the finite support of the canonical
+native address packet, its D-fold terminal wave returns the cycle
+exactly. Same Sigma for ALL smooth projective schemes and ALL weights. -/
+theorem exact_native_wave (k : Chart) (H : HodgeBigradedBettiData k.1)
+    (Z : codimensionCycles k.1.X k.2) (schedule : ℕ → Address) (n : ℕ)
+    (hcover : ∀ i ∈ (encode k Z).support, ∃ j < n, schedule j = i) :
+    ∃ s : PermanentSigma, ((program k H).nativeRun schedule (s, 0, 0) n).2.2 = Z := by
+  classical
+  obtain ⟨t, ht⟩ := GatedPulses.exact_finite_pulse_synthesis
+    (cl := H.cycleClass k.2) (source k) schedule n (encode k Z) hcover
+  refine ⟨t, ?_⟩
+  rw [Program.response_eval]
+  change ((GatedPulses.program (cl := H.cycleClass k.2) (source k)).response schedule n).2 t = Z
+  exact ht.trans (birth_encode k Z)
+
+/-- Native cycle generation from the constructed permanent Sigma, at
+SOME finite wave depth, universally. The schedule is constructed by
+enumerating the finite actual support of the source packet, including
+the empty case. No separate scheduling or rank hypothesis is needed. -/
+theorem every_native_cycle_is_finite_wave (k : Chart)
+    (H : HodgeBigradedBettiData k.1) (Z : codimensionCycles k.1.X k.2) :
+    ∃ (schedule : ℕ → Address) (n : ℕ) (s : PermanentSigma),
+      ((program k H).nativeRun schedule (s, 0, 0) n).2.2 = Z := by
+  classical
+  let F := (encode k Z).support
+  let T := {i : Address // i ∈ F}
+  let n := Fintype.card T
+  let e : T ≃ Fin n := Fintype.equivFin T
+  let schedule : ℕ → Address := fun j =>
+    if h : j < n then (e.symm ⟨j,h⟩).1 else none
+  have hcover : ∀ i ∈ (encode k Z).support, ∃ j < n, schedule j = i := by
+    intro i hi
+    let t : T := ⟨i,hi⟩
+    let j := e t
+    refine ⟨j.1,j.2,?_⟩
+    change (if h : j.1 < n then (e.symm ⟨j.1,h⟩).1 else none) = i
+    rw [dif_pos j.2]
+    change (e.symm j).1 = i
+    simp [j,t]
+  obtain ⟨s,hs⟩ := exact_native_wave k H Z schedule n hcover
+  exact ⟨schedule,n,s,hs⟩
+
+/-- Exact target-level semantic contract for the NEW D-fold source
+mechanism. A claimed Hodge endpoint is a genuine cycle source iff
+it is the class of a finite wave in the constructed Sigma. -/
+theorem wave_source_iff_native_representative (k : Chart)
+    (H : HodgeBigradedBettiData k.1)
+    (alpha : RationalSingularCohomology H.analytification (2*k.2)) :
+    (∃ (schedule : ℕ → Address) (n : ℕ) (s : PermanentSigma),
+      H.cycleClass k.2 ((program k H).nativeRun schedule (s,0,0) n).2.2 = alpha) ↔
+      ∃ Z : codimensionCycles k.1.X k.2, H.cycleClass k.2 Z = alpha := by
+  constructor
+  · rintro ⟨schedule,n,s,hs⟩
+    exact ⟨((program k H).nativeRun schedule (s,0,0) n).2.2,hs⟩
+  · rintro ⟨Z,hZ⟩
+    obtain ⟨schedule,n,s,hs⟩ := every_native_cycle_is_finite_wave k H Z
+    exact ⟨schedule,n,s,by rw [hs,hZ]⟩
+
+/-- The permanent reservoir gives exactly the actual algebraic image
+when observed in rational cohomology. This identity has no hidden
+Hodge surjectivity precondition, and never assigns an abstract
+Hodge vector to a fake algebraic source. -/
+theorem permanent_class_range (k : Chart) (H : HodgeBigradedBettiData k.1) :
+    LinearMap.range ((H.cycleClass k.2).comp (birth k)) =
+      LinearMap.range (H.cycleClass k.2) := by
+  apply le_antisymm
+  · rintro y ⟨s,rfl⟩
+    exact ⟨birth k s,rfl⟩
+  · rintro y ⟨Z,rfl⟩
+    exact ⟨encode k Z, by simp [birth_encode]⟩
+
+/-! ### Arbitrarily large cardinal extensions of the same source ontology -/
+
+universe u
+
+abbrev ExpandedSigma (J : Type u) := GSTPersistentDFold.Sigma (J × Address)
+
+def expandedBirth (J : Type u) (k : Chart) :
+    ExpandedSigma J →ₗ[ℚ] codimensionCycles k.1.X k.2 :=
+  Finsupp.linearCombination ℚ (fun i : J × Address => source k i.2)
+
+def expandPacket {J : Type u} (j : J) (s : PermanentSigma) : ExpandedSigma J :=
+  s.sum fun i q => Finsupp.single (j,i) q
+
+theorem expandedBirth_preserves {J : Type u} (j : J) (k : Chart) (s : PermanentSigma) :
+    expandedBirth J k (expandPacket j s) = birth k s := by
+  classical
+  calc
+    _ = s.sum (fun i q => expandedBirth J k (Finsupp.single (j,i) q)) :=
+      map_finsuppSum (expandedBirth J k) s (fun i q => Finsupp.single (j,i) q)
+    _ = birth k s := by
+      simp only [expandedBirth,Finsupp.linearCombination_single,birth,
+        Finsupp.linearCombination_apply]
+
+/-- With any nonempty new cardinal index, every original native source
+is still represented exactly. Extension adds addresses, not a bound
+or a new geometry axiom. -/
+theorem expanded_native_surjective {J : Type u} (j : J) (k : Chart) :
+    Function.Surjective (expandedBirth J k) := by
+  intro Z
+  refine ⟨expandPacket j (encode k Z), ?_⟩
+  rw [expandedBirth_preserves,birth_encode]
+
+/-- Every cardinal index embeds into its expanded reserve, including
+through idle addresses; no largest cardinal is assumed. -/
+theorem cardinal_index_embeds (J : Type u) :
+    Function.Injective (fun j : J =>
+      (Finsupp.single (j,none) (1 : ℚ) : ExpandedSigma J)) := by
+  intro j k h
+  exact congrArg Prod.fst (GSTPersistentDFold.sigma_address_injective _ h)
+
+#print axioms expandedBirth_preserves
+#print axioms expanded_native_surjective
+#print axioms cardinal_index_embeds
+#print axioms birth_encode
+#print axioms every_native_cycle_has_permanent_packet
+#print axioms exact_native_wave
+#print axioms every_native_cycle_is_finite_wave
+#print axioms wave_source_iff_native_representative
+#print axioms permanent_class_range
+
+end GSTPermanentGeometryReserve
