@@ -14,7 +14,12 @@ tests from unformalized geometric claims.
 Resume the original GST wave/CM/N-cohomology and cardinal-world construction
 from [the pure-curvature path law](gst-native-curvature-path.md). It derives
 the all-N single-fold recurrence directly from the original wave readout and
-adjacent curvature equations. The geometric objective is an actual original-X
+adjacent curvature equations. [The connected root navigation theorem](gst-native-connected-fold.md)
+removes the path-order restriction whenever two genuine words match a positive
+connected coupler and the owner distance-ordered spectral labels, or a signed
+tree coupler. Its exact determinant is proved in the note, with independent
+rational checks, not claimed as a Lean graph-determinant proof. The geometric
+objective is an actual original-X
 word and a nonzero source that creates its next primitive channel. The classical
 family and transfer trials recorded below are supporting results; they are not
 the universal source-existence route. The owner-native target contract remains
