@@ -1,0 +1,97 @@
+# The owner's all-N curvature path, with one native fold
+
+Baseline 74494bf21993b7e313aa1597fb8cb8a9da673540. Primary input is the
+owner's GST wave, CM commutator and N-cohomology channel arithmetic.
+No external Hodge-algebraicity theorem is used in this derivation.
+
+## 1. Start at the original N-hole operator
+
+`GSTHodgeWaveAllNHoleReadout.holeReadout_intertwines` identifies the
+quotient of the actual 12-cell U+J+M wave in every hole: its readout
+is null minus maximum, and its spectral coefficient in hole i is
+lambda_i=2+channelShift(s,i). Here channelShift(s,i)=10*channel(s,i)
+and addresses are injective by `channelShift_injective`.
+`GSTAllNConnectedCurvatureBirth.quotientCurvature_exact` proves
+that the owner's commutator with coefficientNeighbor has entries
+
+    C_ij=(lambda_i-lambda_j)*adjacentWeight(i,j).
+
+No 12-point seed or fixed-size geometric model is needed. Order the
+n=s.holes holes by their original index. For i=0,...,n-2 set
+
+g_i=lambda_(i+1)-lambda_i. All g_i are nonzero for an actual NShape.
+Writing e_i for the coefficient unit, and suppressing nonexistent
+endpoint terms, the exact quotient curvature gives
+
+    C e_i = g_i e_(i+1) - g_(i-1) e_(i-1).                   (1)
+
+Indeed the sum for column i has only j=i-1 or i+1 nonzero, with
+opposite signed differences. No spectral projector is required.
+
+## 2. New all-N exact pure-curvature Krylov law
+
+Let n>=1. By induction, C^k e_0 has zero coordinates above k and
+its coordinate k for 0<=k<n equals the product of g_0,...,g_(k-1).
+The base case is e_0. In the induction step the only way to reach
+k+1 from the support 0,...,k is the forward edge from k, and the
+coefficient is g_k times the previous leading coordinate. This
+proves the exact determinant, including sign in the natural order:
+
+    det[e_0,C e_0,...,C^(n-1)e_0]
+        = product_(i=0)^(n-2) g_i^(n-1-i) != 0.            (2)
+
+For n=1 the product is empty, equal to 1. In particular for consecutive
+addresses the determinant is 10^(n(n-1)/2), for EVERY n, without
+requiring the original twelve-cell Krylov determinant or a uniform
+seed across all channels. The endpoint seed alone is sufficient.
+
+This is a hand proof with an independent exact integer check in
+`gst-native-curvature-path-check.py`. It is an all-N GST statement,
+not a statement about a chosen Hodge datum or geometric rank.
+
+## 3. New explicit native source recurrence
+
+Use the same original-X cycle-class map cl:A->B from the owner, where
+B is the actual rational Hodge fiber and A is the actual native cycle
+module. Suppose a realized word has native operator N and Hodge action
+T. Write v_0=0, v_(i+1)=the actual Hodge channel e_i, and g(0)=0,
+g(i+1)=g_i. The geometric task is to realize (1) as these exact
+relations for T on the actual fiber. Let Z_0 be one actual seed with
+cl(Z_0)=e_0. Define Z_(-1)=0 and
+
+    Z_(i+1)=(N Z_i + g_(i-1) Z_(i-1))/g_i.                (3)
+
+Then cl(Z_(i+1))=e_(i+1) because cl N=T cl and (1) gives the
+forward edge after the backward term cancels. This is a constructive
+formula for the actual native source in each channel, without choosing
+any later native source, target inverse, or geometric spectral projector.
+It works with a general nonzero list of gaps and all finite n.
+
+The new Lean module `GSTNativeCurvaturePath` proves the recurrence
+with its exact cycle-class identity, and proves the orbit-span assertion
+using `GSTTriangularNativeOrbit`. `GSTHodgeNativeCurvaturePath` attaches
+it to the original RealizedCorrespondenceKrylovCertificate and returns
+the exact unchanged weight clause of NativeGSTSingleFoldOrbitLaw.
+Zero-dimensional Hodge fibers use the current zero-word construction.
+The recurrence is checked by the isolated diagnostic lane; the strict
+adapter is checked by the triangular-orbit lane. See CI at this commit.
+
+## 4. What the active construction must do on arbitrary original X
+
+For every live weight, realize just ONE finite-left native word with
+these or more general triangular pivots, selecting a first actual seed.
+If the owner proposes separate actual fold and neighbor correspondences,
+verify the commutator itself has a realization as a finite rational word
+in the original correspondence type; reduced-fiber composition cannot
+be silently equated with length-weighted convolution.
+Alternatively construct the single required curvature word directly.
+
+This does not require an actual basis of native cycles at the start.
+The Hodge channels are only coordinates in the prescribed genuine fiber;
+(3) is their actual cycle constructor after the geometric match. In the
+absence of that geometric match an information-space equality is not an
+actual source on X; a full-rank readout or any number of extra abstract
+worlds does not fill this input. The source-existence construction must
+still produce at least one new original-X primitive component whenever
+there is one outside the reached span. The universal hypothesis has not
+been discharged by (1)-(3).

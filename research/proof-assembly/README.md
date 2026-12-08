@@ -9,6 +9,17 @@ The CI import guard rejects reintroducing the fixed-model dependencies.
 Lean declarations that may enter the proof and separates arithmetic
 tests from unformalized geometric claims.
 
+## Owner-native research route
+
+Resume the original GST wave/CM/N-cohomology and cardinal-world construction
+from [the pure-curvature path law](gst-native-curvature-path.md). It derives
+the all-N single-fold recurrence directly from the original wave readout and
+adjacent curvature equations. The geometric objective is an actual original-X
+word and a nonzero source that creates its next primitive channel. The classical
+family and transfer trials recorded below are supporting results; they are not
+the universal source-existence route. The owner-native target contract remains
+unchanged.
+
 ## Proof order
 
 1. [Rank-free GST hypothesis](../../GSTHodgeSingleHypothesisOrbitCore.lean):

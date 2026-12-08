@@ -14,6 +14,7 @@ LANES = {
     "scope check": "GSTHodgeProofScope",
     "triangular elimination": "GSTTriangularNativeOrbit",
     "original-X triangular discharge": "GSTHodgeTriangularDischarge",
+    "original-X curvature path": "GSTHodgeNativeCurvaturePath",
     "receipts": "GSTHodgeProofReceipts",
     "one-sided orbit bridge": "GSTHodgeOneSidedOrbitBridge",
     "Weil degree-dual arithmetic": "GSTQuadraticBlockOrbit",
@@ -21,6 +22,7 @@ LANES = {
     "invariant seed frontier": "GSTHodgeOrbitFrontier",
     "effective Chow budget": "GSTNativeEffectiveChowBudget",
     "relative Gram trace": "GSTRelativeGramTrace",
+    "native curvature path": "GSTNativeCurvaturePath",
     "calibration cancellation": "GSTNativeCalibrationCancellation",
     "local excess branch": "GSTNativeLocalExcessBranch",
     "Weil seed discriminator": "GSTWeilSeedDiscriminator",
@@ -42,11 +44,11 @@ LANES = {
 # remain inspectable, but none may become an import of the active assembly.
 ACTIVE = {
     "implication", "readout", "scope check", "triangular elimination",
-    "original-X triangular discharge", "receipts", "one-sided orbit bridge",
+    "original-X triangular discharge", "original-X curvature path", "receipts", "one-sided orbit bridge",
     "Weil degree-dual arithmetic", "original-X forward graph",
     "invariant seed frontier",
 }
-DIAGNOSTICS = {"relative Gram trace", "effective Chow budget", "calibration cancellation",
+DIAGNOSTICS = {"native curvature path", "relative Gram trace", "effective Chow budget", "calibration cancellation",
                "local excess branch", "Weil seed discriminator",
                "codimension-one readout", "concentration budget", "middle Chow support",
                "middle telescoping", "special cut defect", "collision recursion", "strict fiber padding"}
