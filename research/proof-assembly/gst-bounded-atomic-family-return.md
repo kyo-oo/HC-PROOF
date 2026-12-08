@@ -170,3 +170,53 @@ for arbitrary X. In particular, repeated copies of a single source
 fiber, parameter relabelings in the infinite ambient GST graph,
 or an abstract integral address in N-cohomology cannot substitute
 for the actual geometric fibers and genuine Chow classes.
+
+## Dimension-independent version of the cardinal return
+
+For an arbitrary finite-dimensional connected marked analytic ball S,
+each fixed profile locus in the proof of (4) is still closed analytic.
+A proper closed analytic subset now need not be countable, but it has
+empty interior and is nowhere dense. Thus the locus of a fixed rational
+label is meagre unless at least one of its geometric profiles occurs
+over the entire ball. In particular a nonmeagre label locus descends
+to the original fiber. This same reasoning works in a connected
+irreducible smooth analytic parameter manifold in any emergent
+dimension. One can use positive measure instead of nonmeagreness
+when a smooth volume measure has been fixed.
+
+The generic Lean structure NegligibleWorlds abstracts exactly the two
+set-theoretic facts needed: closure under subsets and closure under
+countable unions. Its countableWorlds instance is the owner's aleph-one
+case; meagreWorlds is the arbitrary-dimensional analytic extension.
+The profile theorem proves hdesc directly from a countable union of
+geometric profile loci, each of which reaches the central fiber when
+it is non-negligible. The unit-digit theorem consumes this hdesc.
+
+Therefore the exact new sufficient geometric target is:
+for each fixed basis unit b_j, a nonmeagre set of distinct actual
+fibers in a marked analytic family through X supplies a genuine class
+b_j+3 decode(e). Families can differ for different j and all degrees
+are unrestricted.
+
+Caution: directions that are Hodge only on a proper locus of the
+full deformation space cannot be indiscriminately sought on a
+nonmeagre subset of the full space. Restrict to a suitable marked
+family (for example a component of a Hodge locus) and use its own
+relative topology. Neither merely uncountably many points in a
+higher-dimensional proper subvariety nor mere density implies the
+nonmeagreness condition. This is not a universal source construction.
+
+## The unchanged universal landing
+
+The current Lean module connects the general cardinal digit law to the
+actual original-X Hodge submodule:
+originalX_algebraic_of_cardinal_digits uses the established
+smoothProjective_cycleClass_range_eq_atomic_span theorem, rather than
+declaring a new cycle class map. originalX_cyclic_of_cardinal_digits
+takes the genuine rank-one successor realization and constructs one
+strict certificate using strictNativeFrame. The zero fiber uses
+GSTTriangularAt.native. Finally GSTHypothesis_of_cardinal_digit_folds
+targets exactly GSTHodgeProofSpine.GSTHypothesis data, without changing
+its definition. This is the exact integration path for the new route;
+its chart-level geometric supply and canonical interpretation must
+still be justified independently.

@@ -246,4 +246,190 @@ theorem uncountable_unit_digits_surjective {d : ℕ}
 #print axioms uncountable_unit_digits_surjective
 end CardinalDigitReturn
 
+section DimensionFreeReturn
+open GSTNativeWorldtraceSourceReturn
+variable {S₃ M₃ A₃ : Type*} [AddCommGroup M₃] [Module ℚ M₃]
+  [AddCommGroup A₃] [Module ℚ A₃]
+
+/-- A countably closed notion of negligible geometric source worlds:
+countable sets on a curve, meagre sets in any finite-dimensional
+marked chart, or measure-zero sets. This isolates cardinality from
+the emergent choice of geometry. -/
+structure NegligibleWorlds (S : Type*) where
+  negligible : Set S → Prop
+  mono : ∀ {s t : Set S}, s ⊆ t → negligible t → negligible s
+  natUnion : ∀ {I : Type} [Countable I] (E : I → Set S),
+    (∀ i, negligible (E i)) → negligible (⋃ i, E i)
+
+def countableWorlds (S : Type*) : NegligibleWorlds S where
+  negligible := Set.Countable
+  mono h hs := hs.mono h
+  natUnion _E h := Set.countable_iUnion h
+
+def meagreWorlds (S : Type*) [TopologicalSpace S] : NegligibleWorlds S where
+  negligible := IsMeagre
+  mono h hs := hs.mono h
+  natUnion _E h := isMeagre_iUnion h
+
+/-- Dimension-free native digit descent: every unit carry can land
+independently through a different emergent family. -/
+theorem negligibleWorlds_unit_digits_surjective {d : ℕ}
+    (J : NegligibleWorlds S₃)
+    (cl : A₃ →ₗ[ℚ] M₃) (b : Module.Basis (Fin d) ℚ M₃)
+    (U : Fin d → S₃ → Submodule ℚ M₃) (s₀ : Fin d → S₃)
+    (hdesc : ∀ j x, ¬ J.negligible {s : S₃ | x ∈ U j s} → x ∈ U j (s₀ j))
+    (hcentral : ∀ j, U j (s₀ j) ≤ LinearMap.range cl)
+    (hunit : ∀ j, ¬ J.negligible {s : S₃ | ∃ e : Fin d → ℤ,
+      b j + (3 : ℚ) • decode b e ∈ U j s}) :
+    Function.Surjective cl := by
+  apply actual_source_of_unit_digit_sources cl b
+  intro j
+  have hex : ∃ e : Fin d → ℤ, b j + (3 : ℚ) • decode b e ∈ U j (s₀ j) := by
+    by_contra hn
+    have hall : ∀ e : Fin d → ℤ, J.negligible
+        {s : S₃ | b j + (3 : ℚ) • decode b e ∈ U j s} := by
+      intro e
+      by_contra h
+      exact hn ⟨e,hdesc j _ h⟩
+    apply hunit j
+    apply J.mono _ (J.natUnion _ hall)
+    rintro s ⟨e,he⟩
+    exact Set.mem_iUnion.mpr ⟨e,he⟩
+  obtain ⟨e,he⟩ := hex
+  obtain ⟨Z,hZ⟩ := hcentral j he
+  exact ⟨Z,e,hZ⟩
+
+/-- Countable geometric profiles supply the descent condition
+if every non-negligible profile reaches the original fiber. -/
+theorem negligibleWorlds_profile_descent
+    (J : NegligibleWorlds S₃)
+    (U : S₃ → Submodule ℚ M₃) (s₀ : S₃)
+    {I : Type} [Countable I] (L : M₃ → I → Set S₃)
+    (hcover : ∀ x, {s : S₃ | x ∈ U s} = ⋃ i, L x i)
+    (hprofile : ∀ x i, ¬ J.negligible (L x i) → s₀ ∈ L x i) :
+    ∀ x, ¬ J.negligible {s : S₃ | x ∈ U s} → x ∈ U s₀ := by
+  intro x hx
+  have hex : ∃ i, ¬ J.negligible (L x i) := by
+    by_contra h
+    push Not at h
+    apply hx
+    rw [hcover]
+    exact J.natUnion _ h
+  obtain ⟨i,hi⟩ := hex
+  have hmem : s₀ ∈ ⋃ i, L x i := Set.mem_iUnion.mpr ⟨i,hprofile x i hi⟩
+  rw [← hcover] at hmem
+  exact hmem
+
+#print axioms negligibleWorlds_profile_descent
+#print axioms negligibleWorlds_unit_digits_surjective
+end DimensionFreeReturn
+
+section OriginalLanding
+
+open AlgebraicGeometry
+open GSTProjectiveOverC GSTGeometricRealizationStage2D
+open GSTGeometricRealizationStage2F GSTGeometricRealizationStage2G
+open GSTClassicalHodgeFiberedCosmology
+open GSTClassicalHodgeRankFreeArsenalIrreducibility GSTClassicalHodgeAtomicSpan
+open GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra
+open GSTClassicalHodgeRealizedCorrespondenceKrylovFinale
+open GSTHodgeSingleHypothesisConditional GSTNativeWorldtraceSourceReturn
+
+variable {V : SmoothProjectiveComplexScheme} {H : HodgeBigradedBettiData V}
+variable {p : ℕ} {S₄ : Type*}
+
+/-- Source returns land on the actual original-X Hodge submodule,
+whose elements are independently proved to have native cycles. -/
+theorem originalX_algebraic_of_cardinal_digits
+    {d : ℕ} (J : NegligibleWorlds S₄)
+    (b : Module.Basis (Fin d) ℚ (ClassicalHodgeFiber V H p))
+    (U : Fin d → S₄ → Submodule ℚ (ClassicalHodgeFiber V H p))
+    (s₀ : Fin d → S₄)
+    (hdesc : ∀ j x, ¬ J.negligible {s : S₄ | x ∈ U j s} → x ∈ U j (s₀ j))
+    (hcentral : ∀ j, U j (s₀ j) ≤ AlgebraicHodgeSubspace V H p)
+    (hunit : ∀ j, ¬ J.negligible {s : S₄ | ∃ e : Fin d → ℤ,
+      b j + (3 : ℚ) • decode b e ∈ U j s}) :
+    ∀ x : ClassicalHodgeFiber V H p, ∃ Z : codimensionCycles V.X p,
+      H.cycleClass p Z = x.1 := by
+  let A := AlgebraicHodgeSubspace V H p
+  have hsurj := negligibleWorlds_unit_digits_surjective J A.subtype b U s₀
+    hdesc (fun j => by rw [Submodule.range_subtype]; exact hcentral j) hunit
+  intro x
+  obtain ⟨a,ha⟩ := hsurj x
+  have hm : x ∈ A := by rw [← ha]; exact a.property
+  change x ∈ AlgebraicHodgeSubspace V H p at hm
+  rw [mem_AlgebraicHodgeSubspace_iff,
+    ← smoothProjective_cycleClass_range_eq_atomic_span V H p] at hm
+  exact hm
+
+/-- A completed cardinal digit supply and actual strict successor
+realization land in the ORIGINAL single-word certificate. -/
+theorem originalX_cyclic_of_cardinal_digits
+    (d : ℕ) (J : NegligibleWorlds S₄)
+    (b : Module.Basis (Fin (d+1)) ℚ (ClassicalHodgeFiber V H p))
+    (U : Fin (d+1) → S₄ → Submodule ℚ (ClassicalHodgeFiber V H p))
+    (s₀ : Fin (d+1) → S₄)
+    (hdesc : ∀ j x, ¬ J.negligible {s : S₄ | x ∈ U j s} → x ∈ U j (s₀ j))
+    (hcentral : ∀ j, U j (s₀ j) ≤ AlgebraicHodgeSubspace V H p)
+    (hunit : ∀ j, ¬ J.negligible {s : S₄ | ∃ e : Fin (d+1) → ℤ,
+      b j + (3 : ℚ) • decode b e ∈ U j s})
+    (hT : successorFold d b b.coord ∈
+      Submodule.span ℚ (Set.range (fun r :
+        {r : RealizedFiniteClosedCorrespondence V H p // r.HodgeCompatible} =>
+          r.1.hodgeOperator r.2))) :
+    ∃ C : RealizedCorrespondenceKrylovCertificate V H p, C.IsKrylovCyclic := by
+  classical
+  obtain ⟨Z,hZ⟩ := originalX_algebraic_of_cardinal_digits J b U s₀
+    hdesc hcentral hunit (b 0)
+  have hdual : ∀ i j, b.coord i (b j) = if i = j then 1 else 0 := by
+    intro i j
+    simp [Module.Basis.coord, Finsupp.single_apply, eq_comm]
+  let R : {r : RealizedFiniteClosedCorrespondence V H p // r.HodgeCompatible} →
+      RealizedFiniteClosedCorrespondence V H p := Subtype.val
+  have hR (r : {r : RealizedFiniteClosedCorrespondence V H p // r.HodgeCompatible}) :
+      (R r).HodgeCompatible := r.property
+  obtain ⟨C,_,_,_,hc⟩ := strictNativeFrame d b b.coord hdual R hR hT Z hZ
+  exact ⟨C,hc.mpr b.span_eq⟩
+
+/-- A chartwise proposition with the exact source population and
+strict word realization visible. A zero fiber uses the existing
+zero-word landing. -/
+def CardinalDigitFoldAt (V : SmoothProjectiveComplexScheme)
+    (H : HodgeBigradedBettiData V) (p : ℕ) (J : NegligibleWorlds S₄) : Prop :=
+  Subsingleton (ClassicalHodgeFiber V H p) ∨
+    ∃ (d : ℕ) (b : Module.Basis (Fin (d+1)) ℚ (ClassicalHodgeFiber V H p))
+      (U : Fin (d+1) → S₄ → Submodule ℚ (ClassicalHodgeFiber V H p))
+      (s₀ : Fin (d+1) → S₄),
+      (∀ j x, ¬ J.negligible {s : S₄ | x ∈ U j s} → x ∈ U j (s₀ j)) ∧
+      (∀ j, U j (s₀ j) ≤ AlgebraicHodgeSubspace V H p) ∧
+      (∀ j, ¬ J.negligible {s : S₄ | ∃ e : Fin (d+1) → ℤ,
+        b j + (3 : ℚ) • decode b e ∈ U j s}) ∧
+      successorFold d b b.coord ∈
+        Submodule.span ℚ (Set.range (fun r :
+          {r : RealizedFiniteClosedCorrespondence V H p // r.HodgeCompatible} =>
+            r.1.hodgeOperator r.2))
+
+theorem CardinalDigitFoldAt.cyclic {J : NegligibleWorlds S₄}
+    (h : CardinalDigitFoldAt V H p J) :
+    ∃ C : RealizedCorrespondenceKrylovCertificate V H p, C.IsKrylovCyclic := by
+  rcases h with hz | ⟨d,b,U,s₀,hdesc,hcentral,hunit,hT⟩
+  · exact GSTHodgeProofSpine.GSTTriangularAt.native (Or.inl hz)
+  · exact originalX_cyclic_of_cardinal_digits d J b U s₀ hdesc hcentral hunit hT
+
+/-- Exact original universal G2 landing when (and only when this
+sufficient route is used with) every actual chart supply is proved.
+The canonical Hodge family remains the original parameter. -/
+theorem GSTHypothesis_of_cardinal_digit_folds
+    (data : GSTHodgeProofSpine.HodgeDataFamily)
+    (J : NegligibleWorlds S₄)
+    (h : ∀ V p, CardinalDigitFoldAt V (data V) p J) :
+    GSTHodgeProofSpine.GSTHypothesis data :=
+  fun V p => (h V p).cyclic
+
+#print axioms originalX_algebraic_of_cardinal_digits
+#print axioms originalX_cyclic_of_cardinal_digits
+#print axioms CardinalDigitFoldAt.cyclic
+#print axioms GSTHypothesis_of_cardinal_digit_folds
+end OriginalLanding
+
 end GSTHilbertFamilyReturn
