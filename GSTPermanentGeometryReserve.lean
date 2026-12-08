@@ -213,6 +213,69 @@ theorem every_native_cycle_is_actual_graph_wave (k : Chart)
 #print axioms realizeGraphSchedule_exact
 #print axioms every_native_cycle_is_actual_graph_wave
 
+/-! ### One literal global permanent field for all chart observations -/
+
+/-- The constant Sigma is a single coefficient field on the dependent
+sum of all chart addresses. Locally finite does not imply globally
+finite: every emergent projective observation sees a finite packet,
+even when the universe has arbitrarily many distinct charts. -/
+structure LocallyFiniteSigma (K : Type*) (I : K → Type*) where
+  coeff : (k : K) → I k → ℚ
+  finite : ∀ k, (Function.support (coeff k)).Finite
+
+namespace LocallyFiniteSigma
+
+variable {K : Type*} {I : K → Type*}
+
+/-- Native chart observation of the SAME permanent coefficient field. -/
+def observe (s : LocallyFiniteSigma K I) (k : K) : I k →₀ ℚ :=
+  Finsupp.ofSupportFinite (s.coeff k) (s.finite k)
+
+/-- A family of local finite packets glues into one permanent global
+field; no infinite Chow operation occurs at the gluing stage. -/
+def ofPackets (f : (k : K) → I k →₀ ℚ) : LocallyFiniteSigma K I where
+  coeff k := f k
+  finite k := (f k).hasFiniteSupport
+
+@[simp] theorem observe_ofPackets (f : (k : K) → I k →₀ ℚ) (k : K) :
+    (ofPackets f).observe k = f k := by
+  ext x
+  rfl
+
+theorem ofPackets_observe (s : LocallyFiniteSigma K I) :
+    ofPackets s.observe = s := by
+  cases s
+  rfl
+
+end LocallyFiniteSigma
+
+/-- The global source has the same genuine geometric address type on
+all observations; the chart coordinate distinguishes unrelated worlds. -/
+abbrev GlobalSigma := LocallyFiniteSigma Chart (fun _ => Address)
+
+/-- Simultaneous exact wave synthesis across the entire projective
+cosmos. There is one global coefficient field, not a separately
+consumed source for each dimension or world. -/
+theorem simultaneous_actual_graph_waves
+    (H : (V : SmoothProjectiveComplexScheme) → HodgeBigradedBettiData V)
+    (Z : (k : Chart) → codimensionCycles k.1.X k.2)
+    (R N start L : ℕ) :
+    ∃ (s : GlobalSigma)
+      (chart : Chart → GSTGraphV2NonEuclidean.SevenAxes → Address) (n : Chart → ℕ),
+      ∀ k, (GraphWave.node (program k (H k.1)) (chart k) R N start L
+        (s.observe k,0,0) (n k)).2.2.2 = Z k := by
+  classical
+  have h := fun k => every_native_cycle_is_actual_graph_wave k (H k.1) (Z k) R N start L
+  choose chart n packet hp using h
+  refine ⟨LocallyFiniteSigma.ofPackets packet,chart,n,?_⟩
+  intro k
+  rw [LocallyFiniteSigma.observe_ofPackets]
+  exact hp k
+
+#print axioms LocallyFiniteSigma.observe_ofPackets
+#print axioms LocallyFiniteSigma.ofPackets_observe
+#print axioms simultaneous_actual_graph_waves
+
 /-! ### Exact independent N-hole realization of the cardinal packet -/
 
 abbrev canonicalNShape (n : ℕ) : GSTNCohomology.NShape where

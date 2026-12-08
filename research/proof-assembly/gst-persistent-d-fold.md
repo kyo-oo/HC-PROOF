@@ -517,3 +517,23 @@ physical channels v_n cover the Hodge basis, the existing Worldtrace
 unit return makes the same strict word cyclic. This is an exact
 native target test; the congruences on original-X Betti data must not
 be inferred merely from abstract integer tower signals.
+
+## 14. Literal global Sigma, with local finite observation
+
+For a dimensionless general space with arbitrary chart index K and
+chart addresses I(k), the permanent field is
+
+    Sigma_global = {sigma : disjoint_union_k I(k) -> Q |
+                    each sigma|I(k) has finite support}
+                 = product_k Q^(I(k))_(finite support).
+
+The inverse gluing/observation identities are exact. This is distinct
+from one finite packet expected to cover an infinite number of disjoint
+chart tags. In the actual geometry reserve take I(k)=Address with the
+world chart as the first coordinate. Given ANY family of genuine
+native cycles Z(k), the finite Graph V2 schedules already constructed
+give local packets. Gluing them gives ONE global Sigma field whose
+observation at every chart has a finite terminal D-fold wave exactly
+equal to Z(k). The theorem quantifies over all charts at once, with
+arbitrary finite depths and ranks rather than a fixed-dimensional
+ambient space.

@@ -784,7 +784,7 @@ Total modules: 1082; active cone: 228; diagnostic-only cone: 48.
 | [GSTOriginalXWaveChowMatrixCompiler](../../GSTOriginalXWaveChowMatrixCompiler.lean) | research/archive | finite line, quadric | 2 | 2 |
 | [GSTPairChannelWallsCertificate](../../GSTPairChannelWallsCertificate.lean) | research/archive | — | 0 | 0 |
 | [GSTPerfectPowerTailNavigation](../../GSTPerfectPowerTailNavigation.lean) | research/archive | — | 2 | 1 |
-| [GSTPermanentGeometryReserve](../../GSTPermanentGeometryReserve.lean) | diagnostic | — | 2 | 1 |
+| [GSTPermanentGeometryReserve](../../GSTPermanentGeometryReserve.lean) | diagnostic | — | 3 | 1 |
 | [GSTPersistentDFold](../../GSTPersistentDFold.lean) | diagnostic | — | 8 | 1 |
 | [GSTPersistentDFoldGraph](../../GSTPersistentDFoldGraph.lean) | diagnostic | — | 6 | 1 |
 | [GSTPolarizedHodgeResidualEnergy](../../GSTPolarizedHodgeResidualEnergy.lean) | research/archive | original X | 2 | 0 |
