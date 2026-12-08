@@ -1,6 +1,7 @@
 import GSTTriangularNativeOrbit
 import Mathlib.Tactic.Abel
 import Mathlib.GroupTheory.CosetCover
+import Mathlib.Data.Rat.Denumerable
 
 /-! The owner's all-N adjacent curvature has gap coefficients
 `g(k) = channelShift(k+1) - channelShift(k)`.  Use one native fold
