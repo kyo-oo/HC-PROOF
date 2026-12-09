@@ -339,6 +339,54 @@ theorem strictPermanent_cyclic_iff_mixed_capacity (n : ℕ)
 #print axioms strictPermanent_cyclic_iff_prime_capacity
 #print axioms strictPermanent_cyclic_iff_mixed_capacity
 
+/-- The owner's permanent recurrence requires only the exact finite
+Hodge rank plus one wave terms. At that depth, cardinal capacity is
+equivalent to the OLD strict word cyclicity. -/
+theorem strictPermanent_prefix_capacity_iff (n q : ℕ) [Fact (Nat.Prime q)]
+    (C : RealizedCorrespondenceKrylovCertificate V H p)
+    (b : Module.Basis (Fin (n+1)) ℚ (ClassicalHodgeFiber V H p)) :
+    C.IsKrylovCyclic ↔ q^n < Nat.card (nativeRadixSpace q b
+      (GSTPermanentGeometryReserve.wavePrefixSpan
+        (GSTPermanentGeometryReserve.forcedWave C.hodgeOperator C.seed) (n+2))) := by
+  let : FiniteDimensional ℚ (ClassicalHodgeFiber V H p) := Module.Finite.of_basis b
+  have hrank : Module.finrank ℚ (ClassicalHodgeFiber V H p) = n+1 := by
+    simpa using Module.finrank_eq_card_basis b
+  have h := GSTPermanentGeometryReserve.strictPermanent_finrank_iff C
+  rw [hrank] at h
+  rw [← native_top_iff_prime_capacity q b]
+  exact h.symm
+
+/-- EXACT universal reformulation on finite canonical Hodge charts.
+It asks for a true old certificate and a finite cardinal readout;
+neither the original X nor the target statement is changed. -/
+theorem GSTHypothesis_iff_finite_prime_capacity
+    (data : GSTHodgeProofSpine.HodgeDataFamily)
+    (q : ℕ) [Fact (Nat.Prime q)]
+    (hchart : ∀ V p, Subsingleton (ClassicalHodgeFiber V (data V) p) ∨
+      ∃ n : ℕ, Nonempty
+        (Module.Basis (Fin (n+1)) ℚ (ClassicalHodgeFiber V (data V) p))) :
+    GSTHodgeProofSpine.GSTHypothesis data ↔
+      ∀ V p, Subsingleton (ClassicalHodgeFiber V (data V) p) ∨
+        ∃ (n : ℕ)
+          (b : Module.Basis (Fin (n+1)) ℚ (ClassicalHodgeFiber V (data V) p))
+          (C : RealizedCorrespondenceKrylovCertificate V (data V) p),
+          q^n < Nat.card (nativeRadixSpace q b
+            (GSTPermanentGeometryReserve.wavePrefixSpan
+              (GSTPermanentGeometryReserve.forcedWave C.hodgeOperator C.seed) (n+2))) := by
+  constructor
+  · intro hg V p
+    rcases hchart V p with hz | ⟨n,⟨b⟩⟩
+    · exact Or.inl hz
+    · obtain ⟨C,hC⟩ := hg V p
+      exact Or.inr ⟨n,b,C,(strictPermanent_prefix_capacity_iff n q C b).mp hC⟩
+  · intro hc V p
+    rcases hc V p with hz | ⟨n,b,C,hC⟩
+    · exact GSTHodgeProofSpine.GSTTriangularAt.native (Or.inl hz)
+    · exact ⟨C,(strictPermanent_prefix_capacity_iff n q C b).mpr hC⟩
+
+#print axioms strictPermanent_prefix_capacity_iff
+#print axioms GSTHypothesis_iff_finite_prime_capacity
+
 /-- The original universal GST proposition, with quantifiers unchanged.
 The arbitrary-prime recurrent capacity and the strict geometric
 successor realization give the original single fold at every chart. -/
@@ -378,6 +426,112 @@ theorem GSTHypothesis_of_prime_recurrent_capacity
 #print axioms strictPermanent_cyclic_of_prime_capacity
 #print axioms strictPermanent_cyclic_of_mixed_capacity
 end MixedWorld
+
+section FiniteHilbert
+variable {M : Type*} [AddCommGroup M] [Module ℚ M]
+
+/-- A finite wave frame suffices: one native rational packet in each
+open coordinate cube of radius 1/d forces complete native span. -/
+theorem finiteHilbertTolerance (n : ℕ) (b : Module.Basis (Fin (n+1)) ℚ M)
+    (U : Submodule ℚ M)
+    (h : ∀ j, ∃ v ∈ U, ∀ i,
+      |b.repr (b j - v) i| < 1 / (n+1 : ℚ)) : U = ⊤ := by
+  classical
+  apply top_unique
+  intro x _
+  by_contra hx
+  obtain ⟨ell,hell,hne⟩ := GSTClassicalHodgeAtomicAnnihilator.exists_linearFunctional_separating_submodule U x hx
+  have hne' : ∃ i, ell (b i) ≠ 0 := by
+    by_contra! hh
+    apply hne
+    rw [← b.sum_repr x, map_sum]
+    simp [hh]
+  obtain ⟨i,hi⟩ := hne'
+  obtain ⟨j,_,hmax⟩ := Finset.exists_max_image Finset.univ
+    (fun j : Fin (n+1) => |ell (b j)|) Finset.univ_nonempty
+  have hj : 0 < |ell (b j)| :=
+    (abs_pos.mpr hi).trans_le (hmax i (Finset.mem_univ _))
+  obtain ⟨v,hv,hclose⟩ := h j
+  let y := b j - v
+  have hsum : ell y = ∑ k, b.repr y k * ell (b k) := by
+    have he := congrArg ell (b.sum_repr y)
+    rw [map_sum] at he
+    simp only [map_smul,smul_eq_mul] at he
+    exact he.symm
+  have hy : ell y = ell (b j) := by
+    simp [y,hell v hv]
+  have hlt (k : Fin (n+1)) :
+      |b.repr y k * ell (b k)| < |ell (b j)| / (n+1 : ℚ) := by
+    rw [abs_mul]
+    calc
+      |b.repr y k| * |ell (b k)| ≤ |b.repr y k| * |ell (b j)| :=
+        mul_le_mul_of_nonneg_left (hmax k (Finset.mem_univ _)) (abs_nonneg _)
+      _ < (1 / (n+1 : ℚ)) * |ell (b j)| :=
+        mul_lt_mul_of_pos_right (hclose k) hj
+      _ = |ell (b j)| / (n+1 : ℚ) := by ring
+  have hs : ∑ k, |b.repr y k * ell (b k)| <
+      ∑ k : Fin (n+1), |ell (b j)| / (n+1 : ℚ) := by
+    exact Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty (fun k _ => hlt k)
+  have hden : (n+1 : ℚ) ≠ 0 := by positivity
+  have hconst : (∑ k : Fin (n+1), |ell (b j)| / (n+1 : ℚ)) = |ell (b j)| := by
+    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_add, Nat.cast_one]
+    field_simp
+  have habs := Finset.abs_sum_le_sum_abs (fun k => b.repr y k * ell (b k)) Finset.univ
+  rw [← hsum,hy] at habs
+  rw [hconst] at hs
+  linarith
+#print axioms finiteHilbertTolerance
+
+end FiniteHilbert
+
+/-- The owner-worldtrace recurrence and finite Hilbert tolerance
+give an actual cycle on the central projective chart. No limit
+of algebraic cycles, or uniform denominator bound, is assumed. -/
+theorem originalX_sources_of_finite_hilbert_tolerance (n : ℕ)
+    (J : NegligibleWorlds S)
+    (b : Module.Basis (Fin (n+1)) ℚ (ClassicalHodgeFiber V H p))
+    (U : S → Submodule ℚ (ClassicalHodgeFiber V H p))
+    (returnLaw : ∀ x, ¬ J.negligible {s | x ∈ U s} →
+      x ∈ AlgebraicHodgeSubspace V H p)
+    (happrox : ∀ j, ¬ J.negligible {s | ∃ v ∈ U s, ∀ i,
+      |b.repr (b j - v) i| < 1 / (n+1 : ℚ)}) :
+    ∀ x : ClassicalHodgeFiber V H p, ∃ Z : codimensionCycles V.X p,
+      H.cycleClass p Z = x.1 := by
+  classical
+  let A := AlgebraicHodgeSubspace V H p
+  have happ : ∀ j, ∃ v ∈ A, ∀ i,
+      |b.repr (b j - v) i| < 1 / (n+1 : ℚ) := by
+    intro j
+    by_contra hn
+    let v : (Fin (n+1) → ℚ) → ClassicalHodgeFiber V H p :=
+      fun a => ∑ i, a i • b i
+    let I := {a : Fin (n+1) → ℚ // ∀ i,
+      |b.repr (b j - v a) i| < 1 / (n+1 : ℚ)}
+    let E : I → Set S := fun a => {s | v a.1 ∈ U s}
+    have hsmall : ∀ a, J.negligible (E a) := by
+      intro a
+      by_contra h
+      exact hn ⟨v a.1, returnLaw _ h, a.2⟩
+    apply happrox j
+    apply J.mono _ (J.natUnion E hsmall)
+    rintro s ⟨x,hx,hP⟩
+    have hvr : v (fun i => b.repr x i) = x := b.sum_repr x
+    let a : I := ⟨fun i => b.repr x i, by rw [hvr]; exact hP⟩
+    apply Set.mem_iUnion.mpr
+    refine ⟨a,?_⟩
+    change v (fun i => b.repr x i) ∈ U s
+    rwa [hvr]
+  have htop := finiteHilbertTolerance n b A happ
+  intro x
+  have hm : x ∈ AlgebraicHodgeSubspace V H p := by
+    change x ∈ A
+    rw [htop]
+    trivial
+  rw [mem_AlgebraicHodgeSubspace_iff,
+    ← smoothProjective_cycleClass_range_eq_atomic_span V H p] at hm
+  exact hm
+
+#print axioms originalX_sources_of_finite_hilbert_tolerance
 
 section GlobalPermanentWave
 open GSTPermanentGeometryReserve GSTPersistentDFold GSTPersistentDFoldGraph

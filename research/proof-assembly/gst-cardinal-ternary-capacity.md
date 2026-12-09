@@ -138,3 +138,19 @@ integer matrices A=I+qE, q in {2,3,6}, d in {1,2,3,5,8,12}. Each has
 det(A) mod q=1, nonzero integer determinant, and exact rational
 recovery A.LinearSolve[A,v]=v. The Lean determinant argument proves
 all such matrices, not just the test fixtures.
+
+## Finite prefix and Hilbert tolerance
+
+For a genuine strict word, d+1 forced-wave terms suffice for the
+exact prime cardinal criterion. The universal equivalence is stated
+for the same finite Hodge chart family and unchanged GST hypothesis.
+
+An independent finite tolerance also suffices: for every j, if the
+set of worlds carrying a native v with max_i |repr(b_j-v)_i| < 1/d
+is non-negligible, countable rational coordinate return lands one
+such vector on the original chart. A separating functional with
+maximum absolute basis value M>0 would satisfy M < d(M/d)=M,
+which is impossible. This proves actual original-X source
+surjectivity, without assuming any exact unit or a convergent
+sequence of cycles. The recurrent populations are genuine
+geometric conditions, not consequences of the tolerance lemma.
