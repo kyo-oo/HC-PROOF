@@ -1,0 +1,50 @@
+# Owner GST cardinal ternary capacity law
+
+This proof combines the author's integer ternary worldtrace, permanent
+Sigma geometric reservoir and the recursive D-fold. It leaves
+GSTHodgeProofSpine.GSTHypothesis untouched. It does not assert
+universal geometric source population.
+
+For a marked rational Hodge fiber B of dimension d=n+1, choose basis b.
+For a genuine native source subspace U, define its cardinal readout
+
+    D_b(U) = { a mod 3 : a in Z^d, sum a_i b_i in U }.
+
+This is a subspace over the ternary field: addition follows from joining
+carry packets and multiplication by a residue t follows from multiplying
+an actual native packet by the integer representative of t.
+
+Every proper residue subspace has at most 3^(d-1) labels. Consequently
+3^(d-1)+1 different actual labels, regardless of their positions or
+integer carries, supply every directed unit readout. No unit source
+need be targeted beforehand. If the labels recur on different genuine
+geometric worlds, the countable-union return law can be used: each label
+has countably many integer carry packets, so non-negligible recurrence
+means one exact packet returns on a non-negligible family. The returned
+labels inject into the central actual source residue space.
+
+The existing native worldtrace return theorem then recovers every
+prescribed rational vector from these unit carries. The geometric
+adapter returns actual codimension-p cycles on the original X, encodes
+them in the unchanged permanent Sigma, and uses the existing strict
+successor realization premise to land in the original single-word
+certificate. For an already realized strict word the separate adapter
+only counts residue labels in its forced-wave span; no second operator
+is used.
+
+Wolfram computation:
+    Table[{d,3^(d-1),3^(d-1)+1,3^d,
+      If[d<=8,Length[Select[Tuples[Range[0,2],d],
+        Mod[Total[#],3]==0&]],Missing["not enumerated"]]}, {d,1,12}]
+
+For d=3 the cutoff is 10 (largest proper capacity 9; full 27).
+For d=12 the cutoff is 177148 (largest proper capacity 177147;
+full 531441). The exact theorem, not numerical enumeration, proves
+the bound for all ranks.
+
+The geometric recurrence requirement counts genuinely landed integer
+class labels, not cardinal addresses in the ambient dimensionless
+space. The original graph can give arbitrarily many addresses, but
+the native label count must be established on the actual Hodge chart.
+A sufficiently large address population, absent that geometric label
+count, does not constitute a proof of the universal hypothesis.

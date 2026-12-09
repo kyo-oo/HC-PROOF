@@ -29,6 +29,8 @@ LANES = {
     "permanent geometry reserve": "GSTPermanentGeometryReserve",
     "permanent Hilbert return": "GSTPersistentHilbertReturn",
     "bounded atomic family return": "GSTHilbertFamilyReturn",
+    "cardinal ternary capacity": "GSTCardinalTernaryCapacity",
+    "cardinal ternary geometry return": "GSTCardinalTernaryGeometryReturn",
     "native curvature path": "GSTNativeCurvaturePath",
     "calibration cancellation": "GSTNativeCalibrationCancellation",
     "local excess branch": "GSTNativeLocalExcessBranch",
