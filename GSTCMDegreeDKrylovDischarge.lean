@@ -114,8 +114,11 @@ theorem no_eigenvector_of_cubic_no_root
   have hlam : R.hodgeOperator hR w = (-B * A⁻¹) • w := by
     have hX : R.hodgeOperator hR w = ((A⁻¹ * A) • R.hodgeOperator hR w) := by
       rw [inv_mul_cancel₀ hA, one_smul]
+    have hstep : ((A⁻¹ * A) • R.hodgeOperator hR w)
+        = A⁻¹ • (A • R.hodgeOperator hR w) :=
+      smul_smul A⁻¹ A (R.hodgeOperator hR w)
     have hY : ((A⁻¹ * A) • R.hodgeOperator hR w) = ((-B * A⁻¹) • w) := by
-      rw [smul_smul, hAB]
+      rw [hstep, hAB]
       module
     exact hX.trans hY
   have hT2 : R.hodgeOperator hR (R.hodgeOperator hR w)
@@ -279,8 +282,12 @@ theorem isKrylovCyclic_of_cubic_CM_word
           + ((g 0) • (cmWordCertificate R hR Z hZhodge).hodgeOrbit 0
             + (g 1) • R.hodgeOperator hR
               ((cmWordCertificate R hR Z hZhodge).hodgeOrbit 0)) = 0 := by
-        have hthis := hg
-        linear_combination hthis
+        rw [add_comm ((g 2) • R.hodgeOperator hR (R.hodgeOperator hR
+            ((cmWordCertificate R hR Z hZhodge).hodgeOrbit 0)))
+            ((g 0) • (cmWordCertificate R hR Z hZhodge).hodgeOrbit 0
+            + (g 1) • R.hodgeOperator hR
+              ((cmWordCertificate R hR Z hZhodge).hodgeOrbit 0))]
+        exact hg
       have h3 := eq_neg_of_add_eq_zero_left hreg
       have hq : R.hodgeOperator hR (R.hodgeOperator hR
             ((cmWordCertificate R hR Z hZhodge).hodgeOrbit 0))
@@ -311,8 +318,10 @@ theorem isKrylovCyclic_of_cubic_CM_word
       have hreg : (g 1) • R.hodgeOperator hR
             ((cmWordCertificate R hR Z hZhodge).hodgeOrbit 0)
           + (g 0) • (cmWordCertificate R hR Z hZhodge).hodgeOrbit 0 = 0 := by
-        have hthis := hg'
-        linear_combination hthis
+        rw [add_comm ((g 1) • R.hodgeOperator hR
+            ((cmWordCertificate R hR Z hZhodge).hodgeOrbit 0))
+            ((g 0) • (cmWordCertificate R hR Z hZhodge).hodgeOrbit 0)]
+        exact hg'
       exact no_eigenvector_of_cubic_no_root R hR s0 s1 s2 hT hnoroot
         ((cmWordCertificate R hR Z hZhodge).hodgeOrbit 0) horb0ne
         (g 1) (g 0) hgne1 (eq_neg_of_add_eq_zero_left hreg)
