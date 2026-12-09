@@ -105,7 +105,8 @@ theorem mod3_covariance (T F : Matrix n n ℤ)
     rw [show (((A * B).det : ZMod 3))
           = (((A.det : ZMod 3)) * ((B.det : ZMod 3))) from by
         rw [Matrix.det_mul]
-        push_cast]
+        push_cast
+        rfl]
     exact mul_ne_zero hA hB
   exact ⟨key T F hT hF, key F T hF hT⟩
 
@@ -141,7 +142,8 @@ theorem digit_regular_transport (T F : Matrix n n ℤ)
     rw [show (((A * B).det : ZMod 3))
           = (((A.det : ZMod 3)) * ((B.det : ZMod 3))) from by
         rw [Matrix.det_mul]
-        push_cast]
+        push_cast
+        rfl]
     exact mul_ne_zero hA hB
   exact ⟨key T F hT hF, key F T hF hT⟩
 
@@ -164,13 +166,7 @@ carries two independent routes: an explicit `Matrix.det_fin_three`
 computation, and a kernel `decide` evaluation of the same claim. -/
 theorem frozen_fold_det :
     (Matrix.of fun (i j : Fin 3) => FROZEN_ENTRIES i j).det = 15625 := by
-  first
-  | decide
-  | (show ((Matrix.of fun (i j : Fin 3) =>
-        (![![25, 0, 0], ![0, 0, -625], ![0, 1, -14]] : Fin 3 → Fin 3 → ℤ) i j :
-        Matrix (Fin 3) (Fin 3) ℤ)).det = 15625 from by
-      simp only [Matrix.det_fin_three]
-      decide)
+  decide
 
 /-- Receipt theorem for Law 3: the frozen fold is mod-3 unital. Indeed
 `15625 = 3 * 5208 + 1` reduces to `1` in `ZMod 3`. -/

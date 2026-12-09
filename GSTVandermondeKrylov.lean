@@ -103,7 +103,7 @@ theorem fin_coefficients {n : ℕ}
       (Matrix.vandermonde lamf * Matrix.diagonal vf) k i = lamf i ^ (k : ℕ) * vf i := by
     intro k
     rw [Matrix.mul_diagonal]
-    rfl
+    simp [Matrix.vandermonde, Matrix.of_apply]
   -- pull the det-inverse scalar out of the sum
   have hstep : ∀ k : Fin n,
       scaledAdjugateRow lamf vf jj k * (lamf i ^ (k : ℕ) * vf i)
@@ -122,7 +122,7 @@ theorem fin_coefficients {n : ℕ}
   · rw [if_pos hji, if_pos hji,
       show (((Matrix.vandermonde lamf * Matrix.diagonal vf).det)⁻¹ *
             (Matrix.vandermonde lamf * Matrix.diagonal vf).det) = 1 from
-        inv_mul_cancel₀ hdet,
+        inv_mul_cancel₀ hdet]
       one_mul]
   · rw [if_neg hji, if_neg hji]
     ring
@@ -166,7 +166,6 @@ theorem krylov_span_eq_top_of_diagonal_distinct {ι : Type} [Fintype ι] [Decida
       funext i
       have h1 := fin_coefficients (fun a => lam (e.symm a)) hlamf
         (fun a => v (e.symm a)) hvf (e j) (e i)
-      rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply] at h1
       rw [e.injective.eq_iff] at h1
       rw [Finset.sum_apply]
       rw [Finset.sum_congr rfl fun k _ => by rw [Pi.smul_apply, smul_eq_mul]]
@@ -260,13 +259,28 @@ theorem krylov_span_eq_top_of_basis_diagonal {W : Type} [AddCommGroup W] [Module
         intro m
         have h1 := fin_coefficients (fun a => lam (e.symm a)) hlamf
           (fun a => (B.repr s) (e.symm a)) hvf (e j) (e m)
-        rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply] at h1
         rw [e.injective.eq_iff] at h1
         exact h1
       -- expand, swap the sums, pull the coefficients, apply the deltas
       rw [Finset.sum_congr rfl fun k _ => hstep k, Finset.sum_comm,
-        Finset.sum_congr rfl fun m _ => by rw [Finset.sum_smul, hcoeff m]]
-      simp [ite_smul, Finset.sum_ite_eq]
+      have hsum2 : ∀ m : ι,
+          (∑ k : Fin (Fintype.card ι),
+            (scaledAdjugateRow (fun a => lam (e.symm a))
+              (fun a => (B.repr s) (e.symm a)) (e j) k
+              * (lam m ^ ((k : ℕ)) * (B.repr s) m)) • B m)
+          = ((if j = m then (1 : ℚ) else 0) • B m) := by
+        intro m
+        rw [← Finset.sum_smul, hcoeff m]
+      have hsmul : ∀ m : ι,
+          ((if j = m then (1 : ℚ) else 0) • B m)
+          = if j = m then B m else 0 := by
+        intro m
+        by_cases h : j = m
+        · rw [if_pos h, if_pos h, one_smul]
+        · rw [if_neg h, if_neg h, zero_smul]
+      rw [Finset.sum_congr rfl fun m _ => hsum2 m,
+        Finset.sum_congr rfl fun m _ => hsmul m]
+      simp [Finset.sum_ite_eq]
     rw [hyv] at hmem
     exact hmem
   -- Step 3: every element decomposes through the basis.
