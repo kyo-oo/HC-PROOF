@@ -22,6 +22,7 @@ pieces `GSTHodgeNativeWorldtraceOrbit` and
 
 noncomputable section
 open scoped BigOperators
+open scoped Classical
 
 open GSTProjectiveOverC GSTGeometricRealizationStage2D
 open GSTGeometricRealizationStage2F GSTGeometricRealizationStage2G
@@ -44,10 +45,10 @@ theorem decode_eq_decodeQ (b : Module.Basis ι ℚ M) (a : ι → ℤ) :
     decode b a = decodeQ b (fun i => (a i : ℚ)) := by
   rfl
 
-theorem cast_int_sum {α : Type*} [Fintype ι] (g : ι → ℤ) :
+theorem cast_int_sum (g : ι → ℤ) :
     ((∑ k, g k : ℤ) : ℚ) = ∑ k, (g k : ℚ) := by
   classical
-  induction (Finset.univ : Finset ι) using Finset.induction with
+  induction (Finset.univ : Finset ι) using Finset.induction_on with
   | empty => simp
   | insert x s hx ih => rw [Finset.sum_insert hx, Finset.sum_insert hx, Int.cast_add, ih]
 
@@ -64,7 +65,14 @@ theorem decodeQ_indicator (b : Module.Basis ι ℚ M) (j : ι) :
 
 theorem decode_indicator (b : Module.Basis ι ℚ M) (j : ι) :
     decode b (fun i => if i = j then 1 else 0) = b j := by
-  rw [decode_eq_decodeQ, decodeQ_indicator]
+  classical
+  unfold decode
+  have h : ∀ i ∈ (Finset.univ : Finset ι),
+      ((if i = j then (1 : ℤ) else 0) : ℚ) • b i = if i = j then b i else 0 := by
+    intro i _
+    by_cases h : i = j <;> simp [h]
+  rw [Finset.sum_congr rfl h, Finset.sum_ite_eq]
+  simp
 
 theorem decode_three_smul (b : Module.Basis ι ℚ M) (d : ι → ℤ) :
     decode b (fun i => 3 * d i) = (3 : ℚ) • decode b d := by
@@ -82,17 +90,17 @@ theorem exists_mod3_unit_solve {n : ℕ} (F : Matrix (Fin n) (Fin n) ℤ)
       ∀ i, (∑ k, F i k * c k) = (if i = j then 1 else 0) + 3 * d i := by
   classical
   have hadj : ∀ (i k : Fin n), (∑ x, F i x * F.adjugate x k)
-      = F.det * (if i = k then 1 else 0) := by
+      = (if i = k then F.det else 0) := by
     intro i k
-    have h1 : (F * F.adjugate) i k = F.det * (if i = k then 1 else 0) := by
+    have h1 : (F * F.adjugate) i k = (if i = k then F.det else 0) := by
       rw [Matrix.mul_adjugate]
-      simp
-    simpa using h1
+      simp [Matrix.one_apply]
+    simpa [Matrix.mul_apply] using h1
   have hu : F.det % (3 : ℤ) = 1 ∨ F.det % (3 : ℤ) = 2 := by omega
   have hu1 : ∃ t s : ℤ, t * F.det = 1 + 3 * s := by
     rcases hu with hu | hu
-    · exact ⟨1, by omega⟩
-    · exact ⟨2, by omega⟩
+    · exact ⟨1, (F.det - 1) / 3, by omega⟩
+    · exact ⟨2, (2 * F.det - 1) / 3, by omega⟩
   obtain ⟨t, s, hts⟩ := hu1
   refine ⟨fun k => t * F.adjugate k j, fun i => s * (if i = j then 1 else 0), ?_⟩
   intro i
@@ -102,7 +110,7 @@ theorem exists_mod3_unit_solve {n : ℕ} (F : Matrix (Fin n) (Fin n) ℤ)
         = t * (F i k * F.adjugate k j) := by
       intro k; ring
     rw [Finset.sum_congr rfl (fun k _ => hstep k), ← Finset.mul_sum, hadj i j]
-    ring
+    split_ifs <;> ring
   rw [hsum, hts]
   by_cases h : i = j
   · simp only [if_pos h]; ring
@@ -156,12 +164,11 @@ theorem cyclic_of_mod3_regular_frame
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨k.val, rfl⟩)
   · have h1 : decodeQ b (fun i => ∑ k, (F i k : ℚ) * (c k : ℚ))
         = decodeQ b (fun i => ((∑ k, F i k * c k : ℤ) : ℚ)) := by
-      congr 1
+      refine congrArg (decodeQ b) ?_
       funext i
       rw [cast_int_sum]
       push_cast
-      ring_nf
-      rw [mul_comm]
+      try exact Finset.sum_congr rfl fun k _ => by ring
     have hv : (fun i => (∑ k, F i k * c k : ℤ))
         = fun i => (if i = j then 1 else 0) + 3 * d i :=
       funext fun i => hcd i
