@@ -140,8 +140,8 @@ theorem oneLetter_hodgeOrbit_eq_krylov
           ((oneLetterVandermondeCertificate R hR Z hZ).hodgeOrbit k).1
         = ((realizedWordPair ([(1, R)] : RealizedCorrespondenceWord V H 0)).cohomologyOperator
             ^ (k + 1)) (H.cycleClass 0 Z)
-      rw [ih, pow_succ]
-      exact (Module.End.mul_apply).symm
+      rw [ih, pow_succ']
+      exact (Module.End.mul_apply _ _ _).symm
 
 /-! ## §4 The multi-component weight-zero discharge
 
@@ -209,13 +209,13 @@ theorem exists_cyclic_certificate_of_vandermonde_weight_zero
           exact hk,
         Submodule.subset_span ⟨k, rfl⟩⟩
     · exact ⟨0, rfl, Submodule.zero_mem _⟩
-    · intro u v _ _ hp hq
-      exact ⟨hp.1 + hq.1,
+      obtain ⟨zp, hzp1, hzp2⟩ := hp
+      obtain ⟨zq, hzq1, hzq2⟩ := hq
+      exact ⟨zp + zq,
         by
-          show hp.1.1 + hq.1.1 = u + v
-          rw [hp.2.1, hq.2.1],
-        Submodule.add_mem _ hp.2.2 hq.2.2⟩
-    · intro q y _ hp
+          show zp.1 + zq.1 = u + v
+          rw [hzp1, hzq1],
+        Submodule.add_mem _ hzp2 hzq2⟩
       exact ⟨q • hp.1,
         by
           show q • hp.1.1 = q • y
