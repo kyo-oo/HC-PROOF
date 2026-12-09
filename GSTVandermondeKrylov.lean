@@ -18,14 +18,14 @@ Krylov orbit spanning the whole space.
   the basis with pairwise distinct eigenvalues, applied to a vector `s` whose
   `B`-coordinates are all nonzero, has `Submodule.span ℚ (range fun k => (O ^ k) s) = ⊤`.
 
-The proof is the classical Vandermonde argument, in the adjugate form of the
-wave-5 mod-3 regular-seed module (`GSTMod3RegularSeed.exists_mod3_unit_solve`):
-the square system `k i ↦ lamf i ^ k * vf i` (which is
-`vandermonde lamf * diagonal vf`) has nonzero determinant (every Vandermonde
-factor is killed only by an eigenvalue collision, the diagonal product only
-by a vanishing coordinate), so its scaled adjugate rows give explicit
-interpolation coefficients, and every basis vector is a finite linear
-combination of orbit vectors.
+The system matrix is `(vandermonde lamf)ᵀ * diagonal vf` (Mathlib's
+`vandermonde v i j = v i ^ j` is the TRANSPOSE of the power/table convention;
+transposing gives rows = powers, columns = points, and the diagonal scales the
+point columns).  Its determinant is nonzero (det_transpose turns it into the
+Vandermonde product times the diagonal product; injectivity kills every
+Vandermonde factor, nowhere-vanishing kills the diagonal product), so its
+scaled adjugate rows give explicit interpolation coefficients — the adjugate
+form of the wave-5 mod-3 regular-seed module (`GSTMod3RegularSeed`).
 
 Pure linear algebra over `ℚ`; no geometric input; no repository imports.
 -/
@@ -41,18 +41,16 @@ open Matrix
 
 /-- **The Vandermonde system determinant is nonzero.**  For an injective
 `lamf` and a nowhere-vanishing `vf` on `Fin n`, the determinant of the
-system `k i ↦ lamf i ^ k * vf i` (which is `vandermonde lamf * diagonal vf`)
-is nonzero: the Vandermonde product contributes `∏_{i < j} (lamf j - lamf i)`
-with every factor killed only by an eigenvalue collision, and the diagonal
-contributes `∏ vf ≠ 0`. -/
+power/table system `k i ↦ lamf i ^ k * vf i` (which is
+`(vandermonde lamf)ᵀ * diagonal vf`) is nonzero. -/
 theorem vandermonde_system_det_ne_zero {n : ℕ}
     (lamf : Fin n → ℚ) (hinj : ∀ a b : Fin n, lamf a = lamf b → a = b)
     (vf : Fin n → ℚ) (hvne : ∀ i : Fin n, vf i ≠ 0) :
-    (Matrix.vandermonde lamf * Matrix.diagonal vf).det ≠ 0 := by
-  rw [Matrix.det_mul, Matrix.det_vandermonde, Matrix.det_diagonal]
+    ((Matrix.vandermonde lamf)ᵀ * Matrix.diagonal vf).det ≠ 0 := by
+  rw [Matrix.det_mul, Matrix.det_transpose, Matrix.det_vandermonde,
+    Matrix.det_diagonal]
   refine mul_ne_zero ?_ ?_
-  · -- the Vandermonde product: every factor (lamf j - lamf i) with i < j is nonzero
-    rw [Finset.prod_ne_zero_iff]
+  · rw [Finset.prod_ne_zero_iff]
     intro i _
     rw [Finset.prod_ne_zero_iff]
     intro j _
@@ -68,16 +66,15 @@ explicit coefficients that turn orbit power-evaluations into Kronecker
 deltas. -/
 def scaledAdjugateRow {n : ℕ} (lamf : Fin n → ℚ) (vf : Fin n → ℚ)
     (jj : Fin n) : Fin n → ℚ :=
-  fun k => ((Matrix.vandermonde lamf * Matrix.diagonal vf).det)⁻¹ *
-    (Matrix.adjugate (Matrix.vandermonde lamf * Matrix.diagonal vf)) jj k
+  fun k => (((Matrix.vandermonde lamf)ᵀ * Matrix.diagonal vf).det)⁻¹ *
+    (Matrix.adjugate ((Matrix.vandermonde lamf)ᵀ * Matrix.diagonal vf)) jj k
 
 /-- **The explicit interpolation coefficients (adjugate form).**  For target
 index `jj` and evaluation index `i`, the scaled `jj`-th adjugate row of the
 Vandermonde system gives coefficients whose power-evaluation at `i` is
-exactly the Kronecker delta.  This is the entire content of the spanning
-law: membership coefficients extracted from one invertible matrix identity
-(the sibling of `GSTMod3RegularSeed`'s `F * F.adjugate` extraction, on the
-`adjugate * F` side). -/
+exactly the Kronecker delta — membership coefficients extracted from one
+invertible matrix identity (the sibling of `GSTMod3RegularSeed`'s
+`F * F.adjugate` extraction). -/
 theorem fin_coefficients {n : ℕ}
     (lamf : Fin n → ℚ) (hinj : ∀ a b : Fin n, lamf a = lamf b → a = b)
     (vf : Fin n → ℚ) (hvne : ∀ i : Fin n, vf i ≠ 0)
@@ -89,41 +86,41 @@ theorem fin_coefficients {n : ℕ}
   have hdet := vandermonde_system_det_ne_zero lamf hinj vf hvne
   -- the adjugate identity, in the wave-5 green module's entry form
   have hadj : (∑ k : Fin n,
-      (Matrix.adjugate (Matrix.vandermonde lamf * Matrix.diagonal vf)) jj k
-        * ((Matrix.vandermonde lamf * Matrix.diagonal vf) k i))
-      = if jj = i then (Matrix.vandermonde lamf * Matrix.diagonal vf).det else 0 := by
-    have h1 : ((Matrix.adjugate (Matrix.vandermonde lamf * Matrix.diagonal vf))
-        * (Matrix.vandermonde lamf * Matrix.diagonal vf)) jj i
-        = if jj = i then (Matrix.vandermonde lamf * Matrix.diagonal vf).det else 0 := by
+      (Matrix.adjugate ((Matrix.vandermonde lamf)ᵀ * Matrix.diagonal vf)) jj k
+        * (((Matrix.vandermonde lamf)ᵀ * Matrix.diagonal vf) k i))
+      = if jj = i then
+          ((Matrix.vandermonde lamf)ᵀ * Matrix.diagonal vf).det else 0 := by
+    have h1 : ((Matrix.adjugate ((Matrix.vandermonde lamf)ᵀ * Matrix.diagonal vf))
+        * ((Matrix.vandermonde lamf)ᵀ * Matrix.diagonal vf)) jj i
+        = if jj = i then
+            ((Matrix.vandermonde lamf)ᵀ * Matrix.diagonal vf).det else 0 := by
       rw [Matrix.adjugate_mul]
       simp [Matrix.one_apply]
     simpa [Matrix.mul_apply] using h1
-  -- the system entry
+  -- the system entry: transposed vandermonde times the diagonal
   have hentry : ∀ k : Fin n,
-      (Matrix.vandermonde lamf * Matrix.diagonal vf) k i = lamf i ^ (k : ℕ) * vf i := by
+      ((Matrix.vandermonde lamf)ᵀ * Matrix.diagonal vf) k i
+        = lamf i ^ (k : ℕ) * vf i := by
     intro k
-    rw [Matrix.mul_diagonal]
+    rw [Matrix.mul_diagonal, Matrix.transpose_apply]
     simp [Matrix.vandermonde, Matrix.of_apply]
   -- pull the det-inverse scalar out of the sum
   have hstep : ∀ k : Fin n,
       scaledAdjugateRow lamf vf jj k * (lamf i ^ (k : ℕ) * vf i)
-      = ((Matrix.vandermonde lamf * Matrix.diagonal vf).det)⁻¹ *
-        ((Matrix.adjugate (Matrix.vandermonde lamf * Matrix.diagonal vf)) jj k
+      = (((Matrix.vandermonde lamf)ᵀ * Matrix.diagonal vf).det)⁻¹ *
+        ((Matrix.adjugate ((Matrix.vandermonde lamf)ᵀ * Matrix.diagonal vf)) jj k
           * (lamf i ^ (k : ℕ) * vf i)) := by
     intro k
     simp only [scaledAdjugateRow]
     ring
   rw [Finset.sum_congr rfl fun k _ => hstep k, ← Finset.mul_sum]
-  -- rewrite the entries into system form and apply the adjugate identity
   rw [Finset.sum_congr rfl fun k _ => by rw [← hentry k]]
   rw [hadj]
-  -- scale both Kronecker branches by det⁻¹ * det = 1
   by_cases hji : jj = i
   · rw [if_pos hji, if_pos hji,
-      show (((Matrix.vandermonde lamf * Matrix.diagonal vf).det)⁻¹ *
-            (Matrix.vandermonde lamf * Matrix.diagonal vf).det) = 1 from
+      show ((((Matrix.vandermonde lamf)ᵀ * Matrix.diagonal vf).det)⁻¹ *
+            ((Matrix.vandermonde lamf)ᵀ * Matrix.diagonal vf).det) = 1 from
         inv_mul_cancel₀ hdet]
-      one_mul]
   · rw [if_neg hji, if_neg hji]
     ring
 
@@ -131,16 +128,13 @@ theorem fin_coefficients {n : ℕ}
 
 /-- **The Vandermonde-Krylov spanning law, function-space form.**  If `lam`
 is injective on `ι` and every `v i ≠ 0`, then the power family
-`k ↦ (i ↦ lam i ^ k * v i)` spans the whole function space `ι → ℚ`:
-the Krylov orbit of the diagonal operator on the nowhere-vanishing
-function `v` is everything. -/
+`k ↦ (i ↦ lam i ^ k * v i)` spans the whole function space `ι → ℚ`. -/
 theorem krylov_span_eq_top_of_diagonal_distinct {ι : Type} [Fintype ι] [DecidableEq ι]
     (lam : ι → ℚ) (hdist : ∀ i j : ι, lam i = lam j → i = j)
     (v : ι → ℚ) (hv : ∀ i : ι, v i ≠ 0) :
     Submodule.span ℚ (Set.range fun k : ℕ => (fun i => lam i ^ k * v i : ι → ℚ)) = ⊤ := by
   classical
   set e : ι ≃ Fin (Fintype.card ι) := Fintype.equivFin ι with he
-  -- the transported system data on `Fin n`
   have hlamf : ∀ a b : Fin (Fintype.card ι),
       lam (e.symm a) = lam (e.symm b) → a = b :=
     fun a b hab => e.symm.injective (hdist _ _ hab)
@@ -166,7 +160,7 @@ theorem krylov_span_eq_top_of_diagonal_distinct {ι : Type} [Fintype ι] [Decida
       funext i
       have h1 := fin_coefficients (fun a => lam (e.symm a)) hlamf
         (fun a => v (e.symm a)) hvf (e j) (e i)
-      rw [e.injective.eq_iff] at h1
+      simp only [e.injective.eq_iff] at h1
       rw [Finset.sum_apply]
       rw [Finset.sum_congr rfl fun k _ => by rw [Pi.smul_apply, smul_eq_mul]]
       exact h1
@@ -259,15 +253,14 @@ theorem krylov_span_eq_top_of_basis_diagonal {W : Type} [AddCommGroup W] [Module
         intro m
         have h1 := fin_coefficients (fun a => lam (e.symm a)) hlamf
           (fun a => (B.repr s) (e.symm a)) hvf (e j) (e m)
-        rw [e.injective.eq_iff] at h1
+        simp only [e.injective.eq_iff] at h1
         exact h1
       -- expand, swap the sums, pull the coefficients, apply the deltas
-      rw [Finset.sum_congr rfl fun k _ => hstep k, Finset.sum_comm,
       have hsum2 : ∀ m : ι,
           (∑ k : Fin (Fintype.card ι),
-            (scaledAdjugateRow (fun a => lam (e.symm a))
-              (fun a => (B.repr s) (e.symm a)) (e j) k
-              * (lam m ^ ((k : ℕ)) * (B.repr s) m)) • B m)
+              (scaledAdjugateRow (fun a => lam (e.symm a))
+                  (fun a => (B.repr s) (e.symm a)) (e j) k
+                * (lam m ^ ((k : ℕ)) * (B.repr s) m)) • B m)
           = ((if j = m then (1 : ℚ) else 0) • B m) := by
         intro m
         rw [← Finset.sum_smul, hcoeff m]
@@ -278,7 +271,8 @@ theorem krylov_span_eq_top_of_basis_diagonal {W : Type} [AddCommGroup W] [Module
         by_cases h : j = m
         · rw [if_pos h, if_pos h, one_smul]
         · rw [if_neg h, if_neg h, zero_smul]
-      rw [Finset.sum_congr rfl fun m _ => hsum2 m,
+      rw [Finset.sum_congr rfl fun k _ => hstep k, Finset.sum_comm,
+        Finset.sum_congr rfl fun m _ => hsum2 m,
         Finset.sum_congr rfl fun m _ => hsmul m]
       simp [Finset.sum_ite_eq]
     rw [hyv] at hmem
@@ -291,33 +285,29 @@ theorem krylov_span_eq_top_of_basis_diagonal {W : Type} [AddCommGroup W] [Module
   exact Submodule.eq_top_iff'.mpr hx
 
 /-!
-RECEIPTS (commander repair map — flagged Mathlib API, in order of risk):
+RECEIPTS (commander repair map — Mathlib API, in order of risk):
 
 1. `Matrix.adjugate_mul : adjugate A * A = A.det • 1` — the sibling of the
-   GREEN-verified `Matrix.mul_adjugate` (GSTMod3RegularSeed.lean:97); if the
-   name differs, the fallback is `Matrix.mul_adjugate` on the transposed
-   system.
-2. `Finset.sum_smul : (∑ i ∈ s, f i) • b = ∑ i ∈ s, (f i • b)` — Form 2's
-   coefficient pull-out (distinct from `Finset.smul_sum`); if missing, the
-   per-m goal closes by an explicit `Finset.sum_congr` induction.
-3. `ite_smul` — Form 2's final Kronecker cleanup; fallback: by_cases + one_smul
-   + zero_smul + Finset.sum_ite_eq.
-4. `inv_mul_cancel₀` — the nonzero-determinant cancellation (GroupWithZero).
-5. Green-verified pieces carried over from wave 5: `Matrix.det_vandermonde`,
-   `Matrix.det_diagonal`, `Matrix.det_mul`, `Matrix.mul_diagonal`,
-   `Finset.prod_ne_zero_iff`, `Matrix.mul_apply`, `Matrix.one_apply`,
-   `Finset.sum_congr`/`mul_sum`/`sum_comm`/`sum_apply`/`sum_ite_eq`,
-   `Finset.smul_sum`, `mul_smul` (the ← direction), `Pi.smul_apply`,
-   `smul_eq_mul`, `Submodule.eq_top_iff'`, `Submodule.sum_mem`/`smul_mem`/
-   `subset_span`, `Set.mem_range_self`, `Equiv.symm_apply_apply`,
+   GREEN-verified `Matrix.mul_adjugate` (GSTMod3RegularSeed.lean:97).
+2. `Matrix.transpose_apply : Aᵀ i j = A j i` — the system entry's transpose hop.
+3. `Matrix.det_transpose`, `Matrix.det_mul`, `Matrix.det_vandermonde`,
+   `Matrix.det_diagonal` — green/certain.
+4. `simp [Matrix.vandermonde, Matrix.of_apply]` — the vandermonde entry
+   unfold (confirmed live in the round-3 CI: the def IS the transposed
+   convention `v i ^ j`, hence the system `(vandermonde lamf)ᵀ * diagonal vf`).
+5. `Finset.sum_smul` (the `(∑ i, f i) • b = ∑ i, f i • b` direction, used ← )
+   and `Finset.smul_sum` — distinct siblings.
+6. `simp only [e.injective.eq_iff] at h1` — the if-CONDITION rewrite needs
+   simp's ite-congruence for the dependent Decidable instance (plain rw fails
+   with motive-is-not-type-correct — confirmed live in round 3).
+7. `inv_mul_cancel₀`, `if_pos`/`if_neg`, `one_smul`, `zero_smul`,
+   `Finset.sum_ite_eq`, `mul_smul` (←), `Pi.smul_apply`, `smul_eq_mul`,
+   `Finset.sum_apply`, `Finset.mul_sum`, `Finset.sum_comm`, `Finset.sum_congr`,
+   `Submodule.eq_top_iff'`, `Submodule.sum_mem`/`smul_mem`/`subset_span`,
+   `Set.mem_range_self`, `Equiv.symm.injective`,
    `Function.Injective.eq_iff`, `Fintype.equivFin`, `pow_succ'`,
-   `Module.End.mul_apply`, `map_sum`, `map_smul`.
-6. `(1 : W →ₗ[ℚ] W) s = s` by `rfl` — the identity application is defeq
-   (the corpus precedent: GSTClassicalHodgeKernelStableOperatorAlgebra.lean:52).
-7. `B.sum_repr x` (dot notation — the true namespace is `Module.Basis`;
-   GREEN usage: GSTCardinalTernaryGeometryReturn.lean:447,518).
-8. The `Pow` instance seam: `(O ^ k)` for `O : W →ₗ[ℚ] W` resolves through
-   `Module.End`'s monoid — no error in the first CI round at these sites.
+   `Module.End.mul_apply`, `map_sum`, `map_smul`, `B.sum_repr` (dot — the
+   true namespace is `Module.Basis`), `(1 : W →ₗ[ℚ] W) s = s` by `rfl`.
 
 Expected axiom audit: `[propext, Classical.choice, Quot.sound]` only.
 -/
