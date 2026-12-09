@@ -84,3 +84,34 @@ cardinal extraction theorem supplies the whole requested Hodge
 section at once from this same global source space. These theorems
 modify neither the original canonical Hodge family nor the universal
 single-word hypothesis.
+
+## Handwritten binary / ternary / mixed law, lifted to native geometry
+
+For any positive radix q the native readout module D_q(U) consists of
+integer packets in U read modulo q. Exact mixed-world gluing is now
+proved:
+
+    D_6(U) ≃ D_2(U) × D_3(U).
+    |D_6(U)| = |D_2(U)| |D_3(U)|.
+
+If a and c are actual native integer packets with the desired binary
+and ternary readout, the native packet 3a+4c has exactly those respective
+readouts (3=1 mod 2, 4=0 mod 2; 3=0 mod 3, 4=1 mod 3). The converse
+uses the exact CRT coordinate identity, so this is an equivalence,
+not merely a bound.
+
+For prime q, full D_q(U) supplies an integer matrix A with columns
+actual native packets and A ≡ I mod q. Its integer determinant is
+nonzero, so its rational columns span the Hodge fiber. Therefore
+if U is not full, |D_q(U)| <= q^(d-1). Applying the author's actual
+CardinalWorldsV2.packet_mixed_reconstruct at depth d-1 gives
+
+    |D_6(U)| <= 2^(d-1) 3^(d-1) = 6^(d-1).
+
+Either binary (>2^(d-1)), ternary (>3^(d-1)), or mixed (>6^(d-1))
+recurrent actual label counts, with the exact geometry return law,
+now construct every source on the original X. The same three
+alternatives certify a genuine single native D-fold when counted
+inside its forced-wave span. No source is assumed at any prescribed
+target, but the real, geometric label counts themselves still have
+to be established on each chart.

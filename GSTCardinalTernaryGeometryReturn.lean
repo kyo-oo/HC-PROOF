@@ -1,4 +1,5 @@
 import GSTCardinalTernaryCapacity
+import GSTCardinalMixedRadixCapacity
 import GSTHilbertFamilyReturn
 
 /-! The cardinal-capacity law lands on the unchanged original-X
@@ -177,6 +178,84 @@ theorem originalX_Weil_cyclic_of_four_recurrent_labels
   module
 
 #print axioms originalX_Weil_cyclic_of_four_recurrent_labels
+
+section MixedWorld
+open GSTCardinalMixedRadixCapacity
+
+/-- The owner's binary world now needs just 2^n+1 recurring native
+labels for n+1 independent Hodge channels; either prime radix is
+handled by the same exact native construction. -/
+theorem originalX_sources_of_prime_capacity (n q : ℕ) [Fact (Nat.Prime q)]
+    (J : NegligibleWorlds S)
+    (b : Module.Basis (Fin (n+1)) ℚ (ClassicalHodgeFiber V H p))
+    (U : S → Submodule ℚ (ClassicalHodgeFiber V H p))
+    (returnLaw : ∀ x, ¬ J.negligible {s | x ∈ U s} →
+      x ∈ AlgebraicHodgeSubspace V H p)
+    (hcapacity : q^n < Nat.card (radixRecurrentLabels q J.negligible b U)) :
+    ∀ x : ClassicalHodgeFiber V H p, ∃ Z : codimensionCycles V.X p,
+      H.cycleClass p Z = x.1 := by
+  have htop := native_top_of_recurrent_prime_capacity q J.negligible J.mono
+    J.natUnion b U (AlgebraicHodgeSubspace V H p) returnLaw hcapacity
+  intro x
+  have hm : x ∈ AlgebraicHodgeSubspace V H p := by rw [htop]; trivial
+  rw [mem_AlgebraicHodgeSubspace_iff,
+    ← smoothProjective_cycleClass_range_eq_atomic_span V H p] at hm
+  exact hm
+
+theorem originalX_sources_of_mixed_capacity (n : ℕ)
+    (J : NegligibleWorlds S)
+    (b : Module.Basis (Fin (n+1)) ℚ (ClassicalHodgeFiber V H p))
+    (U : S → Submodule ℚ (ClassicalHodgeFiber V H p))
+    (returnLaw : ∀ x, ¬ J.negligible {s | x ∈ U s} →
+      x ∈ AlgebraicHodgeSubspace V H p)
+    (hcapacity : 6^n < Nat.card (radixRecurrentLabels 6 J.negligible b U)) :
+    ∀ x : ClassicalHodgeFiber V H p, ∃ Z : codimensionCycles V.X p,
+      H.cycleClass p Z = x.1 := by
+  have htop := native_top_of_recurrent_mixed_capacity J.negligible J.mono
+    J.natUnion b U (AlgebraicHodgeSubspace V H p) returnLaw hcapacity
+  intro x
+  have hm : x ∈ AlgebraicHodgeSubspace V H p := by rw [htop]; trivial
+  rw [mem_AlgebraicHodgeSubspace_iff,
+    ← smoothProjective_cycleClass_range_eq_atomic_span V H p] at hm
+  exact hm
+
+/-- The binary/ternary/mixed cardinal law can certify a SINGLE genuine
+permanent D-fold word by its native forced-wave span. -/
+theorem strictPermanent_cyclic_of_mixed_capacity (n : ℕ)
+    (C : RealizedCorrespondenceKrylovCertificate V H p)
+    (b : Module.Basis (Fin (n+1)) ℚ (ClassicalHodgeFiber V H p))
+    (hcapacity : 6^n < Nat.card (nativeRadixSpace 6 b
+      (Submodule.span ℚ (Set.range
+        (GSTPermanentGeometryReserve.forcedWave C.hodgeOperator C.seed))))) :
+    C.IsKrylovCyclic := by
+  have htop := native_top_of_mixed_capacity b _ hcapacity
+  rw [GSTPermanentGeometryReserve.forcedWave_span_eq_orbit C.hodgeOperator
+    C.seed C.hodgeOrbit rfl (fun _ => rfl)] at htop
+  exact htop
+
+theorem strictPermanent_cyclic_of_prime_capacity (n q : ℕ) [Fact (Nat.Prime q)]
+    (C : RealizedCorrespondenceKrylovCertificate V H p)
+    (b : Module.Basis (Fin (n+1)) ℚ (ClassicalHodgeFiber V H p))
+    (hcapacity : q^n < Nat.card (nativeRadixSpace q b
+      (Submodule.span ℚ (Set.range
+        (GSTPermanentGeometryReserve.forcedWave C.hodgeOperator C.seed))))) :
+    C.IsKrylovCyclic := by
+  let D := Submodule.span ℚ (Set.range
+    (GSTPermanentGeometryReserve.forcedWave C.hodgeOperator C.seed))
+  have htop : D = ⊤ := by
+    by_contra hn
+    exact (not_lt_of_ge (prime_capacity q b D hn)) hcapacity
+  change Submodule.span ℚ (Set.range (GSTPermanentGeometryReserve.forcedWave
+    C.hodgeOperator C.seed)) = ⊤ at htop
+  rw [GSTPermanentGeometryReserve.forcedWave_span_eq_orbit C.hodgeOperator
+    C.seed C.hodgeOrbit rfl (fun _ => rfl)] at htop
+  exact htop
+
+#print axioms originalX_sources_of_prime_capacity
+#print axioms originalX_sources_of_mixed_capacity
+#print axioms strictPermanent_cyclic_of_prime_capacity
+#print axioms strictPermanent_cyclic_of_mixed_capacity
+end MixedWorld
 
 section GlobalPermanentWave
 open GSTPermanentGeometryReserve GSTPersistentDFold GSTPersistentDFoldGraph

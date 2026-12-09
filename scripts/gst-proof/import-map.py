@@ -30,6 +30,7 @@ LANES = {
     "permanent Hilbert return": "GSTPersistentHilbertReturn",
     "bounded atomic family return": "GSTHilbertFamilyReturn",
     "cardinal ternary capacity": "GSTCardinalTernaryCapacity",
+    "cardinal mixed radix capacity": "GSTCardinalMixedRadixCapacity",
     "cardinal ternary geometry return": "GSTCardinalTernaryGeometryReturn",
     "native curvature path": "GSTNativeCurvaturePath",
     "calibration cancellation": "GSTNativeCalibrationCancellation",
