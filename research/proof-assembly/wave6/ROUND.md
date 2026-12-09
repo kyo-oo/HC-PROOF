@@ -114,3 +114,54 @@ population/operator supply frontier, now armed with Laws 7–11.
 4. `GSTTransferredMod3Units` (Law 11).
 5. `GSTRadixCapacityDomination` (Law 10; makes a corpus theorem a corollary).
 6. The G0 classical gate discharge in dependency order (GAGA first).
+
+## CI RECEIPT (the certification)
+
+**GREEN: run 48390724438 at `ae852576`, 2026-12-09 — all 13 job steps green,
+`Build completed successfully (9053 jobs)`, zero `error:`, zero `sorryAx`,
+the import-registry check PASSED.** All seven modules built fresh:
+GSTFoldMod3Unitality (5.8 s), GSTDimensionLadder (5.8 s),
+GSTCanonicalGenuineFamily (5.0 s), GSTVandermondeKrylov (6.2 s),
+GSTWeightZeroVandermondeDischarge (3.5 s), GSTStratificationGate (4.8 s),
+GSTUniversalGenuineClosure (4.7 s). All 40 `#print axioms` lines for the
+seven modules are exactly `[propext, Classical.choice, Quot.sound]`
+(zero non-standard).
+
+## The repair loop (10 rounds, 4dd4aab → ae85257)
+
+1. `4dd4aab` RED — first blind push (the wave-4 shape): nonsingInv dot-notation
+   dead in Mathlib 4.33; `Basis.sum_repr`/`Basis.equivFun_apply` are
+   `Module.Basis.*` (dot-notation required); `LinearMap.one_apply` absent
+   (identity application is `rfl` — corpus precedent); cast-spelling chains
+   in the fold module; subtype-rewrite motive failures in the death bridge;
+   LE-shaped chart-statement applications.
+2. `5788b0d` RED — DimensionLadder + StratificationGate + both skeleton
+   modules GREEN. Residual: show-equation `push_cast` leftovers (`rfl`
+   closes), the frozen `decide` (kernel decides the 3×3 determinant),
+   Vandermonde entry/adjugate.
+3. `77e3750` RED — FoldMod3Unitality GREEN. Discovery: **Mathlib 4.33's
+   `vandermonde v i j = v i ^ j` is the TRANSPOSE of the power/table
+   convention** — the system is `(vandermonde lamf)ᵀ * diagonal vf`.
+4. `162fc2b` RED — the beta-redex hides the `e.symm (e i)` patterns.
+5. `f05a685` RED — `simp only []` does NOT beta-reduce.
+6. `ac5defe` RED — explicit beta-reduced restatements (`have h1' : ... := h1`)
+   make the patterns reachable.
+7. `079d8c8` RED — the ACTUAL TRUTH of every "symmetry rewrite" failure since
+   round 2: `rw [X, X]` — the FIRST rewrite fires on ALL occurrences, the
+   SECOND finds nothing and fails. ONE rewrite is the whole fix.
+8. `12a51e9` RED — **GSTVandermondeKrylov GREEN** (the core law certified).
+   The build advanced into the discharge module: an unapplied-lemma `.symm`
+   and forbidden proof-projections (`.1` on an `∃` witness of non-Prop type).
+9. `792d479` RED — a splice casualty (the smul bullet's opener).
+10. `ae85257` **GREEN — the full batch certified.**
+
+## New laws recorded from the repair loop itself
+
+- **Law R-A (the transposed Vandermonde convention).** Mathlib 4.33's
+  `Matrix.vandermonde v i j = v i ^ (j : ℕ)` (row = point, column = power).
+  The power/table Krylov system is `(vandermonde lamf)ᵀ * diagonal vf`;
+  `det_transpose` carries the determinant. Any future Krylov-table module
+  starts from this orientation.
+- **Law R-B (the single-rewrite law).** `rw [X, X]` fails: one invocation of a
+  rewrite already fires on every matching occurrence. Recorded as ledger
+  scar 117.
