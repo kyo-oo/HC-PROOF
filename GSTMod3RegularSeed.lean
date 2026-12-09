@@ -67,6 +67,7 @@ theorem decode_indicator [DecidableEq ι] (b : Module.Basis ι ℚ M) (j : ι) :
     decode b (fun i => if i = j then 1 else 0) = b j := by
   classical
   unfold decode
+  dsimp only
   have h : ∀ i ∈ (Finset.univ : Finset ι),
       ((if i = j then (1 : ℤ) else 0) : ℚ) • b i = if i = j then b i else 0 := by
     intro i _
