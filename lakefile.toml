@@ -2136,7 +2136,10 @@ roots = [
 name = "GSTHodgeProofSpineLib"
 roots = ["GSTHodgeProofSpine", "GSTHodgeProofTransport", "GSTHodgeProofScope",
          "GSTOrbitTrapFirewall", "GSTHypothesisBBHSAssembler",
-         "GSTDegenerateFamilyRefutation", "GSTCrossWorldCertificateTransfer"]
+         "GSTDegenerateFamilyRefutation", "GSTCrossWorldCertificateTransfer",
+         "GSTWeightZeroUniversalDischarge", "GSTCMDegreeDKrylovDischarge",
+         "GSTEmptyChartLaw", "GSTOrbitLawCrossWorldTransfer",
+         "GSTHilbertToleranceL1", "GSTUniversalClosure"]
 
 [[lean_lib]]
 name = "GSTHodgeProofReceiptsLib"
