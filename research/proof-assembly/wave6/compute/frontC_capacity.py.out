@@ -1,0 +1,56 @@
+========================================================================
+FRONT C: recurrent-label census on honest rank-2 model world families
+========================================================================
+--- instance A (mixed via binary): world directions [(1, 2), (4, 5), (1, 5)] ---
+  |rec_2| = 4   (binary  threshold: > 2^n = 2; FIRES)
+  |rec_3| = 3   (ternary threshold: > 3^n = 3; silent)
+  |rec_6| = 12   (mixed   threshold: > 6^n = 6; FIRES)
+  law (i)  |rec_6| >= |rec_3|: 12 >= 3: True
+  law (i)  |rec_6| >= |rec_2|: 12 >= 4: True
+  law (ii) |rec_6| <= |rec_2|*|rec_3|: 12 <= 12: True
+  law (iii) mixed fires => binary or ternary fires: True
+  rec_6 = [(0, 0), (0, 3), (1, 2), (1, 5), (2, 1), (2, 4), (3, 0), (3, 3), (4, 2), (4, 5), (5, 1), (5, 4)]
+--- instance B (mixed via ternary): world directions [(1, 2), (1, 4)] ---
+  |rec_2| = 2   (binary  threshold: > 2^n = 2; silent)
+  |rec_3| = 5   (ternary threshold: > 3^n = 3; FIRES)
+  |rec_6| = 10   (mixed   threshold: > 6^n = 6; FIRES)
+  law (i)  |rec_6| >= |rec_3|: 10 >= 5: True
+  law (i)  |rec_6| >= |rec_2|: 10 >= 2: True
+  law (ii) |rec_6| <= |rec_2|*|rec_3|: 10 <= 10: True
+  law (iii) mixed fires => binary or ternary fires: True
+  rec_6 = [(0, 0), (1, 2), (1, 4), (2, 2), (2, 4), (3, 0), (4, 2), (4, 4), (5, 2), (5, 4)]
+--- instance C (nothing fires): world directions [(1, 2)] ---
+  |rec_2| = 2   (binary  threshold: > 2^n = 2; silent)
+  |rec_3| = 3   (ternary threshold: > 3^n = 3; silent)
+  |rec_6| = 6   (mixed   threshold: > 6^n = 6; silent)
+  law (i)  |rec_6| >= |rec_3|: 6 >= 3: True
+  law (i)  |rec_6| >= |rec_2|: 6 >= 2: True
+  law (ii) |rec_6| <= |rec_2|*|rec_3|: 6 <= 6: True
+  law (iii) mixed fires => binary or ternary fires: True
+  rec_6 = [(0, 0), (1, 2), (2, 4), (3, 0), (4, 2), (5, 4)]
+
+========================================================================
+Dichotomy consistency (the domination law on every corner):
+========================================================================
+  instance A: mixed fires = True, some prime fires = True, consistency (mixed => primes) = True
+  instance B: mixed fires = True, some prime fires = True, consistency (mixed => primes) = True
+  instance C: mixed fires = False, some prime fires = False, consistency (mixed => primes) = True
+
+========================================================================
+Carrier-embedding witness check (instance C):
+========================================================================
+  ternary label w=(1,2) realized by c=(1,2); mixed partner (0 mod 2, w mod 3)
+  realized by z = 4c = (4,8):  4c mod 2 = (0,0)  4c mod 3 = (1,2)  -- carrier 4c
+  z = (4, 8): z mod 2 = (0, 0), z mod 3 = (1, 2)
+  binary label v=(1,0) realized by a=(1,0); mixed partner (v mod 2, 0 mod 3)
+  realized by z = 3a = (3,0):  3a mod 2 = (1,0)  3a mod 3 = (0,0)  -- carrier 3a
+  z = (3, 0): z mod 2 = (1, 0), z mod 3 = (0, 0)
+  => the corpus's carrier w = 3a + 4c is exactly the pair of carrier
+     embeddings that give law (i); the general coprime carriers are
+     L = m*(m^-1 mod k)  (kills m, is 1 mod k)  and  L' = k*(k^-1 mod m).
+
+========================================================================
+SUMMARY (method 1): |rec_6| >= max(|rec_2|, |rec_3|) always;
+ |rec_6| <= |rec_2|*|rec_3|; mixed discharge => binary or ternary discharge.
+ NO capacity enlargement: the composite radix is dominated by the primes.
+========================================================================

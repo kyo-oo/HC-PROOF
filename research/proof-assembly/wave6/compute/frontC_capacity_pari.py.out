@@ -1,0 +1,17 @@
+--- A (PARI) ---
+  |rec_2|=4  |rec_3|=3  |rec_6|=12
+  binary fires:  True   ternary fires: False   mixed fires: True
+  law (ii): |rec_6| <= |rec_2|*|rec_3|: 12 <= 12: True
+  law (iii): mixed => (binary or ternary): True
+--- B (PARI) ---
+  |rec_2|=2  |rec_3|=5  |rec_6|=10
+  binary fires:  False   ternary fires: True   mixed fires: True
+  law (ii): |rec_6| <= |rec_2|*|rec_3|: 10 <= 10: True
+  law (iii): mixed => (binary or ternary): True
+--- C (PARI) ---
+  |rec_2|=2  |rec_3|=3  |rec_6|=6
+  binary fires:  False   ternary fires: False   mixed fires: False
+  law (ii): |rec_6| <= |rec_2|*|rec_3|: 6 <= 6: True
+  law (iii): mixed => (binary or ternary): True
+carrier L(m,k) = m*(m^-1 mod k): L(2,3) = 4  L'(k,m) = k*(k^-1 mod m): L'(2,3) = 3
+z = 4*(1,2) mod 6 = [4, 2]  (expect (4,8) residues mod 6 = (4,2))

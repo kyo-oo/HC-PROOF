@@ -1,0 +1,32 @@
+========================================================================
+A-1: kernel-free tolerance transfer demo
+========================================================================
+orbit frame [u1|u2] =
+⎡1   0 ⎤
+⎢      ⎥
+⎢0   1 ⎥
+⎢      ⎥
+⎣17  -5⎦
+rank(span O) = 2   (3 would be needed for middle cyclicity; 2 => NOT cyclic)
+kernel direction k in span O? False  rank check: rank([u1|u2|k]) = 3
+center basis b_1: L(u_1) = [1, 0], l1 gap = 0 < 1: True
+center basis b_2: L(u_2) = [0, 1], l1 gap = 0 < 1: True
+shadow block of orbit frame: [[1, 0], [0, 1]] det mod 3 = 1 != 0: True
+=> mod-3 unit transfer fires: L(u_j) = e_j + 3*0 (unit-digit witnesses).
+full 3x3 orbit frame det (u1,u2,u1): 0  -- even the full frame is degenerate; middle cert is far from cyclic.
+
+========================================================================
+A-2: l1-widened window sharpness
+========================================================================
+min l1 gap over d in [-8,8]^2, integral v in U: 1 at (d1,d2,v1) = (-8, 0, -24)
+analytic min: d2 in {0,-1}, v=0 gives |1 + q d2| >= 1; attained at d=0, v=0: gap = 1
+=> constant eps = 1: windows hold at ALL q (witness d=0, v=0) but x NOT in U:
+   the eps == 1 version of the law is FALSE; a vanishing schedule is NECESSARY.
+=> eps_q = 1/q: 1 > 1/q for all q >= 2: approximate windows FAIL; law consistent.
+separator readout: t = 1, sum|c_i| = 1, window q = |t|+sum|c|+1 = 3:
+   |t + 3s| bound = (sum|c|)/q = 1/3 < 1 and t + 3s == 1 (mod 3) != 0 -> contradiction
+   min gap 1 vs eps_q = 1/2: windows fail: True
+   min gap 1 vs eps_q = 1/3: windows fail: True
+   min gap 1 vs eps_q = 1/5: windows fail: True
+   min gap 1 vs eps_q = 1/11: windows fail: True
+   min gap 1 vs eps_q = 1/101: windows fail: True

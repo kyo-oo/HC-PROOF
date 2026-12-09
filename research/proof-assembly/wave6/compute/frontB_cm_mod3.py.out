@@ -1,0 +1,96 @@
+========================================================================
+B1. Frozen-fold symbolic orbit-frame determinant (B8 control)
+========================================================================
+det[s, Ts, T^2s] for T = [[l,0,0],[0,0,v],[0,1,u]] :
+    -a*(b**2 + b*c*u - c**2*v)*(-l**2 + l*u + v)
+frozen (25,-14,-625): 1600*a*(b**2 - 14*b*c + 625*c**2)
+matches B8's law-1 identity: True
+
+========================================================================
+B2. CM-cubic obstruction family  T_m = I + 3*comp(x^3 - m)
+========================================================================
+T_m = [[1, 0, 3*m], [3, 1, 0], [0, 3, 1]]
+det[s, T_m s, T_m^2 s] = 27*(a**3 - 3*a*b*c*m + b**3*m + c**3*m**2)
+det[s, Ms, M^2s]      = a**3 - 3*a*b*c*m + b**3*m + c**3*m**2
+identity det(T_m frame) == 27*det(M frame): True
+det[s, Ms, M^2s] == a^3 + m b^3 + m^2 c^3 - 3 m a b c : True
+=> det(T_m frame) = 27*(a^3 + m b^3 + m^2 c^3 - 3 m a b c): ALWAYS divisible by 27, hence == 0 mod 3 for EVERY integral seed.
+all coefficients of det(T_m frame) divisible by 27: True
+
+========================================================================
+B3. char poly of T_m, rational-root test, discriminant
+========================================================================
+m= 2  charpoly=x**3 - 3*x**2 + 3*x - 55  cube=False  disc=-78732
+m= 3  charpoly=x**3 - 3*x**2 + 3*x - 82  cube=False  disc=-177147
+m= 4  charpoly=x**3 - 3*x**2 + 3*x - 109  cube=False  disc=-314928
+m= 5  charpoly=x**3 - 3*x**2 + 3*x - 136  cube=False  disc=-492075
+m= 6  charpoly=x**3 - 3*x**2 + 3*x - 163  cube=False  disc=-708588
+m= 7  charpoly=x**3 - 3*x**2 + 3*x - 190  cube=False  disc=-964467
+m= 9  charpoly=x**3 - 3*x**2 + 3*x - 244  cube=False  disc=-1594323
+m=10  charpoly=x**3 - 3*x**2 + 3*x - 271  cube=False  disc=-1968300
+m=12  charpoly=x**3 - 3*x**2 + 3*x - 325  cube=False  disc=-2834352
+
+========================================================================
+B4. Regular-seed density tables  det[s,Ts,T^2s] mod q != 0
+========================================================================
+--- fixture FROZEN FOLD (25,-14,-625) ---
+  q= 2: regular seeds 0/8 = 0 (0.0000)
+  q= 3: regular seeds 12/27 = 4/9 (0.4444)
+  q= 5: regular seeds 0/125 = 0 (0.0000)
+  q= 7: regular seeds 288/343 = 288/343 (0.8397)
+  q=11: regular seeds 1200/1331 = 1200/1331 (0.9016)
+  q=13: regular seeds 1728/2197 = 1728/2197 (0.7865)
+--- fixture T_2 = I + 3 comp(x^3 - 2) ---
+  q= 2: regular seeds 4/8 = 1/2 (0.5000)
+  q= 3: regular seeds 0/27 = 0 (0.0000)
+  q= 5: regular seeds 96/125 = 96/125 (0.7680)
+  q= 7: regular seeds 342/343 = 342/343 (0.9971)
+--- fixture T_5 = I + 3 comp(x^3 - 5) ---
+  q= 2: regular seeds 3/8 = 3/8 (0.3750)
+  q= 3: regular seeds 0/27 = 0 (0.0000)
+  q= 5: regular seeds 100/125 = 4/5 (0.8000)
+  q= 7: regular seeds 342/343 = 342/343 (0.9971)
+
+========================================================================
+B5. Cyclic-reduction census (existence of regular seed <=> T mod q cyclic)
+========================================================================
+frozen fold  cyclic reduction: {2: False, 3: True, 5: False, 7: True, 11: True, 13: True}
+T_2          cyclic reduction: {2: True, 3: False, 5: True, 7: True, 11: True, 13: True}
+T_5          cyclic reduction: {2: True, 3: False, 5: True, 7: True, 11: True, 13: True}
+T_12         cyclic reduction: {2: True, 3: False, 5: True, 7: True, 11: True, 13: True}
+
+========================================================================
+B6. disc(char poly) census — bad primes divide the discriminant
+========================================================================
+frozen fold  charpoly = x**3 - 11*x**2 + 275*x - 15625
+             disc     = -5898240000
+             primes|disc among 2..13: [2, 3, 5]
+T_2          charpoly = x**3 - 3*x**2 + 3*x - 55
+             disc     = -78732
+             primes|disc among 2..13: [2, 3]
+T_5          charpoly = x**3 - 3*x**2 + 3*x - 136
+             disc     = -492075
+             primes|disc among 2..13: [3, 5]
+
+========================================================================
+B7. The mixed-spectrum gap fixture: T = I + 3*comp(x^3 - 1)
+    char poly (x-1)^3 - 27 = (x-4)(x^2-2x+10): rational root 4 + CM pair;
+    T = I mod 3 => no mod-3 regular seed; cubic discharge dead (rational
+    root 4). Radix-2 rescue check:
+========================================================================
+char poly: x**3 - 3*x**2 + 3*x - 28  =  (x - 4)*(x**2 + x + 7)
+rational roots: {4: 1, -1/2 - 3*sqrt(3)*I/2: 1, -1/2 + 3*sqrt(3)*I/2: 1}
+T_gap mod 2 cyclic: True witness seed: (0, 0, 1)
+T_gap mod 3 cyclic: False
+--- fixture GAP FIXTURE I + 3 comp(x^3-1) ---
+  q= 2: regular seeds 3/8 = 3/8 (0.3750)
+  q= 3: regular seeds 0/27 = 0 (0.0000)
+
+SUMMARY (sympy method):
+ - Frozen fold: mod-3 regular density 4/9 (B8 reproduced), mod-2 and
+   mod-5 dead (det = 1600*... divisible by 2^6*5^2), mod-7 density 288/343.
+ - T_m family (no rational root, cubic discharge fires): mod-3 density 0
+   (all orbit dets divisible by 27) — the exact obstruction family.
+ - Every T_m has cyclic reduction at q=2 (density 1/2) — adelic rescue.
+ - Gap fixture: neither green law fires at radix 3 or archimedean side;
+   radix 2 revives the regular-seed law.
