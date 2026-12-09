@@ -35,7 +35,7 @@ theorem mixed_window_detects (t : ℤ) (ht : t ≠ 0) (q : ℕ) (hq : t.natAbs <
   have hn : (0 : ℕ) < t.natAbs :=
     Nat.pos_of_ne_zero (fun hz => ht (Int.natAbs_eq_zero.mp hz))
   have hd : q ∣ t.natAbs := by
-    have h2 := Int.natAbs_dvd_natAbs.mp h
+    have h2 := Int.natAbs_dvd_natAbs.mpr h
     rwa [Int.natAbs_natCast] at h2
   have hle := Nat.le_of_dvd hn hd
   omega

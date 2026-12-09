@@ -60,10 +60,10 @@ theorem decodeQ_indicator (b : Module.Basis ι ℚ M) (j : ι) :
       (if i = j then (1 : ℚ) else 0) • b i = if i = j then b i else 0 := by
     intro i _
     by_cases h : i = j <;> simp [h]
-  rw [Finset.sum_congr rfl h, Finset.sum_ite_eq]
+  rw [Finset.sum_congr rfl h, Finset.sum_ite_eq']
   simp
 
-theorem decode_indicator (b : Module.Basis ι ℚ M) (j : ι) :
+theorem decode_indicator [DecidableEq ι] (b : Module.Basis ι ℚ M) (j : ι) :
     decode b (fun i => if i = j then 1 else 0) = b j := by
   classical
   unfold decode
@@ -71,7 +71,7 @@ theorem decode_indicator (b : Module.Basis ι ℚ M) (j : ι) :
       ((if i = j then (1 : ℤ) else 0) : ℚ) • b i = if i = j then b i else 0 := by
     intro i _
     by_cases h : i = j <;> simp [h]
-  rw [Finset.sum_congr rfl h, Finset.sum_ite_eq]
+  rw [Finset.sum_congr rfl h, Finset.sum_ite_eq']
   simp
 
 theorem decode_three_smul (b : Module.Basis ι ℚ M) (d : ι → ℤ) :
