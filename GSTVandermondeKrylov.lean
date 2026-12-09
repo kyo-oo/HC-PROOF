@@ -164,7 +164,6 @@ theorem krylov_span_eq_top_of_diagonal_distinct {ι : Type} [Fintype ι] [Decida
           scaledAdjugateRow (fun a => lam (e.symm a)) (fun a => v (e.symm a)) (e j) k
             * (lam (e.symm (e i)) ^ ((k : ℕ)) * v (e.symm (e i))))
           = if e j = e i then (1 : ℚ) else 0 := h1
-      rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply] at h1'
       simp only [e.injective.eq_iff] at h1'
       rw [Finset.sum_apply]
       rw [Finset.sum_congr rfl fun k _ => by rw [Pi.smul_apply, smul_eq_mul]]
@@ -262,7 +261,6 @@ theorem krylov_span_eq_top_of_basis_diagonal {W : Type} [AddCommGroup W] [Module
             scaledAdjugateRow (fun a => lam (e.symm a)) (fun a => (B.repr s) (e.symm a)) (e j) k
               * (lam (e.symm (e m)) ^ ((k : ℕ)) * (B.repr s) (e.symm (e m))))
           = if e j = e m then (1 : ℚ) else 0 := h1
-        rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply] at h1'
         simp only [e.injective.eq_iff] at h1'
         exact h1'
       -- expand, swap the sums, pull the coefficients, apply the deltas
