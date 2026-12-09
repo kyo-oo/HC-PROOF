@@ -99,12 +99,10 @@ theorem rationalSingularChains_subsingleton_of_empty_space
   intro x y
   have key : ∀ w : (rationalSingularChains A).X k, w = 0 := by
     intro w
-    have h1 : ((𝟙 ((rationalSingularChains A).X k)).hom) w =
-        ((0 : (rationalSingularChains A).X k ⟶
-          (rationalSingularChains A).X k).hom) w :=
-      congrArg
-        (fun f : (rationalSingularChains A).X k ⟶ (rationalSingularChains A).X k =>
-          f.hom w) hid
+    have h1 : (ModuleCat.hom (𝧑 ((rationalSingularChains A).X k))) w =
+        (ModuleCat.hom (0 : (rationalSingularChains A).X k ⟷
+          (rationalSingularChains A).X k)) w := by
+      rw [hid]
     rw [ModuleCat.hom_id, ModuleCat.hom_zero, LinearMap.id_apply,
       LinearMap.zero_apply] at h1
     exact h1

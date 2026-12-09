@@ -40,6 +40,7 @@ noncomputable section
 
 open AlgebraicGeometry
 open GSTProjectiveOverC
+open GSTGeometricRealizationStage2D
 open GSTGeometricRealizationStage2G
 open GSTClassicalHodgeFiberedCosmology
 open GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra
@@ -111,28 +112,29 @@ theorem no_eigenvector_of_cubic_no_root
     (hAB : A • R.hodgeOperator hR w = -(B • w)) : False := by
   classical
   set lam := (-B * A⁻¹) with hlam
-  have hλ : R.hodgeOperator hR w = lam • w := by
+  have hlam : R.hodgeOperator hR w = lam • w := by
     calc R.hodgeOperator hR w
         = ((A⁻¹ * A) • R.hodgeOperator hR w) := by
             rw [inv_mul_cancel₀ hA, one_smul]
       _ = (A⁻¹ • (A • R.hodgeOperator hR w)) := by rw [smul_smul]
       _ = (A⁻¹ • (-(B • w))) := by rw [hAB]
-      _ = ((A⁻¹ * (-B)) • w) := by rw [smul_smul]
+      _ = ((A⁻¹ * (-B)) • w) := by rw [smul_smul, ← neg_smul]
       _ = (lam • w) := by rw [hlam, mul_comm]
   have hT2 : R.hodgeOperator hR (R.hodgeOperator hR w)
       = (lam*lam) • w := by
-    simp only [hλ, map_smul, smul_smul]
+    simp only [hlam, map_smul, smul_smul]
   have hT3 : R.hodgeOperator hR (R.hodgeOperator hR (R.hodgeOperator hR w))
       = (lam*lam*lam) • w := by
-    simp only [hλ, map_smul, smul_smul]
+    simp only [hlam, map_smul, smul_smul]
   have hfin : (lam*lam*lam - s2*(lam*lam) + s1*lam - s0) • w = 0 := by
     have h' := hT w
-    rw [hT3, hT2, hλ] at h'
+    rw [hT3, hT2, hlam] at h'
     have hX : (lam*lam*lam - s2*(lam*lam) + s1*lam - s0) • w
         = (lam*lam*lam) • w
           - ((s2 • (lam*lam)) • w - (s1 • lam) • w + s0 • w) := by
       module
-    rw [hX, h']
+    rw [hX, sub_eq_zero]
+    exact h'
   rcases smul_eq_zero.mp hfin with h0 | hw0
   · exact hnoroot lam (by linear_combination h0)
   · exact hw hw0
@@ -176,7 +178,7 @@ theorem no_quadratic_relation_of_cubic_no_root
             rw [← e2]
       _ = -(β • R.hodgeOperator hR (R.hodgeOperator hR w))
           - α • R.hodgeOperator hR w := by
-            simp only [map_neg, map_add, map_smul]
+            simp only [map_neg, map_add, map_smul, neg_add_eq_sub]
       _ = -(β • (-(β • R.hodgeOperator hR w + α • w)))
           - α • R.hodgeOperator hR w := by rw [e2]
       _ = (β*β) • R.hodgeOperator hR w + (α*β) • w
@@ -194,7 +196,8 @@ theorem no_quadratic_relation_of_cubic_no_root
           - (s2 • (-(β • R.hodgeOperator hR w + α • w))
              - s1 • R.hodgeOperator hR w + s0 • w) := by
       module
-    rw [hX, h']
+    rw [hX, sub_eq_zero]
+    exact h'
   rcases eq_or_ne (β*β - α + s2*β + s1) 0 with hA | hA
   · -- Both coefficients vanish: s₂ + β is a rational root.
     have hB : (α*β + s2*α - s0) • w = 0 := by
