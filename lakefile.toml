@@ -2134,7 +2134,9 @@ roots = [
 # GST proof entry point, separate from the family-specific research targets.
 [[lean_lib]]
 name = "GSTHodgeProofSpineLib"
-roots = ["GSTHodgeProofSpine", "GSTHodgeProofTransport", "GSTHodgeProofScope"]
+roots = ["GSTHodgeProofSpine", "GSTHodgeProofTransport", "GSTHodgeProofScope",
+         "GSTOrbitTrapFirewall", "GSTHypothesisBBHSAssembler",
+         "GSTDegenerateFamilyRefutation", "GSTCrossWorldCertificateTransfer"]
 
 [[lean_lib]]
 name = "GSTHodgeProofReceiptsLib"
