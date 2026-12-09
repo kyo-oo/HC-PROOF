@@ -271,7 +271,7 @@ theorem chartHodgeStatement_iff_algebraicHodgeSubspace_eq_top
     intro x _
     rw [mem_AlgebraicHodgeSubspace_iff,
       ← smoothProjective_cycleClass_range_eq_atomic_span V H p]
-    exact hHC x.1 x.2
+    exact hHC x.2
   · intro hWtop
     intro alpha halpha
     have ha : (⟨alpha, halpha⟩ : ClassicalHodgeFiber V H p) ∈
@@ -372,7 +372,7 @@ theorem exists_seed_of_chartHodgeStatement
     ∃ (Z : codimensionCycles V.X p)
       (hZ : H.cycleClass p Z ∈ rationalHodgeSubspace (H.hodgeBigrading p)),
       b 0 = ⟨H.cycleClass p Z, hZ⟩ := by
-  rcases hHC (b 0) (b 0).2 with ⟨Z, hZ⟩
+  rcases LinearMap.mem_range.mp (hHC (b 0).2) with ⟨Z, hZ⟩
   have hmem : H.cycleClass p Z ∈
       rationalHodgeSubspace (H.hodgeBigrading p) := by
     rw [hZ]
@@ -513,7 +513,7 @@ theorem GSTHypothesis_iff_trichotomy_of_live_supply
     · exact GSTHypothesisBBHSAssembler.exists_cyclic_certificate_of_subsingleton_fiber hdead
     · exact exists_cyclic_certificate_of_monogenic_stratum hmono
     · obtain ⟨d, b, ι, R, hR, hfull⟩ := hlive
-      rcases hHC (b 0) (b 0).2 with ⟨Z, hZ⟩
+      rcases LinearMap.mem_range.mp (hHC (b 0).2) with ⟨Z, hZ⟩
       have hmem : (data V).cycleClass p Z ∈
           rationalHodgeSubspace ((data V).hodgeBigrading p) := by
         rw [hZ]

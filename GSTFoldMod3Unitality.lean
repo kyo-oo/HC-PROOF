@@ -58,7 +58,12 @@ determinant: the determinant of the reduced matrix is the reduced
 determinant. -/
 theorem det_mod3 (T : Matrix n n ℤ) :
     (T.map (fun x => (x : ZMod 3))).det = ((T.det : ZMod 3)) :=
-  (Int.castRingHom (ZMod 3)).map_det T
+  by
+    have h1 := RingHom.map_det (Int.castRingHom (ZMod 3)) T
+    have h2 : ((Int.castRingHom (ZMod 3)).mapMatrix T)
+        = T.map (fun x => (x : ZMod 3)) := rfl
+    rw [h2] at h1
+    exact h1.symm
 
 /-- Law 3, forward direction: if the determinant of `T` is a unit
 modulo 3 (a mod-3-unital fold), then the entrywise mod-3 reduction of
@@ -96,9 +101,12 @@ theorem mod3_covariance (T F : Matrix n n ℤ)
   have key : ∀ A B : Matrix n n ℤ, IsUnit ((A.det : ZMod 3)) →
       IsUnit ((B.det : ZMod 3)) → IsUnit (((A * B).det : ZMod 3)) := by
     intro A B hA hB
-    rw [Matrix.det_mul]
-    push_cast
-    exact isUnit_mul_of_isUnit_zmod3 hA hB
+    rw [isUnit_cast_iff_ne_zero] at hA hB ⊢
+    rw [show (((A * B).det : ZMod 3))
+          = (((A.det : ZMod 3)) * ((B.det : ZMod 3))) from by
+        rw [Matrix.det_mul]
+        push_cast]
+    exact mul_ne_zero hA hB
   exact ⟨key T F hT hF, key F T hF hT⟩
 
 /-- The parameterized-fold criterion: for a fold family with determinant
@@ -108,9 +116,11 @@ mod-3 arithmetic: a residue is a unit exactly when 3 does not divide it. -/
 theorem unitality_criterion (l v : ℤ) (T : Matrix n n ℤ)
     (hdet : T.det = -(l * v)) :
     IsUnit ((T.det : ZMod 3)) ↔ ¬ (3 ∣ l * v) := by
-  rw [hdet, isUnit_cast_iff_ne_zero]
-  push_cast
-  rw [neg_eq_zero]
+  rw [isUnit_cast_iff_ne_zero, hdet]
+  have hc : ((-(l * v) : ℤ) : ZMod 3) = -((l * v : ℤ) : ZMod 3) := by
+    push_cast
+    ring
+  rw [hc, ne_eq, neg_eq_zero]
   exact not_congr (ZMod.intCast_zmod_eq_zero_iff_dvd (l * v) 3)
 
 /-- Matrix-level spelling of digit-regularity transport: a mod-3-unital
@@ -126,9 +136,13 @@ theorem digit_regular_transport (T F : Matrix n n ℤ)
       IsUnit ((B.det : ZMod 3)) →
       IsUnit (((A * B).map (fun x => (x : ZMod 3))).det) := by
     intro A B hA hB
-    rw [det_mod3, Matrix.det_mul]
-    push_cast
-    exact isUnit_mul_of_isUnit_zmod3 hA hB
+    rw [isUnit_cast_iff_ne_zero] at hA hB
+    rw [det_mod3, isUnit_cast_iff_ne_zero]
+    rw [show (((A * B).det : ZMod 3))
+          = (((A.det : ZMod 3)) * ((B.det : ZMod 3))) from by
+        rw [Matrix.det_mul]
+        push_cast]
+    exact mul_ne_zero hA hB
   exact ⟨key T F hT hF, key F T hF hT⟩
 
 end
@@ -151,10 +165,12 @@ computation, and a kernel `decide` evaluation of the same claim. -/
 theorem frozen_fold_det :
     (Matrix.of fun (i j : Fin 3) => FROZEN_ENTRIES i j).det = 15625 := by
   first
-  | (show (!![25, 0, 0; 0, 0, -625; 0, 1, -14]).det = 15625;
-      simp only [Matrix.det_fin_three];
-      norm_num)
   | decide
+  | (show ((Matrix.of fun (i j : Fin 3) =>
+        (![![25, 0, 0], ![0, 0, -625], ![0, 1, -14]] : Fin 3 → Fin 3 → ℤ) i j :
+        Matrix (Fin 3) (Fin 3) ℤ)).det = 15625 from by
+      simp only [Matrix.det_fin_three]
+      decide)
 
 /-- Receipt theorem for Law 3: the frozen fold is mod-3 unital. Indeed
 `15625 = 3 * 5208 + 1` reduces to `1` in `ZMod 3`. -/
@@ -162,10 +178,8 @@ theorem frozen_fold_receipt :
     IsUnit (((Matrix.of fun (i j : Fin 3) => FROZEN_ENTRIES i j :
       Matrix (Fin 3) (Fin 3) ℤ)).det : ZMod 3) := by
   rw [frozen_fold_det]
-  have hq : (15625 : ℤ) = 3 * 5208 + 1 := by decide
-  rw [hq]
-  push_cast
-  rw [show (3 : ZMod 3) = 0 from by decide, zero_mul, zero_add]
+  have h1 : (((15625 : ℤ) : ZMod 3)) = 1 := by decide
+  rw [h1]
   exact isUnit_one
 
 /-- The criterion applied to the frozen fold: since the frozen fold is

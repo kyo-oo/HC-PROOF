@@ -204,15 +204,19 @@ theorem classicalHodgeFiber_subsingleton_of_eq_bot
     (hbot : ClassicalHodgeFiber V H p = ⊥) :
     Subsingleton (ClassicalHodgeFiber V H p) := by
   refine ⟨fun x y => ?_⟩
-  have hx : (x : RationalSingularCohomology H.analytification (2 * p)) = 0 := by
-    have hmem : (x : RationalSingularCohomology H.analytification (2 * p)) ∈
-        ClassicalHodgeFiber V H p := x.2
-    rw [hbot] at hmem
+  have hx : x.1 = 0 := by
+    have hmem : x.1 ∈
+        (⊥ : Submodule ℚ (RationalSingularCohomology H.analytification (2 * p))) := by
+      have h0 : x.1 ∈ ClassicalHodgeFiber V H p := x.2
+      rw [← hbot]
+      exact h0
     exact (Submodule.mem_bot (R := ℚ)).mp hmem
-  have hy : (y : RationalSingularCohomology H.analytification (2 * p)) = 0 := by
-    have hmem : (y : RationalSingularCohomology H.analytification (2 * p)) ∈
-        ClassicalHodgeFiber V H p := y.2
-    rw [hbot] at hmem
+  have hy : y.1 = 0 := by
+    have hmem : y.1 ∈
+        (⊥ : Submodule ℚ (RationalSingularCohomology H.analytification (2 * p))) := by
+      have h0 : y.1 ∈ ClassicalHodgeFiber V H p := y.2
+      rw [← hbot]
+      exact h0
     exact (Submodule.mem_bot (R := ℚ)).mp hmem
   exact Subtype.ext (hx.trans hy.symm)
 
