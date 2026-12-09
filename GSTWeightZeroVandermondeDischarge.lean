@@ -209,6 +209,7 @@ theorem exists_cyclic_certificate_of_vandermonde_weight_zero
           exact hk,
         Submodule.subset_span ⟨k, rfl⟩⟩
     · exact ⟨0, rfl, Submodule.zero_mem _⟩
+    · intro u v _ _ hp hq
       obtain ⟨zp, hzp1, hzp2⟩ := hp
       obtain ⟨zq, hzq1, hzq2⟩ := hq
       exact ⟨zp + zq,
@@ -216,11 +217,13 @@ theorem exists_cyclic_certificate_of_vandermonde_weight_zero
           show zp.1 + zq.1 = u + v
           rw [hzp1, hzq1],
         Submodule.add_mem _ hzp2 hzq2⟩
-      exact ⟨q • hp.1,
+    · intro q y _ hp
+      obtain ⟨zp, hzp1, hzp2⟩ := hp
+      exact ⟨q • zp,
         by
-          show q • hp.1.1 = q • y
-          rw [hp.2.1],
-        Submodule.smul_mem _ q hp.2.2⟩
+          show q • zp.1 = q • y
+          rw [hzp1],
+        Submodule.smul_mem _ q hzp2⟩
   obtain ⟨z, hz1, hzmem⟩ := key x.1 hx1
   have hzx : z = x := Subtype.ext hz1
   subst hzx
