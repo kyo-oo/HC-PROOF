@@ -182,6 +182,66 @@ theorem originalX_Weil_cyclic_of_four_recurrent_labels
 section MixedWorld
 open GSTCardinalMixedRadixCapacity
 
+/-- The sharp ambient-only threshold for the original Weil graph is
+q+1 at radix q, so the BINARY owner world needs just THREE distinct
+recurrent geometric labels. The actual known ambient cycle normalizes
+the returned native exceptional packet. -/
+theorem originalX_Weil_cyclic_of_many_radix_labels (q : ℕ) [NeZero q]
+    (J : NegligibleWorlds S)
+    (b : Module.Basis (Fin 3) ℚ (ClassicalHodgeFiber V H p))
+    (U : S → Submodule ℚ (ClassicalHodgeFiber V H p))
+    (returnLaw : ∀ x, ¬ J.negligible {s | x ∈ U s} →
+      x ∈ AlgebraicHodgeSubspace V H p)
+    (hcapacity : q < Nat.card (radixRecurrentLabels q J.negligible b U))
+    (G : GeometricCycleClassSpine V H) (f : ComplexSchemeEndomorphism V)
+    (T : Module.End ℚ (ClassicalHodgeFiber V H p))
+    (ambient e : ClassicalHodgeFiber V H p)
+    (hb0 : b 0 = ambient) (hb1 : b 1 = e) (hb2 : b 2 = T e)
+    (Zambient : codimensionCycles V.X p)
+    (hZA : H.cycleClass p Zambient = ambient.1)
+    (hdegree : ∀ x : ClassicalHodgeFiber V H p,
+      (RealizedFiniteClosedCorrespondence.graphRealized (p := p) G f).cohomologyOperator
+        (T x).1 = (625 : ℚ) • x.1)
+    (hambient : T ambient = (25 : ℚ) • ambient)
+    (he : T (T e) = (-14 : ℚ) • T e + (-625 : ℚ) • e)
+    (hcover : Submodule.span ℚ ({ambient, e, T e} : Set
+      (ClassicalHodgeFiber V H p)) = ⊤) :
+    ∃ C : RealizedCorrespondenceKrylovCertificate V H p, C.IsKrylovCyclic := by
+  obtain ⟨v,hv,hne⟩ := exceptional_readout_of_many_radix_labels q
+    (radixRecurrentLabels q J.negligible b U) hcapacity
+  have hland := radix_recurrent_land q J.negligible J.mono J.natUnion b U
+    (AlgebraicHodgeSubspace V H p) returnLaw hv
+  obtain ⟨a,ha,hav⟩ := hland
+  have hbc : (a 1 : ℚ) ≠ 0 ∨ (a 2 : ℚ) ≠ 0 := by
+    rcases hne with h | h
+    · left
+      intro hq
+      have hz : a 1 = 0 := by exact_mod_cast hq
+      apply h
+      rw [← hav]
+      simp [radix,hz]
+    · right
+      intro hq
+      have hz : a 2 = 0 := by exact_mod_cast hq
+      apply h
+      rw [← hav]
+      simp [radix,hz]
+  have hform : integerPacket b a =
+      (a 0 : ℚ) • ambient + ((a 1 : ℚ) • e + (a 2 : ℚ) • T e) := by
+    simp [integerPacket, Fin.sum_univ_three, hb0,hb1,hb2,add_assoc]
+  rw [mem_AlgebraicHodgeSubspace_iff,
+    ← smoothProjective_cycleClass_range_eq_atomic_span V H p] at ha
+  obtain ⟨Z,hZ⟩ := ha
+  let Z' := Z + (1 - (a 0 : ℚ)) • Zambient
+  apply GSTHodgeProofSpine.forwardGraph_weight_discharge_mixed_seed G f Z' T
+    ambient e 1 (a 1 : ℚ) (a 2 : ℚ) one_ne_zero hbc hdegree _ hambient he hcover
+  change H.cycleClass p (Z + (1 - (a 0 : ℚ)) • Zambient) = _
+  rw [map_add,map_smul,hZ,hZA,hform]
+  simp only [Submodule.coe_add, Submodule.coe_smul]
+  module
+
+#print axioms originalX_Weil_cyclic_of_many_radix_labels
+
 /-- The owner's binary world now needs just 2^n+1 recurring native
 labels for n+1 independent Hodge channels; either prime radix is
 handled by the same exact native construction. -/
@@ -250,6 +310,68 @@ theorem strictPermanent_cyclic_of_prime_capacity (n q : ℕ) [Fact (Nat.Prime q)
   rw [GSTPermanentGeometryReserve.forcedWave_span_eq_orbit C.hodgeOperator
     C.seed C.hodgeOrbit rfl (fun _ => rfl)] at htop
   exact htop
+
+/-- Exact reformulation, not a stronger replacement hypothesis:
+cyclicity of the SAME native strict word is equivalent to exceeding
+its proper capacity in any prime owner radix. -/
+theorem strictPermanent_cyclic_iff_prime_capacity (n q : ℕ) [Fact (Nat.Prime q)]
+    (C : RealizedCorrespondenceKrylovCertificate V H p)
+    (b : Module.Basis (Fin (n+1)) ℚ (ClassicalHodgeFiber V H p)) :
+    C.IsKrylovCyclic ↔
+      q^n < Nat.card (nativeRadixSpace q b
+        (Submodule.span ℚ (Set.range
+          (GSTPermanentGeometryReserve.forcedWave C.hodgeOperator C.seed)))) := by
+  rw [← native_top_iff_prime_capacity q b,
+    GSTPermanentGeometryReserve.forcedWave_span_eq_orbit C.hodgeOperator
+      C.seed C.hodgeOrbit rfl (fun _ => rfl)] <;> rfl
+
+theorem strictPermanent_cyclic_iff_mixed_capacity (n : ℕ)
+    (C : RealizedCorrespondenceKrylovCertificate V H p)
+    (b : Module.Basis (Fin (n+1)) ℚ (ClassicalHodgeFiber V H p)) :
+    C.IsKrylovCyclic ↔
+      6^n < Nat.card (nativeRadixSpace 6 b
+        (Submodule.span ℚ (Set.range
+          (GSTPermanentGeometryReserve.forcedWave C.hodgeOperator C.seed)))) := by
+  rw [← native_top_iff_mixed_capacity b,
+    GSTPermanentGeometryReserve.forcedWave_span_eq_orbit C.hodgeOperator
+      C.seed C.hodgeOrbit rfl (fun _ => rfl)] <;> rfl
+
+#print axioms strictPermanent_cyclic_iff_prime_capacity
+#print axioms strictPermanent_cyclic_iff_mixed_capacity
+
+/-- The original universal GST proposition, with quantifiers unchanged.
+The arbitrary-prime recurrent capacity and the strict geometric
+successor realization give the original single fold at every chart. -/
+theorem GSTHypothesis_of_prime_recurrent_capacity
+    (data : GSTHodgeProofSpine.HodgeDataFamily)
+    (q : ℕ) [Fact (Nat.Prime q)] (J : NegligibleWorlds S)
+    (h : ∀ V p, Subsingleton (ClassicalHodgeFiber V (data V) p) ∨
+      ∃ (n : ℕ) (b : Module.Basis (Fin (n+1)) ℚ (ClassicalHodgeFiber V (data V) p))
+        (U : S → Submodule ℚ (ClassicalHodgeFiber V (data V) p)),
+        (∀ x, ¬ J.negligible {s | x ∈ U s} →
+          x ∈ AlgebraicHodgeSubspace V (data V) p) ∧
+        q^n < Nat.card (radixRecurrentLabels q J.negligible b U) ∧
+        successorFold n b b.coord ∈
+          Submodule.span ℚ (Set.range (fun r :
+            {r : RealizedFiniteClosedCorrespondence V (data V) p // r.HodgeCompatible} =>
+              r.1.hodgeOperator r.2))) :
+    GSTHodgeProofSpine.GSTHypothesis data := by
+  intro V p
+  rcases h V p with hz | ⟨n,b,U,hdesc,hcap,hT⟩
+  · exact GSTHodgeProofSpine.GSTTriangularAt.native (Or.inl hz)
+  · classical
+    obtain ⟨Z,hZ⟩ := originalX_sources_of_prime_capacity n q J b U hdesc hcap (b 0)
+    have hdual : ∀ i j, b.coord i (b j) = if i = j then 1 else 0 := by
+      intro i j
+      simp [Module.Basis.coord, Finsupp.single_apply, eq_comm]
+    let R : {r : RealizedFiniteClosedCorrespondence V (data V) p // r.HodgeCompatible} →
+        RealizedFiniteClosedCorrespondence V (data V) p := Subtype.val
+    have hR (r : {r : RealizedFiniteClosedCorrespondence V (data V) p // r.HodgeCompatible}) :
+        (R r).HodgeCompatible := r.property
+    obtain ⟨C,_,_,_,hc⟩ := strictNativeFrame n b b.coord hdual R hR hT Z hZ
+    exact ⟨C,hc.mpr b.span_eq⟩
+
+#print axioms GSTHypothesis_of_prime_recurrent_capacity
 
 #print axioms originalX_sources_of_prime_capacity
 #print axioms originalX_sources_of_mixed_capacity

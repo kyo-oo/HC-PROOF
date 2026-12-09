@@ -115,3 +115,26 @@ alternatives certify a genuine single native D-fold when counted
 inside its forced-wave span. No source is assumed at any prescribed
 target, but the real, geometric label counts themselves still have
 to be established on each chart.
+
+## Exact orbit equivalence and smallest Weil cutoff
+
+For a fixed genuine strict word C, its permanent forced-wave span
+equals the native Krylov span. For any prime q, full native span is
+equivalent to having more than q^(d-1) integral residue labels in the
+span; in the full case there are exactly q^d labels. Likewise the
+mixed threshold is equivalent to cyclicity of that very same word.
+This is not a change of GSTHypothesis. The theorem
+GSTHypothesis_of_prime_recurrent_capacity quantifies over every
+original V and p and lands in the existing proposition.
+
+In the existing three-channel Weil graph the ambient-only residue
+labels have capacity q. At radix 2 the smallest strict cutoff is now
+THREE distinct recurrent labels, using the independently known
+ambient cycle and the existing exceptional quadratic graph action.
+No exact basis direction must be prescribed.
+
+Wolfram separately checked the integer matrix identity for 18 exact
+integer matrices A=I+qE, q in {2,3,6}, d in {1,2,3,5,8,12}. Each has
+det(A) mod q=1, nonzero integer determinant, and exact rational
+recovery A.LinearSolve[A,v]=v. The Lean determinant argument proves
+all such matrices, not just the test fixtures.

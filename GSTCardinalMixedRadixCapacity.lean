@@ -192,6 +192,50 @@ theorem native_top_of_mixed_capacity {n : ℕ}
   by_contra hn
   exact (not_lt_of_ge (mixed_capacity_of_proper b U hn)) h
 
+/-- Full native rational geometry gives every radix label, including
+the composite mixed radix. This is the converse of the capacity law. -/
+theorem nativeRadixSpace_of_top {n : ℕ} (q : ℕ) [NeZero q]
+    (b : Module.Basis (Fin n) ℚ M) :
+    nativeRadixSpace q b ⊤ = ⊤ := by
+  apply top_unique
+  intro v _
+  refine ⟨fun i => ((v i).val : ℤ), ?_, ?_⟩
+  · trivial
+  · funext i
+    simp [radix,ZMod.natCast_val]
+
+theorem nativeRadix_card_of_top {n : ℕ} (q : ℕ) [NeZero q]
+    (b : Module.Basis (Fin n) ℚ M) :
+    Nat.card (nativeRadixSpace q b ⊤) = q^n := by
+  rw [nativeRadixSpace_of_top]
+  rw [Nat.card_congr (Submodule.topEquiv :
+    (⊤ : Submodule (ZMod q) (Fin n → ZMod q)) ≃ₗ[ZMod q]
+      (Fin n → ZMod q)).toEquiv]
+  simp [Nat.card_eq_fintype_card]
+
+theorem native_top_iff_prime_capacity {n : ℕ} (q : ℕ) [Fact (Nat.Prime q)]
+    (b : Module.Basis (Fin (n+1)) ℚ M) (U : Submodule ℚ M) :
+    U = ⊤ ↔ q^n < Nat.card (nativeRadixSpace q b U) := by
+  constructor
+  · intro h
+    rw [h,nativeRadix_card_of_top]
+    exact Nat.pow_lt_pow_right (Fact.out : Nat.Prime q).one_lt (by omega)
+  · intro h
+    by_contra hn
+    exact (not_lt_of_ge (prime_capacity q b U hn)) h
+
+theorem native_top_iff_mixed_capacity {n : ℕ}
+    (b : Module.Basis (Fin (n+1)) ℚ M) (U : Submodule ℚ M) :
+    U = ⊤ ↔ 6^n < Nat.card (nativeRadixSpace 6 b U) := by
+  constructor
+  · intro h
+    rw [h,nativeRadix_card_of_top]
+    exact Nat.pow_lt_pow_right (by decide) (by omega)
+  · exact native_top_of_mixed_capacity b U
+
+#print axioms native_top_iff_prime_capacity
+#print axioms native_top_iff_mixed_capacity
+
 section RecurrentRadices
 variable {S : Type*}
 
@@ -279,6 +323,40 @@ theorem native_top_of_recurrent_mixed_capacity {n : ℕ}
 #print axioms native_top_of_recurrent_mixed_capacity
 
 end RecurrentRadices
+
+/-- The maximum pure-ambient readout population at a three-channel
+chart is the radix itself. For the owner's binary world, three
+arbitrary labels force a genuine exceptional address. -/
+theorem exceptional_readout_of_many_radix_labels (q : ℕ) [NeZero q]
+    (L : Set (Fin 3 → ZMod q)) (h : q < Nat.card L) :
+    ∃ v ∈ L, v 1 ≠ 0 ∨ v 2 ≠ 0 := by
+  classical
+  by_contra hn
+  have hz : ∀ v ∈ L, v 1 = 0 ∧ v 2 = 0 := by
+    intro v hv
+    by_contra hh
+    apply hn
+    refine ⟨v,hv,?_⟩
+    push Not at hh
+    by_cases h1 : v 1 = 0
+    · exact Or.inr (hh h1)
+    · exact Or.inl h1
+  let f : L → ZMod q := fun v => v.1 0
+  have hf : Function.Injective f := by
+    intro a c hac
+    have ha := hz a.1 a.2
+    have hc := hz c.1 c.2
+    apply Subtype.ext
+    funext i
+    fin_cases i
+    · exact hac
+    · simpa using ha.1.trans hc.1.symm
+    · simpa using ha.2.trans hc.2.symm
+  have hb := Nat.card_le_card_of_injective f hf
+  have h3 : Nat.card (ZMod q) = q := by simp [Nat.card_eq_fintype_card]
+  omega
+
+#print axioms exceptional_readout_of_many_radix_labels
 
 #print axioms native_top_of_radix_top
 #print axioms native_top_of_mixed_capacity
