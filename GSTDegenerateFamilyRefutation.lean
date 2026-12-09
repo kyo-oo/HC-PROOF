@@ -201,19 +201,26 @@ theorem exists_nonzero_degreeZero_degenerate :
 
 /-! ## §3 The refutation -/
 
-/-- **THE WITNESS IS A HODGE CLASS.**  At weight zero the rational Hodge
-fiber is FORCED to be the whole `H⁰` for ANY Hodge data on ANY world (the
-generic weight-zero fiber law: the weight-`2·0` bigrading's index type is
-`Fin 1`, the `(0,0)`-slot is the only slot, and `spans` pins it to `⊤`) —
-membership is `Submodule.mem_top`.
-AUDIT(arity): `Submodule.mem_top`'s element is IMPLICIT at the pin
-(`Submodule/Lattice.lean:143`, the corpus's own wave-21 receipt) — the
-term is the full proposition; no `_` argument. -/
+/-! The witness is a Hodge class: at weight zero the rational Hodge fiber is
+forced to be the whole H⁰ for ANY Hodge data on ANY world (the generic
+weight-zero fiber law), so membership is `Submodule.mem_top`. -/
+/-- Generic weight-zero membership, stated with a VARIABLE Hodge datum so
+instance resolution mirrors the green per-world idiom exactly
+(the sphere-union lane's `sphereUnionSeedZero_hodge` pattern): at weight
+zero the rational Hodge fiber is the whole `H⁰` for ANY Hodge data on ANY
+smooth projective complex world. -/
+theorem mem_rationalHodgeSubspace_of_degree_zero
+    {V : SmoothProjectiveComplexScheme} (H : HodgeBigradedBettiData V)
+    (a : RationalSingularCohomology H.analytification 0) :
+    a ∈ rationalHodgeSubspace (H.hodgeBigrading 0) := by
+  rw [rationalHodgeSubspace_eq_top_of_degree_zero H]
+  exact Submodule.mem_top
+
 theorem degenerateWitness_hodge :
     degenerateWitness ∈
-      rationalHodgeSubspace ((degenerateFamily twelvePointWorld).hodgeBigrading 0) := by
-  rw [rationalHodgeSubspace_eq_top_of_degree_zero (degenerateFamily twelvePointWorld)]
-  exact Submodule.mem_top
+      rationalHodgeSubspace ((degenerateFamily twelvePointWorld).hodgeBigrading 0) :=
+  mem_rationalHodgeSubspace_of_degree_zero (degenerateFamily twelvePointWorld)
+    degenerateWitness
 
 /-- The live-class statement: the degenerate family has a NONZERO rational
 `(0,0)` Hodge class at the twelve-point world (the fiber is forced `⊤`,

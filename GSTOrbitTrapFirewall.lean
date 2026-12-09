@@ -119,7 +119,7 @@ theorem fiber_eq_algebraic_of_full_realized_span_of_seed
         T w ∈ AlgebraicHodgeSubspace V H p := by
     intro T w hw
     exact realized_span_preserves_algebraic R hR T
-      (by rw [hfull]; exact Submodule.mem_top) w hw
+      (by rw [hfull]; exact Submodule.mem_top) hw
   by_contra hne
   obtain ⟨v, hv⟩ : ∃ v : ClassicalHodgeFiber V H p,
       v ∉ AlgebraicHodgeSubspace V H p := by
@@ -206,7 +206,7 @@ theorem frame_mem_algebraic_of_successorFold_span
     ∀ j : Fin (d + 1), v j ∈ AlgebraicHodgeSubspace V H p := by
   have hstep : ∀ x : ClassicalHodgeFiber V H p, x ∈ AlgebraicHodgeSubspace V H p →
       successorFold d v ell x ∈ AlgebraicHodgeSubspace V H p :=
-    fun x hx => realized_span_preserves_algebraic R hR _ hT x hx
+    fun x hx => realized_span_preserves_algebraic R hR _ hT hx
   have key : ∀ n : ℕ, ∀ j : Fin (d + 1), j.val ≤ n →
       v j ∈ AlgebraicHodgeSubspace V H p := by
     intro n
