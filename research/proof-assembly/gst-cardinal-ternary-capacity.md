@@ -64,3 +64,23 @@ forwardGraph_weight_discharge_mixed_seed, not a new invented fold.
 The four labels must be geometry-bearing, and recur with the return law
 on the same marked original-X chart; four arbitrary graph addresses are
 not four such labels.
+
+## Simultaneous owner recursive N-hole field
+
+For each chart k=(X,p), the known exact recursive tower representation
+of a native cycle supplies r_k, D_k, K_k, distinct native addresses
+label_k, and positive/negative physical tower indices. Glue the finite
+chart packets into the ONE LocallyFiniteSigma field:
+
+    Sigma(k) = holePacket(shape(r_k), label_k,
+      j |-> (1/D_k) sum_(t<K_k) 3^t
+             [towerHoleCoefficients(pos_k(t))(j)
+            - towerHoleCoefficients(neg_k(t))(j)]).
+
+Every actual seven-axis graph wave terminal is equal to that chart's
+native cycle. Gluing is well-defined with no uniform dimension, depth,
+or support-size bound. If all actual chart capacities hold, the
+cardinal extraction theorem supplies the whole requested Hodge
+section at once from this same global source space. These theorems
+modify neither the original canonical Hodge family nor the universal
+single-word hypothesis.

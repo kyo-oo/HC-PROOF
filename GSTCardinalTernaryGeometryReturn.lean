@@ -178,6 +178,85 @@ theorem originalX_Weil_cyclic_of_four_recurrent_labels
 
 #print axioms originalX_Weil_cyclic_of_four_recurrent_labels
 
+section GlobalPermanentWave
+open GSTPermanentGeometryReserve GSTPersistentDFold GSTPersistentDFoldGraph
+
+/-- The whole dimensionless cosmos has ONE locally finite permanent
+Sigma coefficient field. Each emergent projective chart has the
+owner's recursive positive/negative ternary N-hole tower, and the
+actual graph wave terminal equals its native cycle. -/
+theorem simultaneous_recursive_tower_graph_waves
+    (data : GSTHodgeProofSpine.HodgeDataFamily)
+    (Z : (k : Chart) → codimensionCycles k.1.X k.2)
+    (R N start L : ℕ) :
+    ∃ (s : GlobalSigma)
+      (chart : Chart → GSTGraphV2NonEuclidean.SevenAxes → Address)
+      (n r D K : Chart → ℕ)
+      (label : (k : Chart) → Fin (r k) → Address)
+      (positive negative : Chart → ℕ → ℕ),
+      ∀ k, 0 < D k ∧ Function.Injective (label k) ∧
+        s.observe k = Program.holePacket (canonicalNShape (r k)) (label k)
+          (fun j => (D k : ℚ)⁻¹ * ∑ t ∈ Finset.range (K k), (3:ℚ)^t *
+            (GSTNCohomologyV3.towerHoleCoefficients (positive k t) (canonicalNShape (r k)) j -
+             GSTNCohomologyV3.towerHoleCoefficients (negative k t) (canonicalNShape (r k)) j)) ∧
+        (GraphWave.node (program k (data k.1)) (chart k) R N start L
+          (s.observe k,0,0) (n k)).2.2.2 = Z k := by
+  classical
+  have h := fun k => every_native_cycle_is_recursive_tower_graph_wave
+    k (data k.1) (Z k) R N start L
+  choose chart n r D K label positive negative hD hi hw using h
+  let packet (k : Chart) : PermanentSigma :=
+    Program.holePacket (canonicalNShape (r k)) (label k)
+      (fun j => (D k : ℚ)⁻¹ * ∑ t ∈ Finset.range (K k), (3:ℚ)^t *
+        (GSTNCohomologyV3.towerHoleCoefficients (positive k t) (canonicalNShape (r k)) j -
+         GSTNCohomologyV3.towerHoleCoefficients (negative k t) (canonicalNShape (r k)) j))
+  refine ⟨LocallyFiniteSigma.ofPackets packet,chart,n,r,D,K,label,positive,negative,?_⟩
+  intro k
+  refine ⟨hD k,hi k,LocallyFiniteSigma.observe_ofPackets packet k,?_⟩
+  rw [LocallyFiniteSigma.observe_ofPackets]
+  exact hw k
+
+/-- Every requested Hodge section can be observed through ONE global
+permanent field if actual recurrent cardinal capacity is available in
+each chart. Zero-dimensional Hodge carriers require no labels. -/
+theorem oneGlobalSigma_of_chart_capacity
+    (data : GSTHodgeProofSpine.HodgeDataFamily)
+    (J : NegligibleWorlds S)
+    (hcapacity : ∀ k : Chart,
+      Subsingleton (ClassicalHodgeFiber k.1 (data k.1) k.2) ∨
+      ∃ (n : ℕ)
+        (b : Module.Basis (Fin (n+1)) ℚ (ClassicalHodgeFiber k.1 (data k.1) k.2))
+        (U : S → Submodule ℚ (ClassicalHodgeFiber k.1 (data k.1) k.2)),
+        (∀ x, ¬ J.negligible {s | x ∈ U s} →
+          x ∈ AlgebraicHodgeSubspace k.1 (data k.1) k.2) ∧
+        3^n < Nat.card (recurrentLabels J.negligible b U))
+    (alpha : (k : Chart) → ClassicalHodgeFiber k.1 (data k.1) k.2)
+    (R N start L : ℕ) :
+    ∃ (s : GlobalSigma)
+      (chart : Chart → GSTGraphV2NonEuclidean.SevenAxes → Address)
+      (n : Chart → ℕ),
+      ∀ k, (data k.1).cycleClass k.2
+        ((GraphWave.node (program k (data k.1)) (chart k) R N start L
+          (s.observe k,0,0) (n k)).2.2.2) = (alpha k).1 := by
+  classical
+  have hZ (k : Chart) : ∃ Z : codimensionCycles k.1.X k.2,
+      (data k.1).cycleClass k.2 Z = (alpha k).1 := by
+    rcases hcapacity k with hz | ⟨n,b,U,hret,hcap⟩
+    · refine ⟨0,?_⟩
+      rw [hz.allEq (alpha k) 0]
+      simp
+    · exact originalX_sources_of_cardinal_capacity n J b U hret hcap (alpha k)
+  choose Z hZ using hZ
+  obtain ⟨s,chart,n,r,D,K,label,pos,neg,hw⟩ :=
+    simultaneous_recursive_tower_graph_waves data Z R N start L
+  exact ⟨s,chart,n,fun k => by rw [(hw k).2.2.2, hZ k]⟩
+
+#print axioms oneGlobalSigma_of_chart_capacity
+
+#print axioms simultaneous_recursive_tower_graph_waves
+
+end GlobalPermanentWave
+
 #print axioms originalX_sources_of_cardinal_capacity
 #print axioms originalX_sigma_of_cardinal_capacity
 #print axioms originalX_cyclic_of_cardinal_capacity
