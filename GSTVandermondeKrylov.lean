@@ -160,6 +160,8 @@ theorem krylov_span_eq_top_of_diagonal_distinct {ι : Type} [Fintype ι] [Decida
       funext i
       have h1 := fin_coefficients (fun a => lam (e.symm a)) hlamf
         (fun a => v (e.symm a)) hvf (e j) (e i)
+      simp only [] at h1
+      rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply] at h1
       simp only [e.injective.eq_iff] at h1
       rw [Finset.sum_apply]
       rw [Finset.sum_congr rfl fun k _ => by rw [Pi.smul_apply, smul_eq_mul]]
@@ -253,6 +255,8 @@ theorem krylov_span_eq_top_of_basis_diagonal {W : Type} [AddCommGroup W] [Module
         intro m
         have h1 := fin_coefficients (fun a => lam (e.symm a)) hlamf
           (fun a => (B.repr s) (e.symm a)) hvf (e j) (e m)
+        simp only [] at h1
+        rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply] at h1
         simp only [e.injective.eq_iff] at h1
         exact h1
       -- expand, swap the sums, pull the coefficients, apply the deltas
