@@ -100,7 +100,7 @@ theorem rationalSingularChains_subsingleton_of_empty_space
   have key : ∀ w : (rationalSingularChains A).X k, w = 0 := by
     intro w
     have h1 : ((𝟙 ((rationalSingularChains A).X k) :
-        (rationalSingularChains A).X k ⟶ (rationalSingularChains A).X k)).hom) w =
+        (rationalSingularChains A).X k ⟶ (rationalSingularChains A).X k).hom) w =
         ((0 : (rationalSingularChains A).X k ⟶
           (rationalSingularChains A).X k).hom) w :=
       congrArg

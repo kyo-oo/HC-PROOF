@@ -116,7 +116,7 @@ theorem no_eigenvector_of_cubic_no_root
       rw [inv_mul_cancel₀ hA, one_smul]
     have hstep : ((A⁻¹ * A) • R.hodgeOperator hR w)
         = A⁻¹ • (A • R.hodgeOperator hR w) :=
-      smul_smul A⁻¹ A (R.hodgeOperator hR w)
+      (smul_smul A⁻¹ A (R.hodgeOperator hR w)).symm
     have hY : ((A⁻¹ * A) • R.hodgeOperator hR w) = ((-B * A⁻¹) • w) := by
       rw [hstep, hAB]
       module
@@ -273,6 +273,8 @@ theorem isKrylovCyclic_of_cubic_CM_word
     rw [Fintype.linearIndependent_iff]
     intro g hg
     rw [Fin.sum_univ_three] at hg
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.head_cons] at hg
     rw [hop 0, hop 1] at hg
     -- Quadratic exit.
     have hg2 : g 2 = 0 := by
