@@ -69,7 +69,7 @@ theorem decode_indicator [DecidableEq ι] (b : Module.Basis ι ℚ M) (j : ι) :
   unfold decode
   dsimp only
   have h : ∀ i ∈ (Finset.univ : Finset ι),
-      ((if i = j then (1 : ℤ) else 0) : ℚ) • b i = if i = j then b i else 0 := by
+      (Int.cast (if i = j then (1 : ℤ) else 0) : ℚ) • b i = if i = j then b i else 0 := by
     intro i _
     by_cases h : i = j <;> simp [h]
   rw [Finset.sum_congr rfl h, Finset.sum_ite_eq']
