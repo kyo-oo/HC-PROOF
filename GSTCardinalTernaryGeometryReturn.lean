@@ -9,6 +9,7 @@ the source extraction. -/
 noncomputable section
 open scoped BigOperators
 open AlgebraicGeometry
+open GSTClassicalHodgeAnalytificationFunctoriality GSTClassicalHodgeGeometricCycleClassSpine
 open GSTProjectiveOverC GSTGeometricRealizationStage2D
 open GSTGeometricRealizationStage2F GSTGeometricRealizationStage2G
 open GSTClassicalHodgeFiberedCosmology
@@ -116,6 +117,66 @@ theorem strictPermanent_cyclic_of_cardinal_capacity (n : ℕ)
   rw [← GSTPermanentGeometryReserve.forcedWave_span_eq_orbit C.hodgeOperator
     C.seed C.hodgeOrbit rfl (fun _ => rfl)]
   exact hd
+
+/-- In the concrete three-channel Weil graph, the existing ambient
+cycle and the quadratic exceptional fold reduce the cardinal cutoff
+from ten recurrent labels to just FOUR. The labels may be arbitrary:
+one nonzero exceptional residue is sufficient. -/
+theorem originalX_Weil_cyclic_of_four_recurrent_labels
+    (J : NegligibleWorlds S)
+    (b : Module.Basis (Fin 3) ℚ (ClassicalHodgeFiber V H p))
+    (U : S → Submodule ℚ (ClassicalHodgeFiber V H p))
+    (returnLaw : ∀ x, ¬ J.negligible {s | x ∈ U s} →
+      x ∈ AlgebraicHodgeSubspace V H p)
+    (hcapacity : 3 < Nat.card (recurrentLabels J.negligible b U))
+    (G : GeometricCycleClassSpine V H) (f : ComplexSchemeEndomorphism V)
+    (T : Module.End ℚ (ClassicalHodgeFiber V H p))
+    (ambient e : ClassicalHodgeFiber V H p)
+    (hb0 : b 0 = ambient) (hb1 : b 1 = e) (hb2 : b 2 = T e)
+    (Zambient : codimensionCycles V.X p)
+    (hZA : H.cycleClass p Zambient = ambient.1)
+    (hdegree : ∀ x : ClassicalHodgeFiber V H p,
+      (RealizedFiniteClosedCorrespondence.graphRealized (p := p) G f).cohomologyOperator
+        (T x).1 = (625 : ℚ) • x.1)
+    (hambient : T ambient = (25 : ℚ) • ambient)
+    (he : T (T e) = (-14 : ℚ) • T e + (-625 : ℚ) • e)
+    (hcover : Submodule.span ℚ ({ambient, e, T e} : Set
+      (ClassicalHodgeFiber V H p)) = ⊤) :
+    ∃ C : RealizedCorrespondenceKrylovCertificate V H p, C.IsKrylovCyclic := by
+  obtain ⟨v,hv,hne⟩ := exceptional_readout_of_four_labels
+    (recurrentLabels J.negligible b U) hcapacity
+  have hland := recurrentLabels_land J.negligible J.mono J.natUnion b U
+    (AlgebraicHodgeSubspace V H p) returnLaw hv
+  obtain ⟨a,ha,hav⟩ := hland
+  have hbc : (a 1 : ℚ) ≠ 0 ∨ (a 2 : ℚ) ≠ 0 := by
+    rcases hne with h | h
+    · left
+      intro hq
+      have hz : a 1 = 0 := by exact_mod_cast hq
+      apply h
+      rw [← hav]
+      simp [residue,hz]
+    · right
+      intro hq
+      have hz : a 2 = 0 := by exact_mod_cast hq
+      apply h
+      rw [← hav]
+      simp [residue,hz]
+  have hform : integerPacket b a =
+      (a 0 : ℚ) • ambient + ((a 1 : ℚ) • e + (a 2 : ℚ) • T e) := by
+    simp [integerPacket, Fin.sum_univ_three, hb0,hb1,hb2,add_assoc]
+  rw [mem_AlgebraicHodgeSubspace_iff,
+    ← smoothProjective_cycleClass_range_eq_atomic_span V H p] at ha
+  obtain ⟨Z,hZ⟩ := ha
+  let Z' := Z + (1 - (a 0 : ℚ)) • Zambient
+  apply GSTHodgeProofSpine.forwardGraph_weight_discharge_mixed_seed G f Z' T
+    ambient e 1 (a 1 : ℚ) (a 2 : ℚ) one_ne_zero hbc hdegree _ hambient he hcover
+  change H.cycleClass p (Z + (1 - (a 0 : ℚ)) • Zambient) = _
+  rw [map_add,map_smul,hZ,hZA,hform]
+  simp only [Submodule.coe_add, Submodule.coe_smul]
+  module
+
+#print axioms originalX_Weil_cyclic_of_four_recurrent_labels
 
 #print axioms originalX_sources_of_cardinal_capacity
 #print axioms originalX_sigma_of_cardinal_capacity

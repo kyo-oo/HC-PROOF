@@ -48,3 +48,19 @@ space. The original graph can give arbitrarily many addresses, but
 the native label count must be established on the actual Hodge chart.
 A sufficiently large address population, absent that geometric label
 count, does not constitute a proof of the universal hypothesis.
+
+## Three-channel strict Weil optimization
+
+The known ambient cycle and the existing strict Weil quadratic block
+give an even smaller threshold of FOUR distinct recurrent labels.
+At most three distinct ternary labels have both exceptional coordinates
+zero. Thus a fourth label returns an integral packet with at least one
+nonzero exceptional coefficient. Add a rational multiple of the known
+ambient cycle to normalize its ambient coefficient to one. The existing
+Weil forward-graph discriminant then compiles that one genuine mixed
+seed into a cyclic strict word. This uses the actual existing
+forwardGraph_weight_discharge_mixed_seed, not a new invented fold.
+
+The four labels must be geometry-bearing, and recur with the return law
+on the same marked original-X chart; four arbitrary graph addresses are
+not four such labels.

@@ -186,6 +186,39 @@ theorem units_of_recurrent_capacity {n : ℕ} (small : Set S → Prop)
   exact unit_of_residueSpace_top b central
     (residueSpace_top_of_capacity b central (lt_of_lt_of_le hcapacity hc))
 
+/-- In the three-channel GST block, four distinct labels force a
+nonzero residue in one of the two exceptional addresses. -/
+theorem exceptional_readout_of_four_labels (L : Set (Fin 3 → ZMod 3))
+    (h : 3 < Nat.card L) :
+    ∃ v ∈ L, v 1 ≠ 0 ∨ v 2 ≠ 0 := by
+  classical
+  by_contra hn
+  have hz : ∀ v ∈ L, v 1 = 0 ∧ v 2 = 0 := by
+    intro v hv
+    by_contra hh
+    apply hn
+    refine ⟨v,hv,?_⟩
+    push Not at hh
+    by_cases h1 : v 1 = 0
+    · exact Or.inr (hh h1)
+    · exact Or.inl h1
+  let f : L → ZMod 3 := fun v => v.1 0
+  have hf : Function.Injective f := by
+    intro a c hac
+    have ha := hz a.1 a.2
+    have hc := hz c.1 c.2
+    apply Subtype.ext
+    funext i
+    fin_cases i
+    · exact hac
+    · simpa using ha.1.trans hc.1.symm
+    · simpa using ha.2.trans hc.2.symm
+  have hb := Nat.card_le_card_of_injective f hf
+  have h3 : Nat.card (ZMod 3) = 3 := by simp [Nat.card_eq_fintype_card]
+  omega
+
+#print axioms exceptional_readout_of_four_labels
+
 #print axioms recurrentLabels_land
 #print axioms units_of_recurrent_capacity
 end CardinalReturn
