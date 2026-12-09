@@ -274,7 +274,7 @@ theorem isKrylovCyclic_of_cubic_CM_word
     intro g hg
     rw [Fin.sum_univ_three] at hg
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-      Matrix.head_cons] at hg
+      Matrix.cons_val_succ, Matrix.head_cons, Matrix.tail_cons] at hg
     rw [hop 0, hop 1] at hg
     -- Quadratic exit.
     have hg2 : g 2 = 0 := by
