@@ -111,32 +111,33 @@ theorem no_eigenvector_of_cubic_no_root
     (A B : ℚ) (hA : A ≠ 0)
     (hAB : A • R.hodgeOperator hR w = -(B • w)) : False := by
   classical
-  set lam := (-B * A⁻¹) with hlam
-  have hlam : R.hodgeOperator hR w = lam • w := by
-    calc R.hodgeOperator hR w
-        = ((A⁻¹ * A) • R.hodgeOperator hR w) := by
-            rw [inv_mul_cancel₀ hA, one_smul]
-      _ = (A⁻¹ • (A • R.hodgeOperator hR w)) := by rw [smul_smul]
-      _ = (A⁻¹ • (-(B • w))) := by rw [hAB]
-      _ = ((A⁻¹ * (-B)) • w) := by rw [smul_smul, ← neg_smul]
-      _ = (lam • w) := by rw [hlam, mul_comm]
+  have hlam : R.hodgeOperator hR w = (-B * A⁻¹) • w := by
+    have hX : R.hodgeOperator hR w = ((A⁻¹ * A) • R.hodgeOperator hR w) := by
+      rw [inv_mul_cancel₀ hA, one_smul]
+    have hY : ((A⁻¹ * A) • R.hodgeOperator hR w) = ((-B * A⁻¹) • w) := by
+      rw [smul_smul, hAB]
+      module
+    exact hX.trans hY
   have hT2 : R.hodgeOperator hR (R.hodgeOperator hR w)
-      = (lam*lam) • w := by
+      = ((-B * A⁻¹) * (-B * A⁻¹)) • w := by
     simp only [hlam, map_smul, smul_smul]
   have hT3 : R.hodgeOperator hR (R.hodgeOperator hR (R.hodgeOperator hR w))
-      = (lam*lam*lam) • w := by
+      = ((-B * A⁻¹) * (-B * A⁻¹) * (-B * A⁻¹)) • w := by
     simp only [hlam, map_smul, smul_smul]
-  have hfin : (lam*lam*lam - s2*(lam*lam) + s1*lam - s0) • w = 0 := by
+  have hfin : ((-B * A⁻¹) * (-B * A⁻¹) * (-B * A⁻¹)
+      - s2 * ((-B * A⁻¹) * (-B * A⁻¹)) + s1 * (-B * A⁻¹) - s0) • w = 0 := by
     have h' := hT w
     rw [hT3, hT2, hlam] at h'
-    have hX : (lam*lam*lam - s2*(lam*lam) + s1*lam - s0) • w
-        = (lam*lam*lam) • w
-          - ((s2 • (lam*lam)) • w - (s1 • lam) • w + s0 • w) := by
+    have hX : ((-B * A⁻¹) * (-B * A⁻¹) * (-B * A⁻¹)
+        - s2 * ((-B * A⁻¹) * (-B * A⁻¹)) + s1 * (-B * A⁻¹) - s0) • w
+        = ((-B * A⁻¹) * (-B * A⁻¹) * (-B * A⁻¹)) • w
+          - (s2 • (((-B * A⁻¹) * (-B * A⁻¹)) • w)
+             - s1 • ((-B * A⁻¹) • w) + s0 • w) := by
       module
     rw [hX, sub_eq_zero]
     exact h'
   rcases smul_eq_zero.mp hfin with h0 | hw0
-  · exact hnoroot lam (by linear_combination h0)
+  · exact hnoroot (-B * A⁻¹) (by linear_combination h0)
   · exact hw hw0
 
 /-! ## §2 The quadratic-relation killer -/
@@ -178,7 +179,8 @@ theorem no_quadratic_relation_of_cubic_no_root
             rw [← e2]
       _ = -(β • R.hodgeOperator hR (R.hodgeOperator hR w))
           - α • R.hodgeOperator hR w := by
-            simp only [map_neg, map_add, map_smul, neg_add_eq_sub]
+            simp only [map_neg, map_add, map_smul]
+            module
       _ = -(β • (-(β • R.hodgeOperator hR w + α • w)))
           - α • R.hodgeOperator hR w := by rw [e2]
       _ = (β*β) • R.hodgeOperator hR w + (α*β) • w
@@ -278,8 +280,7 @@ theorem isKrylovCyclic_of_cubic_CM_word
             + (g 1) • R.hodgeOperator hR
               ((cmWordCertificate R hR Z hZhodge).hodgeOrbit 0)) = 0 := by
         have hthis := hg
-        abel_nf at hthis ⊢
-        exact hthis
+        linear_combination hthis
       have h3 := eq_neg_of_add_eq_zero_left hreg
       have hq : R.hodgeOperator hR (R.hodgeOperator hR
             ((cmWordCertificate R hR Z hZhodge).hodgeOrbit 0))
@@ -311,8 +312,7 @@ theorem isKrylovCyclic_of_cubic_CM_word
             ((cmWordCertificate R hR Z hZhodge).hodgeOrbit 0)
           + (g 0) • (cmWordCertificate R hR Z hZhodge).hodgeOrbit 0 = 0 := by
         have hthis := hg'
-        abel_nf at hthis ⊢
-        exact hthis
+        linear_combination hthis
       exact no_eigenvector_of_cubic_no_root R hR s0 s1 s2 hT hnoroot
         ((cmWordCertificate R hR Z hZhodge).hodgeOrbit 0) horb0ne
         (g 1) (g 0) hgne1 (eq_neg_of_add_eq_zero_left hreg)
