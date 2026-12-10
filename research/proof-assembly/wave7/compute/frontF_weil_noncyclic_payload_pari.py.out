@@ -1,0 +1,25 @@
+F-1 (PARI):
+  charpoly: x^3 - 11*x^2 + 275*x - 15625  == (x-25)(x^2+14x+625): True
+  det: 15625  disc: -5898240000
+  block C = [[0,-625],[1,-14]] charpoly: x^2 + 14*x + 625  poldisc: -2304
+  orbit-frame law det==1600*a*(b^2-14bc+625c^2) at 5 seeds: True
+
+F-2 (PARI): the witness seed e = (0,1,0).
+  orbit cols: [0, 1, 0] [0, 0, 1] [0, -625, -14]
+  frame det: 0  rank: 2  (non-cyclic: True )
+  T*e == col1: True  T*Te == col2: True
+  shadow block: [[1, 0], [0, 1]]  == I_2: True
+  shadow det: 1  mod 3: 1  (!= 0: True )
+  l1 gaps at center basis: e: 0  Te: 0
+  inversion: (b-14c)x - c*Tx == d*e: True  b*Tx + 625c*x == d*Te: True
+  forced-wave prefix ranks: [1, 2, 2]  w_3 = [0, -623, -13]
+
+F-3 (PARI): classification census |a|,|b|,|c| <= 2.
+  census classes: {(3, 2): 96, (1, 0): 4, (2, 2): 24, ('zero',): 1}  classification law: True
+
+F-4 (PARI): mod-3 census.
+  cyclic: 12 /27  shadow-unit: 18 /27  payload: 24 /27
+
+F-5 (PARI): unit-shadow certificates; square identity.
+  |d| = 1 certificates in |b|,|c| <= 3: [(-1, 0, 1), (1, 0, 1)]
+  d == (b-7c)^2 + 576c^2 on |b|,|c| <= 4 (81 pairs): True

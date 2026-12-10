@@ -1,0 +1,21 @@
+==============================================================================
+F1' WITNESS RUN (PARI/GP): non-cyclic middle certificate, full payload
+==============================================================================
+center fold M = [25, 0, 0; 0, 0, -625; 0, 1, -14]
+det M = 15625; factor = Mat([5, 6])
+charpoly M = x^3 - 11*x^2 + 275*x - 15625
+
+## middle world: T_mid = diag(M, K) with K1 = [0] (rank 1), middle rank 4
+  seed (1,0,0): middle orbit rank = 1/4 (NON-CYCLIC), shadow det = 0, det mod 3 = 0, F1' gap-0 payload: no
+  seed (0,1,0): middle orbit rank = 2/4 (NON-CYCLIC), shadow det = 0, det mod 3 = 0, F1' gap-0 payload: no
+  seed (1,1,0): middle orbit rank = 3/4 (NON-CYCLIC), shadow det = 1600, det mod 3 = 1, F1' gap-0 payload: DELIVERS
+  seed (2,3,0): middle orbit rank = 3/4 (NON-CYCLIC), shadow det = 28800, det mod 3 = 0, F1' gap-0 payload: DELIVERS
+
+## middle world: T_mid = diag(M, K) with K2 = I_2 (rank 2), middle rank 5
+  seed (1,0,0): middle orbit rank = 1/5 (NON-CYCLIC), shadow det = 0, det mod 3 = 0, F1' gap-0 payload: no
+  seed (0,1,0): middle orbit rank = 2/5 (NON-CYCLIC), shadow det = 0, det mod 3 = 0, F1' gap-0 payload: no
+  seed (1,1,0): middle orbit rank = 3/5 (NON-CYCLIC), shadow det = 1600, det mod 3 = 1, F1' gap-0 payload: DELIVERS
+  seed (2,3,0): middle orbit rank = 3/5 (NON-CYCLIC), shadow det = 28800, det mod 3 = 0, F1' gap-0 payload: DELIVERS
+
+PARI version: GP/PARI CALCULATOR Version 2.17.2 (released)
+DONE PARI shadow-frame run.

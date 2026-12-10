@@ -1,0 +1,95 @@
+============================================================================
+G-1: LAW 13 — the shadow-square law (Tier-0 + refutation)
+============================================================================
+(a) d(b,c) = (b-7c)^2 + 576c^2 : True
+    identity on |b|,|c| <= 4 (81 pairs): True
+(b) d = (b-7c)^2 (mod 576) on |b|,|c| <= 5 (121 pairs): True
+(c) mod-3 value set of d over F_3^2: [0, 1]  zeros at: [(0, 0), (1, 1), (2, 2)]  (b=c line)
+    d = (b-c)^2 (mod 3) on all 9 classes: True
+(d) REFUTATION witness 1: block seed (b,c)=(1,1):
+    d = 612 = factor {2: 2, 3: 2, 17: 1}  d mod 3 = 0  det(center fold) = 625, 625 mod 3 = 1  => d != +-det(C) (mod 3): True
+    REFUTATION witness 2: companion block (t,n)=(5,7), seed (1,1):
+    Krylov form b^2 - 5bc + 7c^2 at (1,1) = 3  mod 3 = 0  det(C) = 7 mod 3 = 1  => != +-det(C): True
+    => the campaign conjecture 'det(shadow) = +- det(center fold)
+       mod q for ANY certificate' is FALSE at both blocks. NEGATIVE.
+(e) TRUE law: det[u, C_{t,n}u] = b^2 - tbc + nc^2 = (b - tc/2)^2 +  (4n - t^2)c^2/4:
+    first identity: True
+    second identity: True
+    square law at odd q | (t^2-4n): d = (b - t*2^-1*c)^2 (mod q):
+    (t,n)=(14,625), q=3: holds on all 3^2 classes: True
+    (t,n)=(0,7), q=7: holds on all 7^2 classes: True
+    (t,n)=(3,9), q=3: holds on all 3^2 classes: True
+    (t,n)=(5,7), q=3: holds on all 3^2 classes: True
+    (t,n)=(1,13), q=3: holds on all 3^2 classes: True
+    (t,n)=(1,13), q=17: holds on all 17^2 classes: True
+(f) sharpness at q=7 (q ∤ 2304): d(1,1) = 612 = 612 mod 7 = 3  QRs mod 7 = {1,2,4}: non-square: True
+
+============================================================================
+G-2: LAW 14 — word-invariant seed quality; the birth census
+============================================================================
+(a) identity det[s, W s, W^2 s] = scale(W) * a * d on the battery:
+    p = x:  scale = 1600  identity: True
+    p = x**2:  scale = -20160000  identity: True
+    p = x**3:  scale = -51909000000  identity: True
+    p = x**4:  scale = 2602958400000000  identity: True
+    p = x**2 + 1:  scale = -20160000  identity: True
+    p = x**2 + x + 3:  scale = -19489600  identity: True
+    p = x**3 - x:  scale = -52136640000  identity: True
+    p = x**2 + 14*x + 625:  scale = 0  identity: True
+    p = x**2 + 14*x + 626:  scale = 0  identity: True
+    p = x**3 - 11*x**2 + 275*x - 15625:  scale = 0  identity: True
+    p = x**3 - 11*x**2 + 275*x - 15623:  scale = 0  identity: True
+(b)+(c) bad radices = primes | scale; degeneracy census (q < 50 brute):
+    p = x: scale = 1600 [non-degenerate] bad = [2, 5] matches primes|scale: True; good-radices have witnesses: True
+    p = x**2: scale = -20160000 [non-degenerate] bad = [2, 3, 5, 7] matches primes|scale: True; good-radices have witnesses: True
+    p = x**3: scale = -51909000000 [non-degenerate] bad = [2, 3, 5, 11, 13] matches primes|scale: True; good-radices have witnesses: True
+    p = x**4: scale = 2602958400000000 [non-degenerate] bad = [2, 3, 5, 7, 17, 31] matches primes|scale: True; good-radices have witnesses: True
+    p = x**2 + 1: scale = -20160000 [non-degenerate] bad = [2, 3, 5, 7] matches primes|scale: True; good-radices have witnesses: True
+    p = x**2 + x + 3: scale = -19489600 [non-degenerate] bad = [2, 5, 13] matches primes|scale: True; good-radices have witnesses: True
+    p = x**3 - x: scale = -52136640000 [non-degenerate] bad = [2, 3, 5, 43] matches primes|scale: True; good-radices have witnesses: True
+    p = x**2 + 14*x + 625: scale = 0 [block-collapse] bad = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47] matches primes|scale: True; good-radices have witnesses: True
+    p = x**2 + 14*x + 626: scale = 0 [block-collapse] bad = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47] matches primes|scale: True; good-radices have witnesses: True
+    p = x**3 - 11*x**2 + 275*x - 15625: scale = 0 [scalar] bad = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47] matches primes|scale: True; good-radices have witnesses: True
+    p = x**3 - 11*x**2 + 275*x - 15623: scale = 0 [scalar] bad = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47] matches primes|scale: True; good-radices have witnesses: True
+    (all degenerate words are exactly the scale=0 words: check) True
+(d) seed-population invariance over Q (125-seed box |a|,|b|,|c| <= 2):
+    p = x: cyclic population == {a!=0,(b,c)!=0}: True
+    p = x**2: cyclic population == {a!=0,(b,c)!=0}: True
+    p = x**3: cyclic population == {a!=0,(b,c)!=0}: True
+    p = x**4: cyclic population == {a!=0,(b,c)!=0}: True
+    p = x**3 - x: cyclic population == {a!=0,(b,c)!=0}: True
+(e) forced-wave prefix census (word, seed) -> prefix ranks:
+    T^2, witness seed (1,1,0): prefix ranks = [1, 2, 3]
+    T^2, block seed (0,1,0): prefix ranks = [1, 2, 2]
+    block-collapse, mixed (1,1,0): prefix ranks = [1, 2, 2]
+    scalar 2I, mixed (1,1,0): prefix ranks = [1, 1, 1]
+(f) bad(W) ⊆ primes | disc(charpoly W):
+    p = x: disc(W) primes = [2, 3, 5]  bad ⊆: True
+    p = x**2: disc(W) primes = [2, 3, 5, 7]  bad ⊆: True
+    p = x**3: disc(W) primes = [2, 3, 5, 11, 13]  bad ⊆: True
+    p = x**4: disc(W) primes = [2, 3, 5, 7, 17, 31]  bad ⊆: True
+    p = x**2 + 1: disc(W) primes = [2, 3, 5, 7]  bad ⊆: True
+    p = x**2 + x + 3: disc(W) primes = [2, 3, 5, 13, 937]  bad ⊆: True
+    p = x**3 - x: disc(W) primes = [2, 3, 5, 43, 421]  bad ⊆: True
+    p = x**2 + 14*x + 625: disc(W) = 0 (charpoly NOT squarefree:
+        every radix is bad = primes|0; theorem's hypothesis
+        (squarefree disc) fails, consistently: bad = all q < 50: True
+    p = x**2 + 14*x + 626: disc(W) = 0 (charpoly NOT squarefree:
+        every radix is bad = primes|0; theorem's hypothesis
+        (squarefree disc) fails, consistently: bad = all q < 50: True
+    p = x**3 - 11*x**2 + 275*x - 15625: disc(W) = 0 (charpoly NOT squarefree:
+        every radix is bad = primes|0; theorem's hypothesis
+        (squarefree disc) fails, consistently: bad = all q < 50: True
+    p = x**3 - 11*x**2 + 275*x - 15623: disc(W) = 0 (charpoly NOT squarefree:
+        every radix is bad = primes|0; theorem's hypothesis
+        (squarefree disc) fails, consistently: bad = all q < 50: True
+
+============================================================================
+G-3: LAW 15 support — the Moore/circulant factorization
+============================================================================
+det(circulant(a, mu b, mu^2 c)) = a**3 - 3*a*b*c*mu**3 + b**3*mu**3 + c**3*mu**6
+    after mu^3 = m:  == a**3 - 3*a*b*c*m + b**3*m + c**3*m**2  == moore: True
+prod_k (a + w^k mu b + w^{2k} mu^2 c) == moore at 5 numeric points: True
+    (the linear factors are the circulant eigenvalues; over F_q the
+     three regimes of radix_search.py.out are the F_q-structures of
+     this product: split planes / conjugate line / cubic norm.)

@@ -1,0 +1,77 @@
+============================================================================
+F-1: the Weil fixture: blocks, orbit-frame law (Tier-0)
+============================================================================
+T = [[25, 0, 0], [0, 0, -625], [0, 1, -14]]
+charpoly: x**3 - 11*x**2 + 275*x - 15625  == (x-25)(x^2+14x+625): True
+ambient block: T*b = [[25, 0, 0]] = 25*b: True
+exceptional block C = [[0, -625], [1, -14]]  charpoly: x**2 + 14*x + 625  irreducible over Q (no rational root): True
+det[s,Ts,T^2s] = 1600*a*(b**2 - 14*b*c + 625*c**2)
+== 1600*a*(b^2-14bc+625c^2): True
+  (matches target-contract.md:48 exactly)
+d = b^2-14bc+625c^2 = (b-7c)^2 + 576c^2 : True
+middle rank (fiber dim) = 3; center rank = 2 (block); ker L = ambient line
+
+============================================================================
+F-2: THE WITNESS — seed e = (0,1,0), the first non-cyclic
+     middle certificate delivering the full center payload
+============================================================================
+orbit columns [s | Ts | T^2s] =
+   col_0 = [0, 1, 0]
+   col_1 = [0, 0, 1]
+   col_2 = [0, -625, -14]
+orbit frame det (full 3x3) = 0  rank = 2  (middle rank 3 => NON-CYCLIC: True )
+orbit closed under T: T*e = col_1: True  T*Te = col_2: True
+orbit span = exceptional block: rank[e | Te] = 2 (= 2: full block)
+shadow frame L(orbit) (2 x 3, rows e-coord / Te-coord):
+⎡1  0  -625⎤
+⎢          ⎥
+⎣0  1  -14 ⎦
+shadow block (first two orbit columns) = I_2: True  det = 1  det mod 3 = 1 (!= 0: True )
+=> the campaign-predicted IDENTITY shadow block: det = 1 = 1 (mod 3),
+   while the middle certificate is non-cyclic: True
+center basis e: packet u_1 = orbit vector e, l1 gap = 0 < 1: True
+center basis Te: packet u_2 = orbit vector Te, l1 gap = 0 < 1: True
+=> F1' (hodgePayload_of_transferred_l1_tolerance) FIRES with gap-0
+   packets: the FULL CENTER PAYLOAD closes. (Law-12 format: the
+   l1 slack is a certificate FORMAT, gaps are exactly 0 here.)
+two-step recovery at the witness: (b,c)=(1,0), d = 1
+   d*e = (b-14c)x - c*Tx: True  d*Te = b*Tx + 625c*x: True
+   integral (d=1): e = x, Te = Tx: the recovery has NO denominators.
+forced-wave prefix ranks w_1, (w_1,w_2), (w_1,w_2,w_3): [1, 2, 2]
+w_1 = [0, 1, 0]  w_2 = [0, 1, 1]  w_3 = [0, -623, -13]
+=> prefix ranks stall at 2: wavePrefixSpan(forcedWave, 4) != top:
+   IsKrylovCyclic = FALSE (strictPermanent_finrank_iff),
+   while F1' PASSES. The middle-cyclicity and payload gates SPLIT.
+
+============================================================================
+F-3: integral classification census (|a|,|b|,|c| <= 2, 125 seeds)
+============================================================================
+census classes (orbit rank, shadow rank) -> count: {(3, 2): 96, (1, 0): 4, (2, 2): 24, ('zero',): 1}
+predicted: (3,2) [a!=0,(b,c)!=0] = 96  (2,2) [block seeds a=0,(b,c)!=0] = 24  (1,0) [ambient seeds (b,c)=0,a!=0] = 4  zero = 1
+classification law holds on all 125 seeds: True
+=> payload-delivering (shadow rank 2) <=> (b,c) != (0,0): ranks (3,2)+(2,2) = 120
+=> NON-CYCLIC payload-delivering <=> rank (2,2) <=> block seeds: True
+=> rank-1 ambient certificates have shadow rank 0: payload DEAD =>
+   the minimal payload-delivering non-cyclic rank is 2 (block seeds).
+
+============================================================================
+F-4: mod-3 census — three nested certificate populations
+============================================================================
+mod-3 cyclic classes (det[orbit] != 0 mod 3): 12 /27  (B8: 12)
+mod-3 shadow-unit classes (d != 0 mod 3):     18 /27
+mod-3 payload classes ((b,c) != (0,0)):       24 /27
+witness e = (0,1,0): cyclic? False  shadow-unit? True  payload? True
+=> the F1' payload population DOUBLES the mod-3 cyclic population
+   (24 vs 12); the shadow-unit transfer sits between (18).
+=> the witness is in payload & shadow-unit but NOT cyclic: the FIRST
+   genuinely non-cyclic certificate with full payload on this fixture.
+
+============================================================================
+F-5: block-seed shadow frames; the unit-d certificates are +-e
+============================================================================
+general block seed x = b*e + c*Te; orbit shadow block [x_s | (Tx)_s]:
+    [[b, -625*c], [c, b - 14*c]]  det = b**2 - 14*b*c + 625*c**2  = d (the inversion denominator): True
+block certificates with |d| = 1 in |b|,|c| <= 3: [(-1, 0, 1), (1, 0, 1)]
+=> d = (b-7c)^2 + 576c^2 = 1 forces c = 0, b = +-1: the UNIQUE
+   unit-shadow certificates are e = (1,0) and -e. e is THE minimal
+   witness (entries {0,1}, orbit {e, Te}, shadow I_2, d = 1).

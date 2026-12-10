@@ -1,0 +1,98 @@
+============================================================================
+E-1: Gaussian spectral structure of the fold fixture
+============================================================================
+charpoly: x**3 - 11*x**2 + 275*x - 15625  = (x-25)(x^2+14x+625): True
+det: 15625  = 5^6: True
+disc: -5898240000 factor: {2: 20, 3: 2, 5: 4}
+eigenvalues: {25: 1, -7 - 24*I: 1, -7 + 24*I: 1}
+5^2 = 25; (3+4i)^2 = (-7+24i); (3-4i)^2 = (-7-24i)
+equinorm: |5|^2 = |3+4i|^2 = |3-4i|^2 = 25
+Norm(5^2-(3+4i)^2) = |32-24i|^2 = 1600  (the 1600 scale)
+Norm((3+4i)^2-(3-4i)^2) = |48i|^2 = 2304  (the 2304 CM disc)
+
+============================================================================
+E-2: orbit-frame determinant (symbolic re-derivation)
+============================================================================
+det[s,Ts,T^2s] = 1600*a*(b**2 - 14*b*c + 625*c**2)
+identity det = 1600*a*Q: True
+1600 factorization: {2: 6, 5: 2}  Q disc: -2304
+
+============================================================================
+E-3: forced-wave frame det = orbit-frame det (prefix law, Tier-0)
+============================================================================
+  z=[1, 1, 0]: det[w1,w2,w3]=1600  det[s,Ts,T2s]=1600  equal=True
+  z=[1, 0, 1]: det[w1,w2,w3]=1000000  det[s,Ts,T2s]=1000000  equal=True
+  z=[1, 1, 1]: det[w1,w2,w3]=979200  det[s,Ts,T2s]=979200  equal=True
+  z=[2, 3, 5]: det[w1,w2,w3]=49356800  det[s,Ts,T2s]=49356800  equal=True
+  z=[3, 1, 4]: det[w1,w2,w3]=47736000  det[s,Ts,T2s]=47736000  equal=True
+
+============================================================================
+E-4: mod-p cyclicity scan (deg minpoly mod p)
+============================================================================
+minpoly degrees < 3 (non-cyclic radices): [(2, 2), (5, 2)]
+=> bad set {2,5}; p=3 CYCLIC (Jordan rescue, see doc)
+T mod 3 = [[1, 0, 0], [0, 0, 2], [0, 1, 1]]  char mod 3 = [1, 1, 2, 2]
+
+============================================================================
+E-5: regular-seed census + closed-form density law
+============================================================================
+   p |       census |        closed form |  equal | delta
+----------------------------------------------------------------------
+   2 |      0/8      |       0/8        |   True | 0/8
+     (p=2: delta = 0, 1600 vanishes identically mod 2)
+   3 |     12/27     |      12/27       |   True | 12/27
+     (p=3: Z=3, Q=(b-c)^2 double line, delta = 4/9)
+   5 |      0/125    |       0/125      |   True | 0/125
+     (p=5: delta = 0, 1600 vanishes identically mod 5)
+   7 |    288/343    |     288/343      |   True | 288/343
+     (p=7 == 3 mod 4: Z=1, delta=(p-1)^2(p+1)/p^3 = 288/343)
+  11 |   1200/1331   |    1200/1331     |   True | 1200/1331
+  13 |   1728/2197   |    1728/2197     |   True | 1728/2197
+     (p=13 == 1 mod 4: Z=2p-1, delta=((p-1)/p)^3 = 1728/2197)
+  17 |   4096/4913   |    4096/4913     |   True | 4096/4913
+  19 |   6480/6859   |    6480/6859     |   True | 6480/6859
+  23 |  11616/12167  |   11616/12167    |   True | 11616/12167
+  29 |  21952/24389  |   21952/24389    |   True | 21952/24389
+  31 |  28800/29791  |   28800/29791    |   True | 28800/29791
+  37 |  46656/50653  |   46656/50653    |   True | 46656/50653
+  41 |  64000/68921  |   64000/68921    |   True | 64000/68921
+  43 |  77616/79507  |   77616/79507    |   True | 77616/79507
+  47 | 101568/103823 |  101568/103823   |   True | 101568/103823
+census == closed form at every prime p <= 47: True
+
+============================================================================
+E-6: word-power radix migration (op = T^k) + scale law
+============================================================================
+k=1: bad radices = [2, 5]
+     det[z,T^1z,T^2z] = 1600*a*(b**2 - 14*b*c + 625*c**2)
+     scale law: Norm(25^1-alpha^1)*Im(alpha^1)/24 = 1600  identity: True
+     T^1 mod 2 = [[1, 0, 0], [0, 0, 1], [0, 1, 0]]  
+k=2: bad radices = [2, 3, 5, 7]
+     det[z,T^2z,T^4z] = -20160000*a*(b**2 - 14*b*c + 625*c**2)
+     scale law: Norm(25^2-alpha^2)*Im(alpha^2)/24 = -20160000  identity: True
+     T^2 mod 2 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]  T^2 mod 5 == T mod 5: True
+k=3: bad radices = [2, 3, 5, 11, 13]
+     det[z,T^3z,T^6z] = -51909000000*a*(b**2 - 14*b*c + 625*c**2)
+     scale law: Norm(25^3-alpha^3)*Im(alpha^3)/24 = -51909000000  identity: True
+     T^3 mod 2 = [[1, 0, 0], [0, 0, 1], [0, 1, 0]]  T^3 mod 5 == T mod 5: True
+k=4: bad radices = [2, 3, 5, 7, 17, 31]
+     det[z,T^4z,T^8z] = 2602958400000000*a*(b**2 - 14*b*c + 625*c**2)
+     scale law: Norm(25^4-alpha^4)*Im(alpha^4)/24 = 2602958400000000  identity: True
+     T^4 mod 2 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]  T^4 mod 5 == T mod 5: True
+
+collision norms Norm(gamma_i^(2k) - gamma_j^(2k)), the word-power
+collision primes (gamma = the Gaussian eigenvalue roots):
+  k=1: [1600, 1600, 2304]  prime union = [2, 3, 5]
+  k=2: [1440000, 1440000, 451584]  prime union = [2, 3, 5, 7]
+  k=3: [121000000, 121000000, 424030464]  prime union = [2, 3, 5, 11, 13]
+  k=4: [176400000000, 176400000000, 501671890944]  prime union = [2, 3, 5, 7, 17, 31]
+
+============================================================================
+E-7: first-good-radix certificates (one prime certifies cyclicity)
+============================================================================
+  z=[1, 1, 0]: det=1600 factors={2: 6, 5: 2} first good radix=3 (det mod 3 = 1 != 0)
+  z=[1, 0, 1]: det=1000000 factors={2: 6, 5: 6} first good radix=3 (det mod 3 = 1 != 0)
+  z=[1, 1, 1]: det=979200 factors={2: 8, 3: 2, 5: 2, 17: 1} first good radix=7 (det mod 7 = 5 != 0)
+  z=[2, 3, 5]: det=49356800 factors={2: 13, 5: 2, 241: 1} first good radix=3 (det mod 3 = 2 != 0)
+  z=[3, 1, 4]: det=47736000 factors={2: 6, 3: 3, 5: 3, 13: 1, 17: 1} first good radix=7 (det mod 7 = 4 != 0)
+  z=[5, 12, 13]: det=828680000 factors={2: 6, 5: 4, 20717: 1} first good radix=3 (det mod 3 = 2 != 0)

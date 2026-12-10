@@ -1,0 +1,45 @@
+============================================================================
+D-1: exactness of the tolerance law on PROPER subspaces (min l1 gaps)
+============================================================================
+  basis vector (1, 0), U = span{(2,1)} in Q^2: min l1 gap = 1/2  (< 1: True)
+  basis vector (0, 1), U = span{(2,1)} in Q^2: min l1 gap = 1  (< 1: False)
+  basis vector (0, 1), U = span{(1,0)} in Q^2: min l1 gap = 1  (< 1: False)
+=> for U = span{(2,1)}: b=(1,0) HAS a packet with gap 1/2 < 1, but
+   b=(0,1) has min gap 1: NOT every basis vector is close -- the
+   tolerance hypothesis FAILS on a proper subspace, exactly as the
+   green law demands (packets < 1 at ALL basis vectors => U = T).
+=> LAW 12: F1' hypothesis <=> L(middle orbit span) = center fiber;
+   gap-0 packets exist whenever it fires. The l1 slack is a FORMAT.
+
+============================================================================
+D-2: the (n,k,e) non-cyclic middle-certificate family
+============================================================================
+   (n,k,e) | orbitrank | middle dim | shadow | cyclic | F1prime | maxgap
+----------------------------------------------------------------------------
+   (1,1,0) |         2 |           3 |      2 |  False |    True | 0
+   (1,1,1) |         3 |           3 |      2 |   True |    True | 0
+   (1,2,1) |         3 |           4 |      2 |  False |    True | 0
+   (1,2,2) |         4 |           4 |      2 |   True |    True | 0
+   (2,2,1) |         4 |           5 |      3 |  False |    True | 0
+   (2,3,2) |         5 |           6 |      3 |  False |    True | 0
+   (1,3,1) |         3 |           5 |      2 |  False |    True | 0
+   (3,2,0) |         4 |           6 |      4 |  False |    True | 0
+   (2,5,3) |         6 |           8 |      3 |  False |    True | 0
+=> orbit rank = (n+1) + e exactly; non-cyclic <=> e < k;
+   F1' fires at EVERY corner (shadow rank full, max gap 0).
+   (1,1,0) is the wave-6 demo corner: MINIMAL (k=1, e=0).
+checks: orbitrank=(n+1)+e on all rows: True;  noncyclic<=>e<k: True;
+        shadow full + gap 0 on all rows: True
+
+============================================================================
+D-3: wave-6 demo corner re-verification (u1, u2 plane in Q^3)
+============================================================================
+  rank[u1|u2] = 2  rank[u1|u2|kernel] = 3  det[u1|u2|u1] = 0
+  gap at center b_1: 0  gap at center b_2: 0
+  shadow-block det mod 3 = 1
+=> matches 6f compute/frontA_l1_demo.py output exactly (2, 3, 0, 0, 0).
+
+family census: isomorphism type of the (1,1,0) corner of D-2 with the
+wave-6 demo: change of basis P = [[1,0,1],[0,1,0],[0,0,1]]-conjugate?
+(both are: middle Q^3 = shadow plane + kernel line, orbit span = shadow,
+ kernel component of the seed = 0, e = 0, k = 1 -- the minimal corner).

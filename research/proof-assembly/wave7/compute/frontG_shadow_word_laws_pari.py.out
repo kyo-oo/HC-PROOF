@@ -1,0 +1,76 @@
+G-1 (PARI): Law 13.
+  d == (b-7c)^2 + 576c^2 on |b|,|c| <= 4 (81 pairs): True
+  d == (b-7c)^2 (mod 576) on |b|,|c| <= 5: True
+  mod-3 value set: [0, 1]  zeros at: [(0, 0), (1, 1), (2, 2)]
+  d == (b-c)^2 (mod 3) on all 9 classes: True
+  refutation 1: d(1,1) = 612  PARI factor: [2, 2; 3, 2; 17, 1]  d mod 3 = 0  625 mod 3 = 1
+  refutation 2: block (t,n)=(5,7), seed (1,1): d = 3  = 0 mod 3: True  det block 7 mod 3 = 1
+  square-law battery (PARI Mod, all q^2 classes):
+    (t,n)=(14,625), q=3: True
+    (t,n)=(0,7), q=7: True
+    (t,n)=(3,9), q=3: True
+    (t,n)=(5,7), q=3: True
+    (t,n)=(1,13), q=3: True
+    (t,n)=(1,13), q=17: True
+  sharpness: 612 mod 7 = 3  (QRs mod 7 = {1,2,4} -> non-square): True
+
+G-2 (PARI): Law 14.
+  identity det[s,Ws,W^2s] == scale*a*d at 6 seeds per word:
+    p = x: scale = 1600  6/6 seed identities: True
+    p = x^2: scale = -20160000  6/6 seed identities: True
+    p = x^3: scale = -51909000000  6/6 seed identities: True
+    p = x^4: scale = 2602958400000000  6/6 seed identities: True
+    p = x^2+1: scale = -20160000  6/6 seed identities: True
+    p = x^2+x+3: scale = -19489600  6/6 seed identities: True
+    p = x^3-x: scale = -52136640000  6/6 seed identities: True
+    p = x^2+14x+625: scale = 0  6/6 seed identities: True
+    p = x^2+14x+626: scale = 0  6/6 seed identities: True
+    p = x^3-11x^2+275x-15625: scale = 0  6/6 seed identities: True
+    p = x^3-11x^2+275x-15623: scale = 0  6/6 seed identities: True
+  bad-radix census (PARI brute q^3 residues, q < 50):
+    p = x: scale = 1600  bad = [2, 5]  == primes|scale: True
+    p = x^2: scale = -20160000  bad = [2, 3, 5, 7]  == primes|scale: True
+    p = x^3: scale = -51909000000  bad = [2, 3, 5, 11, 13]  == primes|scale: True
+    p = x^4: scale = 2602958400000000  bad = [2, 3, 5, 7, 17, 31]  == primes|scale: True
+    p = x^2+1: scale = -20160000  bad = [2, 3, 5, 7]  == primes|scale: True
+    p = x^2+x+3: scale = -19489600  bad = [2, 5, 13]  == primes|scale: True
+    p = x^3-x: scale = -52136640000  bad = [2, 3, 5, 43]  == primes|scale: True
+    p = x^2+14x+625: scale = 0  bad = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47]  == primes|scale: True
+    p = x^2+14x+626: scale = 0  bad = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47]  == primes|scale: True
+    p = x^3-11x^2+275x-15625: scale = 0  bad = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47]  == primes|scale: True
+    p = x^3-11x^2+275x-15623: scale = 0  bad = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47]  == primes|scale: True
+  degeneracy modes (PARI): scalar / block-collapse / non-degenerate:
+    p = x: non-degenerate
+    p = x^2: non-degenerate
+    p = x^3: non-degenerate
+    p = x^4: non-degenerate
+    p = x^2+1: non-degenerate
+    p = x^2+x+3: non-degenerate
+    p = x^3-x: non-degenerate
+    p = x^2+14x+625: block-collapse
+    p = x^2+14x+626: block-collapse
+    p = x^3-11x^2+275x-15625: scalar
+    p = x^3-11x^2+275x-15623: scalar
+  forced-wave prefix ranks (PARI matrank):
+    T^2 + witness (1,1,0): [1, 2, 3]
+    T^2 + block seed (0,1,0): [1, 2, 2]
+    block-collapse + mixed (1,1,0): [1, 2, 2]
+    scalar 2I + mixed (1,1,0): [1, 1, 1]
+  disc(charpoly W) prime sets (PARI poldisc + factor):
+    p = x: disc primes = [2, 3, 5]
+    p = x^2: disc primes = [2, 3, 5, 7]
+    p = x^3: disc primes = [2, 3, 5, 11, 13]
+    p = x^4: disc primes = [2, 3, 5, 7, 17, 31]
+    p = x^2+1: disc primes = [2, 3, 5, 7]
+    p = x^2+x+3: disc primes = [2, 3, 5, 13, 937]
+    p = x^3-x: disc primes = [2, 3, 5, 43, 421]
+    p = x^2+14x+625: disc = 0 (not squarefree; all radices bad)
+    p = x^2+14x+626: disc = 0 (not squarefree; all radices bad)
+    p = x^3-11x^2+275x-15625: disc = 0 (not squarefree; all radices bad)
+    p = x^3-11x^2+275x-15623: disc = 0 (not squarefree; all radices bad)
+
+G-3 (PARI): circulant/Moore identity.
+  matdet[[a,r,s],[s,a,r],[r,s,a]] - (a^3+r^3+s^3-3ars) = 0
+  (a,b,c,mu)=(2,3,5,1): circ det = 70, Moore(a,b,c,mu^3) = 70, equal: True
+  (a,b,c,mu)=(1,-4,2,2): circ det = 193, Moore(a,b,c,mu^3) = 193, equal: True
+  (a,b,c,mu)=(-3,1,6,3): circ det = 158922, Moore(a,b,c,mu^3) = 158922, equal: True
