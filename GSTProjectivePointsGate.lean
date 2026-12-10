@@ -650,7 +650,8 @@ theorem projBlockIdentity (n : ℕ) (j : Fin (n + 1))
           algebraMap ℂ (HomogeneousLocalization.Away (ProjectiveGrading n) (MvPolynomial.X j)) c := by
         rw [show (MvPolynomial.C c : MvPolynomial (Fin (n + 1)) ℂ) =
             algebraMap ℂ (MvPolynomial (Fin (n + 1)) ℂ) c from
-            congrArg (fun f => f c) MvPolynomial.algebraMap_eq.symm,
+            congrArg (fun f : ℂ →+* MvPolynomial (Fin (n + 1)) ℂ => f c)
+              (MvPolynomial.algebraMap_eq (σ := Fin (n + 1)) (R := ℂ)).symm,
           (projBlockEval n j).commutes c, (projChartMap n j).commutes c]
       rw [hL, MvPolynomial.aeval_C]
     · intro a
@@ -750,8 +751,8 @@ theorem projChartRetract (n : ℕ) (j : Fin (n + 1))
             (projXMemSmulOne n (e : Fin (n + 1))) := rfl
       rw [map_mul, map_mul, hp, hchartX, hassign,
         projChartRetractsMk n j 1 _ _,
-        projBlockEvalXFree n j (e : Fin (n + 1)) e.2,
-        MvPolynomial.aeval_X]
+        projBlockEvalXFree n j (e : Fin (n + 1)) e.2]
+      rfl
 
 /-! ## §5 The chart-point classification -/
 
@@ -944,10 +945,13 @@ private theorem projIsLocElemSelf (n : ℕ) (j : Fin (n + 1)) :
     (x := Submonoid.powers (MvPolynomial.X j))
   simp only [HomogeneousLocalization.Away.isLocalizationElem]
   rw [HomogeneousLocalization.Away.val_mk, HomogeneousLocalization.val_one]
-  exact Localization.mk_self
+  refine Eq.trans ?_ (Localization.mk_self
     (⟨(MvPolynomial.X j) ^ 1,
       (Submonoid.mem_powers_iff _ _).mpr ⟨1, rfl⟩⟩ :
-      Submonoid.powers (MvPolynomial.X j))
+      Submonoid.powers (MvPolynomial.X j)))
+  exact congrArg (fun a => Localization.mk a
+    (⟨(MvPolynomial.X j) ^ 1, (Submonoid.mem_powers_iff _ _).mpr ⟨1, rfl⟩⟩ :
+      Submonoid.powers (MvPolynomial.X j))) (pow_one (MvPolynomial.X j)).symm
 
 /-- **THE CRUX** — the away-extension of ANY point of the chart's affine
 spectrum lies in the chart's own basic open (the green
@@ -1155,12 +1159,7 @@ private theorem projChartLegMap (n : ℕ) (j : Fin (n + 1))
       CommRingCat.ofHom (projChartReading n j p hpre) := by
     apply CommRingCat.hom_ext
     rfl
-  have h2 : Spec.map (CommRingCat.ofHom (Spec.preimage (R := CommRingCat.of
-      (HomogeneousLocalization.Away (ProjectiveGrading n) (MvPolynomial.X j)))
-      (S := CommRingCat.of ℂ) (projChartLeg n j p hpre))) = projChartLeg n j p hpre :=
-    Spec.map_preimage _
-  exact h2.symm.trans (congrArg (Spec.map (R := _) (S := _))
-    (congrArg CommRingCat.ofHom h1))
+  rw [← h1, Spec.map_preimage]
 
 /-- **THE KEY LEMMA (mono-cancellation)** — the chart leg of a
 `projChartPointHomOf`-built section is the `Spec.map` of its own ring hom,
@@ -1249,7 +1248,9 @@ private theorem exists_fin_min {n : ℕ} (p : Fin n → Prop) (h : ∃ i, p i) :
   refine ⟨⟨Nat.find hP, hk₀'⟩, hp₀, fun j hj => ?_⟩
   have hnot : ¬ (j : ℕ) < Nat.find hP := fun hlt =>
     Nat.find_min hP hlt ⟨j.isLt, hj⟩
-  exact Fin.le_def.mpr (by omega)
+  have hco : (⟨Nat.find hP, hk₀'⟩ : Fin n).val = Nat.find hP := rfl
+  rw [Fin.le_def, hco]
+  omega
 
 open Classical in
 /-- The choice of the minimal witness (the `finMin` twin,
@@ -1505,7 +1506,7 @@ private theorem cone_nonzero_exists (n : ℕ) (x : projectiveCone n) :
     ∃ a : Fin (n + 1), x.val a ≠ 0 := by
   by_contra hcon
   simp only [not_exists] at hcon
-  exact x.2 (funext hcon)
+  exact x.2 (funext fun a => not_not.mp (hcon a))
 
 /-- **THE CONE'S NONZERO PREDICATE** — the named form (the named-predicate
 discipline of `projCovering`: higher-order unification against a named def,
@@ -1545,8 +1546,7 @@ private theorem coneSectionSmul (n : ℕ) (x y : projectiveCone n)
   have hval : ∀ i, y.val i = c * x.val i := fun i => by
     rw [hy]; simp [Pi.smul_apply, smul_eq_mul]
   have hidx : projConeIndex n y = projConeIndex n x :=
-    finMinUnique _ _ _ ⟨(by rw [hval]; exact mul_ne_zero hc
-        (projConeIndexSpec n x).1),
+    finMinUnique _ _ _ ⟨(by rw [hval]; exact mul_ne_zero hc (projConeIndexSpec n x).1),
       fun j hj => (projConeIndexSpec n x).2 j (by
         by_contra h0
         exact hval j ▸ (mul_ne_zero_iff.mp (by rw [← hval]; exact hj)).2 h0)⟩
@@ -1601,7 +1601,7 @@ private theorem projChartReadingEqEval (n : ℕ) (j : Fin (n + 1))
     MvPolynomial.aeval (projDataOf n j p hpre)
       (projChartRetracts n j (projChartMap n j q))
   rw [projChartRetract]
-  exact congrArg (fun φ : MvPolynomial (projFree n j) ℂ →+* ℂ => φ q) hcomp.symm
+  exact congrArg (fun φ : MvPolynomial (projFree n j) ℂ →+* ℂ => φ q) hcomp
 
 /-- **THE RECONSTRUCTION** — a section whose image lies in chart `j` IS the
 section rebuilt from its own chart-`j` data (the
@@ -1652,10 +1652,12 @@ private theorem projChartMembershipIff (n : ℕ) (j : Fin (n + 1))
     complexBasePointAsIdeal]
   constructor
   · intro hmem
-    rw [Ideal.mem_comap] at hmem
-    exact (Ideal.mem_bot.mp hmem)
+    rw [Ideal.mem_comap, Ideal.mem_bot] at hmem
+    exact hmem
   · intro hzero
-    exact Ideal.mem_comap.mpr (Ideal.mem_bot.mpr hzero)
+    intro hin
+    rw [Ideal.mem_comap, Ideal.mem_bot] at hin
+    exact hzero hin
 
 /-- **THE WORKHORSE: THE CONE COORDINATES OF A CONSTRUCTED SECTION** — for a
 cone point `x` with minimal nonzero index `j₀` and ratios `f`, the
@@ -1687,6 +1689,15 @@ private theorem projSectionCoords (n : ℕ) (x : projectiveCone n) :
       MvPolynomial.aeval_X]
     rfl
 
+/-- **THE SECTION CONGRUENCE** — the chart point-section is reflexive in
+its data argument (the homogeneous congruence at a FIXED chart index; the
+LAW-L transport's composition piece). -/
+private theorem projSection_congr {n : ℕ} {j : Fin (n + 1)}
+    {f g : projFree n j → ℂ}
+    (h : f = g) :
+    projChartPointSection n j f = projChartPointSection n j g := by
+  rw [h]
+
 /-- **LAW-L (the left inverse)** — every section is the section built from
 the forward coordinate's own data (the
 `quadricPointsGateSection_quadricPointsGateForward` twin,
@@ -1711,26 +1722,33 @@ theorem projGateSectionProjForward (n : ℕ) (p : ProjectiveSpacePoint n) :
         exact (projChartMembershipIff n (projCoverIndex n p) p
           (projHpre n p) j).mpr hjne
       exact projCoverIndexMin n p j hcover
-  have hratios : projConeRatios n (projForwardCone n p) =
-      projDataOf n (projCoverIndex n p) p
-        (projHpre n p) := by
+  -- the covering membership transported to the cone's own index
+  have hcover' : projCovering n p (projConeIndex n (projForwardCone n p)) := by
+    rw [hidx]
+    exact projCoverIndexCovering n p
+  have hpre' := projHpreOfCovering n p _ hcover'
+  have hsec : projChartPointSection n (projConeIndex n (projForwardCone n p))
+      (projConeRatios n (projForwardCone n p)) =
+      projChartPointSection n (projConeIndex n (projForwardCone n p))
+        (projDataOf n (projConeIndex n (projForwardCone n p)) p hpre') := by
+    apply projSection_congr
     funext e
-    show (projForwardCone n p).val (e : Fin (n + 1)) /
-        (projForwardCone n p).val
-          (projConeIndex n (projForwardCone n p)) =
-      projChartReading n (projCoverIndex n p) p
-        (projHpre n p)
-        (projChartMap n (projCoverIndex n p) (MvPolynomial.X e))
-    rw [hidx, hone, div_one, projChartMapX]
+    show projChartReading n (projCoverIndex n p) p hpre'
+        (projChartAssign n (projCoverIndex n p) (e : Fin (n + 1))) /
+      projChartReading n (projCoverIndex n p) p hpre'
+        (projChartAssign n (projCoverIndex n p)
+          (projConeIndex n (projForwardCone n p))) =
+      projChartReading n (projConeIndex n (projForwardCone n p)) p hpre'
+        (projChartMap n (projConeIndex n (projForwardCone n p))
+          (MvPolynomial.X e))
+    rw [hidx, projChartAssignSelf, map_one, div_one, projChartMapX]
   calc projGateSection n (projForward n p)
       = projChartPointSection n
           (projConeIndex n (projForwardCone n p))
           (projConeRatios n (projForwardCone n p)) := rfl
-    _ = projChartPointSection n (projCoverIndex n p)
-          (projDataOf n (projCoverIndex n p) p
-            (projHpre n p)) := by rw [hidx, hratios]
-    _ = p := projChartPointSectionOfSection n (projCoverIndex n p) p
-          (projHpre n p)
+    _ = p := by
+        rw [hsec, projChartPointSectionOfSection n
+          (projConeIndex n (projForwardCone n p)) p hpre']
 
 /-- **LAW-R (the right inverse)** — every cone line round-trips (the
 `quadricPointsGateForward_quadricPointsGateSection` twin,

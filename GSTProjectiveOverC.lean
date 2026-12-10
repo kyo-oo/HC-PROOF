@@ -46,7 +46,7 @@ abbrev ProjectiveGrading (n : Nat) :=
 
 /-- Actual projective n-space over the complex coefficient ring, represented
 by Mathlib's projective spectrum of the standard graded polynomial ring. -/
-noncomputable def projectiveSpace (n : Nat) : Scheme :=
+noncomputable abbrev projectiveSpace (n : Nat) : Scheme :=
   Proj (ProjectiveGrading n)
 
 /-- The canonical structure morphism from standard projective n-space to
