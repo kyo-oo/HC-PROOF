@@ -287,23 +287,22 @@ noncomputable def coneDetourPath (n : ℕ) (x y : projectiveCone n)
   have hyd : y.val = Complex.ofReal (-(1 - ((t₀ : unitInterval) : ℝ))
       / ((t₀ : unitInterval) : ℝ)) • x.val := by
     funext j
-    have hj := congrFun ht₀ j
-    simp only [Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at hj
-    have ht0ne' : Complex.ofReal (((t₀ : unitInterval) : ℝ)) ≠ 0 :=
-      Complex.ofReal_ne_zero.mpr ht0ne
-    field_simp
+    have hj : Complex.ofReal (1 - ((t₀ : unitInterval) : ℝ)) * x.val j
+        + Complex.ofReal (((t₀ : unitInterval) : ℝ)) * y.val j = 0 := by
+      have hvj := congrFun ht₀ j
+      simpa using hvj
     have hsplit : Complex.ofReal (-(1 - ((t₀ : unitInterval) : ℝ))
         / ((t₀ : unitInterval) : ℝ))
-        = Complex.ofReal (-(1 - ((t₀ : unitInterval) : ℝ)))
-          * (Complex.ofReal (((t₀ : unitInterval) : ℝ)))⁻¹ := by
-      rw [Complex.ofReal_div, div_eq_inv_mul]
-    rw [hsplit]
-    linear_combination (norm := module) hj
+        = -(Complex.ofReal (1 - ((t₀ : unitInterval) : ℝ))
+          * (Complex.ofReal (((t₀ : unitInterval) : ℝ)))⁻¹) := by
+      rw [Complex.ofReal_div, Complex.ofReal_neg, div_eq_inv_mul, neg_mul]
+    rw [Pi.smul_apply, smul_eq_mul, hsplit]
+    linear_combination (Complex.ofReal (((t₀ : unitInterval) : ℝ)))⁻¹ * hj
   have hpos : 0 < (1 - ((t₀ : unitInterval) : ℝ)) / ((t₀ : unitInterval) : ℝ) :=
     div_pos (by linarith) ht0pos
   have hd : (-(1 - ((t₀ : unitInterval) : ℝ))
       / ((t₀ : unitInterval) : ℝ)) < 0 := by
-    rw [← neg_div]
+    rw [neg_div]
     linarith
   -- The quarter-rotation detour segments.
   have h1 : ∀ t : unitInterval,
@@ -395,10 +394,13 @@ theorem coneImage_eq_ambientConeEquiv (n : ℕ) :
   rfl
 
 /-- **THE FORWARD CONTINUITY.**  The inducing map of the honest pullback
-topology is continuous (the `continuous_induced_dom` pattern of the
-corpus's tower homeomorphism, `GSTInfiniteWorldClassification.lean`). -/
+topology — the ambient cone equivalence — is continuous (the
+`continuous_induced_dom` pattern of the corpus's tower homeomorphism,
+`GSTInfiniteWorldClassification.lean`).  The inducing-map spelling is
+the equivalence itself; the cone-image spelling is the `rfl` receipt
+above. -/
 theorem ambientConeEquiv_continuous (n : ℕ) :
-    Continuous (coneImage theProjectivePointsGate (projectiveWorld n)) :=
+    Continuous ⇑(ambientConeEquiv n) :=
   continuous_induced_dom
 
 /-- **THE INVERSE CONTINUITY.**  The inverse equivalence is continuous by
@@ -413,8 +415,10 @@ theorem ambientConeEquiv_symm_continuous (n : ℕ) :
   have hid : ((coneImage theProjectivePointsGate (projectiveWorld n)) ∘
       (fun z : projectiveConeSpace n => (ambientConeEquiv n).symm z)) = id := by
     funext z
-    have hz := (ambientConeEquiv n).apply_symm_apply z
-    simpa using hz
+    show (coneImage theProjectivePointsGate (projectiveWorld n))
+        ((ambientConeEquiv n).symm z) = z
+    rw [coneImage_eq_ambientConeEquiv n]
+    exact (ambientConeEquiv n).apply_symm_apply z
   rw [hid]
   exact continuous_id
 
@@ -427,10 +431,10 @@ noncomputable def ambientJoinPath (n : ℕ) :
   intro x y
   have hmap := (coneSpaceJoinPath n (ambientConeEquiv n x) (ambientConeEquiv n y)).map
     (ambientConeEquiv_symm_continuous n)
-  have h1 : (fun z : projectiveConeSpace n => (ambientConeEquiv n).symm z)
-      (ambientConeEquiv n x) = x := Equiv.symm_apply_apply (ambientConeEquiv n) x
-  have h2 : (fun z : projectiveConeSpace n => (ambientConeEquiv n).symm z)
-      (ambientConeEquiv n y) = y := Equiv.symm_apply_apply (ambientConeEquiv n) y
+  have h1 : (ambientConeEquiv n).symm ((ambientConeEquiv n) x) = x :=
+    Equiv.symm_apply_apply (ambientConeEquiv n) x
+  have h2 : (ambientConeEquiv n).symm ((ambientConeEquiv n) y) = y :=
+    Equiv.symm_apply_apply (ambientConeEquiv n) y
   rw [h1, h2] at hmap
   exact hmap
 
