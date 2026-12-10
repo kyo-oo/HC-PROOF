@@ -627,11 +627,11 @@ block-evaluated variable is the ratio-assignment evaluation (the
 `quadBlock_identity_var` twin). -/
 private theorem projBlockIdentityVar (n : ℕ) (j : Fin (n + 1)) (a : Fin (n + 1)) :
     projChartMap n j (projBlockEval n j (MvPolynomial.X a)) =
-      MvPolynomial.aeval (projChartAssign n j) (MvPolynomial.X a) := by
+      projChartAssign n j a := by
   by_cases haj : a = j
   · subst haj
-    rw [projBlockEvalXSelf, map_one, MvPolynomial.aeval_X, projChartAssignSelf]
-  · rw [projBlockEvalXFree n j a haj, projChartMapX, MvPolynomial.aeval_X]
+    rw [projBlockEvalXSelf, map_one, projChartAssignSelf]
+  · rw [projBlockEvalXFree n j a haj, projChartMapX]
 
 /-- **THE BLOCK-CHART COMMUTATION** — the chart map after the block
 evaluation IS the ratio-assignment evaluation (the `quadBlock_identity`
@@ -752,7 +752,6 @@ theorem projChartRetract (n : ℕ) (j : Fin (n + 1))
       rw [map_mul, map_mul, hp, hchartX, hassign,
         projChartRetractsMk n j 1 _ _,
         projBlockEvalXFree n j (e : Fin (n + 1)) e.2]
-      rfl
 
 /-! ## §5 The chart-point classification -/
 
@@ -950,8 +949,8 @@ private theorem projIsLocElemSelf (n : ℕ) (j : Fin (n + 1)) :
       (Submonoid.mem_powers_iff _ _).mpr ⟨1, rfl⟩⟩ :
       Submonoid.powers (MvPolynomial.X j)))
   exact congrArg (fun a => Localization.mk a
-    (⟨(MvPolynomial.X j) ^ 1, (Submonoid.mem_powers_iff _ _).mpr ⟨1, rfl⟩⟩ :
-      Submonoid.powers (MvPolynomial.X j))) (pow_one (MvPolynomial.X j)).symm
+    ⟨(MvPolynomial.X j) ^ 1,
+      (Submonoid.mem_powers_iff _ _).mpr ⟨1, rfl⟩⟩) (pow_one _).symm
 
 /-- **THE CRUX** — the away-extension of ANY point of the chart's affine
 spectrum lies in the chart's own basic open (the green
@@ -1100,7 +1099,6 @@ theorem projChartReadingMem (n : ℕ) (j : Fin (n + 1))
               (projXOne n j) zero_lt_one) ≫
             projectiveSpaceToBase n := by
           rw [← projChartLegAwayIota n j p hpre]
-          rfl
       _ = projChartLeg n j p hpre ≫
             (Proj.awayι (ProjectiveGrading n) (MvPolynomial.X j)
               (projXOne n j) zero_lt_one ≫
@@ -1216,6 +1214,24 @@ theorem projChartReadingSection (n : ℕ) (j : Fin (n + 1))
     projChartReading n j (projChartPointSection n j f) hpre =
       projChartEvalRingHom n j f :=
   projChartReadingOfHomOf n j (projChartPointSpaceEval n j f) hpre
+
+/-- **THE INDEX-CONGRUENT READING TRANSPORT** — readings of the chart
+assignments at two propositionally equal chart indices agree.  The
+dependent-`hpre` transport packaged once, with the index as a VARIABLE, where
+`subst` and proof irrelevance discharge it definitionally.  This is the
+transport weapon for every index-identifying rewrite downstream (the
+scaling invariance and the two gate laws). -/
+private theorem projChartReadingAssignIndexCongr {n : ℕ} {j k : Fin (n + 1)}
+    (hjk : j = k) (p : ProjectiveSpacePoint n)
+    (hprej : p.1 ⁻¹ᵁ (Proj.basicOpen (ProjectiveGrading n)
+      (MvPolynomial.X j)) = ⊤)
+    (hprek : p.1 ⁻¹ᵁ (Proj.basicOpen (ProjectiveGrading n)
+      (MvPolynomial.X k)) = ⊤)
+    (i : Fin (n + 1)) :
+    projChartReading n j p hprej (projChartAssign n j i) =
+      projChartReading n k p hprek (projChartAssign n k i) := by
+  subst hjk
+  rfl
 
 /-! ## §7 The infrastructure of the one-point base and the minimal index -/
 
@@ -1431,8 +1447,7 @@ private theorem projHpreOfCovering (n : ℕ) (p : ProjectiveSpacePoint n)
       (MvPolynomial.X j)) = ⊤ := by
   apply complexBasePreimageEqTopOfMem
   intro x
-  have hx : projPointImage n p x =
-      projPointImage n p complexBasePoint :=
+  have hx : p.1 x = p.1 complexBasePoint :=
     congrArg (fun y => p.1 y) (Subsingleton.elim x complexBasePoint)
   rw [hx]
   exact hj
@@ -1532,41 +1547,6 @@ nonzero index (the `quadricPointsGateConeRatios` twin,
 private noncomputable def projConeRatios (n : ℕ) (x : projectiveCone n) :
     projFree n (projConeIndex n x) → ℂ :=
   fun e => x.val (e : Fin (n + 1)) / x.val (projConeIndex n x)
-
-/-- **THE SCALING INVARIANCE** — the section construction is invariant on
-the `ℂ*`-line (the `coneSection_smul` twin,
-`GSTQuadricPointsGateDischarge.lean:834-855`). -/
-private theorem coneSectionSmul (n : ℕ) (x y : projectiveCone n)
-    (hxy : projectiveScaling n x y) :
-    projChartPointSection n (projConeIndex n x)
-        (projConeRatios n x) =
-      projChartPointSection n (projConeIndex n y)
-        (projConeRatios n y) := by
-  obtain ⟨c, hc, hy⟩ := hxy
-  have hval : ∀ i, y.val i = c * x.val i := fun i => by
-    rw [hy]; simp [Pi.smul_apply, smul_eq_mul]
-  have hidx : projConeIndex n y = projConeIndex n x :=
-    finMinUnique _ _ _ ⟨(by rw [hval]; exact mul_ne_zero hc (projConeIndexSpec n x).1),
-      fun j hj => (projConeIndexSpec n x).2 j (by
-        by_contra h0
-        exact hval j ▸ (mul_ne_zero_iff.mp (by rw [← hval]; exact hj)).2 h0)⟩
-  rw [hidx]
-  congr 1
-  funext e
-  show y.val (e : Fin (n + 1)) / y.val (projConeIndex n x) =
-    x.val (e : Fin (n + 1)) / x.val (projConeIndex n x)
-  rw [hval, hval]
-  field_simp
-
-/-- **THE BACKWARD MAP** — a cone line maps to the section built from its
-ratios at its own minimal nonzero index (the `quadricPointsGateSection`
-twin, `GSTQuadricPointsGateDischarge.lean:860-865`). -/
-noncomputable def projGateSection (n : ℕ) :
-    projectiveConeSpace n → ProjectiveSpacePoint n :=
-  Quotient.lift
-    (fun x => projChartPointSection n (projConeIndex n x)
-      (projConeRatios n x))
-    (fun x y hxy => coneSectionSmul n x y hxy)
 
 /-! ## §11 The reconstruction (the key lemma) -/
 
@@ -1698,6 +1678,84 @@ private theorem projSection_congr {n : ℕ} {j : Fin (n + 1)}
     projChartPointSection n j f = projChartPointSection n j g := by
   rw [h]
 
+/-- **THE SCALING INVARIANCE** — the section construction is invariant on
+the `ℂ*`-line: cone points on one line have equal minimal nonzero indices,
+and the ratio data at the transported chart agree by the `c`-cancellation
+(the reconstruction route: the section of the line is rebuilt from its own
+chart data at both charts). -/
+private theorem coneSectionSmul (n : ℕ) (x y : projectiveCone n)
+    (hxy : projectiveScaling n x y) :
+    projChartPointSection n (projConeIndex n x)
+        (projConeRatios n x) =
+      projChartPointSection n (projConeIndex n y)
+        (projConeRatios n y) := by
+  obtain ⟨c, hc, hy⟩ := hxy
+  have hval : ∀ i, y.val i = c * x.val i := fun i => by
+    rw [hy]; simp [Pi.smul_apply, smul_eq_mul]
+  have hjxne : x.val (projConeIndex n x) ≠ 0 :=
+    (projConeIndexSpec n x).1
+  have hidx : projConeIndex n y = projConeIndex n x :=
+    finMinUnique _ _ _ ⟨(by
+        show y.val (projConeIndex n x) ≠ 0
+        rw [hval]
+        exact mul_ne_zero hc (projConeIndexSpec n x).1),
+      fun j hj => (projConeIndexSpec n x).2 j (by
+        show x.val j ≠ 0
+        by_contra h0
+        exact (mul_ne_zero_iff.mp (by rw [← hval]; exact hj)).2 h0)⟩
+  -- the section built from `x`, covered by both (propositionally equal) charts
+  have hpreX : (projChartPointSection n (projConeIndex n x)
+      (projConeRatios n x)).1 ⁻¹ᵁ (Proj.basicOpen (ProjectiveGrading n)
+      (MvPolynomial.X (projConeIndex n x))) = ⊤ :=
+    projChartPointSectionPreimage n (projConeIndex n x) (projConeRatios n x)
+  have hpreY : (projChartPointSection n (projConeIndex n x)
+      (projConeRatios n x)).1 ⁻¹ᵁ (Proj.basicOpen (ProjectiveGrading n)
+      (MvPolynomial.X (projConeIndex n y))) = ⊤ := by
+    rw [hidx]
+    exact hpreX
+  -- the chart data of that section at the y-chart is exactly the y-ratios
+  have hdata : projDataOf n (projConeIndex n y)
+      (projChartPointSection n (projConeIndex n x)
+        (projConeRatios n x)) hpreY = projConeRatios n y := by
+    funext e
+    show projChartReading n (projConeIndex n y)
+        (projChartPointSection n (projConeIndex n x)
+          (projConeRatios n x)) hpreY
+        (projChartMap n (projConeIndex n y) (MvPolynomial.X e)) =
+      projConeRatios n y e
+    rw [projChartMapX,
+      ← projChartReadingAssignIndexCongr hidx.symm
+        (projChartPointSection n (projConeIndex n x)
+          (projConeRatios n x)) hpreX hpreY (e : Fin (n + 1)),
+      projChartReadingSection n (projConeIndex n x)
+        (projConeRatios n x) hpreX,
+      projSectionCoords n x (e : Fin (n + 1))]
+    show x.val (e : Fin (n + 1)) / x.val (projConeIndex n x) =
+      y.val (e : Fin (n + 1)) / y.val (projConeIndex n y)
+    rw [hval (e : Fin (n + 1)), hval (projConeIndex n y), hidx]
+    field_simp
+  -- the reconstruction at the y-chart rebuilds the x-section
+  have hrec : projChartPointSection n (projConeIndex n y)
+      (projDataOf n (projConeIndex n y)
+        (projChartPointSection n (projConeIndex n x)
+          (projConeRatios n x)) hpreY) =
+      projChartPointSection n (projConeIndex n x)
+        (projConeRatios n x) :=
+    projChartPointSectionOfSection n (projConeIndex n y)
+      (projChartPointSection n (projConeIndex n x)
+        (projConeRatios n x)) hpreY
+  rw [← hrec, ← hdata]
+
+/-- **THE BACKWARD MAP** — a cone line maps to the section built from its
+ratios at its own minimal nonzero index (the `Quotient.lift` of the green
+`projChartPointSection`). -/
+noncomputable def projGateSection (n : ℕ) :
+    projectiveConeSpace n → ProjectiveSpacePoint n :=
+  Quotient.lift
+    (fun x => projChartPointSection n (projConeIndex n x)
+      (projConeRatios n x))
+    (fun x y hxy => coneSectionSmul n x y hxy)
+
 /-- **LAW-L (the left inverse)** — every section is the section built from
 the forward coordinate's own data (the
 `quadricPointsGateSection_quadricPointsGateForward` twin,
@@ -1714,7 +1772,8 @@ theorem projGateSectionProjForward (n : ℕ) (p : ProjectiveSpacePoint n) :
   have hidx : projConeIndex n (projForwardCone n p) =
       projCoverIndex n p := by
     refine finMinUnique _ _ _ ⟨?_, fun j hjne => ?_⟩
-    · rw [hone]
+    · show (projForwardCone n p).val (projCoverIndex n p) ≠ 0
+      rw [hone]
       exact one_ne_zero
     · have hcover : projCovering n p j := by
         show projPointImage n p complexBasePoint ∈
@@ -1733,15 +1792,18 @@ theorem projGateSectionProjForward (n : ℕ) (p : ProjectiveSpacePoint n) :
         (projDataOf n (projConeIndex n (projForwardCone n p)) p hpre') := by
     apply projSection_congr
     funext e
-    show projChartReading n (projCoverIndex n p) p hpre'
+    show projChartReading n (projCoverIndex n p) p (projHpre n p)
         (projChartAssign n (projCoverIndex n p) (e : Fin (n + 1))) /
-      projChartReading n (projCoverIndex n p) p hpre'
+      projChartReading n (projCoverIndex n p) p (projHpre n p)
         (projChartAssign n (projCoverIndex n p)
           (projConeIndex n (projForwardCone n p))) =
       projChartReading n (projConeIndex n (projForwardCone n p)) p hpre'
         (projChartMap n (projConeIndex n (projForwardCone n p))
           (MvPolynomial.X e))
-    rw [hidx, projChartAssignSelf, map_one, div_one, projChartMapX]
+    rw [projChartMapX,
+      ← projChartReadingAssignIndexCongr hidx.symm p (projHpre n p) hpre'
+        (e : Fin (n + 1)),
+      hidx, projChartAssignSelf, map_one, div_one]
   calc projGateSection n (projForward n p)
       = projChartPointSection n
           (projConeIndex n (projForwardCone n p))
@@ -1755,7 +1817,7 @@ theorem projGateSectionProjForward (n : ℕ) (p : ProjectiveSpacePoint n) :
 `GSTQuadricPointsGateDischarge.lean:1125-1219`). -/
 theorem projForwardProjGateSection (n : ℕ) (q : projectiveConeSpace n) :
     projForward n (projGateSection n q) = q := by
-  apply Quotient.inductionOn q
+  refine Quotient.inductionOn q ?_
   intro x
   have hj₀ne : x.val (projConeIndex n x) ≠ 0 :=
     (projConeIndexSpec n x).1
@@ -1776,7 +1838,16 @@ theorem projForwardProjGateSection (n : ℕ) (q : projectiveConeSpace n) :
         (projConeRatios n x)) =
       projConeIndex n x := by
     refine finMinUnique _ _ _ ⟨?_, fun j hjcover => ?_⟩
-    · exact projCoverIndexCovering n _
+    · show projPointImage n (projChartPointSection n (projConeIndex n x)
+          (projConeRatios n x)) complexBasePoint ∈
+          Proj.basicOpen (ProjectiveGrading n)
+            (MvPolynomial.X (projConeIndex n x))
+      refine (projChartMembershipIff n (projConeIndex n x)
+        (projChartPointSection n (projConeIndex n x)
+          (projConeRatios n x)) hpreS (projConeIndex n x)).mpr ?_
+      rw [hread, projSectionCoords n x (projConeIndex n x),
+        div_self hj₀ne]
+      exact one_ne_zero
     · have hne : projChartReading n (projConeIndex n x)
           (projChartPointSection n (projConeIndex n x)
             (projConeRatios n x)) hpreS
@@ -1786,8 +1857,8 @@ theorem projForwardProjGateSection (n : ℕ) (q : projectiveConeSpace n) :
             (projConeRatios n x)) hpreS j).mp hjcover
       rw [hread] at hne
       rw [projSectionCoords n x j] at hne
-      rw [div_ne_zero_iff] at hne
-      exact (projConeIndexSpec n x).2 j hne.1
+      exact (projConeIndexSpec n x).2 j
+        (fun hzero => hne (by rw [hzero, zero_div]))
   have hval : ∀ i, (projForwardCone n
       (projChartPointSection n (projConeIndex n x)
         (projConeRatios n x))).val i =
@@ -1798,35 +1869,25 @@ theorem projForwardProjGateSection (n : ℕ) (q : projectiveConeSpace n) :
           (projConeRatios n x)))
       (projChartPointSection n (projConeIndex n x)
         (projConeRatios n x))
-      (projHpreOfCovering n _
-        (projCoverIndex n
-          (projChartPointSection n (projConeIndex n x)
-            (projConeRatios n x)))
-        (projCoverIndexCovering n
-          (projChartPointSection n (projConeIndex n x)
-            (projConeRatios n x))))
+      (projHpre n
+        (projChartPointSection n (projConeIndex n x)
+          (projConeRatios n x)))
       (projChartAssign n (projCoverIndex n
         (projChartPointSection n (projConeIndex n x)
           (projConeRatios n x))) i) = _
-    rw [hcoveridx, hread]
+    rw [projChartReadingAssignIndexCongr hcoveridx
+      (projChartPointSection n (projConeIndex n x)
+        (projConeRatios n x))
+      (projHpre n
+        (projChartPointSection n (projConeIndex n x)
+          (projConeRatios n x))) hpreS i, hread]
     exact projSectionCoords n x i
   calc projForward n (projGateSection n
         (Quotient.mk (projectiveConeSetoid n) x))
       = Quotient.mk (projectiveConeSetoid n)
           (projForwardCone n
             (projChartPointSection n (projConeIndex n x)
-              (projConeRatios n x))) := by
-        show Quotient.mk (projectiveConeSetoid n)
-          (projForwardConeAt n
-            (projChartPointSection n (projConeIndex n x)
-              (projConeRatios n x))
-            (projCoverIndex n
-              (projChartPointSection n (projConeIndex n x)
-                (projConeRatios n x)))
-            (projHpre n
-              (projChartPointSection n (projConeIndex n x)
-                (projConeRatios n x)))) = _
-        rw [hcoveridx]
+              (projConeRatios n x))) := rfl
     _ = Quotient.mk (projectiveConeSetoid n) x :=
           Quotient.sound ⟨x.val (projConeIndex n x), hj₀ne, ?_⟩
   show x.val = (fun i : Fin (n + 1) =>
@@ -1835,7 +1896,8 @@ theorem projForwardProjGateSection (n : ℕ) (q : projectiveConeSpace n) :
         (projChartPointSection n (projConeIndex n x)
           (projConeRatios n x))).val i)
   funext i
-  rw [hval i, mul_div_cancel_left₀ hj₀ne]
+  rw [hval i]
+  field_simp
 
 /-! ## §13 THE GATE (G0-A's ambient base case, discharged) -/
 
