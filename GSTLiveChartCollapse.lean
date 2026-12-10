@@ -109,7 +109,7 @@ def emptyWorlds (S : Type*) : NegligibleWorlds S where
     have hse : s ⊆ (∅ : Set S) := ht ▸ hst
     exact Set.eq_empty_of_subset_empty hse
   natUnion := by
-    intro I E hE
+    intro I _ E hE
     show (⋃ i, E i) = ∅
     ext x
     by_cases hx : x ∈ (⋃ i, E i)
@@ -125,7 +125,7 @@ the same submodule: the residue maps are definitionally equal
 (`residue a = fun i => (a i : ZMod 3) = radix 3 a`). -/
 theorem nativeResidueSpace_eq_radix {M : Type*} [AddCommGroup M] [Module ℚ M]
     {k : ℕ} (b : Module.Basis (Fin k) ℚ M) (U : Submodule ℚ M) :
-    nativeResidueSpace b U = nativeRadixSpace 3 b U := by
+    nativeResidueSpace b U = GSTCardinalMixedRadixCapacity.nativeRadixSpace 3 b U := by
   apply Submodule.ext
   intro v
   constructor
@@ -198,14 +198,15 @@ theorem liveCapacityChart_iff (V : SmoothProjectiveComplexScheme)
       have hf : Function.Injective f := by
         intro a c h
         apply Subtype.ext
-        exact congrArg Subtype.val h
+        exact congrArg (fun x : recurrentLabels (emptyWorlds Unit).negligible b
+            (fun _ : Unit => AlgebraicHodgeSubspace V H p) => x.val) h
       have hle := Nat.card_le_card_of_injective f hf
       have htop : Nat.card
           (nativeResidueSpace b (AlgebraicHodgeSubspace V H p)) = 3 ^ (n + 1) := by
         rw [hA]
         rw [nativeResidueSpace_eq_radix b
           (⊤ : Submodule ℚ (ClassicalHodgeFiber V H p))]
-        exact nativeRadix_card_of_top 3 b
+        exact GSTCardinalMixedRadixCapacity.nativeRadix_card_of_top 3 b
       have hfin : (3 : ℕ) ^ (n + 1) ≤
           Nat.card (recurrentLabels (emptyWorlds Unit).negligible b
             (fun _ : Unit => AlgebraicHodgeSubspace V H p)) :=
@@ -243,7 +244,7 @@ theorem exists_cyclic_of_algebraic_l1_tolerance {V : SmoothProjectiveComplexSche
     rw [hA]
     trivial
   rw [mem_AlgebraicHodgeSubspace_iff,
-    ← smoothProjective_cycleClass_range_eq_atomic_span V H p] at hm
+    ← GSTClassicalHodgeAtomicSpan.smoothProjective_cycleClass_range_eq_atomic_span V H p] at hm
   obtain ⟨Z, hZ⟩ := hm
   have hdual : ∀ i j, b.coord i (b j) = if i = j then 1 else 0 := by
     intro i j
@@ -308,8 +309,8 @@ theorem canonical_live_chart_discharge_iff (inp : ClassicalG0Inputs) :
   · intro hC2' V p hb
     rcases hC2' V p hb with hmono | ⟨n, b, htol, hT⟩
     · exact Or.inl hmono
-    · refine Or.inr (liveCapacityChart_iff V (canonicalGenuineFamilyOf inp V) p).mpr
-        ⟨n, b, hT, ?_⟩
+    · refine Or.inr ((liveCapacityChart_iff V (canonicalGenuineFamilyOf inp V) p).mpr
+        ⟨n, b, hT, ?_⟩)
       have hA : AlgebraicHodgeSubspace V (canonicalGenuineFamilyOf inp V) p = ⊤ :=
         finiteHilbertTolerance_l1 n b _ htol
       exact (chartHodgeStatement_iff_algebraicHodgeSubspace_eq_top
@@ -346,6 +347,18 @@ tolerance packets + fold supply ⇒ Krylov-cyclic certificate, no worlds),
 weakest checkable form).  ZERO placeholder tokens, ZERO kernel-bridging
 tactics, ZERO new axioms; expected axiom set for every `#print axioms`
 receipt above: `[propext, Classical.choice, Quot.sound]`.
+
+REPAIR-ROUND SCAR (round 1, run 48646492716): the local edit pipeline ate
+`[h`-prefixed rw/simp bracket sequences while applying partial repairs; the
+module was rewritten whole from clean bytes.  Era-scars re-used: the
+autoImplicit poison of an un-opened namespace killed `nativeRadixSpace`
+(two names live in `GSTCardinalMixedRadixCapacity` and one in
+`GSTClassicalHodgeAtomicSpan` — both now referenced fully qualified);
+`intro` binds instance-implicit binders in order (`intro I _ E hE`);
+`congrArg` elaborates against the expected type, so the projection lambda
+must carry the CODOMAIN annotation of the injected function (the corpus
+`radix_recurrent_card_le` idiom); `Or.inr (iff).mpr x` parses as
+`((Or.inr iff).mpr) x` — parenthesize the `.mpr` application.
 
 REGISTRATION NOTE for the push protocol (WAVE2 §P): register as a NEW ROOT
 of `GSTHodgeProofSpineLib` (append `"GSTLiveChartCollapse"` to the roots
