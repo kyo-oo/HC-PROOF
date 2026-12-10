@@ -20,7 +20,7 @@ world, all `n` at once, with NO hypothesis.
 
 ## What is constructed (unconditionally, all n at once)
 
-1. **The punctured cone is path-joined** (`cone_joined`): any two points
+1. **The punctured cone is path-joined** (`coneJoinPath`): any two points
    of `projectiveCone n = ℂ^{n+1} \ {0}` are joined by a path — the direct
    affine segment when it avoids the origin, and the two-segment detour
    through the quarter-rotation `i • x` when it does not.  The segment
@@ -30,18 +30,16 @@ world, all `n` at once, with NO hypothesis.
    `c₁(t) = (1-t) + t i` and `c₂(t) = (1-t) i + t d` (`d < 0` real) have
    real and imaginary parts that cannot vanish simultaneously.
 
-2. **The cone-quotient space is path-joined** (`coneSpace_joined`): the
-   quotient of a path-joined space under the continuous quotient map is
-   path-joined — representatives are joined in the cone and the path is
-   mapped through `Quotient.mk`.
+2. **The cone-quotient space is path-joined** (`coneSpaceJoinPath`):
+   representatives are chosen, joined in the cone, and the path is mapped
+   through the continuous quotient map.
 
-3. **The ambient analytification is path-joined**
-   (`ambientSpace_joined`): the honest pullback topology of the wave-8
-   analytification is induced along the ambient cone equivalence
-   (the wave-8 gate equivalence composed with the identity-coercion
-   through the wave-9 packaging), so the inverse equivalence is
-   continuous by the induced-topology universal property, and cone paths
-   pull back to ambient paths.
+3. **The ambient analytification is path-joined** (`ambientJoinPath`):
+   the honest pullback topology of the wave-8 analytification is induced
+   along the ambient cone equivalence (the wave-8 gate equivalence
+   composed with the identity-coercion through the wave-9 packaging), so
+   the inverse equivalence is continuous by the induced-topology
+   universal property, and cone paths pull back to ambient paths.
 
 4. **The C-0 row** (`c0_ambient_connectedness_row`): the connectedness
    input of the C-0 weight-zero gate, CONSTRUCTED at every ambient
@@ -54,6 +52,20 @@ world, all `n` at once, with NO hypothesis.
    finite-line weight-zero span law) onto the ambient carrier, over the
    wave-46 component H⁰ machine `componentCohomologyZeroEquiv`
    (`GSTComponentCohomologyZero.lean:492`).
+
+## Engineering notes (the round-1 CI receipts)
+
+`Path` is data: every joinedness deliverable is carried by a
+`noncomputable def` producing paths (the segment path, the detour path,
+the join path, the quotient path, the ambient path), and the PROPOSITIONS
+the module states are the `Nonempty (Path x y)` wrappers and the
+reduction theorems.  Prop-eliminations that produce data go through
+`Classical.choose` (the axiom receipt remains
+`[propext, Classical.choice, Quot.sound]`).  Continuity into the
+punctured cone goes through the subtype's induced topology
+(`continuous_induced_rng.mpr` on `Subtype.val`), the pinned
+`continuous_subtype_val` for the unit-interval coe, and the wave-8
+coinduced quotient map's pinned `continuous_coinduced_rng`.
 
 ## The honest classical grade of this row
 
@@ -102,12 +114,12 @@ theorem cone_smul_eq_zero_iff {k : ℕ} {s : ℂ} {v : Fin (k + 1) → ℂ}
     by_contra hs
     obtain ⟨j, hj⟩ : ∃ j, v j ≠ 0 := Function.ne_iff.mp hv
     have hcoe : (s • v) j = 0 := by
-      have := congrFun h j
-      simpa using this
+      have hvj := congrFun h j
+      simpa using hvj
     simp only [Pi.smul_apply, smul_eq_mul] at hcoe
     rcases mul_eq_zero.mp hcoe with h1 | h1
-    · exact hj h1
     · exact hs h1
+    · exact hj h1
   · intro h
     rw [h, zero_smul]
 
@@ -116,7 +128,14 @@ is nonzero. -/
 theorem cone_smul_ne_zero {k : ℕ} {s : ℂ} {v : Fin (k + 1) → ℂ}
     (hv : v ≠ 0) (hs : s ≠ 0) : s • v ≠ 0 := by
   intro h
-  exact hs (cone_smul_eq_zero_iff hv).mp h
+  exact hs ((cone_smul_eq_zero_iff hv).mp h)
+
+/-- The unit-interval bounds through the `Icc` membership (this pin's
+`unitInterval` carries no `coe_nonneg`/`coe_le_one` lemmas). -/
+theorem unitInterval_bounds (t : unitInterval) :
+    (0 : ℝ) ≤ ((t : unitInterval) : ℝ) ∧ (((t : unitInterval) : ℝ) ≤ 1) := by
+  have hmem : ((t : unitInterval) : ℝ) ∈ Set.Icc (0 : ℝ) (1 : ℝ) := t.2
+  exact Set.mem_Icc.mp hmem
 
 /-! ## §1 The segment path in the punctured cone -/
 
@@ -136,21 +155,23 @@ noncomputable def coneSegmentPath (n : ℕ) (x y : projectiveCone n)
       apply continuous_pi
       intro j
       have hc : Continuous (fun t : unitInterval => Complex.ofReal ((t : ℝ))) :=
-        Complex.continuous_ofReal.comp continuous_subtype_coe
+        Complex.continuous_ofReal.comp continuous_subtype_val
       have h1 : Continuous (fun t : unitInterval => Complex.ofReal (1 - (t : ℝ))) :=
-        Complex.continuous_ofReal.comp (continuous_const.sub continuous_subtype_coe)
+        Complex.continuous_ofReal.comp
+          (continuous_const.sub continuous_subtype_val)
       have hx : Continuous (fun t : unitInterval => x.val j) := continuous_const
       have hy : Continuous (fun t : unitInterval => y.val j) := continuous_const
       exact (h1.smul hx).add (hc.smul hy)
-    exact continuous_subtype_mk hbase (fun t => h t)
-  source := by
+    apply continuous_induced_rng.mpr
+    exact hbase
+  source' := by
     apply Subtype.ext
     show Complex.ofReal (1 - ((⟨0, by norm_num⟩ : unitInterval) : ℝ)) • x.val +
         Complex.ofReal ((⟨0, by norm_num⟩ : unitInterval) : ℝ) • y.val = x.val
     have h0 : ((⟨0, by norm_num⟩ : unitInterval) : ℝ) = 0 := rfl
     rw [h0]
     simp [one_smul, zero_smul, add_zero]
-  target := by
+  target' := by
     apply Subtype.ext
     show Complex.ofReal (1 - ((⟨1, by norm_num⟩ : unitInterval) : ℝ)) • x.val +
         Complex.ofReal ((⟨1, by norm_num⟩ : unitInterval) : ℝ) • y.val = y.val
@@ -167,7 +188,7 @@ theorem cone_segment_rotate (n : ℕ) (x : projectiveCone n) (t : unitInterval) 
     Complex.ofReal (1 - (t : ℝ)) • x.val + Complex.ofReal (t : ℝ) • (Complex.I • x.val)
       = (Complex.ofReal (1 - (t : ℝ)) + Complex.ofReal (t : ℝ) * Complex.I) • x.val := by
   funext j
-  simp only [Pi.smul_apply, smul_eq_mul, smul_smul]
+  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, smul_smul]
   ring
 
 /-- **THE DETOUR SEGMENT REASSEMBLES.**  The segment from the
@@ -179,7 +200,7 @@ theorem cone_segment_detour (n : ℕ) (x : projectiveCone n) (d : ℝ) (t : unit
       = (Complex.ofReal (1 - (t : ℝ)) * Complex.I + Complex.ofReal (t : ℝ) * Complex.ofReal d)
         • x.val := by
   funext j
-  simp only [Pi.smul_apply, smul_eq_mul, smul_smul]
+  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, smul_smul]
   ring
 
 /-- **THE ROTATION MULTIPLIER NEVER VANISHES.**  `c₁(t) = (1 - t) + t i`
@@ -191,12 +212,11 @@ theorem scalar_rotate_ne_zero (t : unitInterval) :
   obtain ⟨hre, him⟩ := Complex.ext_iff.mp h
   simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
     Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
-    zero_re, zero_im] at hre him
-  norm_num at hre him
-  have ht01 : (0 : ℝ) ≤ (t : ℝ) ∧ ((t : ℝ) ≤ 1) :=
-    ⟨unitInterval.coe_nonneg t, unitInterval.coe_le_one t⟩
-  have e1 : (t : ℝ) = 1 := by linarith
-  have e2 : (t : ℝ) = 0 := by linarith
+    Complex.zero_re, Complex.zero_im] at hre him
+  ring_nf at hre him
+  have ht01 := unitInterval_bounds t
+  have e1 : ((t : unitInterval) : ℝ) = 1 := by linarith
+  have e2 : ((t : unitInterval) : ℝ) = 0 := by linarith
   linarith
 
 /-- **THE DETOUR MULTIPLIER NEVER VANISHES.**  `c₂(t) = (1 - t) i + t d`
@@ -210,122 +230,131 @@ theorem scalar_detour_ne_zero (t : unitInterval) {d : ℝ} (hd : d < 0) :
   obtain ⟨hre, him⟩ := Complex.ext_iff.mp h
   simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
     Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
-    zero_re, zero_im] at hre him
-  norm_num at hre him
-  have ht01 : (0 : ℝ) ≤ (t : ℝ) ∧ ((t : ℝ) ≤ 1) :=
-    ⟨unitInterval.coe_nonneg t, unitInterval.coe_le_one t⟩
+    Complex.zero_re, Complex.zero_im] at hre him
+  ring_nf at hre him
+  have ht01 := unitInterval_bounds t
   have hdne : d ≠ 0 := by
     intro h0
     rw [h0] at hd
     exact lt_irrefl 0 hd
-  have e1 : (t : ℝ) = 0 := by
+  have e1 : ((t : unitInterval) : ℝ) = 0 := by
     rcases mul_eq_zero.mp hre with h1 | h1
     · exact h1
     · exact absurd h1 hdne
-  have e2 : (t : ℝ) = 1 := by linarith
+  have e2 : ((t : unitInterval) : ℝ) = 1 := by linarith
   linarith
 
 /-! ## §3 The punctured cone is path-joined -/
 
+/-- **THE DETOUR PATH.**  In the bad case — the direct segment vanishes at
+`t₀`, forcing `y` to be the negative real multiple `d • x`, `d < 0` — the
+two segments through the quarter-rotation `i • x` join `x` to `y`. -/
+noncomputable def coneDetourPath (n : ℕ) (x y : projectiveCone n)
+    (t₀ : unitInterval)
+    (ht₀ : Complex.ofReal (1 - (t₀ : ℝ)) • x.val
+        + Complex.ofReal (t₀ : ℝ) • y.val = 0) :
+    Path x y := by
+  -- The vanishing point lies strictly between the endpoints.
+  have ht0ne : ((t₀ : unitInterval) : ℝ) ≠ 0 := by
+    intro h0
+    apply x.2
+    have hx := ht₀
+    rw [show ((t₀ : unitInterval) : ℝ) = 0 from h0] at hx
+    simp only [Complex.ofReal_zero, zero_smul, add_zero, Complex.ofReal_one] at hx
+    simpa [one_smul] using hx
+  have ht1ne : ((t₀ : unitInterval) : ℝ) ≠ 1 := by
+    intro h1
+    apply y.2
+    have hy := ht₀
+    rw [show ((t₀ : unitInterval) : ℝ) = 1 from h1] at hy
+    simp only [sub_self, Complex.ofReal_zero, zero_smul, add_zero] at hy
+    simpa [one_smul] using hy
+  have ht01 := unitInterval_bounds t₀
+  have ht0pos : 0 < ((t₀ : unitInterval) : ℝ) := lt_of_le_of_ne ht01.1 ht0ne
+  -- The bad case: y is the negative real multiple d • x, d < 0.
+  have hyd : y.val = Complex.ofReal (-(1 - ((t₀ : unitInterval) : ℝ))
+      / ((t₀ : unitInterval) : ℝ)) • x.val := by
+    funext j
+    simp only [Pi.smul_apply, smul_eq_mul]
+    have ht0ne' : Complex.ofReal (((t₀ : unitInterval) : ℝ)) ≠ 0 :=
+      Complex.ofReal_ne_zero.mpr ht0ne
+    have hj : Complex.ofReal (1 - ((t₀ : unitInterval) : ℝ)) * x.val j
+        + Complex.ofReal (((t₀ : unitInterval) : ℝ)) * y.val j = 0 := by
+      have hvj := congrFun ht₀ j
+      simpa using hvj
+    have hsplit : Complex.ofReal (-(1 - ((t₀ : unitInterval) : ℝ))
+        / ((t₀ : unitInterval) : ℝ))
+        = Complex.ofReal (-(1 - ((t₀ : unitInterval) : ℝ)))
+          * (Complex.ofReal (((t₀ : unitInterval) : ℝ)))⁻¹ := by
+      rw [Complex.ofReal_div, div_eq_inv_mul]
+    rw [hsplit]
+    have hstep : Complex.ofReal (((t₀ : unitInterval) : ℝ)) * y.val j
+        = Complex.ofReal (-(1 - ((t₀ : unitInterval) : ℝ))) * x.val j := by
+      have hneg : Complex.ofReal (((t₀ : unitInterval) : ℝ)) * y.val j
+          = -(Complex.ofReal (1 - ((t₀ : unitInterval) : ℝ)) * x.val j) := by
+        linear_combination hj
+      rw [hneg, Complex.ofReal_neg]
+      ring
+    calc y.val j = (Complex.ofReal (((t₀ : unitInterval) : ℝ)))⁻¹
+          * (Complex.ofReal (((t₀ : unitInterval) : ℝ)) * y.val j) := by
+          rw [mul_assoc, inv_mul_cancel₀ ht0ne', one_mul]
+      _ = (Complex.ofReal (((t₀ : unitInterval) : ℝ)))⁻¹
+          * (Complex.ofReal (-(1 - ((t₀ : unitInterval) : ℝ))) * x.val j) := by
+          rw [hstep]
+      _ = (Complex.ofReal (-(1 - ((t₀ : unitInterval) : ℝ)))
+          * (Complex.ofReal (((t₀ : unitInterval) : ℝ)))⁻¹) * x.val j := by
+          ring
+  have hpos : 0 < (1 - ((t₀ : unitInterval) : ℝ)) / ((t₀ : unitInterval) : ℝ) :=
+    div_pos (by linarith) ht0pos
+  have hd : (-(1 - ((t₀ : unitInterval) : ℝ)) / ((t₀ : unitInterval) : ℝ)) < 0 := by
+    have hnegpos := neg_pos.mpr hpos
+    linarith
+  -- The quarter-rotation detour point.
+  obtain ⟨z, hz⟩ : ∃ z : projectiveCone n, z.val = Complex.I • x.val :=
+    ⟨⟨Complex.I • x.val, cone_smul_ne_zero x.2 Complex.I_ne_zero⟩, rfl⟩
+  have h1 : ∀ t : unitInterval,
+      Complex.ofReal (1 - (t : ℝ)) • x.val
+        + Complex.ofReal (t : ℝ) • z.val ≠ 0 := by
+    intro t
+    rw [hz, cone_segment_rotate n x t]
+    exact cone_smul_ne_zero x.2 (scalar_rotate_ne_zero t)
+  have h2 : ∀ t : unitInterval,
+      Complex.ofReal (1 - (t : ℝ)) • z.val
+        + Complex.ofReal (t : ℝ) • y.val ≠ 0 := by
+    intro t
+    rw [hz, hyd, cone_segment_detour n x _ t]
+    exact cone_smul_ne_zero x.2 (scalar_detour_ne_zero t hd)
+  exact (coneSegmentPath n x z h1).trans (coneSegmentPath n z y h2)
+
 /-- **THE PUNCTURED CONE IS PATH-JOINED.**  Any two points of the
 punctured cone `ℂ^{n+1} \ {0}` are joined by a path, for every ambient
-dimension `n` at once.  The direct segment avoids the origin unless `y`
-is a negative real multiple of `x`; in exactly that case the two detour
-segments through the quarter-rotation `i • x` both avoid the origin. -/
-theorem cone_joined (n : ℕ) (x y : projectiveCone n) : Path x y := by
+dimension `n` at once.  The direct segment avoids the origin unless it
+vanishes somewhere; in exactly that case the detour through the
+quarter-rotation `i • x` applies. -/
+noncomputable def coneJoinPath (n : ℕ) (x y : projectiveCone n) : Path x y := by
   by_cases hseg : ∀ t : unitInterval,
     Complex.ofReal (1 - (t : ℝ)) • x.val + Complex.ofReal (t : ℝ) • y.val ≠ 0
   · exact coneSegmentPath n x y hseg
-  · push_neg at hseg
-    obtain ⟨t₀, ht₀⟩ := hseg
-    -- The vanishing point lies strictly between the endpoints.
-    have ht0ne : ((t₀ : unitInterval) : ℝ) ≠ 0 := by
-      intro h0
-      apply x.2
-      have h := ht₀
-      rw [show ((t₀ : unitInterval) : ℝ) = 0 from h0] at h
-      simp only [Complex.ofReal_zero, zero_smul, add_zero, Complex.ofReal_one] at h
-      simpa [one_smul] using h
-    have ht1ne : ((t₀ : unitInterval) : ℝ) ≠ 1 := by
-      intro h1
-      apply y.2
-      have h := ht₀
-      rw [show ((t₀ : unitInterval) : ℝ) = 1 from h1] at h
-      simp only [sub_self, Complex.ofReal_zero, zero_smul, add_zero] at h
-      simpa [one_smul] using h
-    have ht01 : (0 : ℝ) ≤ ((t₀ : unitInterval) : ℝ) ∧ (((t₀ : unitInterval) : ℝ) ≤ 1) :=
-      ⟨unitInterval.coe_nonneg t₀, unitInterval.coe_le_one t₀⟩
-    have ht0pos : 0 < ((t₀ : unitInterval) : ℝ) := lt_of_le_of_ne ht01.1 ht0ne
-    have ht0lt1 : ((t₀ : unitInterval) : ℝ) < 1 := lt_of_le_of_ne ht01.2 ht1ne
-    -- The bad case: y is the negative real multiple d • x, d < 0.
-    have hyd : y.val = Complex.ofReal (-(1 - ((t₀ : unitInterval) : ℝ))
-        / ((t₀ : unitInterval) : ℝ)) • x.val := by
-      funext j
-      simp only [Pi.smul_apply, smul_eq_mul]
-      have ht0ne' : Complex.ofReal (((t₀ : unitInterval) : ℝ)) ≠ 0 :=
-        Complex.ofReal_ne_zero.mpr ht0ne
-      have hj : Complex.ofReal (1 - ((t₀ : unitInterval) : ℝ)) * x.val j
-          + Complex.ofReal (((t₀ : unitInterval) : ℝ)) * y.val j = 0 := by
-        have hv := congrFun ht₀ j
-        simpa using hv
-      have hsplit : Complex.ofReal (-(1 - ((t₀ : unitInterval) : ℝ))
-          / ((t₀ : unitInterval) : ℝ))
-          = Complex.ofReal (-(1 - ((t₀ : unitInterval) : ℝ)))
-            * (Complex.ofReal (((t₀ : unitInterval) : ℝ)))⁻¹ := by
-        rw [Complex.ofReal_div, div_eq_inv_mul]
-      rw [hsplit]
-      have hstep : Complex.ofReal (((t₀ : unitInterval) : ℝ)) * y.val j
-          = Complex.ofReal (-(1 - ((t₀ : unitInterval) : ℝ))) * x.val j := by
-        have hneg : Complex.ofReal (((t₀ : unitInterval) : ℝ)) * y.val j
-            = -(Complex.ofReal (1 - ((t₀ : unitInterval) : ℝ)) * x.val j) := by
-          linear_combination hj
-        rw [hneg, Complex.ofReal_neg]
-        ring
-      calc y.val j = (Complex.ofReal (((t₀ : unitInterval) : ℝ)))⁻¹
-            * (Complex.ofReal (((t₀ : unitInterval) : ℝ)) * y.val j) := by
-            rw [mul_assoc, inv_mul_cancel₀ ht0ne', one_mul]
-        _ = (Complex.ofReal (((t₀ : unitInterval) : ℝ)))⁻¹
-            * (Complex.ofReal (-(1 - ((t₀ : unitInterval) : ℝ))) * x.val j) := by
-            rw [hstep]
-        _ = (Complex.ofReal (-(1 - ((t₀ : unitInterval) : ℝ)))
-            * (Complex.ofReal (((t₀ : unitInterval) : ℝ)))⁻¹) * x.val j := by
-            ring
-    have hpos : 0 < (1 - ((t₀ : unitInterval) : ℝ)) / ((t₀ : unitInterval) : ℝ) :=
-      div_pos (by linarith) ht0pos
-    have hd : (-(1 - ((t₀ : unitInterval) : ℝ)) / ((t₀ : unitInterval) : ℝ)) < 0 := by
-      have hnegpos := neg_pos.mpr hpos
-      linarith
-    -- The quarter-rotation detour point.
-    obtain ⟨z, hz⟩ : ∃ z : projectiveCone n, z.val = Complex.I • x.val :=
-      ⟨⟨Complex.I • x.val, cone_smul_ne_zero x.2 Complex.I_ne_zero⟩, rfl⟩
-    have h1 : ∀ t : unitInterval,
+  · have hbad : ∃ t : unitInterval,
         Complex.ofReal (1 - (t : ℝ)) • x.val
-          + Complex.ofReal (t : ℝ) • z.val ≠ 0 := by
-      intro t
-      rw [hz, cone_segment_rotate n x t]
-      exact cone_smul_ne_zero x.2 (scalar_rotate_ne_zero t)
-    have h2 : ∀ t : unitInterval,
-        Complex.ofReal (1 - (t : ℝ)) • z.val
-          + Complex.ofReal (t : ℝ) • y.val ≠ 0 := by
-      intro t
-      rw [hz, hyd, cone_segment_detour n x _ t]
-      exact cone_smul_ne_zero x.2 (scalar_detour_ne_zero t hd)
-    exact (coneSegmentPath n x z h1).trans (coneSegmentPath n z y h2)
+          + Complex.ofReal (t : ℝ) • y.val = 0 := by
+      push_neg at hseg
+      exact hseg
+    exact coneDetourPath n x y (Classical.choose hbad) (Classical.choose_spec hbad)
 
 /-! ## §4 The cone-quotient space is path-joined -/
 
 /-- **THE CONE-QUOTIENT SPACE IS PATH-JOINED.**  Representatives are
-joined in the cone and the path is mapped through the continuous
+chosen, joined in the cone, and the path is mapped through the continuous
 quotient map. -/
-theorem coneSpace_joined (n : ℕ) : ∀ q r : projectiveConeSpace n, Path q r := by
-  intro q r
-  obtain ⟨a, ha⟩ := Quotient.exists_rep q
-  obtain ⟨b, hb⟩ := Quotient.exists_rep r
-  have hγ : Path a b := cone_joined n a b
-  have hmk : Continuous (Quotient.mk (projectiveConeSetoid n)) :=
-    continuous_coinduced_rng
-  have hmap := hγ.map hmk
-  rw [ha, hb] at hmap
+noncomputable def coneSpaceJoinPath (n : ℕ) (q r : projectiveConeSpace n) : Path q r := by
+  have ha : ∃ a : projectiveCone n, Quotient.mk (projectiveConeSetoid n) a = q :=
+    Quotient.exists_rep q
+  have hb : ∃ b : projectiveCone n, Quotient.mk (projectiveConeSetoid n) b = r :=
+    Quotient.exists_rep r
+  have hmap := (coneJoinPath n (Classical.choose ha) (Classical.choose hb)).map
+    (continuous_coinduced_rng)
+  rw [Classical.choose_spec ha, Classical.choose_spec hb] at hmap
   exact hmap
 
 /-! ## §5 The ambient analytification is path-joined -/
@@ -370,19 +399,24 @@ theorem ambientConeEquiv_continuous (n : ℕ) :
 /-- **THE INVERSE CONTINUITY.**  The inverse equivalence is continuous by
 the induced-topology universal property: composing with the inducing
 map gives the identity on the cone space (the tower homeomorphism's
-`continuous_induced_rng.mpr` pattern). -/
+`continuous_induced_rng.mpr` pattern).  The inverse function's codomain
+is ascribed to the analytification's space so the bundled honest
+topology supplies the `TopologicalSpace` instance. -/
 theorem ambientConeEquiv_symm_continuous (n : ℕ) :
-    Continuous (fun z : projectiveConeSpace n => (ambientConeEquiv n).symm z) := by
+    Continuous (fun z : projectiveConeSpace n =>
+      ((ambientConeEquiv n).symm z : ↥((projectiveWorldAnalytification n).space))) := by
   apply continuous_induced_rng.mpr
   change Continuous ((fun x : ↥((projectiveWorldAnalytification n).space) =>
       coneImage theProjectivePointsGate (projectiveWorld n) x) ∘
-    (fun z : projectiveConeSpace n => (ambientConeEquiv n).symm z))
+    (fun z : projectiveConeSpace n =>
+      ((ambientConeEquiv n).symm z : ↥((projectiveWorldAnalytification n).space))))
   have hid : ((fun x : ↥((projectiveWorldAnalytification n).space) =>
       coneImage theProjectivePointsGate (projectiveWorld n) x) ∘
-      (fun z : projectiveConeSpace n => (ambientConeEquiv n).symm z)) = id := by
+      (fun z : projectiveConeSpace n =>
+      ((ambientConeEquiv n).symm z : ↥((projectiveWorldAnalytification n).space)))) = id := by
     funext z
-    have := (ambientConeEquiv n).apply_symm_apply z
-    simpa using this
+    have hz := (ambientConeEquiv n).apply_symm_apply z
+    simpa using hz
   rw [hid]
   exact continuous_id
 
@@ -390,24 +424,23 @@ theorem ambientConeEquiv_symm_continuous (n : ℕ) :
 along the continuous inverse equivalence to ambient paths.  This is
 C-0's connectedness input at the ambient carrier, CONSTRUCTED, no
 hypothesis, all `n` at once. -/
-theorem ambientSpace_joined (n : ℕ) :
+noncomputable def ambientJoinPath (n : ℕ) :
     ∀ x y : ↥((projectiveWorldAnalytification n).space), Path x y := by
   intro x y
-  have hγ : Path (ambientConeEquiv n x) (ambientConeEquiv n y) :=
-    coneSpace_joined n _ _
-  have hsymm : Continuous (fun z : projectiveConeSpace n => (ambientConeEquiv n).symm z) :=
-    ambientConeEquiv_symm_continuous n
-  have hmap := hγ.map hsymm
-  have h1 : (fun z : projectiveConeSpace n => (ambientConeEquiv n).symm z)
+  have hmap := (coneSpaceJoinPath n (ambientConeEquiv n x) (ambientConeEquiv n y)).map
+    (ambientConeEquiv_symm_continuous n)
+  have h1 : (fun z : projectiveConeSpace n =>
+      ((ambientConeEquiv n).symm z : ↥((projectiveWorldAnalytification n).space)))
       (ambientConeEquiv n x) = x := Equiv.symm_apply_apply (ambientConeEquiv n) x
-  have h2 : (fun z : projectiveConeSpace n => (ambientConeEquiv n).symm z)
+  have h2 : (fun z : projectiveConeSpace n =>
+      ((ambientConeEquiv n).symm z : ↥((projectiveWorldAnalytification n).space)))
       (ambientConeEquiv n y) = y := Equiv.symm_apply_apply (ambientConeEquiv n) y
   rw [h1, h2] at hmap
   exact hmap
 
-/-- **THE AMBIENT ANALYTIFICATION IS PATH-CONNECTED.**  The type-class
-form: a base point plus the joinedness. -/
-theorem ambientPathConnectedSpace (n : ℕ) :
+/-- **THE AMBIENT ANALYTIFICATION IS PATH-CONNECTED** — the type-class
+packaging: the base point plus the joinedness of every pair. -/
+noncomputable def ambientPathConnectedSpace (n : ℕ) :
     PathConnectedSpace ↥((projectiveWorldAnalytification n).space) := by
   have hcone : Nonempty (projectiveConeSpace n) := projectiveConeSpace_nonempty n
   obtain ⟨q₀⟩ := hcone
@@ -416,7 +449,7 @@ theorem ambientPathConnectedSpace (n : ℕ) :
   obtain ⟨s⟩ := hpt
   obtain ⟨x₀⟩ : Nonempty ↥((projectiveWorldAnalytification n).space) :=
     ⟨(projectiveWorldAnalytification n).pointsEquiv s⟩
-  exact ⟨⟨x₀⟩, fun x => ⟨ambientSpace_joined n x₀ x⟩⟩
+  exact ⟨⟨x₀⟩, fun x y => ⟨ambientJoinPath n x y⟩⟩
 
 /-! ## §6 The transposed H⁰ monogenicity reduction (C-0's second face) -/
 
@@ -519,48 +552,49 @@ theorem mono_zero_of_pathJoined (n : ℕ)
 /-! ## §7 The assembled C-0 connectedness row -/
 
 /-- **THE C-0 CONNECTEDNESS ROW AT THE AMBIENT CARRIER.**  For every
-ambient projective world: the honest analytification is path-joined, is
-path-connected, and its H⁰ is monogenic in every nonzero degree-zero
+ambient projective world: the honest analytification is path-joined (the
+`Nonempty (Path x y)` proposition carried by the `ambientJoinPath`
+construction), and its H⁰ is monogenic in every nonzero degree-zero
 class.  The connectedness input of the C-0 weight-zero gate is
 CONSTRUCTED — no hypothesis, all `n` at once.  The remaining row of C-0
 at the ambient carrier is the G0-C weight-0 nonvanishing reading
 (`κ ≠ 0`), named in the module header. -/
 theorem c0_ambient_connectedness_row (n : ℕ) :
-    (∀ x y : ↥((projectiveWorldAnalytification n).space), Path x y) ∧
-    PathConnectedSpace ↥((projectiveWorldAnalytification n).space) ∧
-    ∀ κ : RationalSingularCohomology (projectiveWorldAnalytification n) 0, κ ≠ 0 →
+    (∀ x y : ↥((projectiveWorldAnalytification n).space), Nonempty (Path x y)) ∧
+    (∀ κ : RationalSingularCohomology (projectiveWorldAnalytification n) 0, κ ≠ 0 →
       ∀ x : RationalSingularCohomology (projectiveWorldAnalytification n) 0,
-        ∃ r : ℚ, x = r • κ :=
-  ⟨ambientSpace_joined n, ambientPathConnectedSpace n,
-    fun κ hκ => mono_zero_of_pathJoined n κ hκ (ambientSpace_joined n)⟩
+        ∃ r : ℚ, x = r • κ) :=
+  ⟨fun x y => ⟨ambientJoinPath n x y⟩,
+    fun κ hκ => mono_zero_of_pathJoined n κ hκ (ambientJoinPath n)⟩
 
 /-! ## Receipts (the kernel verdict is the arbiter) -/
 
 #check coneSegmentPath
-#check cone_joined
-#check coneSpace_joined
-#check ambientPointsEquiv
-#check ambientConeEquiv
-#check ambientSpace_joined
+#check coneDetourPath
+#check coneJoinPath
+#check coneSpaceJoinPath
+#check ambientJoinPath
 #check ambientPathConnectedSpace
 #check mono_zero_of_pathJoined
 #check c0_ambient_connectedness_row
 
 #print axioms cone_smul_eq_zero_iff
 #print axioms cone_smul_ne_zero
+#print axioms unitInterval_bounds
 #print axioms coneSegmentPath
 #print axioms cone_segment_rotate
 #print axioms cone_segment_detour
 #print axioms scalar_rotate_ne_zero
 #print axioms scalar_detour_ne_zero
-#print axioms cone_joined
-#print axioms coneSpace_joined
+#print axioms coneDetourPath
+#print axioms coneJoinPath
+#print axioms coneSpaceJoinPath
 #print axioms ambientPointsEquiv
 #print axioms ambientConeEquiv
 #print axioms coneImage_eq_ambientConeEquiv
 #print axioms ambientConeEquiv_continuous
 #print axioms ambientConeEquiv_symm_continuous
-#print axioms ambientSpace_joined
+#print axioms ambientJoinPath
 #print axioms ambientPathConnectedSpace
 #print axioms subsingleton_zerothHomotopy_of_pathJoined
 #print axioms mono_zero_of_pathJoined
@@ -574,8 +608,10 @@ end -- noncomputable section
 MODULE STATUS (Wave 10, lane 10-a — the ambient analytic connectedness).
 Zero placeholder tokens, zero kernel-bridging tactics, zero new axioms;
 expected axiom set for every receipt above: `[propext,
-Classical.choice, Quot.sound]`.  REGISTRATION NOTE for the push protocol
-(WAVE2 §P; the wave-9 scar): register as a NEW ROOT of
+Classical.choice, Quot.sound]` (the joinedness constructions are
+`Classical.choose`-backed data — the standard axiom triple of every
+CI-green module in this campaign).  REGISTRATION NOTE for the push
+protocol (WAVE2 §P; the wave-9 scar): register as a NEW ROOT of
 `GSTHodgeProofSpineLib` (append `"GSTProjectiveAnalyticConnectedness"`
 to the roots list at lakefile.toml) and REGENERATE the module inventory
 (`scripts/gst-proof/import-map.py --format inventory >
