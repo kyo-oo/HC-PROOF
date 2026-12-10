@@ -2148,7 +2148,8 @@ roots = ["GSTHodgeProofSpine", "GSTHodgeProofTransport", "GSTHodgeProofScope",
          "GSTRadixCapacityDomination", "GSTPrimeRadixRegularSeed",
          "GSTTransferredMod3Units", "GSTG0GateDischargeGAGA",
          "GSTProjectivePointsGate", "GSTProjectiveHodgeBigrading",
-         "GSTProjectiveAnalyticConnectedness", "GSTAmbientWeightZeroAugmentation"]
+         "GSTProjectiveAnalyticConnectedness", "GSTAmbientWeightZeroAugmentation",
+         "GSTLiveChartCollapse"]
 
 [[lean_lib]]
 name = "GSTHodgeProofReceiptsLib"
