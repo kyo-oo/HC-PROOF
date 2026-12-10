@@ -362,8 +362,21 @@ noncomputable def coneSpaceJoinPath (n : ℕ) (q r : projectiveConeSpace n) : Pa
     Quotient.exists_rep q
   have hb : ∃ b : projectiveCone n, Quotient.mk (projectiveConeSetoid n) b = r :=
     Quotient.exists_rep r
+  -- Repair round 7: the pinned-vintage `continuous_coinduced_rng` has the
+  -- section-variable `f` implicit, so a bare `.map (continuous_coinduced_rng)`
+  -- leaves `f` a postponed metavariable (the `Path q r` goal cannot determine
+  -- it) and the elaborator dies with `typeclass instance problem is stuck`.
+  -- The Mathlib-native fix (Constructions.lean's `continuous_quotient_mk'`
+  -- pattern): give the continuity receipt its full type first — every
+  -- topology argument spelled, so unification is pure defeq:
+  -- `projectiveConeSpace_topologicalSpace n` IS
+  -- `coinduced (Quotient.mk (projectiveConeSetoid n)) inferInstance`.
+  have hcont : @Continuous (projectiveCone n) (projectiveConeSpace n)
+      (projectiveCone_topologicalSpace n) (projectiveConeSpace_topologicalSpace n)
+      (Quotient.mk (projectiveConeSetoid n)) :=
+    continuous_coinduced_rng
   have hmap := (coneJoinPath n (Classical.choose ha) (Classical.choose hb)).map
-    (continuous_coinduced_rng)
+    hcont
   rw [Classical.choose_spec ha, Classical.choose_spec hb] at hmap
   exact hmap
 
