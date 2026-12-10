@@ -177,7 +177,7 @@ noncomputable def singletonBasis {M : Type*} [AddCommGroup M] [Module ℚ M]
     intro x
     obtain ⟨r, hr⟩ := hgen x
     refine ⟨Finsupp.single (0 : Fin 1) r, ?_⟩
-    have heval : ((Finsupp.lapply (0 : Fin 1) : (Fin 1 →₀ ℚ) →ℓ[ℚ]).smulRight v)
+    have heval : ((Finsupp.lapply (0 : Fin 1) : (Fin 1 →₀ ℚ) →ₗ[ℚ] ℚ).smulRight v)
         (Finsupp.single (0 : Fin 1) r) = r • v := by
       simp [LinearMap.smulRight_apply, Finsupp.lapply_apply]
     rw [heval]
