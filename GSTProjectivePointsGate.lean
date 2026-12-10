@@ -948,9 +948,9 @@ private theorem projIsLocElemSelf (n : ℕ) (j : Fin (n + 1)) :
     (⟨(MvPolynomial.X j) ^ 1,
       (Submonoid.mem_powers_iff _ _).mpr ⟨1, rfl⟩⟩ :
       Submonoid.powers (MvPolynomial.X j)))
-  exact congrArg (fun a => Localization.mk a
-    ⟨(MvPolynomial.X j) ^ 1,
-      (Submonoid.mem_powers_iff _ _).mpr ⟨1, rfl⟩⟩) (pow_one _).symm
+  -- the remaining bridge is definitional: the self-fraction's numerator is
+  -- the coerced power-element itself (the `Eq.trans` residue of `mk_self`)
+  rfl
 
 /-- **THE CRUX** — the away-extension of ANY point of the chart's affine
 spectrum lies in the chart's own basic open (the green
@@ -1730,9 +1730,11 @@ private theorem coneSectionSmul (n : ℕ) (x y : projectiveCone n)
       projChartReadingSection n (projConeIndex n x)
         (projConeRatios n x) hpreX,
       projSectionCoords n x (e : Fin (n + 1))]
+    have hxidx : x.val (projConeIndex n y) =
+        x.val (projConeIndex n x) := by rw [hidx]
     show x.val (e : Fin (n + 1)) / x.val (projConeIndex n x) =
       y.val (e : Fin (n + 1)) / y.val (projConeIndex n y)
-    rw [hval (e : Fin (n + 1)), hval (projConeIndex n y), hidx]
+    rw [hval (e : Fin (n + 1)), hval (projConeIndex n y), hxidx]
     field_simp
   -- the reconstruction at the y-chart rebuilds the x-section
   have hrec : projChartPointSection n (projConeIndex n y)
@@ -1800,10 +1802,13 @@ theorem projGateSectionProjForward (n : ℕ) (p : ProjectiveSpacePoint n) :
       projChartReading n (projConeIndex n (projForwardCone n p)) p hpre'
         (projChartMap n (projConeIndex n (projForwardCone n p))
           (MvPolynomial.X e))
+    have hassign : projChartAssign n (projCoverIndex n p)
+        (projConeIndex n (projForwardCone n p)) = 1 := by
+      rw [hidx, projChartAssignSelf]
     rw [projChartMapX,
       ← projChartReadingAssignIndexCongr hidx.symm p (projHpre n p) hpre'
         (e : Fin (n + 1)),
-      hidx, projChartAssignSelf, map_one, div_one]
+      hassign, map_one, div_one]
   calc projGateSection n (projForward n p)
       = projChartPointSection n
           (projConeIndex n (projForwardCone n p))
@@ -1882,14 +1887,14 @@ theorem projForwardProjGateSection (n : ℕ) (q : projectiveConeSpace n) :
         (projChartPointSection n (projConeIndex n x)
           (projConeRatios n x))) hpreS i, hread]
     exact projSectionCoords n x i
-  calc projForward n (projGateSection n
-        (Quotient.mk (projectiveConeSetoid n) x))
-      = Quotient.mk (projectiveConeSetoid n)
-          (projForwardCone n
-            (projChartPointSection n (projConeIndex n x)
-              (projConeRatios n x))) := rfl
-    _ = Quotient.mk (projectiveConeSetoid n) x :=
-          Quotient.sound ⟨x.val (projConeIndex n x), hj₀ne, ?_⟩
+  have hstep1 : projForward n (projGateSection n
+      (Quotient.mk (projectiveConeSetoid n) x)) =
+      Quotient.mk (projectiveConeSetoid n)
+        (projForwardCone n
+          (projChartPointSection n (projConeIndex n x)
+            (projConeRatios n x))) := rfl
+  rw [hstep1]
+  refine Quotient.sound ⟨x.val (projConeIndex n x), hj₀ne, ?_⟩
   show x.val = (fun i : Fin (n + 1) =>
     x.val (projConeIndex n x) *
       (projForwardCone n
