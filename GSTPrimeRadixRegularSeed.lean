@@ -162,8 +162,9 @@ theorem all_addresses_of_p_digit_sources {A : Type*} [AddCommGroup A] [Module �
       ∃ (Z : A) (d : ι → ℤ), cl Z = decode b (fun i => a i + (p : ℤ) * d i)) :
     ∀ a : ι → ℤ, ∃ (Z : A) (d : ι → ℤ),
       cl Z = decode b (fun i => a i + (p : ℤ) * d i) := by
-  have hpz : ((p : ℤ)) ≠ 0 := by exact_mod_cast (Nat.pos_of_lt (by omega : (0:ℕ) < p))
-  have hppos : (0 : ℤ) < (p : ℤ) := by exact_mod_cast (Nat.pos_of_lt (by omega : (0:ℕ) < p))
+  have h0p : (0 : ℕ) < p := by omega
+  have hpz : ((p : ℤ)) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt h0p)
+  have hppos : (0 : ℤ) < (p : ℤ) := by exact_mod_cast h0p
   intro a
   let r : ι → ℤ := fun i => a i % (p : ℤ)
   have hr : ∀ i, 0 ≤ r i ∧ r i < p := by
@@ -178,7 +179,7 @@ theorem all_addresses_of_p_digit_sources {A : Type*} [AddCommGroup A] [Module �
   apply congrArg (decode b)
   funext i
   dsimp [r]
-  have h1 := Int.ediv_add_emod (a i) ((p : ℤ))
+  have h1 := Int.mod_add_div (a i) ((p : ℤ))
   linarith
 
 /-- The exact native source theorem reduces to ONE p-digit alphabet,
@@ -275,7 +276,7 @@ theorem cyclic_of_native_worldtrace_p_unit_orbit
 /-! ## The mod-p frame solve (primality enters here) -/
 
 theorem one_le_abs_of_ne_zero (z : ℤ) (hz : z ≠ 0) : (1 : ℤ) ≤ |z| := by
-  rcases Int.lt_or_ge z 0 with h | h
+  rcases lt_or_ge z 0 with h | h
   · rw [abs_of_neg h]
     omega
   · rw [abs_of_nonneg h]
@@ -290,10 +291,11 @@ theorem exists_modp_unit_solve {n : ℕ} (p : ℕ) [Fact (Nat.Prime p)]
       ∀ i, (∑ k, F i k * c k) = (if i = j then 1 else 0) + (p : ℤ) * d i := by
   classical
   have hp : (1 : ℕ) < p := (Fact.out (p := Nat.Prime p)).one_lt
+  have h0p : (0 : ℕ) < p := by omega
   have hpz : ((p : ℤ)) ≠ 0 := by
-    exact_mod_cast (Nat.pos_of_lt (by omega : (0 : ℕ) < p))
+    exact_mod_cast (Nat.ne_of_gt h0p)
   have hppos : (0 : ℤ) < (p : ℤ) := by
-    exact_mod_cast (Nat.pos_of_lt (by omega : (0 : ℕ) < p))
+    exact_mod_cast h0p
   have hrpos : 0 < F.det % (p : ℤ) := by
     have h1 : (0 : ℤ) ≤ F.det % (p : ℤ) := Int.emod_nonneg _ hpz
     rcases lt_or_eq_of_le h1 with h | h
@@ -308,13 +310,13 @@ theorem exists_modp_unit_solve {n : ℕ} (p : ℕ) [Fact (Nat.Prime p)]
   have hgne : Int.gcd (F.det % (p : ℤ)) (p : ℤ) ≠ 0 := by
     intro h
     obtain ⟨k, hk⟩ := hg1
-    rw [h, zero_mul] at hk
+    rw [h, Int.natCast_zero, zero_mul] at hk
     exact hdet hk
   have hgp : Int.gcd (F.det % (p : ℤ)) (p : ℤ) ∣ p := by
     have h := Int.natAbs_dvd_natAbs.mpr hg2
     rwa [Int.natAbs_natCast, Int.natAbs_natCast] at h
   have hgpp : Int.gcd (F.det % (p : ℤ)) (p : ℤ) = 1 ∨
-      Int.gcd (F.det % (p : ℤ)) (p : ℗) = p := by
+      Int.gcd (F.det % (p : ℤ)) (p : ℤ) = p := by
     rcases ((Nat.prime_def_lt' p).mp (Fact.out (p := Nat.Prime p))).2 _ hgp
       with h1 | h1
     · exact Or.inl h1
@@ -333,32 +335,34 @@ theorem exists_modp_unit_solve {n : ℕ} (p : ℕ) [Fact (Nat.Prime p)]
         rw [← hk, abs_mul, abs_of_pos hppos]
       have hcon : (p : ℤ) ≤ |F.det % (p : ℤ)| := by
         calc (p : ℤ) = (p : ℤ) * 1 := (mul_one _).symm
-          _ ≤ (p : ℗) * |k| := mul_le_mul_left' (one_le_abs_of_ne_zero k hk0)
+          _ ≤ (p : ℤ) * |k| := mul_le_mul_left' (one_le_abs_of_ne_zero k hk0)
           _ = |F.det % (p : ℤ)| := habs.symm
       rw [abs_of_pos hrpos] at hcon
       omega
-  have hbez : ((Int.gcd (F.det % (p : ℤ)) (p : ℗) : ℕ) : ℤ)
-      = (F.det % (p : ℗)) * Int.gcdA (F.det % (p : ℤ)) (p : ℤ)
-        + (p : ℤ) * Int.gcdB (F.det % (p : ℤ)) (p : ℗) :=
+  have hbez : ((Int.gcd (F.det % (p : ℤ)) (p : ℤ) : ℕ) : ℤ)
+      = (F.det % (p : ℤ)) * Int.gcdA (F.det % (p : ℤ)) (p : ℤ)
+        + (p : ℤ) * Int.gcdB (F.det % (p : ℤ)) (p : ℤ) :=
     Int.gcd_eq_gcd_ab _ _
   rw [hgcd1] at hbez
   have hu1 : ∃ t s : ℤ, t * F.det = 1 + (p : ℤ) * s := by
-    obtain ⟨k₀, hk₀⟩ : ∃ k₀ : ℤ, (p : ℤ) * k₀ + F.det % (p : ℗) = F.det :=
-      ⟨F.det / (p : ℤ), (Int.ediv_add_emod F.det (p : ℗)).symm⟩
-    refine ⟨Int.gcdA (F.det % (p : ℗)) (p : ℤ),
-      Int.gcdA (F.det % (p : ℤ)) (p : ℗) * k₀
-        - Int.gcdB (F.det % (p : ℗)) (p : ℤ), ?_⟩
-    have h1 : Int.gcdA (F.det % (p : ℗)) (p : ℤ) * (F.det % (p : ℗))
-        = 1 - (p : ℤ) * Int.gcdB (F.det % (p : ℗)) (p : ℗) := by linarith
-    calc Int.gcdA (F.det % (p : ℤ)) (p : ℗) * F.det
-        = Int.gcdA (F.det % (p : ℤ)) (p : ℗) * ((p : ℗) * k₀ + F.det % (p : ℗)) := by
+    obtain ⟨k₀, hk₀⟩ : ∃ k₀ : ℤ, (p : ℤ) * k₀ + F.det % (p : ℤ) = F.det :=
+      ⟨F.det / (p : ℤ), by
+        have h := Int.mod_add_div F.det ((p : ℤ))
+        linarith⟩
+    refine ⟨Int.gcdA (F.det % (p : ℤ)) (p : ℤ),
+      Int.gcdA (F.det % (p : ℤ)) (p : ℤ) * k₀
+        - Int.gcdB (F.det % (p : ℤ)) (p : ℤ), ?_⟩
+    have h1 : Int.gcdA (F.det % (p : ℤ)) (p : ℤ) * (F.det % (p : ℤ))
+        = 1 - (p : ℤ) * Int.gcdB (F.det % (p : ℤ)) (p : ℤ) := by linarith
+    calc Int.gcdA (F.det % (p : ℤ)) (p : ℤ) * F.det
+        = Int.gcdA (F.det % (p : ℤ)) (p : ℤ) * ((p : ℤ) * k₀ + F.det % (p : ℤ)) := by
           rw [← hk₀]
-      _ = Int.gcdA (F.det % (p : ℤ)) (p : ℤ) * (p : ℗) * k₀
-          + Int.gcdA (F.det % (p : ℤ)) (p : ℗) * (F.det % (p : ℗)) := by ring
-      _ = Int.gcdA (F.det % (p : ℗)) (p : ℤ) * (p : ℗) * k₀
-          + (1 - (p : ℗) * Int.gcdB (F.det % (p : ℤ)) (p : ℗)) := by rw [h1]
-      _ = 1 + (p : ℗) * (Int.gcdA (F.det % (p : ℗)) (p : ℗) * k₀
-          - Int.gcdB (F.det % (p : ℗)) (p : ℗)) := by ring
+      _ = Int.gcdA (F.det % (p : ℤ)) (p : ℤ) * (p : ℤ) * k₀
+          + Int.gcdA (F.det % (p : ℤ)) (p : ℤ) * (F.det % (p : ℤ)) := by ring
+      _ = Int.gcdA (F.det % (p : ℤ)) (p : ℤ) * (p : ℤ) * k₀
+          + (1 - (p : ℤ) * Int.gcdB (F.det % (p : ℤ)) (p : ℤ)) := by rw [h1]
+      _ = 1 + (p : ℤ) * (Int.gcdA (F.det % (p : ℤ)) (p : ℤ) * k₀
+          - Int.gcdB (F.det % (p : ℤ)) (p : ℤ)) := by ring
   obtain ⟨t, s, hts⟩ := hu1
   have hadj : ∀ (i k : Fin n), (∑ x, F i x * F.adjugate x k)
       = (if i = k then F.det else 0) := by

@@ -31,6 +31,7 @@ capacity proposal must be checked against this domination.
 
 noncomputable section
 open scoped BigOperators
+open GSTCardinalTernaryCapacity
 open GSTCardinalMixedRadixCapacity
 
 namespace GSTRadixCapacityDomination
@@ -111,9 +112,9 @@ theorem radixRecurrentLabels_mixed_inj {n : ℕ}
         (⟨fun i => (crEquiv (v.1 i)).1,
             binaryRecurrent_of_mixedRecurrent small mono unions b U v⟩
           : radixRecurrentLabels 2 small b U),
-         ⟨fun i => (crEquiv (v.1 i)).2,
+        (⟨fun i => (crEquiv (v.1 i)).2,
             ternaryRecurrent_of_mixedRecurrent small mono unions b U v⟩
-          : radixRecurrentLabels 3 small b U) := by
+          : radixRecurrentLabels 3 small b U)) := by
   intro v w h
   apply Subtype.ext
   funext i
@@ -197,15 +198,15 @@ theorem mixedLabel_mem_of_ternary_mem {n : ℕ} (b : Module.Basis (Fin n) ℚ M)
   · rw [integerPacket_mul]
     exact W.smul_mem _ hcW
   · funext i
-    change ((4 : ℤ) * c i : ZMod 6) = crEquiv.symm ((0 : ZMod 2), w i)
+    simp only [radix]
     apply crEquiv.injective
     rw [RingEquiv.symm_apply_apply, map_intCast]
     apply Prod.ext
-    · show ((4 : ℤ) * c i : ZMod 2) = 0
+    · change (Int.cast ((4 : ℤ) * c i) : ZMod 2) = 0
       push_cast
       rw [show ((4 : ℕ) : ZMod 2) = 0 from by decide]
       ring
-    · show ((4 : ℤ) * c i : ZMod 3) = w i
+    · change (Int.cast ((4 : ℤ) * c i) : ZMod 3) = w i
       push_cast
       rw [show ((4 : ℕ) : ZMod 3) = 1 from by decide, one_mul]
       exact congrFun hc3 i
@@ -222,15 +223,15 @@ theorem mixedLabel_mem_of_binary_mem {n : ℕ} (b : Module.Basis (Fin n) ℚ M)
   · rw [integerPacket_mul]
     exact W.smul_mem _ hcW
   · funext i
-    change ((3 : ℤ) * c i : ZMod 6) = crEquiv.symm (w i, (0 : ZMod 3))
+    simp only [radix]
     apply crEquiv.injective
     rw [RingEquiv.symm_apply_apply, map_intCast]
     apply Prod.ext
-    · show ((3 : ℤ) * c i : ZMod 2) = w i
+    · change (Int.cast ((3 : ℤ) * c i) : ZMod 2) = w i
       push_cast
       rw [show ((3 : ℕ) : ZMod 2) = 1 from by decide, one_mul]
       exact congrFun hc2 i
-    · show ((3 : ℤ) * c i : ZMod 3) = 0
+    · change (Int.cast ((3 : ℤ) * c i) : ZMod 3) = 0
       push_cast
       rw [show ((3 : ℕ) : ZMod 3) = 0 from by decide]
       ring
@@ -263,10 +264,11 @@ theorem carrier_embedding_ternary {n : ℕ}
     intro v w h
     apply Subtype.ext
     funext i
-    show crEquiv.symm ((0 : ZMod 2), v.1 i) = crEquiv.symm ((0 : ZMod 2), w.1 i)
-    apply crEquiv.symm.injective
-    exact congrArg (fun x : radixRecurrentLabels 3 small b U =>
-      crEquiv.symm ((0 : ZMod 2), x.1 i)) h
+    have hpair : ((0 : ZMod 2), v.1 i) = ((0 : ZMod 2), w.1 i) :=
+      crEquiv.symm.injective
+        (congrArg (fun x : radixRecurrentLabels 6 small b U =>
+          crEquiv.symm ((0 : ZMod 2), x.1 i)) h)
+    exact congrArg Prod.snd hpair
   exact Nat.card_le_card_of_injective _ hinj
 
 /-- The binary recurrent labels embed into the mixed ones (Law 10a). -/
@@ -297,11 +299,11 @@ theorem carrier_embedding_binary {n : ℕ}
     intro v w h
     apply Subtype.ext
     funext i
-    show crEquiv.symm (v.1 i, (0 : ZMod 3)) = crEquiv.symm (w.1 i, (0 : ZMod 3))
-    apply crEquiv.symm.injective
-    apply Prod.ext
-    · exact congrArg (fun x : radixRecurrentLabels 2 small b U => x.1 i) h
-    · rfl
+    have hpair : (v.1 i, (0 : ZMod 3)) = (w.1 i, (0 : ZMod 3)) :=
+      crEquiv.symm.injective
+        (congrArg (fun x : radixRecurrentLabels 6 small b U =>
+          crEquiv.symm (x.1 i, (0 : ZMod 3))) h)
+    exact congrArg Prod.fst hpair
   exact Nat.card_le_card_of_injective _ hinj
 
 #print axioms radixRecurrentLabels_mixed_inj

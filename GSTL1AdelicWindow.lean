@@ -38,7 +38,7 @@ open GSTAdelicWindowReturn
 variable {ι M : Type*} [Fintype ι] [AddCommGroup M] [Module ℚ M]
 
 theorem one_le_abs_of_ne_zero (z : ℤ) (hz : z ≠ 0) : (1 : ℤ) ≤ |z| := by
-  rcases Int.lt_or_ge z 0 with h | h
+  rcases lt_or_ge z 0 with h | h
   · rw [abs_of_neg h]
     omega
   · rw [abs_of_nonneg h]
@@ -99,10 +99,10 @@ theorem mem_of_approximate_mixed_windows
     ring
   have hDz : (D : ℚ) * ell (v - decode b (fun i => a i + (q : ℤ) * d i))
       = -((∑ i, c i * (a i + (q : ℤ) * d i) : ℤ) : ℚ) := by
-    rw [map_sub, mul_sub, hzeroL, zero_mul, sub_zero, ← hread]
+    rw [map_sub, mul_sub, hzeroL, mul_zero, zero_sub, ← hread]
   have habsD : |((∑ i, c i * (a i + (q : ℤ) * d i) : ℤ) : ℚ)|
       = (D : ℚ) * |ell (v - decode b (fun i => a i + (q : ℤ) * d i))| := by
-    rw [← abs_mul, ← hDz, abs_neg]
+    rw [← abs_of_pos hDpos, ← abs_mul, ← hDz, abs_neg]
   have hsumz : ell (v - decode b (fun i => a i + (q : ℤ) * d i))
       = ∑ k, b.repr (v - decode b (fun i => a i + (q : ℤ) * d i)) k * ell (b k) := by
     have he := congrArg ell
@@ -112,22 +112,22 @@ theorem mem_of_approximate_mixed_windows
     exact he.symm
   have hterm (k : ι) :
       |b.repr (v - decode b (fun i => a i + (q : ℤ) * d i)) k * ell (b k)|
-        ≤ |b.repr (v - decode b (fun i => a i + (q : ℗) * d i)) k| * |ell (b j)| := by
+        ≤ |b.repr (v - decode b (fun i => a i + (q : ℤ) * d i)) k| * |ell (b j)| := by
     rw [abs_mul]
     exact mul_le_mul_of_nonneg_left (hmax k (Finset.mem_univ _)) (abs_nonneg _)
-  have hle : ∑ k, |b.repr (v - decode b (fun i => a i + (q:℗) * d i)) k * ell (b k)|
-      ≤ ∑ k, |b.repr (v - decode b (fun i => a i + (q:℗) * d i)) k| * |ell (b j)| :=
+  have hle : ∑ k, |b.repr (v - decode b (fun i => a i + (q:ℤ) * d i)) k * ell (b k)|
+      ≤ ∑ k, |b.repr (v - decode b (fun i => a i + (q:ℤ) * d i)) k| * |ell (b j)| :=
     Finset.sum_le_sum (fun k _ => hterm k)
-  have hfac : ∑ k, |b.repr (v - decode b (fun i => a i + (q:℗) * d i)) k| * |ell (b j)|
-      = (∑ k, |b.repr (v - decode b (fun i => a i + (q:℗) * d i)) k|) * |ell (b j)| := by
+  have hfac : ∑ k, |b.repr (v - decode b (fun i => a i + (q:ℤ) * d i)) k| * |ell (b j)|
+      = (∑ k, |b.repr (v - decode b (fun i => a i + (q:ℤ) * d i)) k|) * |ell (b j)| := by
     rw [Finset.sum_mul]
   have habsH := Finset.abs_sum_le_sum_abs
-    (fun k => b.repr (v - decode b (fun i => a i + (q:℗) * d i)) k * ell (b k)) Finset.univ
+    (fun k => b.repr (v - decode b (fun i => a i + (q:ℤ) * d i)) k * ell (b k)) Finset.univ
   rw [← hsumz] at habsH
   have hchain : |ell (v - decode b (fun i => a i + (q : ℤ) * d i))|
-      ≤ (∑ k, |b.repr (v - decode b (fun i => a i + (q:℗) * d i)) k|) * |ell (b j)| :=
+      ≤ (∑ k, |b.repr (v - decode b (fun i => a i + (q:ℤ) * d i)) k|) * |ell (b j)| :=
     habsH.trans (hle.trans (le_of_eq hfac))
-  have hlt : (∑ k, |b.repr (v - decode b (fun i => a i + (q:℗) * d i)) k|)
+  have hlt : (∑ k, |b.repr (v - decode b (fun i => a i + (q:ℤ) * d i)) k|)
       * |ell (b j)|
       < |ell (b j)| * ((1:ℚ)/(q:ℚ)) := by
     have h1 := mul_lt_mul_of_pos_right hclose hj
@@ -142,11 +142,11 @@ theorem mem_of_approximate_mixed_windows
     · exact_mod_cast h2
     · exact_mod_cast h1
   have hfinal : |((∑ i, c i * (a i + (q : ℤ) * d i) : ℤ) : ℚ)| < (1:ℚ) := by
-    have s1 : (D : ℚ) * |ell (v - decode b (fun i => a i + (q:℗) * d i))|
-        ≤ (D : ℚ) * ((∑ k, |b.repr (v - decode b (fun i => a i + (q:℗) * d i)) k|)
+    have s1 : (D : ℚ) * |ell (v - decode b (fun i => a i + (q:ℤ) * d i))|
+        ≤ (D : ℚ) * ((∑ k, |b.repr (v - decode b (fun i => a i + (q:ℤ) * d i)) k|)
           * |ell (b j)|) :=
       mul_le_mul_of_nonneg_left hchain hDpos.le
-    have s2 : (D : ℚ) * ((∑ k, |b.repr (v - decode b (fun i => a i + (q:℗) * d i)) k|)
+    have s2 : (D : ℚ) * ((∑ k, |b.repr (v - decode b (fun i => a i + (q:ℤ) * d i)) k|)
           * |ell (b j)|)
         < (D : ℚ) * (|ell (b j)| * ((1:ℚ)/(q:ℚ))) :=
       mul_lt_mul_of_pos_left hlt hDpos
@@ -167,7 +167,7 @@ theorem mem_of_approximate_mixed_windows
     rw [h8]
     ring
   have h9 : (1:ℚ) ≤ |((∑ i, c i * (a i + (q : ℤ) * d i) : ℤ) : ℚ)| := by
-    have h10 : (1:℗) ≤ |(∑ i, c i * (a i + (q : ℤ) * d i : ℤ) : ℤ)| :=
+    have h10 : (1:ℤ) ≤ |(∑ i, c i * (a i + (q : ℤ) * d i : ℤ) : ℤ)| :=
       one_le_abs_of_ne_zero _ hint
     have h11 : (1:ℚ) ≤
         ((|(∑ i, c i * (a i + (q : ℤ) * d i : ℤ) : ℤ)| : ℤ) : ℚ) := by
@@ -191,7 +191,7 @@ theorem actual_source_of_approximate_mixed_windows
     apply mem_of_approximate_mixed_windows b (LinearMap.range cl) a
     intro q hq
     obtain ⟨Z, d, hZ⟩ := hwindow q hq
-    exact ⟨d, ⟨cl Z, ⟨Z, rfl⟩⟩, hZ⟩
+    exact ⟨d, cl Z, ⟨Z, rfl⟩, hZ⟩
   obtain ⟨Z, hZ⟩ := hmem
   have hDq : (D : ℚ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hD)
   refine ⟨(D : ℚ)⁻¹ • Z, ?_⟩

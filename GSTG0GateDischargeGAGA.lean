@@ -336,8 +336,9 @@ theorem analytificationOfGate_nonempty (G : ProjectivePointsGateData)
 smooth projective complex scheme carries its honest analytification — the
 G0-A field of `ClassicalG0Inputs` becomes a THEOREM of the strictly weaker
 ambient gate.  The statement is the field's exact type
-(`GSTCanonicalGenuineFamily.lean:140`). -/
-theorem g0A_analytification_of_projectivePointsGate
+(`GSTCanonicalGenuineFamily.lean:140`).  This is data (the field's own
+value), hence a definition. -/
+def g0A_analytification_of_projectivePointsGate
     (G : ProjectivePointsGateData) :
     ∀ (V : SmoothProjectiveComplexScheme), AnalytificationData V :=
   fun V => analytificationOfGate G V
