@@ -207,14 +207,12 @@ theorem liveCapacityChart_iff (V : SmoothProjectiveComplexScheme)
         rw [nativeResidueSpace_eq_radix b
           (⊤ : Submodule ℚ (ClassicalHodgeFiber V H p))]
         exact GSTCardinalMixedRadixCapacity.nativeRadix_card_of_top 3 b
-      have hfin : (3 : ℕ) ^ (n + 1) ≤
-          Nat.card (recurrentLabels (emptyWorlds Unit).negligible b
-            (fun _ : Unit => AlgebraicHodgeSubspace V H p)) :=
-        htop.symm.trans hle
       calc (3 : ℕ) ^ n < 3 ^ (n + 1) :=
             Nat.pow_lt_pow_right (by decide : 1 < (3 : ℕ)) (Nat.lt_succ_self n)
+        _ = Nat.card (nativeResidueSpace b (AlgebraicHodgeSubspace V H p)) :=
+            htop.symm
         _ ≤ Nat.card (recurrentLabels (emptyWorlds Unit).negligible b
-              (fun _ : Unit => AlgebraicHodgeSubspace V H p)) := hfin
+              (fun _ : Unit => AlgebraicHodgeSubspace V H p)) := hle
 
 /-! ## §3 The ℓ¹ tolerance engine (Direction F landed at cyclicity) -/
 
