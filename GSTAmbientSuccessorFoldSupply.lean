@@ -177,7 +177,7 @@ noncomputable def singletonBasis {M : Type*} [AddCommGroup M] [Module ℚ M]
     intro x
     obtain ⟨r, hr⟩ := hgen x
     refine ⟨Finsupp.single (0 : Fin 1) r, ?_⟩
-    have heval : ((Finsupp.lapply (0 : Fin 1)).smulRight v)
+    have heval : ((Finsupp.lapply (0 : Fin 1) : (Fin 1 →₀ ℚ) →ℓ[ℚ]).smulRight v)
         (Finsupp.single (0 : Fin 1) r) = r • v := by
       simp [LinearMap.smulRight_apply, Finsupp.lapply_apply]
     rw [heval]
@@ -213,11 +213,7 @@ theorem rank_one_of_successorFold_scalar {V : SmoothProjectiveComplexScheme}
       exact hi
     have hcoef := (Fintype.linearIndependent_iff (R := ℚ)).mp
       b.linearIndependent (fun j => if j = i then (1 : ℚ) else 0) hsum
-    have h1 : ((1 : ℚ)) = 0 := by
-      have h2 := hcoef i
-      simp at h2
-      exact h2
-    exact absurd h1 (by norm_num)
+    exact absurd (hcoef i) (by simp)
   -- the fold kills the last generator
   have hlast : successorFold d b b.coord
       (b ⟨d, Nat.lt_succ_self d⟩) = 0 := by
