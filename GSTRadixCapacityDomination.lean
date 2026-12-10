@@ -109,12 +109,12 @@ theorem radixRecurrentLabels_mixed_inj {n : ℕ}
     (b : Module.Basis (Fin n) ℚ M) (U : S → Submodule ℚ M) :
     Function.Injective
       (fun v : radixRecurrentLabels 6 small b U =>
-        (⟨fun i => (crEquiv (v.1 i)).1,
+        ((⟨fun i => (crEquiv (v.1 i)).1,
             binaryRecurrent_of_mixedRecurrent small mono unions b U v⟩
           : radixRecurrentLabels 2 small b U),
-        (⟨fun i => (crEquiv (v.1 i)).2,
+         (⟨fun i => (crEquiv (v.1 i)).2,
             ternaryRecurrent_of_mixedRecurrent small mono unions b U v⟩
-          : radixRecurrentLabels 3 small b U)) := by
+          : radixRecurrentLabels 3 small b U))) := by
   intro v w h
   apply Subtype.ext
   funext i
@@ -200,7 +200,9 @@ theorem mixedLabel_mem_of_ternary_mem {n : ℕ} (b : Module.Basis (Fin n) ℚ M)
   · funext i
     simp only [radix]
     apply crEquiv.injective
-    rw [RingEquiv.symm_apply_apply, map_intCast]
+    have hs : crEquiv (crEquiv.symm ((0 : ZMod 2), w i)) = ((0 : ZMod 2), w i) :=
+      RingEquiv.symm_apply_apply crEquiv ((0 : ZMod 2), w i)
+    rw [hs, map_intCast]
     apply Prod.ext
     · change (Int.cast ((4 : ℤ) * c i) : ZMod 2) = 0
       push_cast
@@ -225,7 +227,9 @@ theorem mixedLabel_mem_of_binary_mem {n : ℕ} (b : Module.Basis (Fin n) ℚ M)
   · funext i
     simp only [radix]
     apply crEquiv.injective
-    rw [RingEquiv.symm_apply_apply, map_intCast]
+    have hs : crEquiv (crEquiv.symm (w i, (0 : ZMod 3))) = (w i, (0 : ZMod 3)) :=
+      RingEquiv.symm_apply_apply crEquiv (w i, (0 : ZMod 3))
+    rw [hs, map_intCast]
     apply Prod.ext
     · change (Int.cast ((3 : ℤ) * c i) : ZMod 2) = w i
       push_cast
@@ -262,12 +266,13 @@ theorem carrier_embedding_ternary {n : ℕ}
         (⟨fun i => crEquiv.symm ((0 : ZMod 2), w.1 i), hrec w⟩
           : radixRecurrentLabels 6 small b U)) := by
     intro v w h
+    have hfun : (fun i => crEquiv.symm ((0 : ZMod 2), v.1 i))
+        = (fun i => crEquiv.symm ((0 : ZMod 2), w.1 i)) :=
+      congrArg Subtype.val h
     apply Subtype.ext
     funext i
     have hpair : ((0 : ZMod 2), v.1 i) = ((0 : ZMod 2), w.1 i) :=
-      crEquiv.symm.injective
-        (congrArg (fun x : radixRecurrentLabels 6 small b U =>
-          crEquiv.symm ((0 : ZMod 2), x.1 i)) h)
+      crEquiv.symm.injective (congrFun hfun i)
     exact congrArg Prod.snd hpair
   exact Nat.card_le_card_of_injective _ hinj
 
@@ -297,12 +302,13 @@ theorem carrier_embedding_binary {n : ℕ}
         (⟨fun i => crEquiv.symm (w.1 i, (0 : ZMod 3)), hrec w⟩
           : radixRecurrentLabels 6 small b U)) := by
     intro v w h
+    have hfun : (fun i => crEquiv.symm (v.1 i, (0 : ZMod 3)))
+        = (fun i => crEquiv.symm (w.1 i, (0 : ZMod 3))) :=
+      congrArg Subtype.val h
     apply Subtype.ext
     funext i
     have hpair : (v.1 i, (0 : ZMod 3)) = (w.1 i, (0 : ZMod 3)) :=
-      crEquiv.symm.injective
-        (congrArg (fun x : radixRecurrentLabels 6 small b U =>
-          crEquiv.symm (x.1 i, (0 : ZMod 3))) h)
+      crEquiv.symm.injective (congrFun hfun i)
     exact congrArg Prod.fst hpair
   exact Nat.card_le_card_of_injective _ hinj
 

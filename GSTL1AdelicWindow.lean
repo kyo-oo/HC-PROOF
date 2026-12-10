@@ -102,7 +102,7 @@ theorem mem_of_approximate_mixed_windows
     rw [map_sub, mul_sub, hzeroL, mul_zero, zero_sub, ← hread]
   have habsD : |((∑ i, c i * (a i + (q : ℤ) * d i) : ℤ) : ℚ)|
       = (D : ℚ) * |ell (v - decode b (fun i => a i + (q : ℤ) * d i))| := by
-    rw [← abs_of_pos hDpos, ← abs_mul, ← hDz, abs_neg]
+    rw [← abs_of_pos hDpos, ← abs_mul, hDz, abs_neg]
   have hsumz : ell (v - decode b (fun i => a i + (q : ℤ) * d i))
       = ∑ k, b.repr (v - decode b (fun i => a i + (q : ℤ) * d i)) k * ell (b k) := by
     have he := congrArg ell
@@ -152,7 +152,7 @@ theorem mem_of_approximate_mixed_windows
       mul_lt_mul_of_pos_left hlt hDpos
     have s3 : (D : ℚ) * (|ell (b j)| * ((1:ℚ)/(q:ℚ)))
         = |((c j : ℤ) : ℚ)| * ((1:ℚ)/(q:ℚ)) := by
-      rw [mul_assoc, hccj]
+      rw [← mul_assoc, hccj]
     have s4 : |((c j : ℤ) : ℚ)| * ((1:ℚ)/(q:ℚ)) < (1:ℚ) := by
       rw [mul_one_div]
       exact (div_lt_one hqpos).mpr hcjlt
