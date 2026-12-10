@@ -116,12 +116,24 @@ theorem radixRecurrentLabels_mixed_inj {n : ℕ}
             ternaryRecurrent_of_mixedRecurrent small mono unions b U v⟩
           : radixRecurrentLabels 3 small b U))) := by
   intro v w h
+  have h' : ((⟨fun i => (crEquiv (v.1 i)).1,
+            binaryRecurrent_of_mixedRecurrent small mono unions b U v⟩
+          : radixRecurrentLabels 2 small b U),
+         (⟨fun i => (crEquiv (v.1 i)).2,
+            ternaryRecurrent_of_mixedRecurrent small mono unions b U v⟩
+          : radixRecurrentLabels 3 small b U))
+      = ((⟨fun i => (crEquiv (w.1 i)).1,
+            binaryRecurrent_of_mixedRecurrent small mono unions b U w⟩
+          : radixRecurrentLabels 2 small b U),
+         (⟨fun i => (crEquiv (w.1 i)).2,
+            ternaryRecurrent_of_mixedRecurrent small mono unions b U w⟩
+          : radixRecurrentLabels 3 small b U)) := h
   apply Subtype.ext
   funext i
   have h1 : (crEquiv (v.1 i)).1 = (crEquiv (w.1 i)).1 :=
-    congrArg (fun x : radixRecurrentLabels 2 small b U => x.1 i) h.1
+    congrArg (fun x : radixRecurrentLabels 2 small b U => x.1 i) (congrArg Prod.fst h')
   have h2 : (crEquiv (v.1 i)).2 = (crEquiv (w.1 i)).2 :=
-    congrArg (fun x : radixRecurrentLabels 3 small b U => x.1 i) h.2
+    congrArg (fun x : radixRecurrentLabels 3 small b U => x.1 i) (congrArg Prod.snd h')
   have h3 : crEquiv (v.1 i) = crEquiv (w.1 i) := Prod.ext h1 h2
   exact crEquiv.injective h3
 
@@ -201,16 +213,15 @@ theorem mixedLabel_mem_of_ternary_mem {n : ℕ} (b : Module.Basis (Fin n) ℚ M)
     simp only [radix]
     apply crEquiv.injective
     have hs : crEquiv (crEquiv.symm ((0 : ZMod 2), w i)) = ((0 : ZMod 2), w i) :=
-      RingEquiv.symm_apply_apply crEquiv ((0 : ZMod 2), w i)
+      RingEquiv.apply_symm_apply crEquiv ((0 : ZMod 2), w i)
     rw [hs, map_intCast]
     apply Prod.ext
     · change (Int.cast ((4 : ℤ) * c i) : ZMod 2) = 0
       push_cast
-      rw [show ((4 : ℕ) : ZMod 2) = 0 from by decide]
-      ring
+      norm_num
     · change (Int.cast ((4 : ℤ) * c i) : ZMod 3) = w i
       push_cast
-      rw [show ((4 : ℕ) : ZMod 3) = 1 from by decide, one_mul]
+      norm_num
       exact congrFun hc3 i
 
 /-- A binary native label realized at a world gives the mixed label
@@ -228,17 +239,16 @@ theorem mixedLabel_mem_of_binary_mem {n : ℕ} (b : Module.Basis (Fin n) ℚ M)
     simp only [radix]
     apply crEquiv.injective
     have hs : crEquiv (crEquiv.symm (w i, (0 : ZMod 3))) = (w i, (0 : ZMod 3)) :=
-      RingEquiv.symm_apply_apply crEquiv (w i, (0 : ZMod 3))
+      RingEquiv.apply_symm_apply crEquiv (w i, (0 : ZMod 3))
     rw [hs, map_intCast]
     apply Prod.ext
     · change (Int.cast ((3 : ℤ) * c i) : ZMod 2) = w i
       push_cast
-      rw [show ((3 : ℕ) : ZMod 2) = 1 from by decide, one_mul]
+      norm_num
       exact congrFun hc2 i
     · change (Int.cast ((3 : ℤ) * c i) : ZMod 3) = 0
       push_cast
-      rw [show ((3 : ℕ) : ZMod 3) = 0 from by decide]
-      ring
+      norm_num
 
 /-- The ternary recurrent labels embed into the mixed ones (Law 10a). -/
 theorem carrier_embedding_ternary {n : ℕ}
