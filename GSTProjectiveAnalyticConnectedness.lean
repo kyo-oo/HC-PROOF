@@ -305,7 +305,7 @@ noncomputable def coneDetourPath (n : ℕ) (x y : projectiveCone n)
         = -(Complex.ofReal (1 - ((t₀ : unitInterval) : ℝ)) * x.val j) := by
       linear_combination hj
     have hbb : Complex.ofReal (((t₀ : unitInterval) : ℝ))
-        * (Complex.ofReal (((t₀ : unitInterval) : ℝ)))⁻¹ * x.val j = x.val j :=
+        * ((Complex.ofReal (((t₀ : unitInterval) : ℝ)))⁻¹ * x.val j) = x.val j :=
       mul_inv_cancel_left₀ (Complex.ofReal_ne_zero.mpr ht0ne) (x.val j)
     have key : Complex.ofReal (((t₀ : unitInterval) : ℝ)) * y.val j
         = Complex.ofReal (((t₀ : unitInterval) : ℝ))
@@ -419,7 +419,7 @@ theorem ambientConeEquiv_continuous (n : ℕ) :
     Continuous (fun x : ComplexPoint (projectiveWorld n) =>
       ambientConeEquiv n x) := by
   have hcone : Continuous (fun x : ComplexPoint (projectiveWorld n) =>
-      coneImage theProjectivePointsGate (projectiveWorld n) x) :=
+      (coneImage theProjectivePointsGate (projectiveWorld n) x : projectiveConeSpace n)) :=
     continuous_induced_dom
   exact hcone
 
@@ -461,7 +461,6 @@ noncomputable def ambientJoinPath (n : ℕ) :
 /-- **THE AMBIENT ANALYTIFICATION IS PATH-CONNECTED** — the type-class
 packaging at the honest carrier: the base point plus the joinedness of
 every pair. -/
-@[instance_reducible]
 noncomputable instance ambientPathConnectedSpace (n : ℕ) :
     PathConnectedSpace (ComplexPoint (projectiveWorld n)) := by
   have hcone : Nonempty (projectiveConeSpace n) := projectiveConeSpace_nonempty n
