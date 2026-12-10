@@ -343,7 +343,7 @@ theorem exists_modp_unit_solve {n : ℕ} (p : ℕ) [Fact (Nat.Prime p)]
         rw [hk, abs_mul, abs_of_pos hppos]
       have hcon : (p : ℤ) ≤ |F.det % (p : ℤ)| := by
         calc (p : ℤ) = (p : ℤ) * 1 := (mul_one _).symm
-          _ ≤ (p : ℤ) * |k| := mul_le_mul_of_nonneg_right (one_le_abs_of_ne_zero k hk0) hppos.le
+          _ ≤ (p : ℤ) * |k| := mul_le_mul_of_nonneg_left (one_le_abs_of_ne_zero k hk0) hppos.le
           _ = |F.det % (p : ℤ)| := habs.symm
       rw [abs_of_pos hrpos] at hcon
       omega
@@ -367,7 +367,7 @@ theorem exists_modp_unit_solve {n : ℕ} (p : ℕ) [Fact (Nat.Prime p)]
         = 1 - (p : ℤ) * Int.gcdB (F.det % (p : ℤ)) (p : ℤ) := by linarith [hbez']
     calc Int.gcdA (F.det % (p : ℤ)) (p : ℤ) * F.det
         = Int.gcdA (F.det % (p : ℤ)) (p : ℤ) * ((p : ℤ) * k₀ + F.det % (p : ℤ)) := by
-          rw [← hk₀]
+          rw [hk₀]
       _ = Int.gcdA (F.det % (p : ℤ)) (p : ℤ) * (p : ℤ) * k₀
           + Int.gcdA (F.det % (p : ℤ)) (p : ℤ) * (F.det % (p : ℤ)) := by ring
       _ = Int.gcdA (F.det % (p : ℤ)) (p : ℤ) * (p : ℤ) * k₀

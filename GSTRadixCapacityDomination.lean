@@ -218,10 +218,11 @@ theorem mixedLabel_mem_of_ternary_mem {n : ℕ} (b : Module.Basis (Fin n) ℚ M)
     apply Prod.ext
     · change (Int.cast ((4 : ℤ) * c i) : ZMod 2) = 0
       push_cast
-      norm_num
+      rw [show (4 : ZMod 2) = 0 from by decide]
+      ring
     · change (Int.cast ((4 : ℤ) * c i) : ZMod 3) = w i
       push_cast
-      norm_num
+      rw [show (4 : ZMod 3) = 1 from by decide, one_mul]
       exact congrFun hc3 i
 
 /-- A binary native label realized at a world gives the mixed label
@@ -244,11 +245,12 @@ theorem mixedLabel_mem_of_binary_mem {n : ℕ} (b : Module.Basis (Fin n) ℚ M)
     apply Prod.ext
     · change (Int.cast ((3 : ℤ) * c i) : ZMod 2) = w i
       push_cast
-      norm_num
+      rw [show (3 : ZMod 2) = 1 from by decide, one_mul]
       exact congrFun hc2 i
     · change (Int.cast ((3 : ℤ) * c i) : ZMod 3) = 0
       push_cast
-      norm_num
+      rw [show (3 : ZMod 3) = 0 from by decide]
+      ring
 
 /-- The ternary recurrent labels embed into the mixed ones (Law 10a). -/
 theorem carrier_embedding_ternary {n : ℕ}
