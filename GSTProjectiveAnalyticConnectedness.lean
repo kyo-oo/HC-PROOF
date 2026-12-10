@@ -379,12 +379,6 @@ local instance ambientCarrierTopology (n : ℕ) :
     TopologicalSpace (ComplexPoint (projectiveWorld n)) :=
   honestTopology theProjectivePointsGate (projectiveWorld n)
 
-/-- **RECEIPT: the carrier IS the space** (rfl; the GAGA module's own
-`analytificationSpace_coe` at the ambient world). -/
-theorem ambientCarrier_coe (n : ℕ) :
-    ↥((projectiveWorldAnalytification n).space) = ComplexPoint (projectiveWorld n) := by
-  rfl
-
 /-- **THE AMBIENT IDENTITY COERCION.**  Every complex point of the
 packaged ambient world, read through the identity closed immersion, is a
 point of the bare projective space — a bijection (pure `𝟙` algebra). -/
@@ -609,7 +603,6 @@ theorem c0_ambient_connectedness_row (n : ℕ) :
 #print axioms coneDetourPath
 #print axioms coneJoinPath
 #print axioms coneSpaceJoinPath
-#print axioms ambientCarrier_coe
 #print axioms ambientPointsEquiv
 #print axioms ambientConeEquiv
 #print axioms coneImage_eq_ambientConeEquiv
