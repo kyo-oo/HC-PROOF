@@ -79,7 +79,7 @@ namespace GSTProjectivePointsGate
 /-- **THE FREE CHART INDEX** — the variables other than the chart's own:
 the ambient twin of the quadric `quadFree` (one exclusion only; the ambient
 cone carries no partner equation). -/
-def projFree (n : ℕ) (j : Fin (n + 1)) : Type :=
+abbrev projFree (n : ℕ) (j : Fin (n + 1)) : Type :=
   {a : Fin (n + 1) // a ≠ j}
 
 /-- The smul-degree collapse, proved once in isolation (the quadric lane's
@@ -204,7 +204,7 @@ complex point `p`, read at the base point `x` (the
 `quadricComplexPointImage` twin, `GSTQuadricPointsGate.lean:71-74`). -/
 noncomputable def projPointImage (n : ℕ) (p : ProjectiveSpacePoint n)
     (x : complexBase) :
-    projectiveSpace n :=
+    Proj (ProjectiveGrading n) :=
   p.1 x
 
 /-- **THE COVER STRIKE** — every complex point of projective n-space has a
@@ -226,7 +226,7 @@ theorem projComplexPointCover (n : ℕ) (p : ProjectiveSpacePoint n)
 /-- **THE `D₊`-MEMBERSHIP BRIDGE** — a non-vanishing variable puts the point
 inside the basic open (the `quadBasicOpen_of_avoids` twin,
 `GSTQuadricPointsGate.lean:177-184`). -/
-private theorem projBasicOpenOfAvoids (n : ℕ) (y : projectiveSpace n)
+private theorem projBasicOpenOfAvoids (n : ℕ) (y : Proj (ProjectiveGrading n))
     {j : Fin (n + 1)} (hj : MvPolynomial.X j ∉
       y.asHomogeneousIdeal.toIdeal) :
     y ∈ Proj.basicOpen (ProjectiveGrading n)
@@ -249,20 +249,24 @@ theorem projComplexPointCoverBasicOpen (n : ℕ) (p : ProjectiveSpacePoint n)
 
 /-! ## §3 The ambient chart algebra -/
 
-/-- **THE CHART RING** — the degree-zero localized chart algebra
-`D₊(X_j)` of projective n-space. -/
-abbrev projChartRing (n : ℕ) (j : Fin (n + 1)) : Type :=
-  HomogeneousLocalization.Away (ProjectiveGrading n)
-    (MvPolynomial.X j)
-
 /-- **THE CHART RING HOM** — the ℂ-structure of the chart: the constants
 through the degree-zero piece and the `fromZeroRingHom` fraction (the
 `quadChartRingHom` twin, `GSTQuadricSmoothness.lean:505-510`). -/
 noncomputable def projChartRingHom (n : ℕ) (j : Fin (n + 1)) :
-    ℂ →+* projChartRing n j :=
+    ℂ →+* HomogeneousLocalization.Away (ProjectiveGrading n) (MvPolynomial.X j) :=
   (HomogeneousLocalization.fromZeroRingHom (ProjectiveGrading n)
     (Submonoid.powers (MvPolynomial.X j))).comp
     (algebraMap ℂ (ProjectiveGrading n 0))
+
+/-- **THE CHART ALGEBRA INSTANCE** — the induced ℂ-algebra structure on the
+chart ring, registered through `@[instance] def` (the `quadChartAlgebra`
+twin, `GSTQuadricSmoothness.lean:516-520`: the `j` binder lives inside the
+`MvPolynomial.X j` spine of the type, which instance synthesis unifies
+first-order but the declaration lint cannot see). -/
+@[instance]
+noncomputable def projChartAlgebra (n : ℕ) (j : Fin (n + 1)) :
+    Algebra ℂ (HomogeneousLocalization.Away (ProjectiveGrading n) (MvPolynomial.X j)) :=
+  (projChartRingHom n j).toAlgebra
 
 /-- **THE CHART SQUARE** — the away-chart of the structure map is the
 `Spec` of the chart's ℂ-structure composite (the `quadChart_awayι_comp'`
@@ -288,7 +292,7 @@ theorem projChartSquare (n : ℕ) (j : Fin (n + 1)) :
 chart's free generators, at every index (the `quadChartAssign` twin,
 `GSTQuadricSmoothness.lean:548-554`, quotient removed). -/
 noncomputable def projChartAssign (n : ℕ) (j a : Fin (n + 1)) :
-    projChartRing n j :=
+    HomogeneousLocalization.Away (ProjectiveGrading n) (MvPolynomial.X j) :=
   HomogeneousLocalization.Away.mk (ProjectiveGrading n)
     (projXOne n j) 1 (MvPolynomial.X a) (projXMemSmulOne n a)
 
@@ -316,7 +320,7 @@ assignment: `X e ↦ X e / X j` for the free index `e` (the `quadChartMap`
 twin, `GSTQuadricSmoothness.lean:558-563`). -/
 noncomputable def projChartMap (n : ℕ) (j : Fin (n + 1)) :
     MvPolynomial (projFree n j) ℂ →ₐ[ℂ]
-      projChartRing n j :=
+      HomogeneousLocalization.Away (ProjectiveGrading n) (MvPolynomial.X j) :=
   MvPolynomial.aeval (fun e : projFree n j =>
     projChartAssign n j (e : Fin (n + 1)))
 
@@ -534,7 +538,7 @@ private theorem projHomogeneousEvalAux (n : ℕ) (j : Fin (n + 1))
     (hs : MvPolynomial.IsWeightedHomogeneous (1 : Fin (n + 1) → ℕ) s N) :
     (MvPolynomial.aeval (projChartAssign n j) :
         MvPolynomial (Fin (n + 1)) ℂ →ₐ[ℂ]
-          projChartRing n j) s =
+          HomogeneousLocalization.Away (ProjectiveGrading n) (MvPolynomial.X j)) s =
       HomogeneousLocalization.Away.mk (ProjectiveGrading n)
         (projXOne n j) N s (projMemSmul
           ((MvPolynomial.mem_homogeneousSubmodule N s).mpr hs)) := by
@@ -578,7 +582,7 @@ private theorem projHomogeneousEval (n : ℕ) (j : Fin (n + 1))
     (hs : s ∈ MvPolynomial.homogeneousSubmodule (Fin (n + 1)) ℂ N) :
     (MvPolynomial.aeval (projChartAssign n j) :
         MvPolynomial (Fin (n + 1)) ℂ →ₐ[ℂ]
-          projChartRing n j) s =
+          HomogeneousLocalization.Away (ProjectiveGrading n) (MvPolynomial.X j)) s =
       HomogeneousLocalization.Away.mk (ProjectiveGrading n)
         (projXOne n j) N s (projMemSmul hs) :=
   projHomogeneousEvalAux n j N s hs
@@ -643,10 +647,10 @@ theorem projBlockIdentity (n : ℕ) (j : Fin (n + 1))
       show projChartMap n j (projBlockEval n j (MvPolynomial.C c)) =
         MvPolynomial.aeval (projChartAssign n j) (MvPolynomial.C c)
       have hL : projChartMap n j (projBlockEval n j (MvPolynomial.C c)) =
-          algebraMap ℂ (projChartRing n j) c := by
-        rw [show (MvPolynomial.C c) =
+          algebraMap ℂ (HomogeneousLocalization.Away (ProjectiveGrading n) (MvPolynomial.X j)) c := by
+        rw [show (MvPolynomial.C c : MvPolynomial (Fin (n + 1)) ℂ) =
             algebraMap ℂ (MvPolynomial (Fin (n + 1)) ℂ) c from
-            (MvPolynomial.algebraMap_eq).symm,
+            congrArg (fun f => f c) MvPolynomial.algebraMap_eq.symm,
           (projBlockEval n j).commutes c, (projChartMap n j).commutes c]
       rw [hL, MvPolynomial.aeval_C]
     · intro a
@@ -678,14 +682,14 @@ polynomial algebra: the `Localization.awayLift` of the block evaluation,
 through the localization embedding `val` (the `quadChartRetracts` twin,
 `GSTQuadricSmoothness.lean:1149-1162`; no quotient descent). -/
 noncomputable def projChartRetracts (n : ℕ) (j : Fin (n + 1)) :
-    projChartRing n j →+*
+    HomogeneousLocalization.Away (ProjectiveGrading n) (MvPolynomial.X j) →+*
       MvPolynomial (projFree n j) ℂ :=
   (Localization.awayLift (projBlockEval n j).toRingHom
       (MvPolynomial.X j)
       (isUnit_iff_exists_inv.mpr ⟨1, by
           show projBlockEval n j (MvPolynomial.X j) * 1 = 1
           rw [mul_one, projBlockEvalXSelf]⟩)).comp
-    (algebraMap (projChartRing n j)
+    (algebraMap (HomogeneousLocalization.Away (ProjectiveGrading n) (MvPolynomial.X j))
       (Localization
         (Submonoid.powers (MvPolynomial.X j))))
 
@@ -756,7 +760,7 @@ theorem projChartRetract (n : ℕ) (j : Fin (n + 1))
 ℂ-structure back to the scalars (the `quadChartPointSpace` twin,
 `GSTQuadricPointsGate.lean:206-209`). -/
 def projChartPointSpace (n : ℕ) (j : Fin (n + 1)) : Type :=
-  { h : projChartRing n j →+* ℂ //
+  { h : HomogeneousLocalization.Away (ProjectiveGrading n) (MvPolynomial.X j) →+* ℂ //
     ∀ c : ℂ, h (projChartRingHom n j c) = c }
 
 /-- **THE EVALUATION RING HOM** — a ℂ-assignment `f` of the free ratios
@@ -764,7 +768,7 @@ reads the chart ring (the `quadChartEvalRingHom` twin,
 `GSTQuadricChartSections.lean:70-74`). -/
 noncomputable def projChartEvalRingHom (n : ℕ) (j : Fin (n + 1))
     (f : projFree n j → ℂ) :
-    projChartRing n j →+* ℂ :=
+    HomogeneousLocalization.Away (ProjectiveGrading n) (MvPolynomial.X j) →+* ℂ :=
   (MvPolynomial.aeval f).toRingHom.comp (projChartRetracts n j)
 
 /-- **THE EVALUATION IS ℂ-LINEAR** — the `quadChartEval_chartRingHom` twin,
@@ -950,7 +954,7 @@ spectrum lies in the chart's own basic open (the green
 `quadAwayι_mem_basicOpen_self`,
 `GSTQuadricChartSections.lean:182-212`, verbatim). -/
 private theorem projAwayIotaMemBasicOpenSelf (n : ℕ) (j : Fin (n + 1))
-    (q₀ : Spec (CommRingCat.of (projChartRing n j))) :
+    (q₀ : Spec (CommRingCat.of (HomogeneousLocalization.Away (ProjectiveGrading n) (MvPolynomial.X j)))) :
     (Proj.awayι (ProjectiveGrading n) (MvPolynomial.X j)
       (projXOne n j) zero_lt_one) q₀ ∈
       Proj.basicOpen (ProjectiveGrading n) (MvPolynomial.X j) := by
@@ -967,7 +971,7 @@ private theorem projAwayIotaMemBasicOpenSelf (n : ℕ) (j : Fin (n + 1))
         (f_deg := projXOne n j) (hm := zero_lt_one)
         (g_deg := projXOne n j) (hm' := zero_lt_one)]
     rw [projIsLocElemSelf n j]
-    have hmem : ¬(1 : projChartRing n j) ∈ q₀.asIdeal :=
+    have hmem : ¬(1 : HomogeneousLocalization.Away (ProjectiveGrading n) (MvPolynomial.X j)) ∈ q₀.asIdeal :=
       fun h1 => q₀.isPrime.ne_top ((Ideal.eq_top_iff_one q₀.asIdeal).mpr h1)
     exact hmem
   first
@@ -1014,7 +1018,7 @@ noncomputable def projChartLeg (n : ℕ) (j : Fin (n + 1))
     (p : ProjectiveSpacePoint n)
     (hpre : p.1 ⁻¹ᵁ (Proj.basicOpen (ProjectiveGrading n)
       (MvPolynomial.X j)) = ⊤) :
-    complexBase ⟶ Spec (CommRingCat.of (projChartRing n j)) :=
+    complexBase ⟶ Spec (CommRingCat.of (HomogeneousLocalization.Away (ProjectiveGrading n) (MvPolynomial.X j))) :=
   sectionInto p.1 (Proj.basicOpen (ProjectiveGrading n)
     (MvPolynomial.X j)) hpre ≫
     (Proj.basicOpenIsoSpec (ProjectiveGrading n) (MvPolynomial.X j)
@@ -1063,8 +1067,8 @@ noncomputable def projChartReading (n : ℕ) (j : Fin (n + 1))
     (p : ProjectiveSpacePoint n)
     (hpre : p.1 ⁻¹ᵁ (Proj.basicOpen (ProjectiveGrading n)
       (MvPolynomial.X j)) = ⊤) :
-    projChartRing n j →+* ℂ :=
-  (Spec.homEquiv (R := CommRingCat.of (projChartRing n j))
+    HomogeneousLocalization.Away (ProjectiveGrading n) (MvPolynomial.X j) →+* ℂ :=
+  (Spec.homEquiv (R := CommRingCat.of (HomogeneousLocalization.Away (ProjectiveGrading n) (MvPolynomial.X j)))
       (S := CommRingCat.of ℂ)
     (projChartLeg n j p hpre)).hom
 
@@ -1100,7 +1104,7 @@ theorem projChartReadingMem (n : ℕ) (j : Fin (n + 1))
             (CategoryTheory.Category.assoc _ _ _).symm
       _ = projChartLeg n j p hpre ≫
             Spec.map (CommRingCat.ofHom (projChartRingHom n j)) := by rw [hs]
-  have hd : (Spec.preimage (R := CommRingCat.of (projChartRing n j))
+  have hd : (Spec.preimage (R := CommRingCat.of (HomogeneousLocalization.Away (ProjectiveGrading n) (MvPolynomial.X j)))
       (S := CommRingCat.of ℂ) (projChartLeg n j p hpre)) =
       CommRingCat.ofHom (projChartReading n j p hpre) := by
     apply CommRingCat.hom_ext
@@ -1109,7 +1113,7 @@ theorem projChartReadingMem (n : ℕ) (j : Fin (n + 1))
       (CommRingCat.ofHom (projChartReading n j p hpre)) = 𝟙 (CommRingCat.of ℂ) := by
     rw [← hd]
     calc (CommRingCat.ofHom (projChartRingHom n j)) ≫
-        (Spec.preimage (R := CommRingCat.of (projChartRing n j))
+        (Spec.preimage (R := CommRingCat.of (HomogeneousLocalization.Away (ProjectiveGrading n) (MvPolynomial.X j)))
           (S := CommRingCat.of ℂ) (projChartLeg n j p hpre))
         = Spec.preimage (projChartLeg n j p hpre ≫
             Spec.map (CommRingCat.ofHom (projChartRingHom n j))) := by
@@ -1146,13 +1150,13 @@ private theorem projChartLegMap (n : ℕ) (j : Fin (n + 1))
       (MvPolynomial.X j)) = ⊤) :
     projChartLeg n j p hpre =
       Spec.map (CommRingCat.ofHom (projChartReading n j p hpre)) := by
-  have h1 : Spec.preimage (R := CommRingCat.of (projChartRing n j))
+  have h1 : Spec.preimage (R := CommRingCat.of (HomogeneousLocalization.Away (ProjectiveGrading n) (MvPolynomial.X j)))
       (S := CommRingCat.of ℂ) (projChartLeg n j p hpre) =
       CommRingCat.ofHom (projChartReading n j p hpre) := by
     apply CommRingCat.hom_ext
     rfl
   have h2 : Spec.map (CommRingCat.ofHom (Spec.preimage (R := CommRingCat.of
-      (projChartRing n j))
+      (HomogeneousLocalization.Away (ProjectiveGrading n) (MvPolynomial.X j)))
       (S := CommRingCat.of ℂ) (projChartLeg n j p hpre))) = projChartLeg n j p hpre :=
     Spec.map_preimage _
   exact h2.symm.trans (congrArg (Spec.map (R := _) (S := _))
@@ -1189,7 +1193,7 @@ theorem projChartReadingOfHomOf (n : ℕ) (j : Fin (n + 1))
     projChartReading n j ⟨projChartPointHomOf n j h,
       projChartPointHomOfSection n j h⟩ hpre =
       h.val := by
-  have h1 : (Spec.preimage (R := CommRingCat.of (projChartRing n j))
+  have h1 : (Spec.preimage (R := CommRingCat.of (HomogeneousLocalization.Away (ProjectiveGrading n) (MvPolynomial.X j)))
       (S := CommRingCat.of ℂ) (projChartLeg n j ⟨projChartPointHomOf n j h,
         projChartPointHomOfSection n j h⟩ hpre)) =
       CommRingCat.ofHom (projChartReading n j ⟨projChartPointHomOf n j h,
@@ -1223,18 +1227,17 @@ private theorem complexBaseSubsingleton : Subsingleton complexBase := by
   refine ⟨fun x y => ?_⟩
   have hbot : ∀ z : complexBase, z.asIdeal = ⊥ := by
     intro z
-    refine Ideal.eq_bot_iff.mpr fun r hr => ?_
-    by_contra hr0
-    have h1 : (1 : ℂ) ∈ z.asIdeal := by
-      have h2 : r⁻¹ * r ∈ z.asIdeal := z.asIdeal.mul_mem_left _ _ hr
-      rwa [inv_mul_cancel₀ hr0] at h2
-    exact z.isPrime.ne_top ((Ideal.eq_top_iff_one z.asIdeal).mpr h1)
+    rcases Ideal.eq_bot_or_top z.asIdeal with h | h
+    · exact h
+    · exact absurd h z.isPrime.ne_top
   exact PrimeSpectrum.ext (by rw [hbot x, hbot y])
 
-/-- **THE BASE POINT** — the unique point of the one-point base (the
-`complexBasePoint` twin, `GSTQuadricPointsGateDischarge.lean:125-126`). -/
+/-- **THE BASE POINT** — the unique point of the one-point base: the zero
+prime of the field, constructed through the pin's `Ideal.bot_prime`
+(`RingTheory_Ideal_Prime.lean:96`) at the vintage's `PrimeSpectrum`-carrier
+of `Spec (CommRingCat.of ℂ)`. -/
 private noncomputable def complexBasePoint : complexBase :=
-  (PrimeSpectrum.nonempty (R := CommRingCat.of ℂ)).some
+  (⟨⊥, Ideal.bot_prime⟩ : PrimeSpectrum (CommRingCat.of ℂ))
 
 open Classical in
 private theorem exists_fin_min {n : ℕ} (p : Fin n → Prop) (h : ∃ i, p i) :
@@ -1242,10 +1245,9 @@ private theorem exists_fin_min {n : ℕ} (p : Fin n → Prop) (h : ∃ i, p i) :
   have hP : ∃ k : ℕ, ∃ hk : k < n, p ⟨k, hk⟩ := by
     obtain ⟨i, hi⟩ := h
     exact ⟨i.val, i.isLt, hi⟩
-  have hk₀ := Nat.find hP
   obtain ⟨hk₀', hp₀⟩ := Nat.find_spec hP
-  refine ⟨⟨hk₀, hk₀'⟩, hp₀, fun j hj => ?_⟩
-  have hnot : ¬ (j : ℕ) < hk₀ := fun hlt =>
+  refine ⟨⟨Nat.find hP, hk₀'⟩, hp₀, fun j hj => ?_⟩
+  have hnot : ¬ (j : ℕ) < Nat.find hP := fun hlt =>
     Nat.find_min hP hlt ⟨j.isLt, hj⟩
   exact Fin.le_def.mpr (by omega)
 
@@ -1300,7 +1302,7 @@ private theorem projIsLocElemEqChartAssign (n : ℕ) (j i : Fin (n + 1)) :
 `i`-th variable in the away-extended point's homogeneous ideal ↔ the chart
 assignment's membership in the chart point's ideal. -/
 private theorem projAwayMembershipIff (n : ℕ) (j : Fin (n + 1))
-    (q₀ : Spec (CommRingCat.of (projChartRing n j))) (i : Fin (n + 1)) :
+    (q₀ : Spec (CommRingCat.of (HomogeneousLocalization.Away (ProjectiveGrading n) (MvPolynomial.X j)))) (i : Fin (n + 1)) :
     MvPolynomial.X i ∈
       (Proj.awayι (ProjectiveGrading n) (MvPolynomial.X j)
         (projXOne n j) zero_lt_one q₀).asHomogeneousIdeal.toIdeal ↔
@@ -1497,17 +1499,31 @@ noncomputable def projForward (n : ℕ) (p : ProjectiveSpacePoint n) :
 
 /-! ## §10 The backward map (the minimal nonzero coordinate) -/
 
+/-- **THE CONE'S NONVANISHING WITNESS** — a nonzero cone vector has a
+nonzero coordinate (self-contained: the funext contrapositive). -/
+private theorem cone_nonzero_exists (n : ℕ) (x : projectiveCone n) :
+    ∃ a : Fin (n + 1), x.val a ≠ 0 := by
+  by_contra hcon
+  simp only [not_exists] at hcon
+  exact x.2 (funext hcon)
+
+/-- **THE CONE'S NONZERO PREDICATE** — the named form (the named-predicate
+discipline of `projCovering`: higher-order unification against a named def,
+never an anonymous lambda). -/
+private def projConeNonzero (n : ℕ) (x : projectiveCone n) : Fin (n + 1) → Prop :=
+  fun i => x.val i ≠ 0
+
 /-- **THE CONE'S MINIMAL NONZERO INDEX** — the deterministic chart index of
 a cone point (the `quadricPointsGateConeIndex` twin,
 `GSTQuadricPointsGateDischarge.lean:817-819`). -/
 private noncomputable def projConeIndex (n : ℕ) (x : projectiveCone n) :
     Fin (n + 1) :=
-  finMin (fun i => x.val i ≠ 0) (Function.ne_iff.mp x.2)
+  finMin (projConeNonzero n x) (cone_nonzero_exists n x)
 
 private theorem projConeIndexSpec (n : ℕ) (x : projectiveCone n) :
     x.val (projConeIndex n x) ≠ 0 ∧
       ∀ j, x.val j ≠ 0 → projConeIndex n x ≤ j :=
-  finMinSpec _ _
+  finMinSpec (projConeNonzero n x) (cone_nonzero_exists n x)
 
 /-- **THE RATIOS** — the free chart data of a cone line at its own minimal
 nonzero index (the `quadricPointsGateConeRatios` twin,
@@ -1529,7 +1545,7 @@ private theorem coneSectionSmul (n : ℕ) (x y : projectiveCone n)
   have hval : ∀ i, y.val i = c * x.val i := fun i => by
     rw [hy]; simp [Pi.smul_apply, smul_eq_mul]
   have hidx : projConeIndex n y = projConeIndex n x :=
-    finMin_unique _ _ _ ⟨(by rw [hval]; exact mul_ne_zero hc
+    finMinUnique _ _ _ ⟨(by rw [hval]; exact mul_ne_zero hc
         (projConeIndexSpec n x).1),
       fun j hj => (projConeIndexSpec n x).2 j (by
         by_contra h0
@@ -1693,7 +1709,7 @@ theorem projGateSectionProjForward (n : ℕ) (p : ProjectiveSpacePoint n) :
         show projPointImage n p complexBasePoint ∈
           Proj.basicOpen (ProjectiveGrading n) (MvPolynomial.X j)
         exact (projChartMembershipIff n (projCoverIndex n p) p
-          (projHpre n p) j).mp hjne
+          (projHpre n p) j).mpr hjne
       exact projCoverIndexMin n p j hcover
   have hratios : projConeRatios n (projForwardCone n p) =
       projDataOf n (projCoverIndex n p) p
@@ -1836,7 +1852,7 @@ composition
 (`GSTG0GateDischargeGAGA.lean:341-344`) is a plain definition.  The
 nine-gate ledger of `GSTUniversalGenuineClosure.lean` shrinks by exactly
 one field: G0-A is no longer an input. -/
-theorem g0A_analytification_unconditional
+noncomputable def g0A_analytification_unconditional
     (V : SmoothProjectiveComplexScheme) :
     AnalytificationData V :=
   g0A_analytification_of_projectivePointsGate theProjectivePointsGate V
