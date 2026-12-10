@@ -295,9 +295,25 @@ noncomputable def coneDetourPath (n : ℕ) (x y : projectiveCone n)
         / ((t₀ : unitInterval) : ℝ))
         = -(Complex.ofReal (1 - ((t₀ : unitInterval) : ℝ))
           * (Complex.ofReal (((t₀ : unitInterval) : ℝ)))⁻¹) := by
-      rw [Complex.ofReal_div, Complex.ofReal_neg, div_eq_inv_mul, neg_mul]
+      rw [Complex.ofReal_div, Complex.ofReal_neg, div_eq_inv_mul]
+      ring
     rw [Pi.smul_apply, smul_eq_mul, hsplit]
-    linear_combination (Complex.ofReal (((t₀ : unitInterval) : ℝ)))⁻¹ * hj
+    -- multiply the goal through by the nonzero scalar and cancel:
+    -- `y = -(A * B⁻¹) • x` follows from `B * y = -(A * x)` by the
+    -- inverse-cancellation hypothesis (a polynomial identity).
+    have e1 : Complex.ofReal (((t₀ : unitInterval) : ℝ)) * y.val j
+        = -(Complex.ofReal (1 - ((t₀ : unitInterval) : ℝ)) * x.val j) := by
+      linear_combination hj
+    have hbb : Complex.ofReal (((t₀ : unitInterval) : ℝ))
+        * (Complex.ofReal (((t₀ : unitInterval) : ℝ)))⁻¹ * x.val j = x.val j :=
+      mul_inv_cancel_left₀ (Complex.ofReal_ne_zero.mpr ht0ne) (x.val j)
+    have key : Complex.ofReal (((t₀ : unitInterval) : ℝ)) * y.val j
+        = Complex.ofReal (((t₀ : unitInterval) : ℝ))
+          * (-(Complex.ofReal (1 - ((t₀ : unitInterval) : ℝ))
+            * (Complex.ofReal (((t₀ : unitInterval) : ℝ)))⁻¹) * x.val j) := by
+      rw [e1]
+      linear_combination Complex.ofReal (1 - ((t₀ : unitInterval) : ℝ)) * hbb
+    exact mul_left_cancel₀ (Complex.ofReal_ne_zero.mpr ht0ne) key
   have hpos : 0 < (1 - ((t₀ : unitInterval) : ℝ)) / ((t₀ : unitInterval) : ℝ) :=
     div_pos (by linarith) ht0pos
   have hd : (-(1 - ((t₀ : unitInterval) : ℝ))
@@ -396,12 +412,16 @@ theorem coneImage_eq_ambientConeEquiv (n : ℕ) :
 /-- **THE FORWARD CONTINUITY.**  The inducing map of the honest pullback
 topology — the ambient cone equivalence — is continuous (the
 `continuous_induced_dom` pattern of the corpus's tower homeomorphism,
-`GSTInfiniteWorldClassification.lean`).  The inducing-map spelling is
-the equivalence itself; the cone-image spelling is the `rfl` receipt
-above. -/
+`GSTInfiniteWorldClassification.lean`; the lambda-spelled form, the
+pattern the symm-continuity below shares).  The cone-image spelling is
+the `rfl` receipt above. -/
 theorem ambientConeEquiv_continuous (n : ℕ) :
-    Continuous ⇑(ambientConeEquiv n) :=
-  continuous_induced_dom
+    Continuous (fun x : ComplexPoint (projectiveWorld n) =>
+      ambientConeEquiv n x) := by
+  have hcone : Continuous (fun x : ComplexPoint (projectiveWorld n) =>
+      coneImage theProjectivePointsGate (projectiveWorld n) x) :=
+    continuous_induced_dom
+  exact hcone
 
 /-- **THE INVERSE CONTINUITY.**  The inverse equivalence is continuous by
 the induced-topology universal property: composing with the inducing
@@ -441,7 +461,8 @@ noncomputable def ambientJoinPath (n : ℕ) :
 /-- **THE AMBIENT ANALYTIFICATION IS PATH-CONNECTED** — the type-class
 packaging at the honest carrier: the base point plus the joinedness of
 every pair. -/
-noncomputable def ambientPathConnectedSpace (n : ℕ) :
+@[instance_reducible]
+noncomputable instance ambientPathConnectedSpace (n : ℕ) :
     PathConnectedSpace (ComplexPoint (projectiveWorld n)) := by
   have hcone : Nonempty (projectiveConeSpace n) := projectiveConeSpace_nonempty n
   obtain ⟨q₀⟩ := hcone
