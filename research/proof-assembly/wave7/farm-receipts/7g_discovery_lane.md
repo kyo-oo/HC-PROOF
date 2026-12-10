@@ -130,16 +130,48 @@ structural identity it is, not as a new theorem; the wave-6 prediction's
    construction of actual native sources — remains the HC-grade debt,
    now armed with Laws 7-11 on both sides of the request.
 
-## PART 5 — HONEST LIMITS
+## PART 5 — THE COMRADE AGENT'S POSTHUMOUS RECEIPTS (frontD/E/F/G)
+
+The first 7-g sub-agent died on a context deadline AFTER writing its
+compute receipts to disk but BEFORE reporting. All four fronts are
+non-empty, two-method, and now banked in `compute/`; their verdicts:
+
+* **LAW 12 (frontD)** — the F1′ hypothesis is equivalent to
+  L(middle orbit span) = center fiber: the middle orbit rank is exactly
+  (n+1) + e where e is the kernel-block dimension reached; non-cyclic
+  ⟺ e < k. Reproduces the wave-6 `frontA_l1_demo` numbers exactly
+  (2, 3, 0, 0, 0) as control. [Tier-0]
+* **Jordan rescue (frontE)** — the frozen fold's bad set {2,5} with p=3
+  CYCLIC via a Jordan-structure rescue; the radix regimes classified. 
+  [Tier-0; agrees with the Part-1 census line-by-line]
+* **THE FIRST GENUINELY NON-CYCLIC PAYLOAD CERTIFICATE ON THE WEIL
+  FIXTURE (frontF)** — witness e = (0,1,0): cyclic? NO. shadow-unit?
+  YES. payload? YES. The three nested populations: mod-3 cyclic 12/27,
+  shadow-unit 18/27, payload 24/27 — **the F1′ payload population
+  DOUBLES the mod-3 cyclic population**, and the witness sits in
+  payload & shadow-unit but NOT cyclic. The unit-shadow certificates
+  are exactly ±e (d = (b−7c)² + 576c² = 1 forces c = 0, b = ±1): e is
+  THE minimal witness (entries {0,1}, orbit {e, Te}, shadow I₂, d = 1).
+  The minimal payload-delivering non-cyclic rank is 2 (block seeds);
+  rank-1 ambient certificates have shadow rank 0 and are dead. [Tier-0]
+* **LAW 15 support (frontG)** — the Moore/circulant factorization:
+  det(circulant(a, μb, μ²c)) = a³ − 3abc·m + b³m + c³m² (symbolic +
+  5 numeric points + the eigenvalue product form); the three radix
+  regimes of the Part-1 census (split planes / conjugate line / cubic
+  norm) are the F_q-structures of this product. [Tier-0 support for a
+  classical law]
+
+## PART 6 — HONEST LIMITS
 
 * The Part-1 census is a finite (q < 50) [Tier-0] verification of a
   classical criterion whose general proof is Law 9 [CLASSICAL,
   wave-6 Part III]: bad ⊆ primes(disc) is proved there; the densities
   are hypersurface point-counts.
-* The Part-2 witness is a model-world fixture at the campaign's fold
-  spectrum, not a geometric variety: it witnesses the F1′ hypothesis
-  class's nonemptiness in the certified module's own terms (ℓ¹-packets
-  in the shadow span), which is what the payload theorem consumes.
+* The Part-2 and frontF witnesses are model-world fixtures at the
+  campaign's fold spectrum, not geometric varieties: they witness the
+  F1′ hypothesis class's nonemptiness in the certified module's own
+  terms (ℓ¹-packets in the shadow span), which is what the payload
+  theorem consumes.
 * No direction was declared blocked; no new geometric axiom was
   introduced; every number is two-method verified.
 
