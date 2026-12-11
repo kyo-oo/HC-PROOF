@@ -136,10 +136,10 @@ def altFaceSum (k : ℕ) : ℤ := ∑ i : Fin (k + 1), (-1 : ℤ) ^ (i : ℕ)
 theorem altFaceSum_succ (k : ℕ) :
     altFaceSum (k + 1) = altFaceSum k + (-1 : ℤ) ^ ((k + 1 : ℕ)) := by
   unfold altFaceSum
-  rw [Fin.sum_univ_succ, Fin.val_last]
+  rw [Fin.sum_univ_castSucc, Fin.val_last]
   refine congrArg (fun t : ℤ => t + (-1 : ℤ) ^ ((k + 1 : ℕ))) ?_
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Fin.castSucc_val]
+  rw [Fin.val_castSucc]
 
 theorem neg_one_pow_two_mul (k : ℕ) : (-1 : ℤ) ^ ((2 * k : ℕ)) = 1 := by
   have h2 : (-1 : ℤ) ^ 2 = 1 := by norm_num
@@ -191,9 +191,10 @@ theorem uniqueChainGen_d (A : AnalytificationData V)
   have hgen := (TopCat.toSSet.obj A.space).ιChainComplex_d (ModuleCat.of ℚ ℚ)
     (chosenSimplex A hne (n + 1))
   unfold uniqueChainGen
-  rw [show ((rationalSingularChains A).d (n + 1) n)
-      = (((TopCat.toSSet.obj A.space).chainComplex (ModuleCat.of ℚ ℚ)).d (n + 1) n)
-      from rfl, hgen]
+  show ((TopCat.toSSet.obj A.space).ιChainComplex (chosenSimplex A hne (n + 1))) ≫
+      (((TopCat.toSSet.obj A.space).chainComplex (ModuleCat.of ℚ ℚ)).d (n + 1) n)
+    = (altFaceSum (n + 1)) • uniqueChainGen A hne n
+  rw [hgen]
   have hlhs : ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
       (TopCat.toSSet.obj A.space).ιChainComplex
         ((TopCat.toSSet.obj A.space).δ i (chosenSimplex A hne (n + 1)))
@@ -332,23 +333,14 @@ noncomputable def scalarCochain (A : AnalytificationData V) (m : ℕ) (c : ℚ) 
 
 theorem scalarCochain_value (A : AnalytificationData V) (m : ℕ) (c : ℚ)
     (σ : (TopCat.toSSet.obj A.space) _⦋m⦌) :
-    (scalarCochain A m c).hom
-        (((TopCat.toSSet.obj A.space).ιChainComplex σ :
-          ModuleCat.of ℚ ℚ ⟶ (rationalSingularChains A).X m).hom (1 : ℚ)) = c := by
-  have hfac : ((TopCat.toSSet.obj A.space).ιChainComplex σ :
-      ModuleCat.of ℚ ℚ ⟶ (rationalSingularChains A).X m) ≫ scalarCochain A m c
+    ((TopCat.toSSet.obj A.space).ιChainComplex σ ≫ scalarCochain A m c).hom
+        (1 : ℚ) = c := by
+  have hfac : (TopCat.toSSet.obj A.space).ιChainComplex σ ≫ scalarCochain A m c
       = c • 𝟙 (ModuleCat.of ℚ ℚ) :=
     (TopCat.toSSet.obj A.space).isColimitChainComplexXCofan (ModuleCat.of ℚ ℚ) m |>.fac
       (CategoryTheory.Limits.Cofan.mk (ModuleCat.of ℚ ℚ)
         (fun _ : (TopCat.toSSet.obj A.space) _⦋m⦌ => c • 𝟙 (ModuleCat.of ℚ ℚ))) ⟨σ⟩
-  have hcomp : (scalarCochain A m c).hom
-      (((TopCat.toSSet.obj A.space).ιChainComplex σ :
-          ModuleCat.of ℚ ℚ ⟶ (rationalSingularChains A).X m)).hom (1 : ℚ)
-      = (((TopCat.toSSet.obj A.space).ιChainComplex σ :
-          ModuleCat.of ℚ ℚ ⟶ (rationalSingularChains A).X m) ≫ scalarCochain A m c).hom
-        (1 : ℚ) := by
-    simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
-  rw [hcomp, hfac, ModuleCat.hom_smul, ModuleCat.hom_id]
+  rw [hfac, ModuleCat.hom_smul, ModuleCat.hom_id]
   simp [LinearMap.smul_apply]
 
 /-! ## §5 THE ENGINE: the positive-degree vanishing at a subsingleton space -/
@@ -415,8 +407,7 @@ theorem rationalSingularCohomology_subsingleton_of_subsingleton_space
       -- the congrArg route to the prev index equation (prev is NOT reducible)
       have hprev : (ComplexShape.up ℕ).prev (2 * j) = 2 * j - 1 := by
         have hle := CochainComplex.prev_nat_succ (2 * j - 1)
-        rw [congrArg (fun t => (ComplexShape.up ℕ).prev t)
-          (show 2 * j = (2 * j - 1) + 1 from by omega)] at hle
+        rw [show (2 * j - 1 + 1 : ℕ) = 2 * j from by omega] at hle
         exact hle
       have hRel : (ComplexShape.up ℕ).Rel ((ComplexShape.up ℕ).prev (2 * j))
           (2 * j) :=
@@ -431,11 +422,9 @@ theorem rationalSingularCohomology_subsingleton_of_subsingleton_space
       constructor
       intro x y
       obtain ⟨a, rfl⟩ := Submodule.mkQ_surjective
-        (LinearMap.range ((rationalSingularCochains A).sc (2 * j))
-          .moduleCatToCycles) x
+        (LinearMap.range ((rationalSingularCochains A).sc (2 * j)).moduleCatToCycles) x
       obtain ⟨b, rfl⟩ := Submodule.mkQ_surjective
-        (LinearMap.range ((rationalSingularCochains A).sc (2 * j))
-          .moduleCatToCycles) y
+        (LinearMap.range ((rationalSingularCochains A).sc (2 * j)).moduleCatToCycles) y
       -- the prescribed-value lift supplies the difference
       have hwv : (((rationalSingularCochains A).sc (2 * j)).f
           (scalarCochain A ((ComplexShape.up ℕ).prev (2 * j))
@@ -451,10 +440,12 @@ theorem rationalSingularCohomology_subsingleton_of_subsingleton_space
               - b.1.hom ((uniqueChainGen A hne (2 * j)).hom (1 : ℚ))))
           ((uniqueChainGen A hne (2 * j)).hom (1 : ℚ))]
         rw [hbd, altFaceSum_even j, one_zsmul]
-        exact scalarCochain_value A ((ComplexShape.up ℕ).prev (2 * j))
+        have hsc := scalarCochain_value A ((ComplexShape.up ℕ).prev (2 * j))
           (a.1.hom ((uniqueChainGen A hne (2 * j)).hom (1 : ℚ))
             - b.1.hom ((uniqueChainGen A hne (2 * j)).hom (1 : ℚ)))
           (chosenSimplex A hne ((ComplexShape.up ℕ).prev (2 * j)))
+        rw [ModuleCat.hom_comp, LinearMap.comp_apply] at hsc
+        exact hsc
       -- the difference of the two kernel classes lies in the boundary range
       rw [Submodule.mkQ_apply, Submodule.mkQ_apply, Submodule.Quotient.eq]
       refine LinearMap.mem_range.mpr
@@ -511,11 +502,9 @@ theorem rationalSingularCohomology_subsingleton_of_subsingleton_space
       constructor
       intro x y
       obtain ⟨a, rfl⟩ := Submodule.mkQ_surjective
-        (LinearMap.range ((rationalSingularCochains A).sc (2 * j + 1))
-          .moduleCatToCycles) x
+        (LinearMap.range ((rationalSingularCochains A).sc (2 * j + 1)).moduleCatToCycles) x
       obtain ⟨b, rfl⟩ := Submodule.mkQ_surjective
-        (LinearMap.range ((rationalSingularCochains A).sc (2 * j + 1))
-          .moduleCatToCycles) y
+        (LinearMap.range ((rationalSingularCochains A).sc (2 * j + 1)).moduleCatToCycles) y
       rw [Submodule.mkQ_apply, Submodule.mkQ_apply, Submodule.Quotient.eq]
       have hab : a - b = 0 := by
         apply Subtype.ext
@@ -580,10 +569,10 @@ theorem datum_space_subsingleton
   intro x y
   have hx : H.analytification.pointsEquiv
       (H.analytification.pointsEquiv.symm x) = x :=
-    H.analytification.pointsEquiv.symm_apply_apply x
+    H.analytification.pointsEquiv.apply_symm_apply x
   have hy : H.analytification.pointsEquiv
       (H.analytification.pointsEquiv.symm y) = y :=
-    H.analytification.pointsEquiv.symm_apply_apply y
+    H.analytification.pointsEquiv.apply_symm_apply y
   rw [← hx, ← hy]
   exact congrArg _ (Subsingleton.elim _ _)
 
@@ -747,7 +736,8 @@ at lakefile.toml) and regenerate the module inventory.
 AUDIT-SEAM MAP (the CI repair points, in dependency order):
 1. `ContinuousMap.ext_iff` — fallback `ContinuousMap.coe_injective` +
    `funext`; the pinned equiv's codomain is `C(stdSimplex ℝ (Fin (n+1)), X)`.
-2. `Fin.castSucc_val` / `Fin.val_last` — the `altFaceSum_succ` splitting.
+2. `Fin.val_castSucc` / `Fin.val_last` / `Fin.sum_univ_castSucc` — the
+   `altFaceSum_succ` splitting.
 3. `zero_zsmul` / `one_zsmul` — the element-level ℤ-scalar eliminations;
    fallback `zero_smul` / `one_smul` if the elaborated instance resolves
    through the scalar-cast family.

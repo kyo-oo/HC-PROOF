@@ -155,6 +155,9 @@ noncomputable def corePointClass (M : ℕ)
     ClassicalHodgeFiber (finitePointWorld (M+1)) (coreDatum M hbig hcl) 0 :=
   ⟨hcl 0 (codimensionPointCycle (finitePointWorld (M+1)).X 0
       (finitePointPt (M+1) i)), by
+    show (hcl 0) (codimensionPointCycle (finitePointWorld (M+1)).X 0
+        (finitePointPt (M+1) i)) ∈
+      rationalHodgeSubspace ((coreDatum M hbig hcl).hodgeBigrading 0)
     rw [rationalHodgeSubspace_eq_top_of_degree_zero (coreDatum M hbig hcl)]
     trivial⟩
 
@@ -186,6 +189,8 @@ noncomputable def coreFiberEquiv (M : ℕ)
     (Fin (M+1) → ℚ) ≃ₗ[ℚ]
       ClassicalHodgeFiber (finitePointWorld (M+1)) (coreDatum M hbig hcl) 0 where
   toFun g := ⟨(finitePointCohomologyIso (M+1)).symm g, by
+    show (finitePointCohomologyIso (M+1)).symm g ∈
+      rationalHodgeSubspace ((coreDatum M hbig hcl).hodgeBigrading 0)
     rw [rationalHodgeSubspace_eq_top_of_degree_zero (coreDatum M hbig hcl)]
     trivial⟩
   map_add' := by
@@ -225,7 +230,9 @@ noncomputable def coreFiberRead (M : ℕ)
 private theorem equivFun_symm_apply (M : ℕ)
     (g : Fin (M+1) → ℚ) (i : Fin (M+1)) :
     (Finsupp.equivFunOnFinite.symm g) i = g i := by
-  simp [Finsupp.equivFunOnFinite]
+  first
+  | rfl
+  | simp [Finsupp.equivFunOnFinite]
 
 /-- The coordinate linear map of the fat core: the composite of the
 fiber read with the Finsupp structure of the finite coordinate space
@@ -246,14 +253,16 @@ noncomputable def coreBasisRepr (M : ℕ)
         = (coreFiberEquiv M hbig hcl).symm x
           + (coreFiberEquiv M hbig hcl).symm y :=
       (coreFiberEquiv M hbig hcl).symm.map_add x y
-    rw [equivFun_symm_apply, hlin, Pi.add_apply]
+    rw [hlin, equivFun_symm_apply, Pi.add_apply, Finsupp.add_apply,
+      equivFun_symm_apply, equivFun_symm_apply]
   map_smul' := by
     intro q x
     ext i
     have hlin : (coreFiberEquiv M hbig hcl).symm (q • x)
         = q • (coreFiberEquiv M hbig hcl).symm x :=
       (coreFiberEquiv M hbig hcl).symm.map_smul q x
-    rw [hlin, equivFun_symm_apply, Pi.smul_apply, RingHom.id_apply]
+    rw [hlin, equivFun_symm_apply, Pi.smul_apply, Finsupp.smul_apply,
+      equivFun_symm_apply, RingHom.id_apply]
 
 theorem coreBasisRepr_injective (M : ℕ)
     (hbig : ∀ p : Nat, HodgeBigrading
@@ -263,14 +272,10 @@ theorem coreBasisRepr_injective (M : ℕ)
     Function.Injective (coreBasisRepr M hbig hcl) := by
   intro x y hxy
   have h : ∀ i : Fin (M+1),
-      ((coreFiberEquiv M hbig hcl).symm x) i
-        = ((coreFiberEquiv M hbig hcl).symm y) i := by
-    intro i
-    have happ : (coreBasisRepr M hbig hcl x) i
+      (coreBasisRepr M hbig hcl x) i
         = (coreBasisRepr M hbig hcl y) i := by
-      rw [hxy]
-    rw [equivFun_symm_apply, equivFun_symm_apply]
-    exact happ
+    intro i
+    rw [hxy]
   have hfe : (coreFiberEquiv M hbig hcl).symm x
       = (coreFiberEquiv M hbig hcl).symm y := funext h
   calc x = (coreFiberEquiv M hbig hcl)
@@ -293,7 +298,11 @@ theorem coreBasisRepr_surjective (M : ℕ)
       ((coreFiberEquiv M hbig hcl) (g : Fin (M+1) → ℚ))
       = (g : Fin (M+1) → ℚ) :=
     (coreFiberEquiv M hbig hcl).symm_apply_apply (g : Fin (M+1) → ℚ)
+  show (Finsupp.equivFunOnFinite.symm
+      ((coreFiberEquiv M hbig hcl).symm
+        ((coreFiberEquiv M hbig hcl) (g : Fin (M+1) → ℚ)))) i = g i
   rw [equivFun_symm_apply, hsymm]
+  rfl
 
 /-- **THE POINT-CLASS BASIS** — the anonymous repr-structure constructor
 (the wave-13 discipline: this vintage's `Module.Basis` takes the single
@@ -456,9 +465,11 @@ private theorem coreEnd_ext (M : ℕ)
         = corePointClassBasis M hbig hcl i := by
       rw [corePointClassBasis_apply M hbig hcl hcl0]
       apply Subtype.ext
+      show (finitePointCohomologyIso (M+1)).symm (Pi.single i (1 : ℚ))
+          = (corePointClass M hbig hcl i).1
       have h0 := corePointClass_iso M hbig hcl hcl0 i
       rw [← h0]
-      exact (finitePointCohomologyIso (M+1)).symm_apply_apply _
+      exact (finitePointCohomologyIso (M+1)).symm_apply_apply (Pi.single i (1 : ℚ))
     rw [hE]
     exact h i
   exact Finset.sum_congr rfl fun i _ => by rw [hb i]
