@@ -180,3 +180,91 @@ GREEN: all 13 steps green, 9067 spine jobs, `GSTAmbientSubspaceSource` built in
 constructed subspace cycle (`cycleClass_ne_zero_of_effective_presentation`);
 the Betti `hrank` rows (the ambient H^{2p} cohomology computation); lane 14-c
 (the coordinate-swap endomorphism); the Weil-fixture tolerance supply; C-1.
+
+
+---
+
+# WAVE 14 — LANE 14-c RECORD: THE AMBIENT COORDINATE-SWAP ENDOMORPHISM (GREEN)
+
+**Certification:** new spine root `GSTAmbientCoordinateSwap` registered (roots 34 -> 35,
+inventory 1120 -> 1121, lane commit `da95b6c`).  Repair loop: ONE round
+(`2cbf337` — seven reds to zero).  GREEN: run **48729082394 at `2cbf337`**
+— all 13 steps green, `Built GSTAmbientCoordinateSwap (3.8s)`, 9073 spine
+jobs, zero `error:`, zero `sorryAx`, every axiom receipt
+`[propext, Classical.choice, Quot.sound]` (artifact-verified).
+
+## The mathematics (all CI-green, all unconditional)
+
+1. **The index reversal** `a -> n - a` on `Fin (n+1)`: an involution
+   (`ambientSwapEquiv`), the `quadSwapEquiv` pattern with the quadric's
+   `2m+1` replaced by the ambient `n`.
+2. **The ring reversal** `ambientRingSwap n := MvPolynomial.renameEquiv`: a
+   ℂ-algebra automorphism of the ambient homogeneous coordinate ring with
+   the `X`-rule `X a -> X (n - a)`, the involution law
+   (`rename_rename` + `rename_id_apply`), and degree preservation
+   (`IsHomogeneous.rename_isHomogeneous`).
+3. **The graded reversal** `ambientSwapGraded n : ProjectiveGrading n ->+*g
+   ProjectiveGrading n`: the flat `GradedRingHom` (raw-side membership),
+   the graded square law, surjectivity, the irrelevant-ideal hypothesis
+   for `Proj.map` (the `quadSwap_irrelevant_le` pattern verbatim), and the
+   constants triangle (`gradedZeroHom` fixes the algebra map).
+4. **The scheme endomorphism** `ambientCoordinateSwap n :
+   ComplexSchemeEndomorphism (projectiveWorld n)`: the `Proj.map` of the
+   graded reversal, over base by the GENERAL pin lemma
+   `Proj_map_comp_toSpecZero` (the `finiteLineCycle_over_base` cascade),
+   squaring to the identity (the `map_id_of_eq` transport), hence an
+   isomorphism (`ambientCoordinateSwap_isIso`).
+5. **THE POINT-MOVING AND NON-IDENTITY RECEIPTS (the new content).**
+   L1 — the `rfl` point-action receipt
+   (`ambientCoordinateSwap_apply_ideal`).  L2 — the leading-to-tail
+   hyperplane ideal exchange: `(span{X_0}).comap (graded reversal) =
+   span{X_n}`, by two span receipts + the involution roundtrip (the
+   `quadricRulingIdealA_comap_swap` pattern).  L3 — the swap carries the
+   honest codimension-1 subspace point `subspacePoint n 1` (lane 14-b's
+   green point) to the point with the tail hyperplane ideal, `X_0` is not
+   in `span{X_n}` (the evaluation receipt at the point family killing
+   `X_n`), so the image point differs — and
+   **`ambientCoordinateSwap_ne_id`: the coordinate swap is NOT the identity
+   — the first non-identity endomorphism receipt of the corpus.**
+6. **THE CONCRETE GRAPH-LETTER ROW.**  `ambientSwapLetter inp n p` — the
+   coordinate swap's graph letter of the canonical genuine family (the
+   green `canonicalGraphLetter` adapter), Hodge-compatible at the ambient
+   chart under the wave-9 pure-(p,p) bigrading premise by the lane-14-a
+   free-compat row.  The concrete non-diagonal letter feeding the
+   rank->= 2 supply front of the wave-13 diagonal classification; the
+   fold-spanning and non-scalarity remain the open supply frontier and are
+   NOT claimed.
+
+## Repair scars (round 1, run 48727465244: seven reds -> zero)
+
+- **THE RAW-POLYRING EXT-RECURSION SCAR**: on the bare ambient
+  `MvPolynomial` grading, `ext x` on a `GradedRingHom` equality recurses
+  into the `MvPolynomial` coeff decomposition (`coeff m (f x) = coeff m
+  (g x)`), where the quadric/finite-line twins' QUOTIENT rings stop at the
+  application level.  The discipline: force the hom's own ext
+  (`refine GradedRingHom.ext fun x => ?_` + the `comp_apply`/`id_apply`
+  cascade); for the constants triangle, `refine RingHom.ext fun c => ?_`
+  closed by `Subtype.ext` (never `ext c` at the ambient grading).
+- **THE FIN-LITERAL OMEGA SCAR, re-confirmed a third time**: `by omega`
+  cannot evaluate the have-bound Fin literal in the
+  `mem_subspaceIdeal_of_var` membership goal (`(0:Fin).val < 1`); `by
+  simp` closes it — the wave-13/14-b era-scar, now banked a third time.
+- **The ascription-parenthesization phantom**: `(X (f x : T))` ascribes
+  the ARGUMENT `f x`, inserting a double coercion and breaking the
+  congrArg transport; the ascription must follow the fully-parenthesized
+  X-application: `((X (f x)) : T)`.
+- **The span-singleton mul-order receipt**: `Ideal.mem_span_singleton`
+  yields `member = generator * witness` — the generator is the LEFT
+  factor; the zero-cancellation is `zero_mul`, never `mul_zero`.
+
+## Named next strikes
+
+1. The reduced one-weight trace route for `hne` at the subspace cycle
+   (`cycleClass_ne_zero_of_effective_presentation` — the materialization
+   of `ProjectiveDegreeTraceSemantics` at the ambient world).
+2. The Betti `hrank` rows (the ambient cohomology computation).
+3. The Weil-fixture tolerance supply (wave-12 strike 3).
+4. C-1 fiber finiteness.
+5. The fold-spanning face of the non-scalar letter front opened here
+   (the successorFold membership of the swap letter's operator — the
+   supply content beyond the free rank-one case).
