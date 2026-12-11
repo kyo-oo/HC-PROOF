@@ -31,14 +31,15 @@ This lane closes the OTHER face at every ONE-DIMENSIONAL chart, by theorem:
 
 * **HODGE COMPATIBILITY IS FREE AT AN EQ-TOP CHART**
   (`hodgeCompatible_of_rationalHodgeSubspace_eq_top`).  At a chart whose
-  rational Hodge subspace is everything — every weight of the ambient
-  projective worlds under the wave-9 pure-(p,p) bigrading, by
-  `g0B_projective_row` — EVERY realized closed correspondence is
+  rational Hodge subspace is everything — e.g. every weight of the ambient
+  projective worlds under the wave-9 pure-(p,p) bigrading `purePPBigrading`,
+  by `rationalHodgeSubspace_purePP_eq_top` — EVERY realized closed correspondence is
   Hodge-compatible, including every graph letter of every endomorphism
   (`canonicalGraphLetter`, given the G0-D spine field).  This opens the
-  wave-13-pinned non-scalar letter front: the compatibility face of the
-  supply at ambient charts is free, and the remaining content is exactly
-  the fold-spanning.
+  wave-13-pinned non-scalar letter front's COMPATIBILITY FACE: the
+  compatibility of the supply's letters at ambient charts is free, and the
+  remaining content is exactly the fold-spanning (non-scalarity itself is
+  NOT claimed here).
 
 * **THE CANONICAL AMBIENT RANK-ONE ROWS** (§3).  At the canonical genuine
   family at the ambient projective world `projectiveWorld n`, given the
@@ -48,9 +49,10 @@ This lane closes the OTHER face at every ONE-DIMENSIONAL chart, by theorem:
   `hne`), the chart closes on BOTH routes: the monogenic certificate AND the
   full `LiveCapacityChart` — the per-chart instance of the C-2 discharge
   shape, with every premise explicit and nothing assumed hidden.  The
-  remaining classical debt of the ambient rows is thereby isolated to two
-  clean named inputs per `(n, p)`: the Betti one-dimensionality and the
-  fundamental-class nonvanishing.
+  remaining classical debt of the ambient rows is thereby isolated to three
+  clean named inputs per `(n, p)`: the pure-(p,p) bigrading identification
+  (`hbg`), the Betti one-dimensionality (`hrank`), and the fundamental-class
+  nonvanishing (`hne`).
 
 Every theorem below is a composition of CI-green pieces only; ZERO
 placeholder tokens, ZERO kernel-bridging tactics, ZERO new axioms.
@@ -184,14 +186,16 @@ variable (n p : Nat) (inp : ClassicalG0Inputs)
 
 /-- The rational Hodge subspace of the canonical datum at the ambient
 projective world is everything, given the wave-9 pure-(p,p) bigrading
-premise (the family-vs-input spelling is definitional). -/
+premise — stated against the CARRIER-GENERIC `purePPBigrading` so the
+premise lives over the input's own analytification (the family-vs-input
+spelling is definitional). -/
 theorem canonical_ambient_rationalHodgeSubspace_eq_top
-    (hbg : inp.hodgeBigrading (projectiveWorld n) p = projectiveHodgeBigrading n p) :
+    (hbg : inp.hodgeBigrading (projectiveWorld n) p = purePPBigrading _ p) :
     rationalHodgeSubspace
         ((canonicalGenuineFamilyOf inp (projectiveWorld n)).hodgeBigrading p) = ⊤ := by
   show rationalHodgeSubspace (inp.hodgeBigrading (projectiveWorld n) p) = ⊤
   rw [hbg]
-  exact (g0B_projective_row n p).2
+  exact rationalHodgeSubspace_purePP_eq_top _ p
 
 variable {n p inp}
 
@@ -199,7 +203,7 @@ variable {n p inp}
 Hodge in the canonical datum, given the bigrading premise — the seed face of
 the ambient rows is free. -/
 theorem canonical_ambient_cycleClass_is_hodge
-    (hbg : inp.hodgeBigrading (projectiveWorld n) p = projectiveHodgeBigrading n p)
+    (hbg : inp.hodgeBigrading (projectiveWorld n) p = purePPBigrading _ p)
     (Z : codimensionCycles (projectiveWorld n).X p) :
     (canonicalGenuineFamilyOf inp (projectiveWorld n)).cycleClass p Z ∈
       rationalHodgeSubspace
@@ -213,7 +217,7 @@ honest degree-`2p` fiber (the named classical input) and the nonvanishing of
 the class of a native codimension-`p` cycle (the named classical input), the
 chart-level Hodge statement holds for the canonical genuine family. -/
 theorem canonical_ambient_chartHodge_of_rank_one
-    (hbg : inp.hodgeBigrading (projectiveWorld n) p = projectiveHodgeBigrading n p)
+    (hbg : inp.hodgeBigrading (projectiveWorld n) p = purePPBigrading _ p)
     (Z : codimensionCycles (projectiveWorld n).X p)
     (hne : (canonicalGenuineFamilyOf inp (projectiveWorld n)).cycleClass p Z ≠ 0)
     (hrank : Module.finrank ℚ (ClassicalHodgeFiber (projectiveWorld n)
@@ -227,7 +231,7 @@ theorem canonical_ambient_chartHodge_of_rank_one
 three named inputs, the chart's Krylov-cyclic certificate exists for the
 canonical genuine family — the monogenic route of the C-2 discharge shape. -/
 theorem canonical_ambient_cyclic_of_rank_one
-    (hbg : inp.hodgeBigrading (projectiveWorld n) p = projectiveHodgeBigrading n p)
+    (hbg : inp.hodgeBigrading (projectiveWorld n) p = purePPBigrading _ p)
     (Z : codimensionCycles (projectiveWorld n).X p)
     (hne : (canonicalGenuineFamilyOf inp (projectiveWorld n)).cycleClass p Z ≠ 0)
     (hrank : Module.finrank ℚ (ClassicalHodgeFiber (projectiveWorld n)
@@ -242,7 +246,7 @@ named inputs, the full cardinal-capacity configuration `LiveCapacityChart`
 of gate C-2 holds at the chart — the capacity route of the C-2 discharge
 shape, fully derived, never assumed. -/
 theorem canonical_ambient_liveCapacityChart_of_rank_one
-    (hbg : inp.hodgeBigrading (projectiveWorld n) p = projectiveHodgeBigrading n p)
+    (hbg : inp.hodgeBigrading (projectiveWorld n) p = purePPBigrading _ p)
     (Z : codimensionCycles (projectiveWorld n).X p)
     (hne : (canonicalGenuineFamilyOf inp (projectiveWorld n)).cycleClass p Z ≠ 0)
     (hrank : Module.finrank ℚ (ClassicalHodgeFiber (projectiveWorld n)
@@ -252,15 +256,17 @@ theorem canonical_ambient_liveCapacityChart_of_rank_one
   liveCapacityChart_of_finrank_one_seed Z
     (canonical_ambient_cycleClass_is_hodge hbg Z) hne hrank
 
-/-- **THE CANONICAL AMBIENT GRAPH-LETTER ROW** (the non-scalar letter front
-opened).  Given the bigrading premise, EVERY graph letter of EVERY
-endomorphism of the ambient world is Hodge-compatible at the chart — the
-first green non-diagonal letter family of the corpus.  The wave-13 diagonal
-classification pins the rank ≥ 2 supply to a non-scalar Hodge-compatible
-letter; at ambient charts the compatibility face of that demand is now
-free, and the remaining content is exactly the fold-spanning. -/
+/-- **THE CANONICAL AMBIENT GRAPH-LETTER ROW** (the non-scalar letter
+front's compatibility face opened).  Given the bigrading premise, EVERY
+graph letter of EVERY endomorphism of the ambient world is Hodge-compatible
+at the chart — the first green non-diagonal letter family of the corpus.
+The wave-13 diagonal classification pins the rank ≥ 2 supply to a
+non-scalar Hodge-compatible letter; at ambient charts the compatibility
+face of that demand is now free, and the remaining content is exactly the
+fold-spanning.  Non-scalarity of any particular letter is NOT claimed
+here. -/
 theorem canonical_ambient_graphLetter_hodgeCompatible
-    (hbg : inp.hodgeBigrading (projectiveWorld n) p = projectiveHodgeBigrading n p)
+    (hbg : inp.hodgeBigrading (projectiveWorld n) p = purePPBigrading _ p)
     (f : ComplexSchemeEndomorphism (projectiveWorld n)) :
     (canonicalGraphLetter inp (projectiveWorld n) f p).HodgeCompatible :=
   hodgeCompatible_of_rationalHodgeSubspace_eq_top
@@ -312,7 +318,8 @@ chart-Hodge, the monogenic certificate, AND the full derived
 `canonical_ambient_cyclic_of_rank_one`,
 `canonical_ambient_liveCapacityChart_of_rank_one`,
 `canonical_ambient_graphLetter_hodgeCompatible` — the first green
-non-diagonal letter family at ambient charts, the non-scalar front opened).
+non-diagonal letter family at ambient charts, the non-scalar front's
+compatibility face opened).
 ZERO placeholder tokens, ZERO kernel-bridging tactics, ZERO new axioms;
 expected axiom set for every `#print axioms` receipt above:
 `[propext, Classical.choice, Quot.sound]`.
