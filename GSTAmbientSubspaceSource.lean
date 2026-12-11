@@ -151,7 +151,8 @@ theorem sub_subspaceProj_mem (n p : ℕ) (hp : p ≤ n) (q : subspaceRing n) :
       (q - subspaceProj n p q) = 0 := by
     rw [map_sub, ← happ, sub_self]
   rw [← map_zero (Ideal.Quotient.mkₐ ℂ (subspaceIdeal n p hp))] at hz
-  exact (Ideal.Quotient.eq (I := subspaceIdeal n p hp)).mp hz
+  have hmem := (Ideal.Quotient.eq (I := subspaceIdeal n p hp)).mp hz
+  rwa [sub_zero] at hmem
 
 theorem ker_subspaceProj (n p : ℕ) (hp : p ≤ n) :
     RingHom.ker (subspaceProj n p) = subspaceIdeal n p hp := by
@@ -279,9 +280,11 @@ theorem subspacePoint_coheight_zero (n : ℕ) (hp0 : 0 ≤ n) :
     (subspacePoint_le_iff n).mp hle
   rw [subspacePoint_asHomogeneousIdeal_toIdeal n 0 hp0, subspaceIdeal_eq_bot n hp0] at hzle
   have hzbot : z.asHomogeneousIdeal.toIdeal = ⊥ := le_bot_iff.mp hzle
-  refine ProjectiveSpectrum.ext (HomogeneousIdeal.ext ?_)
-  rw [subspacePoint_asHomogeneousIdeal_toIdeal n 0 hp0, subspaceIdeal_eq_bot n hp0]
-  exact hzbot
+  have hI : z.asHomogeneousIdeal = (subspacePoint n 0 hp0).asHomogeneousIdeal :=
+    HomogeneousIdeal.ext (by
+      rw [subspacePoint_asHomogeneousIdeal_toIdeal n 0 hp0, subspaceIdeal_eq_bot n hp0]
+      exact hzbot)
+  exact ProjectiveSpectrum.ext hI
 
 /-- **THE LOWER BOUND OF THE BATTLE.**  For every `p ≤ n` the codimension-`p`
 subspace point has coheight at least `p`: successor induction climbing the
@@ -294,7 +297,6 @@ theorem subspacePoint_coheight_ge (n : ℕ) : ∀ p : ℕ, ∀ hp : p ≤ n,
   | zero =>
     intro hp
     rw [Nat.cast_zero, subspacePoint_coheight_zero n hp]
-    exact le_rfl
   | succ k ih =>
     intro hp
     have hk : k ≤ n := by omega
@@ -306,7 +308,6 @@ theorem subspacePoint_coheight_ge (n : ℕ) : ∀ p : ℕ, ∀ hp : p ≤ n,
     have hih := ih hk
     have hmid : (k : ℕ∞) + 1 ≤ Order.coheight (subspacePoint n k hk) + 1 := by
       gcongr
-      exact hih
     have hplus : (k : ℕ∞) + 1 ≤ Order.coheight (subspacePoint n (k + 1) hp) :=
       hmid.trans hstep
     rw [Nat.cast_succ]
@@ -420,6 +421,7 @@ theorem subspacePoint_coheight_le (n : ℕ) (p : ℕ) (hp : p ≤ n) :
         refine Fin.ext ?_
         simpa using hj
       rw [hj0, hI0]
+      exact le_rfl
     | succ m ih =>
       intro hm j hjm
       have hm' : m < s.length := Nat.lt_of_succ_le hm
@@ -453,7 +455,6 @@ theorem subspacePoint_coheight_le (n : ℕ) (p : ℕ) (hp : p ≤ n) :
           (m : ℕ∞) +
             (s.toFun (⟨m, by omega⟩ : Fin (s.length + 1))).asHomogeneousIdeal.toIdeal.height := by
         gcongr
-        exact h1
       rw [Nat.cast_succ]
       have hre : ((m : ℕ∞) + 1 + (s.toFun j).asHomogeneousIdeal.toIdeal.height) =
           ((m : ℕ∞) + ((s.toFun j).asHomogeneousIdeal.toIdeal.height + 1)) := by ac_rfl
