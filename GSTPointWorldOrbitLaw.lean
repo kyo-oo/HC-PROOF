@@ -195,9 +195,15 @@ theorem uniqueChainGen_d (A : AnalytificationData V)
       (((TopCat.toSSet.obj A.space).chainComplex (ModuleCat.of ℚ ℚ)).d (n + 1) n)
     = (altFaceSum (n + 1)) • uniqueChainGen A hne n
   rw [hgen]
-  have hlhs : ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
+  -- WAVE-20 (run-19 error at :202): the have's left sum needs its hom-type
+  -- pinned by an ascription — ιChainComplex's coefficient object is
+  -- otherwise a metavariable and the Preadditive ℤ-smul instance synthesis
+  -- on the hom-type stalls; the ascription also drives the right-hand side.
+  have hlhs : (∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
       (TopCat.toSSet.obj A.space).ιChainComplex
         ((TopCat.toSSet.obj A.space).δ i (chosenSimplex A hne (n + 1)))
+      : ModuleCat.of ℚ ℚ ⟶
+        ((TopCat.toSSet.obj A.space).chainComplex (ModuleCat.of ℚ ℚ)).X n)
       = ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
           (TopCat.toSSet.obj A.space).ιChainComplex (chosenSimplex A hne n) := by
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -434,6 +440,19 @@ theorem rationalSingularCohomology_subsingleton_of_subsingleton_space
           = a.1.hom ((uniqueChainGen A hne (2 * j)).hom (1 : ℚ))
             - b.1.hom ((uniqueChainGen A hne (2 * j)).hom (1 : ℚ)) := by
         rw [sc_in A (2 * j)]
+        -- WAVE-20 (run-19 error at :437): after the sc_in rewrite the goal's
+        -- `d`-application still carries the sc-projection implicit object
+        -- args; `sc` is a plain def, so rw's sub-default matching cannot
+        -- unfold them and `dual_eval_ij` (typed at the plain `X` projections)
+        -- never fired.  Restate the goal at the plain-`d` spelling — the
+        -- sc_in equation holds by defeq — aligning the instance args.
+        show ((rationalSingularCochains A).d ((ComplexShape.up ℕ).prev (2 * j)) (2 * j)
+            (scalarCochain A ((ComplexShape.up ℕ).prev (2 * j))
+              (a.1.hom ((uniqueChainGen A hne (2 * j)).hom (1 : ℚ))
+                - b.1.hom ((uniqueChainGen A hne (2 * j)).hom (1 : ℚ))))).hom
+            ((uniqueChainGen A hne (2 * j)).hom (1 : ℚ))
+          = a.1.hom ((uniqueChainGen A hne (2 * j)).hom (1 : ℚ))
+            - b.1.hom ((uniqueChainGen A hne (2 * j)).hom (1 : ℚ))
         rw [dual_eval_ij A ((ComplexShape.up ℕ).prev (2 * j)) (2 * j) hRel
           (scalarCochain A ((ComplexShape.up ℕ).prev (2 * j))
             (a.1.hom ((uniqueChainGen A hne (2 * j)).hom (1 : ℚ))
@@ -462,7 +481,12 @@ theorem rationalSingularCohomology_subsingleton_of_subsingleton_space
               - b.1.hom ((uniqueChainGen A hne (2 * j)).hom (1 : ℚ))))
           = a.1 - b.1
       refine cochain_eq_of_gen_value A hsub hne (2 * j) _ (a.1 - b.1) ?_
-      rw [ModuleCat.hom_sub, LinearMap.sub_apply]
+      -- WAVE-20 (run-19 error at :465): the goal's `(a.1 - b.1).hom` is
+      -- elaborated at the bundled cochain module's subtraction instance,
+      -- which `ModuleCat.hom_sub` (typed at the hom-type instance) cannot
+      -- see at rw's matching transparency.  The refined goal is rfl-defeq
+      -- to `hwv` (hom_sub and sub_apply are rfl), and `exact` unifies at
+      -- default transparency — the corpus's run-18 doctrine.
       exact hwv
     · -- ODD DEGREE: k + 1 = 2 * j + 1
       obtain ⟨j, hj⟩ : ∃ j, k + 1 = 2 * j + 1 :=
@@ -508,6 +532,14 @@ theorem rationalSingularCohomology_subsingleton_of_subsingleton_space
       rw [Submodule.mkQ_apply, Submodule.mkQ_apply, Submodule.Quotient.eq]
       have hab : a - b = 0 := by
         apply Subtype.ext
+        -- WAVE-20 (run-19 error at :511): the goal is `↑(a - b) = ↑0`;
+        -- the subtype subtraction does not distribute syntactically, so
+        -- `hker a` had no `↑a` to hit.  Distribute the coe by the
+        -- rfl-lemma (the EVEN branch's own pattern at :456) BEFORE the
+        -- kernel rewrites.
+        rw [show ((a - b) : ↥(LinearMap.ker
+            ((rationalSingularCochains A).sc (2 * j + 1)).g.hom)).1
+            = a.1 - b.1 from rfl]
         rw [hker a, hker b, sub_self]
       rw [hab]
       exact Submodule.zero_mem _

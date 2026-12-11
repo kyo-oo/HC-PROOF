@@ -82,7 +82,7 @@ assembly of priority 4.  ZERO placeholder tokens, ZERO kernel-bridging
 tactics, ZERO new axioms.
 -/
 
-set_option maxHeartbeats 400000000
+set_option maxHeartbeats 40000000
 set_option maxRecDepth 1000000
 
 noncomputable section
