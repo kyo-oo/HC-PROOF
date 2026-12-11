@@ -113,3 +113,70 @@ risks.  NOT registered until the §4 coheight battle is filled.
 5. **C-1 fiber finiteness** — the gate that licenses finite bases at
    arbitrary charts; the rank-one closure shows that C-1 + a seed closes
    everything at rank one.
+
+---
+
+# WAVE 14 — LANE 14-b RECORD: THE AMBIENT LINEAR-SUBSPACE SOURCES (CLOSED)
+
+**Certification:** new spine root `GSTAmbientSubspaceSource` registered (roots 34,
+inventory 1119 → 1120, commit `0cd0430`); the repair loop ran three rounds
+(`16a02fe` round 1 — seventeen reds to seven; `4dd7a1c` round 2 — seven to two;
+`9d2ef33` round 3 — two to zero) and the fourth run **48710772455 at `9d2ef33` is
+GREEN: all 13 steps green, 9067 spine jobs, `GSTAmbientSubspaceSource` built in
+4.6s, zero `error:`, zero `sorryAx`, all 27 axiom receipts
+`[propext, Classical.choice, Quot.sound]`** (artifact-verified).
+
+**The mathematics (all CI-green, all unconditional):**
+1. The linear-subspace ideal `J_p = span(x₀,…,x_{p-1})` at the ambient
+   homogeneous coordinate ring: the `aeval` substitution `σ_p` killing exactly
+   the first `p` variables, `ker σ_p = J_p` (the AlgHom/mkₐ keystone congruence,
+   corpus-green `sub_closedProjectorAt_mem` form), primality by the two-goal
+   substitution template, homogeneity by `Ideal.homogeneous_span`.
+2. The Proj point `η_p := subspacePoint n p hp` — the generic point of
+   `{x₀ = … = x_{p-1} = 0} ⊆ ℙⁿ`, strictly inside the irrelevant ideal.
+3. **THE COHEIGHT BATTLE, CLOSED**: `Order.coheight η_p = p` for every `p ≤ n` —
+   LOWER: the strict tower `η_p < η_{p-1} < … < η_0` by the order-bridge mirror +
+   `Order.coheight_add_one_le` off the `IsMax` base receipt; UPPER: every strict
+   ascending series reflects through the bridge into a strictly descending
+   prime-ideal chain from `J_p`, each strict step strictly drops the height
+   (`Ideal.height_strict_mono_of_isPrime_of_isPrime`), capped by Krull's card
+   bound (`Ideal.height_le_card_of_mem_minimalPrimes_span_finset` +
+   `Ideal.minimalPrimes_eq_subsingleton_self` over the p-variable finset).
+4. **THE NATIVE SUBSPACE CYCLE** `ambientSubspaceCycle n p hp` — the honest
+   `[ℙ^{n-p}]` source cycle, a genuine native codimension-`p` cycle at every
+   `(n, p)` with `p ≤ n` (the `projectiveWorld_carrier` rfl bridge).
+5. **THE DERIVED AMBIENT ROWS**: the constructed cycle feeds the lane-14-a
+   engines — at every `(n, p)`, `p ≤ n`, under the three named inputs
+   (`hbg`, `hne`, `hrank`), the chart-Hodge row, the monogenic-certificate row,
+   AND the full derived `LiveCapacityChart` of gate C-2 close simultaneously
+   (`canonical_ambient_subspace_chartHodge/_cyclic/_liveCapacityChart`). The
+   remaining classical debt per ambient higher-weight chart is now ISOLATED BY
+   CONSTRUCTION at `hrank` + `hne`, with the seed side completely discharged.
+
+**Repair-round scars (banked for the whole campaign):**
+* `Ideal.Quotient.eq.mp` types from the ARGUMENT, never the goal — the green
+  `have hmem := ... .mp hz; rwa [sub_zero] at hmem` shape, never
+  `exact ... .mp hz` against the membership goal.
+* A nested `refine ProjectiveSpectrum.ext (HomogeneousIdeal.ext ?_)` leaves the
+  grading parameters as stuck `GradedRing` metavars — ALWAYS concretize the
+  homogeneous-ideal equality in an explicitly-ascribed `have` first.
+* Mathlib's `IsMax` unfolds to the LE-form (`∀ z, x ≤ z → z ≤ x`) — the goal is
+  `z ≤ x`, so point-equalities close by `rw [ProjectiveSpectrum.ext hI]` into
+  `x ≤ x` (the rewrite epilogue closes with the goal's OWN instances).
+* NEVER `exact le_rfl` at the ℕ∞ order after a coheight-family rewrite — the
+  LE-instance spellings mismatch (`instLEENat` vs `PartialOrder.toPreorder.toLE`);
+  close by `rw [..., Nat.cast_zero, zero_add]` into `ht ≤ ht` and let the
+  epilogue fire.
+* `gcongr` at the ℕ∞ additive lift closes from context — the trailing `exact`
+  is dead code ("No goals to be solved").
+* Never rewrite on the Fin series-index under the scheme-point coercion — the
+  motive breaks; transport by `congrArg (fun x => x.asHomogeneousIdeal...)`.
+* Fin-literal nonnegativity goals `(⟨k,_⟩ : Fin _).val < k`-form: `by simp`,
+  never `by omega` (the wave-13 era-scar, re-confirmed).
+* The anonymous `Mem.minimalPrimes` constructor elaborates into stuck
+  `GradedRing` metas — use `Ideal.minimalPrimes_eq_subsingleton_self`.
+
+**Named next strikes:** the reduced one-weight trace route for `hne` at the
+constructed subspace cycle (`cycleClass_ne_zero_of_effective_presentation`);
+the Betti `hrank` rows (the ambient H^{2p} cohomology computation); lane 14-c
+(the coordinate-swap endomorphism); the Weil-fixture tolerance supply; C-1.
