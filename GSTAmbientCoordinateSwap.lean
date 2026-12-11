@@ -222,8 +222,9 @@ pattern, `GSTQuadricRulingInvolution.lean:322-326`). -/
 theorem ambientSwapGraded_sq (n : ℕ) :
     (ambientSwapGraded n).comp (ambientSwapGraded n) =
       GradedRingHom.id (ProjectiveGrading n) := by
-  ext x
-  show ambientRingSwap n (ambientRingSwap n x) = x
+  refine GradedRingHom.ext fun x => ?_
+  rw [GradedRingHom.comp_apply, GradedRingHom.id_apply,
+    ambientSwapGraded_apply, ambientSwapGraded_apply]
   exact ambientRingSwap_sq n x
 
 /-- **THE GRADED REVERSAL IS SURJECTIVE** (the `quadSwapGraded_surjective`
@@ -266,13 +267,13 @@ theorem ambientSwapGraded_gradedZero_algebraMap (n : ℕ) :
     (gradedZeroHom (ambientSwapGraded n)).comp
         (algebraMap ℂ (ProjectiveGrading n 0)) =
       algebraMap ℂ (ProjectiveGrading n 0) := by
-  ext c
+  refine RingHom.ext fun c => ?_
   have hb : ambientRingSwap n
       ((algebraMap ℂ (ProjectiveGrading n 0) c : subspaceRing n)) =
       ((algebraMap ℂ (ProjectiveGrading n 0) c : subspaceRing n)) := by
     rw [SetLike.GradeZero.coe_algebraMap (ProjectiveGrading n) c]
     exact (ambientRingSwap n).commutes c
-  exact hb
+  exact Subtype.ext hb
 
 /-! ## §4 The scheme endomorphism of the ambient projective world -/
 
@@ -402,7 +403,7 @@ theorem tailIdeal_le_comap (n : ℕ) (hn : 1 ≤ n) :
   refine (Ideal.mem_comap).mpr ?_
   show ambientSwapGraded n (X ⟨n, by omega⟩ : subspaceRing n) ∈ subspaceIdeal n 1 hn
   rw [ambientSwapGraded_X_last n]
-  exact mem_subspaceIdeal_of_var hn (by omega)
+  exact mem_subspaceIdeal_of_var hn (by simp)
 
 /-- **THE SECOND SPAN RECEIPT** — every leading generator `X_0` comaps
 into the tail ideal: the reversal carries `X_0` to `X_n`, the tail
@@ -423,8 +424,8 @@ theorem subspaceOne_le_comap_tail (n : ℕ) (hn : 1 ≤ n) :
     show n - i.val = n
     have := i.isLt
     omega
-  have hX : (X (ambientSwapEquiv n (⟨i.val, by omega⟩ : Fin (n + 1)) : subspaceRing n)) =
-      (X (⟨n, by omega⟩ : Fin (n + 1)) : subspaceRing n) :=
+  have hX : ((X (ambientSwapEquiv n (⟨i.val, by omega⟩ : Fin (n + 1)))) : subspaceRing n) =
+      ((X (⟨n, by omega⟩ : Fin (n + 1))) : subspaceRing n) :=
     congrArg (fun b => (X b : subspaceRing n)) he
   rw [hX, tailIdeal]
   exact Ideal.subset_span (Set.mem_singleton_iff.mpr rfl)
@@ -479,7 +480,7 @@ theorem X_zero_not_mem_tailIdeal (n : ℕ) (hn : 1 ≤ n) :
     rw [hlast, if_pos rfl]
   have hL := congrArg
     (MvPolynomial.eval (fun a : Fin (n + 1) => if a.val = n then (0 : ℂ) else 1)) hg
-  rw [MvPolynomial.eval_mul, hvn, mul_zero] at hL
+  rw [MvPolynomial.eval_mul, hvn, zero_mul] at hL
   rw [hv0] at hL
   exact zero_ne_one hL.symm
 
@@ -491,7 +492,7 @@ theorem tailIdeal_ne_subspaceOne (n : ℕ) (hn : 1 ≤ n) :
   intro h
   have hmem : (X ⟨0, by omega⟩ : subspaceRing n) ∈ tailIdeal n := by
     rw [h]
-    exact mem_subspaceIdeal_of_var hn (by omega)
+    exact mem_subspaceIdeal_of_var hn (by simp)
   exact X_zero_not_mem_tailIdeal n hn hmem
 
 /-- **L3 — THE POINT-MOVING RECEIPT.**  The coordinate swap does NOT fix
