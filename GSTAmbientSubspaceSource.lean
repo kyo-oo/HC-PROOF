@@ -9,13 +9,13 @@ world `projectiveWorld n`, for every `p ≤ n`:
 
 * **§1 THE LINEAR-SUBSPACE IDEAL.**  `subspaceIdeal n p hp := span(x₀,…,x_{p-1})`
   inside the ambient homogeneous coordinate ring `MvPolynomial (Fin (n+1)) ℂ`,
-  certified prime through the substitution `σ_p` that kills exactly the first
-  `p` variables: `ker σ_p = J_p` (the `ker_blockProjClosedAt` template of
-  `GSTFiniteLinePointAlgebra.lean:448-679`, section collapsed to `id`), so
-  membership in `J_p` is decidable coordinate-wise
-  (`mem_subspaceIdeal_iff`), primality is the two-goal substitution template
-  (`lineGenericIdeal_isPrime` mirror), and homogeneity is the span-of-homogeneous
-  generators receipt (`Ideal.homogeneous_span`).
+  certified prime through the substitution `σ_p := aeval (subspaceVarFamily n p)`
+  that kills exactly the first `p` variables: `ker σ_p = J_p` (the
+  `sub_closedProjectorAt_mem` template of `GSTFiniteLinePointAlgebra.lean:511-529`,
+  AlgHom/mkₐ form, section collapsed to `id`), so membership in `J_p` is decidable
+  coordinate-wise (`mem_subspaceIdeal_iff`), primality is the two-goal substitution
+  template (`lineGenericIdeal_isPrime` mirror), and homogeneity is the span-of-
+  homogeneous-generators receipt (`Ideal.homogeneous_span`).
 * **§2 THE PROJ POINT.**  `subspacePoint n p hp` — the generic point of
   `{x₀ = … = x_{p-1} = 0} ⊆ ℙⁿ`, assembled by the `separatorSuccessorPoint`
   pattern (`GSTClassicalHodgeProjectiveSeparatorSuccessorPoint.lean:183-210`):
@@ -25,8 +25,7 @@ world `projectiveWorld n`, for every `p ≤ n`:
   `projective_le_iff_prime_reverse_le`
   (`GSTClassicalHodgeSeparatorRelativeCover.lean:45-56`): projective
   specialization is exactly reverse inclusion of the underlying homogeneous
-  prime ideals — plus the strict tower step `η_{k+1} < η_k` (the E-2 lemma,
-  with the `X_ne_zero (s := …)` application repair).
+  prime ideals — plus the strict tower step `η_{k+1} < η_k`.
 * **§4 THE COHEIGHT BATTLE, CLOSED.**  `Order.coheight η_p = p`:
   LOWER: the strict tower `η_p < η_{p-1} < … < η_0` and one
   `Order.coheight_add_one_le` step per level off the coheight-0 base receipt
@@ -37,9 +36,10 @@ world `projectiveWorld n`, for every `p ≤ n`:
   (`Ideal.height_strict_mono_of_isPrime_of_isPrime`, `FiniteHeight` inferable in
   the Noetherian polynomial ring), and the top height is at most `p` by Krull's
   card bound (`Ideal.height_le_card_of_mem_minimalPrimes_span_finset`) because
-  `J_p` is the span of the `p` killed variables and is trivially minimal over
-  itself.  Both bounds are new mathematics of this lane; every ingredient is a
-  CI-green corpus piece or a pinned Mathlib lemma.
+  `J_p` is minimal over itself
+  (`Ideal.minimalPrimes_eq_subsingleton_self`) and is the span of the `p` killed
+  variables.  Both bounds are new mathematics of this lane; every ingredient is
+  a CI-green corpus piece or a pinned Mathlib lemma.
 * **§5 THE NATIVE SUBSPACE CYCLE.**  `ambientSubspaceCycle n p hp :=
   codimensionPointCycle (projectiveWorld n).X p ⟨η_p, coheight⟩` — the honest
   `[ℙ^{n-p}]` source cycle, a genuine native codimension-`p` cycle of the
@@ -100,60 +100,64 @@ def subspaceIdeal (n p : ℕ) (hp : p ≤ n) : Ideal (subspaceRing n) :=
 def subspaceVarFamily (n p : ℕ) : Fin (n + 1) → subspaceRing n :=
   fun a => if a.val < p then 0 else (MvPolynomial.X a : subspaceRing n)
 
-/-- σ_p — the substitution killing the first p variables. -/
-def subspaceProj (n p : ℕ) : subspaceRing n →+* subspaceRing n :=
-  MvPolynomial.eval₂Hom (algebraMap ℂ (subspaceRing n)) (subspaceVarFamily n p)
+/-- σ_p — the substitution killing the first p variables (the green corpus's
+`aeval` route, so the quotient congruence below is algebraic). -/
+def subspaceProj (n p : ℕ) : subspaceRing n →ₐ[ℂ] subspaceRing n :=
+  MvPolynomial.aeval (subspaceVarFamily n p)
 
 theorem subspaceProj_X_lt (n p : ℕ) {a : Fin (n + 1)} (ha : a.val < p) :
     subspaceProj n p (MvPolynomial.X a) = 0 := by
-  rw [subspaceProj, MvPolynomial.eval₂Hom_X', subspaceVarFamily, if_pos ha]
+  rw [subspaceProj, MvPolynomial.aeval_X, subspaceVarFamily, if_pos ha]
 
 theorem subspaceProj_X_ge (n p : ℕ) {a : Fin (n + 1)} (ha : ¬ a.val < p) :
     subspaceProj n p (MvPolynomial.X a) = MvPolynomial.X a := by
-  rw [subspaceProj, MvPolynomial.eval₂Hom_X', subspaceVarFamily, if_neg ha]
+  rw [subspaceProj, MvPolynomial.aeval_X, subspaceVarFamily, if_neg ha]
 
 theorem mem_subspaceIdeal_of_var {n p : ℕ} (hp : p ≤ n) {a : Fin (n + 1)}
     (ha : a.val < p) : (MvPolynomial.X a : subspaceRing n) ∈ subspaceIdeal n p hp := by
   refine Ideal.subset_span ⟨(⟨a.val, ha⟩ : Fin p), ?_⟩
-  have haidx : (⟨a.val, by omega⟩ : Fin (n + 1)) = a := Fin.ext rfl
-  rw [haidx]
+  show (MvPolynomial.X ⟨a.val, by omega⟩ : subspaceRing n)
+      = (MvPolynomial.X a : subspaceRing n)
+  rfl
 
 theorem subspaceIdeal_le_ker (n p : ℕ) (hp : p ≤ n) :
     subspaceIdeal n p hp ≤ RingHom.ker (subspaceProj n p) := by
   rw [subspaceIdeal, Ideal.span_le]
   rintro _ ⟨i, rfl⟩
-  rw [RingHom.mem_ker]
+  simp only [RingHom.mem_ker]
   exact subspaceProj_X_lt n p i.isLt
 
-/-- THE KEYSTONE CONGRUENCE (the ker_blockProjClosedAt template, section := id). -/
+/-- THE KEYSTONE CONGRUENCE (the `sub_closedProjectorAt_mem` template,
+AlgHom/mkₐ form, section := id): every polynomial is congruent to its
+variable-killing substitution modulo the subspace ideal. -/
 theorem sub_subspaceProj_mem (n p : ℕ) (hp : p ≤ n) (q : subspaceRing n) :
     q - subspaceProj n p q ∈ subspaceIdeal n p hp := by
-  have hagree : (Ideal.Quotient.mk (subspaceIdeal n p hp)).comp
-      (subspaceProj n p) = Ideal.Quotient.mk (subspaceIdeal n p hp) := by
-    refine MvPolynomial.ringHom_ext (fun r => ?_) fun a => ?_
-    · rw [RingHom.comp_apply, MvPolynomial.eval₂Hom_C, ← MvPolynomial.algebraMap_eq]
-    · rw [RingHom.comp_apply]
-      by_cases h : a.val < p
-      · have hgen : (MvPolynomial.X a : subspaceRing n) - subspaceProj n p (MvPolynomial.X a) ∈
-            subspaceIdeal n p hp := by
-          rw [subspaceProj_X_lt n p h, sub_self]; exact Submodule.zero_mem _
-        exact ((Ideal.Quotient.eq (I := subspaceIdeal n p hp)).mpr hgen).symm
-      · have hgen : (MvPolynomial.X a : subspaceRing n) - subspaceProj n p (MvPolynomial.X a) ∈
-            subspaceIdeal n p hp := by
-          rw [subspaceProj_X_ge n p h, sub_self]; exact Submodule.zero_mem _
-        exact ((Ideal.Quotient.eq (I := subspaceIdeal n p hp)).mpr hgen).symm
+  have hagree : (Ideal.Quotient.mkₐ ℂ (subspaceIdeal n p hp)).comp
+      (subspaceProj n p) =
+      (Ideal.Quotient.mkₐ ℂ (subspaceIdeal n p hp)) := by
+    refine MvPolynomial.algHom_ext fun a => ?_
+    rw [AlgHom.comp_apply]
+    by_cases h : a.val < p
+    · rw [subspaceProj_X_lt n p h]
+      exact (Ideal.Quotient.eq (I := subspaceIdeal n p hp)).mpr
+        (show (0 : subspaceRing n) - (MvPolynomial.X a : subspaceRing n) ∈
+            subspaceIdeal n p hp by
+          rw [zero_sub]
+          exact Submodule.neg_mem _ (mem_subspaceIdeal_of_var hp h))
+    · rw [subspaceProj_X_ge n p h]
   have happ := DFunLike.congr_fun hagree q
-  have hz : Ideal.Quotient.mk (subspaceIdeal n p hp)
+  rw [AlgHom.comp_apply] at happ
+  have hz : (Ideal.Quotient.mkₐ ℂ (subspaceIdeal n p hp))
       (q - subspaceProj n p q) = 0 := by
     rw [map_sub, ← happ, sub_self]
-  rw [← map_zero (Ideal.Quotient.mk (subspaceIdeal n p hp))] at hz
+  rw [← map_zero (Ideal.Quotient.mkₐ ℂ (subspaceIdeal n p hp))] at hz
   exact (Ideal.Quotient.eq (I := subspaceIdeal n p hp)).mp hz
 
 theorem ker_subspaceProj (n p : ℕ) (hp : p ≤ n) :
     RingHom.ker (subspaceProj n p) = subspaceIdeal n p hp := by
   apply le_antisymm
   · intro t ht
-    rw [RingHom.mem_ker] at ht
+    simp only [RingHom.mem_ker] at ht
     have hcongr := sub_subspaceProj_mem n p hp t
     rwa [ht, sub_zero] at hcongr
   · exact subspaceIdeal_le_ker n p hp
@@ -184,13 +188,14 @@ theorem subspaceIdeal_isHomogeneous (n p : ℕ) (hp : p ≤ n) :
       (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) ℂ) := by
   refine Ideal.homogeneous_span _ _ fun q hq => ?_
   obtain ⟨i, rfl⟩ := hq
-  exact ⟨1, (mem_homogeneousSubmodule _ _).mpr (MvPolynomial.isHomogeneous_X ℂ _)⟩
+  exact ⟨1, (MvPolynomial.mem_homogeneousSubmodule _ _).mpr
+    (MvPolynomial.isHomogeneous_X ℂ _)⟩
 
 theorem X_p_not_mem_subspaceIdeal (n p : ℕ) (hp : p ≤ n) :
     (MvPolynomial.X ⟨p, by omega⟩ : subspaceRing n) ∉ subspaceIdeal n p hp := by
   intro hmem
   have hz := (mem_subspaceIdeal_iff n p hp _).mp hmem
-  rw [subspaceProj_X_ge n p (by omega)] at hz
+  rw [subspaceProj_X_ge n p (by simp)] at hz
   exact MvPolynomial.X_ne_zero (s := (⟨p, by omega⟩ : Fin (n + 1))) hz
 
 /-! ## §2 The projective point of the subspace -/
@@ -203,10 +208,13 @@ noncomputable def subspacePoint (n : ℕ) (p : ℕ) (hp : p ≤ n) : projectiveS
     intro hbad
     have h1 : (HomogeneousIdeal.irrelevant (ProjectiveGrading n)).toIdeal ≤
         subspaceIdeal n p hp := hbad
-    have hmem : (MvPolynomial.X ⟨p, by omega⟩ : subspaceRing n) ∈ subspaceIdeal n p hp := by
-      have hx := HomogeneousIdeal.mem_irrelevant_of_mem (ProjectiveGrading n)
-        (by omega : (0 : ℕ) < 1) (MvPolynomial.isHomogeneous_X ℂ _)
-      exact h1 hx
+    have hx : (MvPolynomial.X ⟨p, by omega⟩ : subspaceRing n) ∈
+        (ProjectiveGrading n) 1 :=
+      (MvPolynomial.mem_homogeneousSubmodule _ _).mpr (MvPolynomial.isHomogeneous_X ℂ _)
+    have hmem : (MvPolynomial.X ⟨p, by omega⟩ : subspaceRing n) ∈ subspaceIdeal n p hp :=
+      h1 (HomogeneousIdeal.mem_irrelevant_of_mem (ProjectiveGrading n)
+        (x := (MvPolynomial.X ⟨p, by omega⟩ : subspaceRing n))
+        (by omega : (0 : ℕ) < 1) hx)
     exact X_p_not_mem_subspaceIdeal n p hp hmem
 
 theorem subspacePoint_asHomogeneousIdeal_toIdeal (n : ℕ) (p : ℕ) (hp : p ≤ n) :
@@ -246,7 +254,7 @@ theorem subspacePoint_lt_of_ideal_lt (n : ℕ) {k p : ℕ} (hk : k ≤ n) (hp : 
     mem_subspaceIdeal_of_var hp hkp
   rw [h1] at hmem
   have hz := (mem_subspaceIdeal_iff n k hk _).mp hmem
-  rw [subspaceProj_X_ge n k (by omega)] at hz
+  rw [subspaceProj_X_ge n k (by simp)] at hz
   exact MvPolynomial.X_ne_zero (s := (⟨k, by omega⟩ : Fin (n + 1))) hz
 
 /-! ## §4a The lower-bound weapons -/
@@ -296,8 +304,11 @@ theorem subspacePoint_coheight_ge (n : ℕ) : ∀ p : ℕ, ∀ hp : p ≤ n,
         Order.coheight (subspacePoint n (k + 1) hp) :=
       Order.coheight_add_one_le hlt
     have hih := ih hk
+    have hmid : (k : ℕ∞) + 1 ≤ Order.coheight (subspacePoint n k hk) + 1 := by
+      gcongr
+      exact hih
     have hplus : (k : ℕ∞) + 1 ≤ Order.coheight (subspacePoint n (k + 1) hp) :=
-      (add_le_add_right hih 1).trans hstep
+      hmid.trans hstep
     rw [Nat.cast_succ]
     exact hplus
 
@@ -321,10 +332,15 @@ theorem span_subspaceVarFinset (n p : ℕ) (hp : p ≤ n) :
   rw [hset]
   rfl
 
-/-- **SELF-MINIMALITY.**  A prime is a minimal prime over itself. -/
+/-- **SELF-MINIMALITY.**  A prime is a minimal prime over itself (the
+ready-made Mathlib singleton receipt). -/
 theorem subspaceIdeal_mem_minimalPrimes_self (n p : ℕ) (hp : p ≤ n) :
-    subspaceIdeal n p hp ∈ (subspaceIdeal n p hp).minimalPrimes :=
-  ⟨⟨subspaceIdeal_isPrime n p hp, le_rfl⟩, fun _ h _ => h.2⟩
+    subspaceIdeal n p hp ∈ (subspaceIdeal n p hp).minimalPrimes := by
+  haveI : (subspaceIdeal n p hp).IsPrime := subspaceIdeal_isPrime n p hp
+  have h : (subspaceIdeal n p hp).minimalPrimes = {subspaceIdeal n p hp} :=
+    Ideal.minimalPrimes_eq_subsingleton_self
+  rw [h]
+  exact Set.mem_singleton_iff.mpr rfl
 
 /-- Self-minimality in the finset-span form required by the Krull card bound. -/
 theorem subspaceIdeal_mem_minimalPrimes_span_finset (n p : ℕ) (hp : p ≤ n) :
@@ -364,7 +380,8 @@ theorem point_lt_ideal_lt (n : ℕ) {a b : projectiveSpace n} (hab : a < b) :
 at the subspace point has length at most `p`: it reflects into a strictly
 descending chain of prime ideals from `J_p`, each strict step strictly drops
 the height, and the top height is at most `p` by Krull while heights are
-nonnegative. -/
+nonnegative.  The point-index transports ride `congrArg` (never a rewrite on
+the Fin index, whose motive would see through the scheme-point coercion). -/
 theorem subspacePoint_coheight_le (n : ℕ) (p : ℕ) (hp : p ≤ n) :
     Order.coheight (subspacePoint n p hp) ≤ (p : ℕ∞) := by
   refine Order.coheight_le ?_
@@ -403,46 +420,74 @@ theorem subspacePoint_coheight_le (n : ℕ) (p : ℕ) (hp : p ≤ n) :
         refine Fin.ext ?_
         simpa using hj
       rw [hj0, hI0]
-      simp
     | succ m ih =>
       intro hm j hjm
       have hm' : m < s.length := Nat.lt_of_succ_le hm
-      have hj : j = (⟨m, hm'⟩ : Fin s.length).succ := by
+      have hIH := ih (Nat.le_of_lt hm')
+        (⟨m, by omega⟩ : Fin (s.length + 1)) rfl
+      have hj' : j = (⟨m, hm'⟩ : Fin s.length).succ := by
         refine Fin.ext ?_
         rw [Fin.val_succ]
         simpa using hjm
-      have hIH := ih (Nat.le_of_lt hm')
-        (⟨m, by omega⟩ : Fin (s.length + 1)) rfl
-      have hlt : (s.toFun j).asHomogeneousIdeal.toIdeal.height <
-          (s.toFun (⟨m, by omega⟩ : Fin (s.length + 1))).asHomogeneousIdeal.toIdeal.height := by
-        rw [hj]
-        exact hdrop ⟨m, hm'⟩
-      have h1 : (s.toFun j).asHomogeneousIdeal.toIdeal.height + 1 ≤
+      have hcs : (⟨m, hm'⟩ : Fin s.length).castSucc =
+          (⟨m, by omega⟩ : Fin (s.length + 1)) := by
+        refine Fin.ext ?_
+        simp
+      have hstepm : (s.toFun ((⟨m, hm'⟩ : Fin s.length).succ)).asHomogeneousIdeal.toIdeal.height <
+          (s.toFun ((⟨m, hm'⟩ : Fin s.length).castSucc)).asHomogeneousIdeal.toIdeal.height :=
+        hdrop ⟨m, hm'⟩
+      have e1 : s.toFun j = s.toFun ((⟨m, hm'⟩ : Fin s.length).succ) := by rw [hj']
+      have e2 : s.toFun ((⟨m, hm'⟩ : Fin s.length).castSucc) =
+          s.toFun (⟨m, by omega⟩ : Fin (s.length + 1)) := by rw [hcs]
+      have c1 : (s.toFun j).asHomogeneousIdeal.toIdeal.height =
+          (s.toFun ((⟨m, hm'⟩ : Fin s.length).succ)).asHomogeneousIdeal.toIdeal.height :=
+        congrArg (fun x => x.asHomogeneousIdeal.toIdeal.height) e1
+      have c2 : (s.toFun ((⟨m, hm'⟩ : Fin s.length).castSucc)).asHomogeneousIdeal.toIdeal.height =
           (s.toFun (⟨m, by omega⟩ : Fin (s.length + 1))).asHomogeneousIdeal.toIdeal.height :=
-        Order.add_one_le_of_lt hlt
-      rw [Nat.cast_succ]
-      have h2 : ((m : ℕ∞) + 1 + (s.toFun j).asHomogeneousIdeal.toIdeal.height ≤
+        congrArg (fun x => x.asHomogeneousIdeal.toIdeal.height) e2
+      have h1 : (s.toFun j).asHomogeneousIdeal.toIdeal.height + 1 ≤
+          (s.toFun (⟨m, by omega⟩ : Fin (s.length + 1))).asHomogeneousIdeal.toIdeal.height := by
+        rw [c1, ← c2]
+        exact Order.add_one_le_of_lt hstepm
+      have hmono : (m : ℕ∞) + ((s.toFun j).asHomogeneousIdeal.toIdeal.height + 1) ≤
           (m : ℕ∞) +
-            (s.toFun (⟨m, by omega⟩ : Fin (s.length + 1))).asHomogeneousIdeal.toIdeal.height) := by
-        rw [add_assoc, add_comm 1 (s.toFun j).asHomogeneousIdeal.toIdeal.height]
-        exact add_le_add_left h1 _
-      exact le_trans h2 hIH
+            (s.toFun (⟨m, by omega⟩ : Fin (s.length + 1))).asHomogeneousIdeal.toIdeal.height := by
+        gcongr
+        exact h1
+      rw [Nat.cast_succ]
+      have hre : ((m : ℕ∞) + 1 + (s.toFun j).asHomogeneousIdeal.toIdeal.height) =
+          ((m : ℕ∞) + ((s.toFun j).asHomogeneousIdeal.toIdeal.height + 1)) := by ac_rfl
+      rw [hre]
+      exact hmono.trans hIH
   have hlast := key s.length (Nat.le_refl s.length)
     (⟨s.length, by omega⟩ : Fin (s.length + 1)) rfl
-  have hle : (s.length : ℕ∞) ≤ (subspaceIdeal n p hp).height :=
-    le_trans
-      (le_add_right ((s.length : ℕ∞))
-        (s.toFun (⟨s.length, by omega⟩ : Fin (s.length + 1))).asHomogeneousIdeal.toIdeal.height)
-      hlast
-  exact le_trans hle (subspaceIdeal_height_le n p hp)
+  have hL : (s.length : ℕ∞) ≤
+      (s.length : ℕ∞) +
+        (s.toFun (⟨s.length, by omega⟩ : Fin (s.length + 1))).asHomogeneousIdeal.toIdeal.height := by
+    calc (s.length : ℕ∞) ≤ (s.length : ℕ∞) + 0 := by rw [add_zero]
+      _ ≤ (s.length : ℕ∞) +
+          (s.toFun (⟨s.length, by omega⟩ : Fin (s.length + 1))).asHomogeneousIdeal.toIdeal.height := by
+          gcongr
+          exact zero_le
+  exact (hL.trans hlast).trans (subspaceIdeal_height_le n p hp)
 
 /-- **THE COHEIGHT BATTLE, CLOSED.**  The linear-subspace generic point of
 `{x₀ = … = x_{p-1} = 0} ⊆ ℙⁿ` has coheight exactly `p`: lower bound the strict
-tower, upper bound the Krull height chain. -/
+tower, upper bound the Krull height chain (the ℕ-level antisymmetry route of
+the corpus-green `lineClosedPointAt_coheight` closing). -/
 theorem subspacePoint_coheight (n : ℕ) (p : ℕ) (hp : p ≤ n) :
-    Order.coheight (subspacePoint n p hp) = p :=
-  le_antisymm (subspacePoint_coheight_le n p hp)
-    (subspacePoint_coheight_ge n p hp)
+    Order.coheight (subspacePoint n p hp) = p := by
+  have hupper := subspacePoint_coheight_le n p hp
+  have hlower := subspacePoint_coheight_ge n p hp
+  have hne : Order.coheight (subspacePoint n p hp) ≠ ⊤ := by
+    intro htop
+    rw [htop] at hupper
+    exact absurd hupper (by simp)
+  obtain ⟨m, hm⟩ := ENat.ne_top_iff_exists.mp hne
+  rw [← hm] at hupper hlower ⊢
+  have hu : m ≤ p := ENat.natCast_le_natCast.mp hupper
+  have hl : p ≤ m := ENat.natCast_le_natCast.mp hlower
+  exact congrArg ((↑) : ℕ → ℕ∞) (le_antisymm (α := ℕ) hu hl)
 
 /-! ## §5 The CodimensionPoint and the native subspace cycle -/
 
@@ -544,18 +589,35 @@ end -- noncomputable section
 
 /-!
 MODULE STATUS (Wave 14, lane 14-b — the ambient linear-subspace sources).
-New content: the linear-subspace ideal machinery (`subspaceIdeal`, `subspaceProj`,
-the keystone congruence, primality, homogeneity), the Proj point
-(`subspacePoint`), the order-bridge mirror + the strict tower step, THE COHEIGHT
-BATTLE (`subspacePoint_coheight` — the tower lower bound and the Krull height
-chain upper bound, both proved here from pinned Mathlib + CI-green corpus
-pieces), the native subspace cycle (`ambientSubspaceCycle`, the honest
-`[ℙ^{n-p}]` source), and the derived ambient rows feeding the lane-14-a
+New content: the linear-subspace ideal machinery (`subspaceIdeal`, the `aeval`
+substitution `subspaceProj`, the keystone congruence, primality, homogeneity),
+the Proj point (`subspacePoint`), the order-bridge mirror + the strict tower
+step, THE COHEIGHT BATTLE (`subspacePoint_coheight` — the tower lower bound and
+the Krull height chain upper bound, both proved here from pinned Mathlib +
+CI-green corpus pieces), the native subspace cycle (`ambientSubspaceCycle`, the
+honest `[ℙ^{n-p}]` source), and the derived ambient rows feeding the lane-14-a
 engines (chart-Hodge, monogenic certificate, and the full `LiveCapacityChart`
 of gate C-2 at every `p ≤ n`, conditional on exactly the three named inputs
 `hbg`/`hne`/`hrank`).  ZERO placeholder tokens, ZERO kernel-bridging tactics,
 ZERO new axioms; expected axiom set for every `#print axioms` receipt above:
 `[propext, Classical.choice, Quot.sound]`.
+
+REPAIR-ROUND SCARS (round 1, run 48706767382): the beta-redex rewrite of the
+range-lambda (close by `show` + `rfl` instead of `rw`); the quotient-congruence
+keystone restated in the corpus's AlgHom/mkₐ form (the green
+`sub_closedProjectorAt_mem` template, killing the constants leg); the
+Fin-literal omega counterexamples (the wave-13 era-scar: `(by simp)` for
+`¬(⟨k,_⟩ : Fin _).val < k` goals, never omega); self-minimality via the
+ready-made `Ideal.minimalPrimes_eq_subsingleton_self` (never an anonymous
+`Mem.minimalPrimes` constructor — its elaboration picks up stuck GradedRing
+metavariables); the point-index transports in the series chain ride `congrArg`
+(never a rewrite on the Fin index — the scheme-point coercion breaks the
+rewrite motive); the additive lifts via `gcongr` (never `add_le_add_left`/
+`add_le_add_right`, whose left/right orientation in this Mathlib generation is
+nonstandard); the antisymmetry closing at the ℕ level through
+`ENat.ne_top_iff_exists` (the corpus-green `lineClosedPointAt_coheight` idiom —
+never `le_antisymm` at the ℕ∞ level, where the two bounds can carry different
+LE-instance spellings).
 
 REGISTRATION NOTE for the push protocol (WAVE2 §P): registered as a NEW ROOT of
 `GSTHodgeProofSpineLib` (appended `"GSTAmbientSubspaceSource"` after
