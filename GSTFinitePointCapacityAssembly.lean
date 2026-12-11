@@ -131,13 +131,8 @@ noncomputable def zeroCycleClassAlong (M : ℕ)
   exact zeroCycleClass (M+1)
 /-! ## §1 The fat core (the constructed analytification, generic bigrading and class map) -/
 
-/-- The binder discipline of the fat core: every declaration takes `M`,
-the abstract weight-`0`-bigrading function `hbig` and the abstract class
-map `hcl`, both at the CONSTRUCTED analytification — no transport inside
-the core; the public rows do the wave-11 obtain/subst/melt once each. -/
-
 /-- The literal datum of the fat core. -/
-private def coreDatum (M : ℕ)
+private abbrev coreDatum (M : ℕ)
     (hbig : ∀ p : Nat, HodgeBigrading
       (RationalSingularCohomology (finitePointAnalytification (M+1)) (2 * p)) (2 * p))
     (hcl : ∀ p : Nat, codimensionCycles (finitePointWorld (M+1)).X p →ₗ[ℚ]
@@ -226,6 +221,12 @@ noncomputable def coreFiberRead (M : ℕ)
     intro q a
     exact (finitePointCohomologyIso (M+1)).map_smul q a.1
 
+/-- The application bridge of the finite-support structure map. -/
+private theorem equivFun_symm_apply (M : ℕ)
+    (g : Fin (M+1) → ℚ) (i : Fin (M+1)) :
+    (Finsupp.equivFunOnFinite.symm g) i = g i := by
+  simp [Finsupp.equivFunOnFinite]
+
 /-- The coordinate linear map of the fat core: the composite of the
 fiber read with the Finsupp structure of the finite coordinate space
 (`Finsupp.equivFunOnFinite`, the corpus-attested finite-support bridge). -/
@@ -245,14 +246,14 @@ noncomputable def coreBasisRepr (M : ℕ)
         = (coreFiberEquiv M hbig hcl).symm x
           + (coreFiberEquiv M hbig hcl).symm y :=
       (coreFiberEquiv M hbig hcl).symm.map_add x y
-    simp only [coreBasisRepr, LinearMap.coe_mk, Finsupp.add_apply, hlin]
+    rw [equivFun_symm_apply, hlin, Pi.add_apply]
   map_smul' := by
     intro q x
     ext i
     have hlin : (coreFiberEquiv M hbig hcl).symm (q • x)
         = q • (coreFiberEquiv M hbig hcl).symm x :=
       (coreFiberEquiv M hbig hcl).symm.map_smul q x
-    simp only [coreBasisRepr, LinearMap.coe_mk, Finsupp.smul_apply, hlin]
+    rw [hlin, equivFun_symm_apply, Pi.smul_apply, RingHom.id_apply]
 
 theorem coreBasisRepr_injective (M : ℕ)
     (hbig : ∀ p : Nat, HodgeBigrading
@@ -268,7 +269,8 @@ theorem coreBasisRepr_injective (M : ℕ)
     have happ : (coreBasisRepr M hbig hcl x) i
         = (coreBasisRepr M hbig hcl y) i := by
       rw [hxy]
-    simpa [coreBasisRepr] using happ
+    rw [equivFun_symm_apply, equivFun_symm_apply]
+    exact happ
   have hfe : (coreFiberEquiv M hbig hcl).symm x
       = (coreFiberEquiv M hbig hcl).symm y := funext h
   calc x = (coreFiberEquiv M hbig hcl)
@@ -291,8 +293,7 @@ theorem coreBasisRepr_surjective (M : ℕ)
       ((coreFiberEquiv M hbig hcl) (g : Fin (M+1) → ℚ))
       = (g : Fin (M+1) → ℚ) :=
     (coreFiberEquiv M hbig hcl).symm_apply_apply (g : Fin (M+1) → ℚ)
-  simp only [coreBasisRepr, LinearMap.coe_mk, hsymm]
-  simp [Finsupp.equivFunOnFinite]
+  rw [equivFun_symm_apply, hsymm]
 
 /-- **THE POINT-CLASS BASIS** — the anonymous repr-structure constructor
 (the wave-13 discipline: this vintage's `Module.Basis` takes the single
@@ -329,14 +330,23 @@ theorem corePointClassBasis_apply (M : ℕ)
         ((coreFiberEquiv M hbig hcl).symm (corePointClass M hbig hcl j)) = _
     rw [hE]
     ext k
-    simp [Finsupp.equivFunOnFinite, Pi.single_apply]
-  have h2 : (corePointClassBasis M hbig hcl).repr
-      (corePointClassBasis M hbig hcl j) = Finsupp.single j (1 : ℚ) := by
-    rw [← Module.Basis.repr_symm_apply]
-    exact (corePointClassBasis M hbig hcl).repr.apply_symm_apply
+    rw [equivFun_symm_apply, Pi.single_apply, Finsupp.single_apply]
+    by_cases hk : k = j
+    · simp [hk]
+    · simp [hk, Ne.symm hk]
+  have hbs : (corePointClassBasis M hbig hcl).repr.symm
       (Finsupp.single j (1 : ℚ))
-  exact (corePointClassBasis M hbig hcl).repr.injective
-    (h1.trans h2.symm)
+      = corePointClassBasis M hbig hcl j := by
+    first
+    | rfl
+    | exact Module.Basis.repr_symm_apply (corePointClassBasis M hbig hcl) j
+  have hps : (corePointClassBasis M hbig hcl).repr.symm
+      (Finsupp.single j (1 : ℚ))
+      = corePointClass M hbig hcl j := by
+    rw [← h1]
+    exact (corePointClassBasis M hbig hcl).repr.symm_apply_apply
+      (corePointClass M hbig hcl j)
+  exact hbs.symm.trans hps
 
 /-- **THE BASIS-READ EQUATION.**  The `j`-th basis vector reads as the
 `j`-th indicator vector under the honest `H⁰` iso. -/
@@ -427,7 +437,7 @@ private theorem coreEnd_ext (M : ℕ)
       mul_ite, Finset.sum_ite_eq, Finset.sum_ite_eq']
   have hxE : x = (coreFiberEquiv M hbig hcl)
       ((coreFiberEquiv M hbig hcl).symm x) :=
-    ((coreFiberEquiv M hbig hcl).symm_apply_apply x).symm
+    ((coreFiberEquiv M hbig hcl).apply_symm_apply x).symm
   rw [hxE, hps]
   have hsplit : ∀ (F : Module.End ℚ
       (ClassicalHodgeFiber (finitePointWorld (M+1)) (coreDatum M hbig hcl) 0)),
@@ -449,7 +459,7 @@ private theorem coreEnd_ext (M : ℕ)
       have h0 := corePointClass_iso M hbig hcl hcl0 i
       rw [← h0]
       exact (finitePointCohomologyIso (M+1)).symm_apply_apply _
-    rw [hE, hE]
+    rw [hE]
     exact h i
   exact Finset.sum_congr rfl fun i _ => by rw [hb i]
 /-- **(iii) THE SUCCESSOR-FOLD OPERATOR SUPPLY AT THE NON-MONOGENIC
@@ -512,6 +522,7 @@ theorem coreSuccessorFold_eq_letterSum (M : ℕ)
         simpa using hvalconv
       rw [matrixUnitOp_ptClass_eq_zero (M+1) ⟨i.val + 1, by omega⟩
         ⟨i.val, by omega⟩ j hfi]
+      rfl
   by_cases hj : j.val + 1 < M + 1
   · rw [dif_pos hj]
     apply (coreFiberEquiv M hbig hcl).symm.injective
@@ -539,7 +550,6 @@ theorem coreSuccessorFold_eq_letterSum (M : ℕ)
       · have hterm := hval ⟨j.val, by omega⟩
         rw [if_pos rfl] at hterm
         rw [hterm, zeroCycleClass_point (M+1)]
-        rfl
       · intro i _ hne
         have hne' : i.val ≠ j.val := by
           intro hcon
@@ -555,10 +565,7 @@ theorem coreSuccessorFold_eq_letterSum (M : ℕ)
     rw [hLread, hRread]
   · rw [dif_neg hj]
     apply (coreFiberEquiv M hbig hcl).symm.injective
-    show (finitePointCohomologyIso (M+1))
-        (0 : RationalSingularCohomology (finitePointAnalytification (M+1)) 0) = _
-    rw [cohomologyIso_zero (M+1), map_sum]
-    show ((0 : Fin (M+1) → ℚ)) = _
+    rw [(coreFiberEquiv M hbig hcl).symm.map_zero, map_sum]
     rw [Finset.sum_eq_zero]
     intro i _
     have hiv : i.val ≠ j.val := by omega
@@ -590,10 +597,12 @@ theorem coreSuccessorFold_mem_span (M : ℕ)
           r.1.hodgeOperator r.2)) := by
   rw [coreSuccessorFold_eq_letterSum M hbig hcl hcl0]
   exact Submodule.sum_mem _ fun i _ => Submodule.subset_span
-    (Set.mem_range_self ⟨corePointPairLetter M hbig hcl hcl0
+    (Set.mem_range_self (⟨corePointPairLetter M hbig hcl hcl0
         ⟨i.val + 1, by omega⟩ ⟨i.val, by omega⟩,
       corePointPairLetter_hodgeCompatible M hbig hcl hcl0
-        ⟨i.val + 1, by omega⟩ ⟨i.val, by omega⟩⟩)
+        ⟨i.val + 1, by omega⟩ ⟨i.val, by omega⟩⟩ :
+      {r : RealizedFiniteClosedCorrespondence (finitePointWorld (M+1))
+          (coreDatum M hbig hcl) 0 // r.HodgeCompatible}))
 /-- **THE CHART-LEVEL HODGE STATEMENT AT THE LITERAL DATUM.**  Every
 rational Hodge class of the weight-`0` chart is the class of a genuine
 codimension-`0` cycle: the mass-map decomposition — every `H⁰` vector is
@@ -617,25 +626,22 @@ theorem coreChartHodge (M : ℕ)
         (finitePointPt (M+1) i)) = x
   rw [hcl0, map_sum]
   apply (finitePointCohomologyIso (M+1)).injective
+  rw [map_sum]
   have hfin : ∑ i : Fin (M+1),
       ((finitePointCohomologyIso (M+1)) x) i • Pi.single i (1 : ℚ)
       = (finitePointCohomologyIso (M+1)) x := by
     funext k
     simp [Finset.sum_apply, Pi.single_apply, Pi.smul_apply, smul_eq_mul,
       mul_ite, Finset.sum_ite_eq, Finset.sum_ite_eq']
-  calc (finitePointCohomologyIso (M+1)) (∑ i,
-        (finitePointCohomologyIso (M+1)) x i •
-        zeroCycleClass (M+1) (codimensionPointCycle (finitePointWorld (M+1)).X 0
-          (finitePointPt (M+1) i)))
-      = ∑ i, (finitePointCohomologyIso (M+1))
-          ((finitePointCohomologyIso (M+1)) x i •
-            zeroCycleClass (M+1) (codimensionPointCycle (finitePointWorld (M+1)).X 0
-              (finitePointPt (M+1) i))) := map_sum
-    _ = ∑ i, (finitePointCohomologyIso (M+1)) x i •
+  calc ∑ i, (finitePointCohomologyIso (M+1))
+          (zeroCycleClass (M+1) ((finitePointCohomologyIso (M+1)) x i •
+            codimensionPointCycle (finitePointWorld (M+1)).X 0
+              (finitePointPt (M+1) i)))
+      = ∑ i, (finitePointCohomologyIso (M+1)) x i •
           (finitePointCohomologyIso (M+1))
             (zeroCycleClass (M+1) (codimensionPointCycle (finitePointWorld (M+1)).X 0
               (finitePointPt (M+1) i))) :=
-          Finset.sum_congr rfl fun i _ => by rw [map_smul]
+          Finset.sum_congr rfl fun i _ => by rw [map_smul, map_smul]
     _ = ∑ i, (finitePointCohomologyIso (M+1)) x i •
           Pi.single i (1 : ℚ) :=
           Finset.sum_congr rfl fun i _ => by rw [zeroCycleClass_point (M+1)]

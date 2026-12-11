@@ -136,11 +136,10 @@ def altFaceSum (k : ℕ) : ℤ := ∑ i : Fin (k + 1), (-1 : ℤ) ^ (i : ℕ)
 theorem altFaceSum_succ (k : ℕ) :
     altFaceSum (k + 1) = altFaceSum k + (-1 : ℤ) ^ ((k + 1 : ℕ)) := by
   unfold altFaceSum
-  rw [Fin.sum_univ_succ]
-  congr 1
-  · refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Fin.castSucc_val]
-  · rw [Fin.val_last]
+  rw [Fin.sum_univ_succ, Fin.val_last]
+  refine congrArg (fun t : ℤ => t + (-1 : ℤ) ^ ((k + 1 : ℕ))) ?_
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Fin.castSucc_val]
 
 theorem neg_one_pow_two_mul (k : ℕ) : (-1 : ℤ) ^ ((2 * k : ℕ)) = 1 := by
   have h2 : (-1 : ℤ) ^ 2 = 1 := by norm_num
@@ -192,7 +191,9 @@ theorem uniqueChainGen_d (A : AnalytificationData V)
   have hgen := (TopCat.toSSet.obj A.space).ιChainComplex_d (ModuleCat.of ℚ ℚ)
     (chosenSimplex A hne (n + 1))
   unfold uniqueChainGen
-  rw [hgen]
+  rw [show ((rationalSingularChains A).d (n + 1) n)
+      = (((TopCat.toSSet.obj A.space).chainComplex (ModuleCat.of ℚ ℚ)).d (n + 1) n)
+      from rfl, hgen]
   have hlhs : ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
       (TopCat.toSSet.obj A.space).ιChainComplex
         ((TopCat.toSSet.obj A.space).δ i (chosenSimplex A hne (n + 1)))
@@ -326,21 +327,25 @@ property — the coproduct `desc` with the `fac` receipt). -/
 noncomputable def scalarCochain (A : AnalytificationData V) (m : ℕ) (c : ℚ) :
     (rationalSingularChains A).X m ⟶ ModuleCat.of ℚ ℚ :=
   ((TopCat.toSSet.obj A.space).isColimitChainComplexXCofan (ModuleCat.of ℚ ℚ) m).desc
-    (Cofan.mk (ModuleCat.of ℚ ℚ)
+    (CategoryTheory.Limits.Cofan.mk (ModuleCat.of ℚ ℚ)
       (fun _ : (TopCat.toSSet.obj A.space) _⦋m⦌ => c • 𝟙 (ModuleCat.of ℚ ℚ)))
 
 theorem scalarCochain_value (A : AnalytificationData V) (m : ℕ) (c : ℚ)
     (σ : (TopCat.toSSet.obj A.space) _⦋m⦌) :
     (scalarCochain A m c).hom
-        ((TopCat.toSSet.obj A.space).ιChainComplex σ).hom (1 : ℚ) = c := by
-  have hfac : (TopCat.toSSet.obj A.space).ιChainComplex σ ≫ scalarCochain A m c
+        (((TopCat.toSSet.obj A.space).ιChainComplex σ :
+          ModuleCat.of ℚ ℚ ⟶ (rationalSingularChains A).X m).hom (1 : ℚ)) = c := by
+  have hfac : ((TopCat.toSSet.obj A.space).ιChainComplex σ :
+      ModuleCat.of ℚ ℚ ⟶ (rationalSingularChains A).X m) ≫ scalarCochain A m c
       = c • 𝟙 (ModuleCat.of ℚ ℚ) :=
     (TopCat.toSSet.obj A.space).isColimitChainComplexXCofan (ModuleCat.of ℚ ℚ) m |>.fac
-      (Cofan.mk (ModuleCat.of ℚ ℚ)
-        (fun _ : (TopCat.toSSet.obj A.space) _⦋m⦌ => c • 𝟙 (ModuleCat.of ℚ ℚ))) σ
+      (CategoryTheory.Limits.Cofan.mk (ModuleCat.of ℚ ℚ)
+        (fun _ : (TopCat.toSSet.obj A.space) _⦋m⦌ => c • 𝟙 (ModuleCat.of ℚ ℚ))) ⟨σ⟩
   have hcomp : (scalarCochain A m c).hom
-      ((TopCat.toSSet.obj A.space).ιChainComplex σ).hom (1 : ℚ)
-      = ((TopCat.toSSet.obj A.space).ιChainComplex σ ≫ scalarCochain A m c).hom
+      (((TopCat.toSSet.obj A.space).ιChainComplex σ :
+          ModuleCat.of ℚ ℚ ⟶ (rationalSingularChains A).X m)).hom (1 : ℚ)
+      = (((TopCat.toSSet.obj A.space).ιChainComplex σ :
+          ModuleCat.of ℚ ℚ ⟶ (rationalSingularChains A).X m) ≫ scalarCochain A m c).hom
         (1 : ℚ) := by
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
   rw [hcomp, hfac, ModuleCat.hom_smul, ModuleCat.hom_id]
@@ -353,7 +358,7 @@ complex is the outgoing differential (the pinned short-complex navigation;
 the `next` index of the up-ℕ shape is `n+1`). -/
 theorem sc_out (A : AnalytificationData V) (n : ℕ) :
     ((rationalSingularCochains A).sc n).g
-      = (rationalSingularCochains A).d n (n + 1) := by
+      = (rationalSingularCochains A).d n ((ComplexShape.up ℕ).next n) := by
   unfold HomologicalComplex.sc HomologicalComplex.shortComplexFunctor
     HomologicalComplex.shortComplexFunctor'
   rw [CochainComplex.next ℕ n]
@@ -401,11 +406,12 @@ theorem rationalSingularCohomology_subsingleton_of_subsingleton_space
           ((rationalSingularCochains A).sc (k + 1)).moduleCatToCycles) := by
     rcases Nat.mod_two_eq_zero_or_one (k + 1) with hmod | hmod
     · -- EVEN DEGREE: k + 1 = 2 * j
-      obtain ⟨j, rfl⟩ : ∃ j, k + 1 = 2 * j :=
+      obtain ⟨j, hj⟩ : ∃ j, k + 1 = 2 * j :=
         ⟨(k + 1) / 2, by
           have hdv := Nat.div_add_mod (k + 1) 2
           rw [hmod, add_zero] at hdv
           exact hdv.symm⟩
+      rw [hj]
       -- the congrArg route to the prev index equation (prev is NOT reducible)
       have hprev : (ComplexShape.up ℕ).prev (2 * j) = 2 * j - 1 := by
         have hle := CochainComplex.prev_nat_succ (2 * j - 1)
@@ -468,20 +474,23 @@ theorem rationalSingularCohomology_subsingleton_of_subsingleton_space
       rw [ModuleCat.hom_sub, LinearMap.sub_apply]
       exact hwv
     · -- ODD DEGREE: k + 1 = 2 * j + 1
-      obtain ⟨j, rfl⟩ : ∃ j, k + 1 = 2 * j + 1 :=
+      obtain ⟨j, hj⟩ : ∃ j, k + 1 = 2 * j + 1 :=
         ⟨(k + 1) / 2, by
           have hdv := Nat.div_add_mod (k + 1) 2
           rw [hmod] at hdv
           omega⟩
+      rw [hj]
       have hpar1 : altFaceSum (2 * j + 2) = 1 := by
         rw [show 2 * j + 2 = 2 * (j + 1) from by omega, altFaceSum_even (j + 1)]
       -- every kernel element is zero
       have hker : ∀ x : ↥(LinearMap.ker
           ((rationalSingularCochains A).sc (2 * j + 1)).g.hom), x.1 = 0 := by
         intro x
-        have hgx : ((rationalSingularCochains A).sc (2 * j + 1)).g.hom x.1 = 0 :=
+        have hgx : ((rationalSingularCochains A).d (2 * j + 1)
+            ((ComplexShape.up ℕ).next (2 * j + 1))).hom x.1 = 0 :=
           LinearMap.mem_ker.mp x.2
-        rw [sc_out A (2 * j + 1)] at hgx
+        rw [show ((ComplexShape.up ℕ).next (2 * j + 1) = 2 * j + 2) from
+          (CochainComplex.next ℕ (2 * j + 1)).trans (by omega)] at hgx
         have hval : x.1.hom ((uniqueChainGen A hne (2 * j + 1)).hom (1 : ℚ))
             = 0 := by
           have h1 := dual_gen_value_one A hsub hne (2 * j + 1) x.1 hpar1
@@ -516,7 +525,7 @@ theorem rationalSingularCohomology_subsingleton_of_subsingleton_space
   -- the empty-chart homology transport (verbatim template)
   let e := ((rationalSingularCochains A).sc (k + 1)).moduleCatHomologyIso.toLinearEquiv
   refine ⟨fun a b => ?_⟩
-  have key : e a = e b := Subsingleton.elim (e a) (e b)
+  have key : e a = e b := hquot.elim (e a) (e b)
   exact (e.symm_apply_apply a).symm.trans ((congrArg e.symm key).trans
     (e.symm_apply_apply b))
 
@@ -536,10 +545,10 @@ theorem projectiveConeSpace_zero_subsingleton :
     rw [show i = (0 : Fin 1) from Fin.ext (by have := i.isLt; omega)]
     simpa using h)
   refine ⟨b.val 0 * (a.val 0)⁻¹, mul_ne_zero hb0 (inv_ne_zero ha0), ?_⟩
-  funext fun i => by
-    rw [show i = (0 : Fin 1) from Fin.ext (by have := i.isLt; omega)]
-    simp only [Pi.smul_apply, smul_eq_mul, mul_assoc,
-      inv_mul_cancel₀ ha0, mul_one]
+  funext i
+  rw [show i = (0 : Fin 1) from Fin.ext (by have := i.isLt; omega)]
+  simp only [Pi.smul_apply, smul_eq_mul, mul_assoc,
+    inv_mul_cancel₀ ha0, mul_one]
 
 /-- The point world's complex points form a singleton (the wave-8 points
 gate at `n = 0`), and are nonempty. -/
@@ -569,7 +578,14 @@ theorem datum_space_subsingleton
     complexPoint_pointWorld_zero_subsingleton
   constructor
   intro x y
-  exact H.analytification.pointsEquiv.injective (Subsingleton.elim _ _)
+  have hx : H.analytification.pointsEquiv
+      (H.analytification.pointsEquiv.symm x) = x :=
+    H.analytification.pointsEquiv.symm_apply_apply x
+  have hy : H.analytification.pointsEquiv
+      (H.analytification.pointsEquiv.symm y) = y :=
+    H.analytification.pointsEquiv.symm_apply_apply y
+  rw [← hx, ← hy]
+  exact congrArg _ (Subsingleton.elim _ _)
 
 theorem datum_space_nonempty
     (H : HodgeBigradedBettiData (projectiveWorld 0)) :
