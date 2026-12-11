@@ -284,7 +284,7 @@ theorem subspacePoint_coheight_zero (n : ℕ) (hp0 : 0 ≤ n) :
     HomogeneousIdeal.ext (by
       rw [subspacePoint_asHomogeneousIdeal_toIdeal n 0 hp0, subspaceIdeal_eq_bot n hp0]
       exact hzbot)
-  exact ProjectiveSpectrum.ext hI
+  rw [ProjectiveSpectrum.ext hI]
 
 /-- **THE LOWER BOUND OF THE BATTLE.**  For every `p ≤ n` the codimension-`p`
 subspace point has coheight at least `p`: successor induction climbing the
@@ -420,8 +420,7 @@ theorem subspacePoint_coheight_le (n : ℕ) (p : ℕ) (hp : p ≤ n) :
       have hj0 : j = (⟨0, Nat.succ_pos s.length⟩ : Fin (s.length + 1)) := by
         refine Fin.ext ?_
         simpa using hj
-      rw [hj0, hI0]
-      exact le_rfl
+      rw [hj0, hI0, Nat.cast_zero, zero_add]
     | succ m ih =>
       intro hm j hjm
       have hm' : m < s.length := Nat.lt_of_succ_le hm
