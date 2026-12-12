@@ -79,11 +79,19 @@ open GSTGeometricRealizationStage2F
 open GSTGeometricRealizationStage2G
 open GSTG0GateDischargeGAGA
 open GSTProjectiveHodgeBigrading
+open GSTProjectivePointsGate
 open GSTProjectiveAnalyticConnectedness
 open GSTSingularCohomologyMaps
 open GSTNonzeroCohomologyOfHomology
 open SphereOddDegree
 open GSTAmbientLineChartLaw
+
+/-- **The honest carrier topology as a local instance** — the wave-8 pullback
+(the same declaration PAC:391 keeps local; re-declared here so the
+plSphereHopf constructions elaborate at the honest topology). -/
+local instance plCarrierTopology (n : ℕ) :
+    TopologicalSpace (ComplexPoint (projectiveWorld n)) :=
+  honestTopology theProjectivePointsGate (projectiveWorld n)
 
 namespace GSTProjectiveLineSphereBridge
 
@@ -156,7 +164,9 @@ theorem coneToOpt_optToCone (o : Option ℂ) :
           intro h; exact absurd (congrArg Fin.val h) (by simp)
         simp [coneEZero, hfin]
       simp only [optToConePt, coneToOptPt]
-      rw [if_pos h1]
+      split
+      · rfl
+      · next h => exact absurd h1 h
   | some t =>
       rw [optToCone, coneToOpt_mk]
       have h1 : ¬((1 : Fin (1 + 1)) = 0) := by
@@ -167,10 +177,11 @@ theorem coneToOpt_optToCone (o : Option ℂ) :
         rw [if_neg h1]
         exact one_ne_zero
       simp only [optToConePt, coneToOptPt]
-      rw [if_neg hne]
-      show (some ((fun j : Fin (1 + 1) => if j = 0 then t else (1 : ℂ)) 0
+      split
+      · next h => exact absurd hne h
+      · show (some ((fun j : Fin (1 + 1) => if j = 0 then t else (1 : ℂ)) 0
           / (fun j : Fin (1 + 1) => if j = 0 then t else (1 : ℂ)) 1)) = some t
-      rw [div_one]
+        exact congrArg some (div_one t)
 
 /-- **THE SECOND ROUNDTRIP.** The reading followed by the section is the
 identity on the `ℂ*`-line space. -/
@@ -189,31 +200,26 @@ theorem optToCone_coneToOpt (q : projectiveConeSpace 1) :
       rw [coneToOpt_mk]
       simp [coneToOptPt, hx1]
     rw [hread, optToCone]
-    refine Quotient.sound ⟨(x.val 0)⁻¹, inv_ne_zero hx0, ?_⟩
+    refine Quotient.sound ⟨x.val 0, hx0, ?_⟩
     funext j
     fin_cases j
-    · show (x.val 0)⁻¹ * x.val 0 = coneEZero 1 0
-      rw [inv_mul_cancel₀ hx0]
+    · show x.val 0 = x.val 0 * coneEZero 1 0
       simp [coneEZero]
-    · show (x.val 0)⁻¹ * x.val 1 = coneEZero 1 1
-      rw [hx1, mul_zero]
+    · show x.val 1 = x.val 0 * coneEZero 1 1
+      rw [hx1]
       simp [coneEZero]
   · have hread : coneToOpt (Quotient.mk (projectiveConeSetoid 1) x)
         = some (x.val 0 / x.val 1) := by
       rw [coneToOpt_mk]
       simp [coneToOptPt, hx1]
     rw [hread, optToCone]
-    refine Quotient.sound ⟨(x.val 1)⁻¹, inv_ne_zero hx1, ?_⟩
+    refine Quotient.sound ⟨x.val 1, hx1, ?_⟩
     funext j
     fin_cases j
-    · show (x.val 1)⁻¹ * x.val 0
-        = (fun j : Fin (1 + 1) => if j = 0 then (x.val 0 / x.val 1) else 1) 0
-      rw [if_pos rfl, inv_mul_eq_div]
-    · show (x.val 1)⁻¹ * x.val 1
-        = (fun j : Fin (1 + 1) => if j = 0 then (x.val 0 / x.val 1) else 1) 1
-      rw [if_neg (by
-        intro h; exact absurd (congrArg Fin.val h) (by simp)),
-        inv_mul_cancel₀ hx1]
+    · show x.val 0 = x.val 1 * (x.val 0 / x.val 1)
+      rw [mul_div_cancel₀ _ hx1]
+    · show x.val 1 = x.val 1 * (1 : ℂ)
+      rw [mul_one]
 
 /-! ## §1 The space-level composites and the cancellation laws -/
 
@@ -234,7 +240,7 @@ theorem plSphereOfPt_plConeOfPt (s : unitSphereType) :
     plSphereOfPt (plConeOfPt s) = s := by
   show coordToSphere (coneToOpt (ambientConeEquiv 1
       ((ambientConeEquiv 1).symm (optToCone (sphereToCoord s))))) = s
-  rw [(ambientConeEquiv 1).symm_apply_apply, coneToOpt_optToCone]
+  rw [(ambientConeEquiv 1).apply_symm_apply, coneToOpt_optToCone]
   exact coordToSphere_sphereToCoord s
 
 /-- **THE SECOND CANCELLATION LAW (function level).** -/
@@ -243,7 +249,7 @@ theorem plConeOfPt_plSphereOfPt (p : ComplexPoint (projectiveWorld 1)) :
   show (ambientConeEquiv 1).symm (optToCone
       (sphereToCoord (coordToSphere (coneToOpt (ambientConeEquiv 1 p))))) = p
   rw [sphereToCoord_coordToSphere, optToCone_coneToOpt]
-  exact (ambientConeEquiv 1).apply_symm_apply p
+  exact (ambientConeEquiv 1).symm_apply_apply p
 
 /-! ## §2 The forward continuity -/
 
@@ -384,6 +390,9 @@ theorem coneSphereLift_pole_continuousAt {x : projectiveCone 1}
       · exact hzero
       · exact hx1)
   have hxabspos : (0 : ℝ) < ‖x.val 0‖ := norm_pos_iff.mpr hx0
+  show @ContinuousAt (projectiveCone 1) unitSphereType
+      (PseudoMetricSpace.toUniformSpace.toTopologicalSpace)
+      (PseudoMetricSpace.toUniformSpace.toTopologicalSpace) coneSphereLift x
   rw [Metric.continuousAt_iff]
   intro ε hε
   have hmin : (0 : ℝ) < min (‖x.val 0‖ / 2) (‖x.val 0‖ * ε / 8) := by
@@ -570,17 +579,23 @@ theorem sphereAffine_normSq (s : unitSphereType)
     linarith
   have hposdenom : (0 : ℝ) < 1 - (s : EuclideanSpace ℝ (Fin 3)) 2 :=
     sphere_denom_pos hnp
-  have hsum : ((s : EuclideanSpace ℝ (Fin 3)) 0) ^ 2 +
-      ((s : EuclideanSpace ℝ (Fin 3)) 1) ^ 2
-      = 1 - ((s : EuclideanSpace ℝ (Fin 3)) 2) ^ 2 := by linarith
-  have hfac : (1 : ℝ) - ((s : EuclideanSpace ℝ (Fin 3)) 2) ^ 2
+  have hsum : ((s : EuclideanSpace ℝ (Fin 3)) 0) * ((s : EuclideanSpace ℝ (Fin 3)) 0)
+      + ((s : EuclideanSpace ℝ (Fin 3)) 1) * ((s : EuclideanSpace ℝ (Fin 3)) 1)
+      = 1 - ((s : EuclideanSpace ℝ (Fin 3)) 2) * ((s : EuclideanSpace ℝ (Fin 3)) 2) := by
+    nlinarith [hs]
+  have hfac : (1 : ℝ) - ((s : EuclideanSpace ℝ (Fin 3)) 2) * ((s : EuclideanSpace ℝ (Fin 3)) 2)
       = (1 - (s : EuclideanSpace ℝ (Fin 3)) 2)
         * (1 + (s : EuclideanSpace ℝ (Fin 3)) 2) := by ring
-  show (sphereAffine s).re ^ 2 + (sphereAffine s).im ^ 2
+  have hdiv : ∀ (a c : ℝ), c ≠ 0 → a / c * (a / c) = a * a / (c * c) := by
+    intro a c hc
+    field_simp
+    ring
+  show (sphereAffine s).re * (sphereAffine s).re
+      + (sphereAffine s).im * (sphereAffine s).im
       = (1 + (s : EuclideanSpace ℝ (Fin 3)) 2)
         / (1 - (s : EuclideanSpace ℝ (Fin 3)) 2)
   simp only [sphereAffine]
-  rw [div_pow, div_pow, ← add_div, hsum, hfac]
+  rw [hdiv _ _ hdenom, hdiv _ _ hdenom, ← add_div, hsum, hfac]
   field_simp
 
 /-- The point-level lift of the inverse: the sphere point's affine
@@ -788,7 +803,7 @@ theorem quotientConeMap_continuousAt_pole :
   · have hzlt : (1 - r₀ ^ 2) / (1 + r₀ ^ 2) <
         ((z : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 2 := hz
     have hdenompos : (0 : ℝ) < 1 - ((z : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 2 :=
-      sphere_denom_pos z hz2
+      sphere_denom_pos hz2
     have hr₀sqpos : (0 : ℝ) < r₀ ^ 2 := by positivity
     have hr₀one : (0 : ℝ) < 1 + r₀ ^ 2 := by positivity
     rw [div_lt_iff₀ hr₀one] at hzlt
@@ -824,7 +839,7 @@ theorem quotientConeMap_continuousAt_pole :
       by_contra hcon
       push_neg at hcon
       have h1x : (0 : ℝ) ≤ 1 + ‖sphereAffine z‖ * r₀ := by
-        linarith
+        nlinarith [hA, hr₀pos]
       have hle : (‖sphereAffine z‖ * r₀) ^ 2 ≤ 1 := by
         nlinarith [hcon, h1x]
       exact (not_le.mpr hsq) hle
@@ -863,8 +878,9 @@ theorem quotientConeMap_continuousAt_pole :
                     if j = 0 then sphereAffine z else (1 : ℂ)) 1 = 1 := by simp [hfin]
                 exact one_ne_zero (h1.symm.trans (congrFun hzero 1))⟩ : projectiveCone 1) := by
           simp only [coneLiftOfSphere]
-          rw [if_neg hz2]
-          exact Subtype.ext rfl
+          split
+          · next h => exact absurd h hz2
+          · exact Subtype.ext rfl
         rw [hbranch]
         show (fun j : Fin (1 + 1) => if j = 0 then (1 : ℂ) else (sphereAffine z)⁻¹)
             = (sphereAffine z)⁻¹ • (fun j : Fin (1 + 1) =>
@@ -879,8 +895,7 @@ theorem quotientConeMap_continuousAt_pole :
           rw [if_neg (fun h => hzfin h.symm), if_neg (fun h => hzfin h.symm), mul_one]
     have hwball : w ∈ Metric.ball
         (⟨coneEZero 1, coneEZero_ne_zero 1⟩ : projectiveCone 1) r₀ := by
-      rw [Metric.mem_ball]
-      show dist (w.val) ((⟨coneEZero 1, coneEZero_ne_zero 1⟩ : projectiveCone 1).val) < r₀
+      show dist w (⟨coneEZero 1, coneEZero_ne_zero 1⟩ : projectiveCone 1) < r₀
       refine (dist_pi_lt_iff hr₀pos).mpr fun j => ?_
       fin_cases j
       · have hv0 : ((⟨coneEZero 1, coneEZero_ne_zero 1⟩ : projectiveCone 1).val) 0 = 1 :=
