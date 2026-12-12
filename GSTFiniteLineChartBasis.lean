@@ -471,8 +471,7 @@ pin, so the poison was the by-block-in-a-slot context, not the proof). -/
 theorem lineOneClass_mem (M : ℕ) [NeZero M]
     (ω : singularCohomologyOf (TopCat.of unitSphereType) 2)
     (k : Fin (M - 1 + 1)) :
-    (lineDatum M ω).cycleClass 1
-        (finiteLineSourceOne M ⟨k.val, lineCastUp_val_lt M k⟩) ∈
+    lineOneClass M ω ⟨k.val, lineCastUp_val_lt M k⟩ ∈
       rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 1) := by
   rw [lineOneFiber_eq_span M ω]
   exact Submodule.subset_span
