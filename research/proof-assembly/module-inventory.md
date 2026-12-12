@@ -22,7 +22,7 @@ Total modules: 1124; active cone: 228; diagnostic-only cone: 48.
 | [GSTAllNConnectedCurvatureBirth](../../GSTAllNConnectedCurvatureBirth.lean) | research/archive | — | 1 | 0 |
 | [GSTAllNConnectedCurvatureGeometricClosure](../../GSTAllNConnectedCurvatureGeometricClosure.lean) | research/archive | — | 2 | 0 |
 | [GSTAmbientCoordinateSwap](../../GSTAmbientCoordinateSwap.lean) | research/archive | — | 2 | 1 |
-| [GSTAmbientLineChartLaw](../../GSTAmbientLineChartLaw.lean) | research/archive | — | 0 | 1 |
+| [GSTAmbientLineChartLaw](../../GSTAmbientLineChartLaw.lean) | research/archive | — | 9 | 1 |
 | [GSTAmbientRankOneClosure](../../GSTAmbientRankOneClosure.lean) | research/archive | — | 1 | 1 |
 | [GSTAmbientSubspaceSource](../../GSTAmbientSubspaceSource.lean) | research/archive | — | 1 | 1 |
 | [GSTAmbientSuccessorFoldSupply](../../GSTAmbientSuccessorFoldSupply.lean) | research/archive | — | 3 | 1 |
