@@ -462,6 +462,34 @@ noncomputable def lineOneBasis (M : ℕ) [NeZero M]
       (rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 1))
       (lineOneCastFam_span M ω)).symm⟩
 
+/-- The membership receipt of the honest weight-one source class at the
+cast index — A STANDALONE CLEAN-CONTEXT THEOREM (the round-4/5 diagnosis:
+the identical proof inside the anonymous constructor's property slot dived
+into the homological machinery at the slot's coercion-instance check; the
+same proof-shape is CI-green at the `hmem` analogue of the monogenicity
+pin, so the poison was the by-block-in-a-slot context, not the proof). -/
+theorem lineOneClass_mem (M : ℕ) [NeZero M]
+    (ω : singularCohomologyOf (TopCat.of unitSphereType) 2)
+    (k : Fin (M - 1 + 1)) :
+    (lineDatum M ω).cycleClass 1
+        (finiteLineSourceOne M ⟨k.val, lineCastUp_val_lt M k⟩) ∈
+      rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 1) := by
+  rw [lineOneFiber_eq_span M ω]
+  exact Submodule.subset_span
+    (Set.mem_range_self ⟨k.val, lineCastUp_val_lt M k⟩)
+
+/-- The membership receipt of the honest weight-zero source class at the
+cast index (the weight-zero twin, fully unconditional). -/
+theorem lineZeroClass_mem (M : ℕ) [NeZero M]
+    (ω : singularCohomologyOf (TopCat.of unitSphereType) 2)
+    (k : Fin (M - 1 + 1)) :
+    (lineDatum M ω).cycleClass 0
+        (finiteLineSourceZero M ⟨k.val, lineCastUp_val_lt M k⟩) ∈
+      rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 0) := by
+  rw [lineZeroFiber_eq_span M ω]
+  exact Submodule.subset_span
+    (Set.mem_range_self ⟨k.val, lineCastUp_val_lt M k⟩)
+
 /-- **THE WEIGHT-ONE BASIS-VECTOR RECEIPT.**  The `k`-th basis vector is the
 honest source class (the closed-point cycle's class as a fiber element). -/
 theorem lineOneBasis_apply (M : ℕ) [NeZero M]
@@ -469,13 +497,8 @@ theorem lineOneBasis_apply (M : ℕ) [NeZero M]
     (hω : ω ≠ 0) (k : Fin (M - 1 + 1)) :
     lineOneBasis M ω hω k =
       ⟨(lineDatum M ω).cycleClass 1
-          (finiteLineSourceOne M ⟨k.val, lineCastUp_val_lt M k⟩), by
-        show (lineDatum M ω).cycleClass 1
-            (finiteLineSourceOne M ⟨k.val, lineCastUp_val_lt M k⟩) ∈
-              rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 1)
-        rw [lineOneFiber_eq_span]
-        exact Submodule.subset_span
-          (Set.mem_range_self ⟨k.val, lineCastUp_val_lt M k⟩)⟩ := by
+          (finiteLineSourceOne M ⟨k.val, lineCastUp_val_lt M k⟩),
+        lineOneClass_mem M ω k⟩ := by
   have hrepr : (lineOneBasis M ω hω).repr =
       (spanEquiv (lineOneCastFam M ω) (lineOneCastFam_indep M ω hω)
         (rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 1))
@@ -506,13 +529,8 @@ theorem lineZeroBasis_apply (M : ℕ) [NeZero M]
     (k : Fin (M - 1 + 1)) :
     lineZeroBasis M ω k =
       ⟨(lineDatum M ω).cycleClass 0
-          (finiteLineSourceZero M ⟨k.val, lineCastUp_val_lt M k⟩), by
-        show (lineDatum M ω).cycleClass 0
-            (finiteLineSourceZero M ⟨k.val, lineCastUp_val_lt M k⟩) ∈
-              rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 0)
-        rw [lineZeroFiber_eq_span]
-        exact Submodule.subset_span
-          (Set.mem_range_self ⟨k.val, lineCastUp_val_lt M k⟩)⟩ := by
+          (finiteLineSourceZero M ⟨k.val, lineCastUp_val_lt M k⟩),
+        lineZeroClass_mem M ω k⟩ := by
   have hrepr : (lineZeroBasis M ω).repr =
       (spanEquiv (lineZeroCastFam M ω) (lineZeroCastFam_indep M ω)
         (rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 0))
@@ -716,10 +734,22 @@ theorem lineDeadFiber_subsingleton (M : ℕ) [NeZero M]
     Subsingleton (ClassicalHodgeFiber (finiteLineWorld M) (lineDatum M ω) p) := by
   obtain ⟨ω', _, _, _, _, h5, _, _, _⟩ :=
     the_unconditional_source_package_unconditional
-  refine ⟨fun a b => ?_⟩
-  have ha := h5 M ‹_› p hp a.1 a.2
-  have hb := h5 M ‹_› p hp b.1 b.2
-  exact Subtype.ext (ha.trans hb.symm)
+  rcases p with _ | q
+  · exact absurd hp (by omega)
+  · rcases q with _ | q'
+    · exact absurd hp (by omega)
+    · refine ⟨fun a b => ?_⟩
+      have ha : a.1 = 0 := h5 M ‹_› (q' + 2) (by omega) a.1 (by
+        show a.1 ∈ rationalHodgeSubspace
+            ((finiteLineHodgeDataHonest M (finiteLineAnalytificationUnconditional M)
+              (finiteLineAnalytificationUnconditional_space M) ω').hodgeBigrading (q' + 2))
+        exact a.2)
+      have hb : b.1 = 0 := h5 M ‹_› (q' + 2) (by omega) b.1 (by
+        show b.1 ∈ rationalHodgeSubspace
+            ((finiteLineHodgeDataHonest M (finiteLineAnalytificationUnconditional M)
+              (finiteLineAnalytificationUnconditional_space M) ω').hodgeBigrading (q' + 2))
+        exact b.2)
+      exact Subtype.ext (ha.trans hb.symm)
 
 /-! ## §8 The restricted C-1 rows at the canonical genuine family -/
 
@@ -766,7 +796,7 @@ theorem anyDatum_chart_finiteness (M : ℕ) [NeZero M]
   have hfib1 : ClassicalHodgeFiber (finiteLineWorld M)
       ⟨finiteLineAnalytificationUnconditional M, hbig, hclF⟩ 1
       = ClassicalHodgeFiber (finiteLineWorld M) (lineDatum M ω) 1 :=
-    congrArg rationalHodgeSubspace hon
+    congrArg rationalHodgeSubspace hone
   have hfibq : ∀ q' : Nat,
       ClassicalHodgeFiber (finiteLineWorld M)
         ⟨finiteLineAnalytificationUnconditional M, hbig, hclF⟩ (q' + 2)
@@ -829,6 +859,8 @@ theorem canonical_finiteLine_chart_finiteness (M : ℕ) [NeZero M]
 #check lineOneCastFam_span
 #check lineZeroCastFam_span
 #check lineOneBasis
+#check lineOneClass_mem
+#check lineZeroClass_mem
 #check lineOneBasis_apply
 #check lineZeroBasis
 #check lineZeroBasis_apply
@@ -861,6 +893,8 @@ theorem canonical_finiteLine_chart_finiteness (M : ℕ) [NeZero M]
 #print axioms lineOneCastFam_span
 #print axioms lineZeroCastFam_span
 #print axioms lineOneBasis_apply
+#print axioms lineOneClass_mem
+#print axioms lineZeroClass_mem
 #print axioms lineZeroBasis_apply
 #print axioms lineOne_fiber_finrank
 #print axioms lineZero_fiber_finrank
