@@ -104,6 +104,7 @@ open GSTFinitePointHodgeData
 open GSTHodgeSingleHypothesisConditional
 open GSTClassicalHodgeFiberedCosmology
 open GSTPositiveDimensionalLiveCoreKit
+open GSTSphereFenceFinalAssembly
 open GSTCanonicalGenuineFamily
 open GSTUniversalGenuineClosure
 
@@ -126,6 +127,25 @@ local instance (priority := high) instFLCBAddCommGroup
     {V : SmoothProjectiveComplexScheme} (A : AnalytificationData V) (n : Nat) :
     AddCommGroup (RationalSingularCohomology A n) :=
   inferInstanceAs (AddCommGroup (singularCohomologyOf A.space n))
+
+/-- The AddCommGroup-structure bridge at the honest datum's own
+analytification projection (the same wave-57 discipline at the projected
+spelling the generic engines demand). -/
+local instance (priority := high) instFLCBDatumAddCommGroup (M : ℕ)
+    [NeZero M] (ω : singularCohomologyOf (TopCat.of unitSphereType) 2)
+    (n : Nat) :
+    AddCommGroup (RationalSingularCohomology (lineDatum M ω).analytification n) :=
+  inferInstanceAs
+    (AddCommGroup (singularCohomologyOf (lineDatum M ω).analytification |>.space n))
+
+/-- The Module-structure bridge at the honest datum's own analytification
+projection. -/
+local instance (priority := high) instFLCBDatumModule (M : ℕ)
+    [NeZero M] (ω : singularCohomologyOf (TopCat.of unitSphereType) 2)
+    (n : Nat) :
+    Module ℚ (RationalSingularCohomology (lineDatum M ω).analytification n) :=
+  inferInstanceAs
+    (Module ℚ (singularCohomologyOf (lineDatum M ω).analytification |>.space n))
 
 /-! ## §0b The fold-index cast bounds (the NeZero subtraction identity,
 provided once so the index casts never re-derive it) -/
@@ -186,7 +206,6 @@ theorem lineOneFiber_eq_span (M : ℕ) [NeZero M]
       spanBigrading (fun i : Fin M => finiteLinePointClass M (finiteLineWorld M)
         (finiteLineAnalytificationUnconditional M)
         (finiteLineAnalytificationUnconditional_space M) ω i) 1 (by omega) := rfl
-  rw [hbig, rationalHodgeSubspace_span_eq _ 1 (by omega)]
   have hfun : (fun i : Fin M => finiteLinePointClass M (finiteLineWorld M)
         (finiteLineAnalytificationUnconditional M)
         (finiteLineAnalytificationUnconditional_space M) ω i) =
@@ -194,29 +213,35 @@ theorem lineOneFiber_eq_span (M : ℕ) [NeZero M]
     funext fun i => (finiteLineSourceOne_class M
       (finiteLineAnalytificationUnconditional M)
       (finiteLineAnalytificationUnconditional_space M) ω i).symm
-  rw [hfun]
+  rw [hbig, hfun]
+  exact rationalHodgeSubspace_span_eq _ 1 (by omega)
 
 /-- **THE WEIGHT-ZERO SPAN RECEIPT.**  The weight-`0` fiber is forced `top`
 by the degree-zero law, and the whole `H^0` is the span of the component
 classes (the certified component-span receipt) - hence the span of the
-source-class family. -/
+source-class family.  (The `Eq.trans` chain keeps every step at the
+`exact`-level default transparency - the `⊤`-rewrite of the round-1 draft
+could not fire at the instance-spelling difference between the datum's own
+analytification projection and the unconditional one; the trans-chain
+unifies them at default.) -/
 theorem lineZeroFiber_eq_span (M : ℕ) [NeZero M]
     (ω : singularCohomologyOf (TopCat.of unitSphereType) 2) :
     rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 0) =
       Submodule.span ℚ
         (Set.range (fun i : Fin M => lineZeroClass M ω i)) := by
-  have htop := rationalHodgeSubspace_eq_top_of_degree_zero (lineDatum M ω)
-  have hspan := span_range_finiteLineComponentClass M (finiteLineWorld M)
+  have hfun : (fun i : Fin M => lineZeroClass M ω i) =
+      (fun i : Fin M => finiteLineComponentClass M (finiteLineWorld M)
+        (finiteLineAnalytificationUnconditional M)
+        (finiteLineAnalytificationUnconditional_space M) i) :=
+    funext fun i => finiteLineSourceZero_class M
+      (finiteLineAnalytificationUnconditional M)
+      (finiteLineAnalytificationUnconditional_space M) ω i
+  refine Eq.trans
+    (rationalHodgeSubspace_eq_top_of_degree_zero (lineDatum M ω)) ?_
+  refine Eq.trans (span_range_finiteLineComponentClass M (finiteLineWorld M)
     (finiteLineAnalytificationUnconditional M)
-    (finiteLineAnalytificationUnconditional_space M)
-  have hfun : (fun i : Fin M => finiteLineComponentClass M (finiteLineWorld M)
-      (finiteLineAnalytificationUnconditional M)
-      (finiteLineAnalytificationUnconditional_space M) i) =
-      (fun i : Fin M => lineZeroClass M ω i) :=
-    funext fun i => (finiteLineSourceZero_class M
-      (finiteLineAnalytificationUnconditional M)
-      (finiteLineAnalytificationUnconditional_space M) ω i).symm
-  rw [htop, ← hspan, hfun]
+    (finiteLineAnalytificationUnconditional_space M)).symm ?_
+  rw [hfun]
 
 /-! ## §2 The generic Finsupp-combination compiler -/
 
@@ -262,15 +287,25 @@ theorem finsuppComb_inj_of_indep {VQ : Type} [AddCommGroup VQ] [Module ℚ VQ]
       (fun j => (g j : ℚ)) hfun i
   exact Finsupp.ext fun i => hzero i
 
-/-- **THE SPAN-SURJECTIVITY PACKAGE.**  Every element of `S` (the span of
-the range, by `hS`) is a Finsupp combination (the corpus-green
-`span_induction` route). -/
+/-- **THE SPAN-MEMBERSHIP TRANSPORT.**  The span membership transports to
+`S` along `hS` (the `▸`-free route: the delayed-metavar poison of the
+transport is avoided by the explicit rewrite). -/
+theorem finsuppComb_mem_of_eq {VQ : Type} [AddCommGroup VQ] [Module ℚ VQ]
+    (c : Fin M → VQ) (S : Submodule ℚ VQ)
+    (hS : Submodule.span ℚ (Set.range c) = S) (g : Fin M →₀ ℚ) :
+    finsuppComb c g ∈ S := by
+  rw [← hS]
+  exact finsuppComb_mem_span c g
+
+/-- **THE SPAN SURJECTIVITY, REPACKAGED AT `S`.** -/
 theorem finsuppComb_surj_of_mem {VQ : Type} [AddCommGroup VQ] [Module ℚ VQ]
     (c : Fin M → VQ) (S : Submodule ℚ VQ)
     (hS : Submodule.span ℚ (Set.range c) = S)
     (v : VQ) (hv : v ∈ S) :
     ∃ g : Fin M →₀ ℚ, finsuppComb c g = v := by
-  have hmem : v ∈ Submodule.span ℚ (Set.range c) := hS.symm ▸ hv
+  have hmem : v ∈ Submodule.span ℚ (Set.range c) := by
+    rw [hS]
+    exact hv
   refine Submodule.span_induction
     (p := fun v _ => ∃ g : Fin M →₀ ℚ, finsuppComb c g = v) ?_ ?_ ?_ ?_ hmem
   · rintro z ⟨i, rfl⟩
@@ -290,19 +325,29 @@ is `S`, the Finsupp-combination map descends to a linear equivalence
 noncomputable def spanEquiv {VQ : Type} [AddCommGroup VQ] [Module ℚ VQ]
     (c : Fin M → VQ) (hindep : LinearIndependent ℚ c)
     (S : Submodule ℚ VQ) (hS : Submodule.span ℚ (Set.range c) = S) :
-    (Fin M →₀ ℚ) ≃ₗ[ℚ] S :=
-  LinearEquiv.ofBijective
-    (LinearMap.codRestrict (finsuppComb c) S
-      (fun g => hS ▸ finsuppComb_mem_span c g))
-    ⟨fun g1 g2 hg => by
-        have hval : finsuppComb c g1 = finsuppComb c g2 := congrArg Subtype.val hg
-        have hzero : finsuppComb c (g1 - g2) = 0 := by
-          rw [map_sub, hval, sub_self]
-        have hsub : g1 - g2 = 0 := finsuppComb_inj_of_indep c hindep (g1 - g2) hzero
-        exact sub_eq_zero.mp hsub,
-      fun s => by
-        obtain ⟨g, hg⟩ := finsuppComb_surj_of_mem c S hS s.val s.property
-        exact ⟨g, Subtype.ext hg⟩⟩
+    (Fin M →₀ ℚ) ≃ₗ[ℚ] S where
+  toFun g := ⟨finsuppComb c g, finsuppComb_mem_of_eq c S hS g⟩
+  map_add' := by
+    intro g1 g2
+    apply Subtype.ext
+    exact map_add _ _ _
+  map_smul' := by
+    intro q g
+    apply Subtype.ext
+    exact map_smul _ _ _
+  invFun s := (finsuppComb_surj_of_mem c S hS s.val s.property).choose
+  left_inv g := by
+    have hex := finsuppComb_surj_of_mem c S hS (finsuppComb c g)
+      (finsuppComb_mem_of_eq c S hS g)
+    have hg' : finsuppComb c hex.choose = finsuppComb c g := hex.choose_spec
+    have hzero : finsuppComb c (hex.choose - g) = 0 := by
+      rw [map_sub, hg', sub_self]
+    have hsub : hex.choose - g = 0 := finsuppComb_inj_of_indep c hindep _ hzero
+    exact sub_eq_zero.mp hsub
+  right_inv s := by
+    have hex := finsuppComb_surj_of_mem c S hS s.val s.property
+    apply Subtype.ext
+    exact hex.choose_spec
 
 /-- The span-equivalence reads a Kronecker packet as the family element. -/
 theorem spanEquiv_single {VQ : Type} [AddCommGroup VQ] [Module ℚ VQ]
@@ -342,9 +387,7 @@ theorem lineOneCastFam_range (M : ℕ) [NeZero M]
   · rintro ⟨k, rfl⟩
     exact ⟨⟨k.val, lineCastUp_val_lt M k⟩, rfl⟩
   · rintro ⟨i, rfl⟩
-    refine ⟨⟨i.val, lineCastDown_val_lt M i⟩, ?_⟩
-    show lineOneClass M ω ⟨i.val, lineCastDown_val_lt M i⟩ = lineOneClass M ω i
-    rfl
+    exact ⟨⟨i.val, lineCastDown_val_lt M i⟩, rfl⟩
 
 /-- The weight-zero cast range. -/
 theorem lineZeroCastFam_range (M : ℕ) [NeZero M]
@@ -355,9 +398,7 @@ theorem lineZeroCastFam_range (M : ℕ) [NeZero M]
   · rintro ⟨k, rfl⟩
     exact ⟨⟨k.val, lineCastUp_val_lt M k⟩, rfl⟩
   · rintro ⟨i, rfl⟩
-    refine ⟨⟨i.val, lineCastDown_val_lt M i⟩, ?_⟩
-    show lineZeroClass M ω ⟨i.val, lineCastDown_val_lt M i⟩ = lineZeroClass M ω i
-    rfl
+    exact ⟨⟨i.val, lineCastDown_val_lt M i⟩, rfl⟩
 
 /-- The cast-family independence at weight one. -/
 theorem lineOneCastFam_indep (M : ℕ) [NeZero M]
@@ -422,18 +463,11 @@ theorem lineOneBasis_apply (M : ℕ) [NeZero M]
       ⟨(lineDatum M ω).cycleClass 1
           (finiteLineSourceOne M ⟨k.val, lineCastUp_val_lt M k⟩), by
         show (lineDatum M ω).cycleClass 1
-            (finiteLineSourceOne M ⟨k.val, lineCastUp_val_lt M k⟩) ∈ _
+            (finiteLineSourceOne M ⟨k.val, lineCastUp_val_lt M k⟩) ∈
+              rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 1)
         rw [lineOneFiber_eq_span]
         exact Submodule.subset_span
           (Set.mem_range_self ⟨k.val, lineCastUp_val_lt M k⟩)⟩ := by
-  have hrepr : (lineOneBasis M ω hω).repr =
-      (spanEquiv (lineOneCastFam M ω) (lineOneCastFam_indep M ω hω)
-        (rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 1))
-        (lineOneCastFam_span M ω)) := rfl
-  have hvec : lineOneBasis M ω hω k =
-      (lineOneBasis M ω hω).repr.symm (Finsupp.single k (1 : ℚ)) :=
-    (Module.Basis.repr_symm_apply (lineOneBasis M ω hω) k).symm
-  rw [hvec, hrepr, LinearEquiv.symm_apply_apply]
   exact spanEquiv_single (lineOneCastFam M ω) (lineOneCastFam_indep M ω hω)
     (rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 1))
     (lineOneCastFam_span M ω) k
@@ -456,18 +490,11 @@ theorem lineZeroBasis_apply (M : ℕ) [NeZero M]
       ⟨(lineDatum M ω).cycleClass 0
           (finiteLineSourceZero M ⟨k.val, lineCastUp_val_lt M k⟩), by
         show (lineDatum M ω).cycleClass 0
-            (finiteLineSourceZero M ⟨k.val, lineCastUp_val_lt M k⟩) ∈ _
+            (finiteLineSourceZero M ⟨k.val, lineCastUp_val_lt M k⟩) ∈
+              rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 0)
         rw [lineZeroFiber_eq_span]
         exact Submodule.subset_span
           (Set.mem_range_self ⟨k.val, lineCastUp_val_lt M k⟩)⟩ := by
-  have hrepr : (lineZeroBasis M ω).repr =
-      (spanEquiv (lineZeroCastFam M ω) (lineZeroCastFam_indep M ω)
-        (rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 0))
-        (lineZeroCastFam_span M ω)) := rfl
-  have hvec : lineZeroBasis M ω k =
-      (lineZeroBasis M ω).repr.symm (Finsupp.single k (1 : ℚ)) :=
-    (Module.Basis.repr_symm_apply (lineZeroBasis M ω) k).symm
-  rw [hvec, hrepr, LinearEquiv.symm_apply_apply]
   exact spanEquiv_single (lineZeroCastFam M ω) (lineZeroCastFam_indep M ω)
     (rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 0))
     (lineZeroCastFam_span M ω) k
@@ -482,20 +509,20 @@ theorem lineOne_fiber_finrank (M : ℕ) [NeZero M]
     (hω : ω ≠ 0) :
     Module.finrank ℚ
       (ClassicalHodgeFiber (finiteLineWorld M) (lineDatum M ω) 1) = M := by
+  have hM : 0 < M := Nat.pos_of_neZero M
   have hcard := Module.finrank_eq_card_basis (lineOneBasis M ω hω)
   rw [Fintype.card_fin] at hcard
-  rw [hcard]
-  omega
+  exact hcard.trans (by omega)
 
 /-- **THE WEIGHT-ZERO HRANK ROW.** -/
 theorem lineZero_fiber_finrank (M : ℕ) [NeZero M]
     (ω : singularCohomologyOf (TopCat.of unitSphereType) 2) :
     Module.finrank ℚ
       (ClassicalHodgeFiber (finiteLineWorld M) (lineDatum M ω) 0) = M := by
+  have hM : 0 < M := Nat.pos_of_neZero M
   have hcard := Module.finrank_eq_card_basis (lineZeroBasis M ω)
   rw [Fintype.card_fin] at hcard
-  rw [hcard]
-  omega
+  exact hcard.trans (by omega)
 
 /-! ## §6 The non-monogenicity pins -/
 
@@ -511,33 +538,48 @@ def LineMonogenicChart (M : ℕ) [NeZero M]
       ∃ r : ℚ, x = r • (lineDatum M ω).cycleClass p Z
 
 /-- **THE NONZERO-CLASS ESCAPE.**  An independent family has no zero
-vector (the single-Kronecker extraction, the wave-13 `hne` idiom). -/
+vector (the single-Kronecker extraction through the module's own green
+injectivity receipt: the Kronecker packet maps to `c i`, so `c i = 0`
+forces the packet to vanish, and `Finsupp.ext_iff` reads the `1` slot).
+The round-1 `Finset.sum_eq_single` draft died at the `?m.43`-poison: the
+tactic unifies `f i =?= 0` before the family is assigned, silently
+assigning the constant-zero family - the `finsuppComb` route never lets
+the family leave the module's green pieces). -/
 theorem lineClass_ne_zero_of_indep {VQ : Type} [AddCommGroup VQ] [Module ℚ VQ]
     (c : Fin M → VQ) (hindep : LinearIndependent ℚ c) (i : Fin M) :
     c i ≠ 0 := by
   intro hi
-  have hsum : ∑ j : Fin M, (if j = i then (1 : ℚ) else 0) • c j = 0 := by
-    refine Finset.sum_eq_single i
-      (fun j _ hji => by rw [if_neg hji, zero_smul])
-      (fun hcon => absurd (Finset.mem_univ i) hcon)
-    rw [if_pos rfl, one_smul]
+  have hcomb : finsuppComb c (Finsupp.single i (1 : ℚ)) = 0 := by
+    rw [finsuppComb_single]
     exact hi
-  have hzero := Fintype.linearIndependent_iff.mp hindep
-    (fun j => if j = i then (1 : ℚ) else 0) hsum i
-  simp at hzero
+  have hzero := finsuppComb_inj_of_indep c hindep (Finsupp.single i (1 : ℚ))
+    hcomb
+  have hval : Finsupp.single i (1 : ℚ) i = (0 : Fin M →₀ ℚ) i :=
+    (Finsupp.ext_iff.mp hzero) i
+  rw [Finsupp.single_apply, Finsupp.zero_apply, if_pos rfl] at hval
+  exact one_ne_zero hval
 
-/-- **THE TWO-SOURCE MONOGENIC ESCAPE.**  If two classes of an independent
-pair are both rational multiples of one class, scaling one by the other's
-coefficient and subtracting gives a nontrivial vanishing combination. -/
+/-- **THE TWO-SOURCE MONOGENIC ESCAPE.**  If two members of an independent
+`Fin 2`-indexed family are both rational multiples of one class, scaling one
+by the other's coefficient and subtracting gives a nontrivial vanishing
+combination.  (Restated over the raw family `u : Fin 2 → VQ` - the round-1
+`![x, y]`-spelling demanded a matrix-form independence the callers never
+carry; the callers build the composite family independence directly, and
+the two spellings are not definitionally equal as open lambdas.  The
+`neg_smul` step runs FORWARD: this vintage states `neg_smul : (-a) • b =
+-(a • b)`, so the round-1 reversed `← neg_smul` searched for `-(?r • ?x)`
+which the goal never contains, and the closer is `add_neg_cancel`, not
+`neg_add_cancel`.) -/
 theorem monogenic_escape_pair {VQ : Type} [AddCommGroup VQ] [Module ℚ VQ]
-    {x y c : VQ} (r0 r1 : ℚ) (hr0 : x = r0 • c) (hr1 : y = r1 • c)
-    (hindep : LinearIndependent ℚ (![x, y] : Fin 2 → VQ))
+    {c : VQ} (u : Fin 2 → VQ) (r0 r1 : ℚ)
+    (hr0 : u 0 = r0 • c) (hr1 : u 1 = r1 • c)
+    (hindep : LinearIndependent ℚ u)
     (hr1ne : r1 ≠ 0) : False := by
-  have hsum : ∑ k : Fin 2, (![r1, -r0] k : ℚ) • (![x, y] : Fin 2 → VQ) k = 0 := by
+  have hsum : ∑ k : Fin 2, (![r1, -r0] k : ℚ) • u k = 0 := by
     rw [Fin.sum_univ_two]
-    show r1 • x + (-r0) • y = 0
-    rw [hr0, hr1, smul_smul, mul_comm r1 r0, ← smul_smul, ← neg_smul,
-      neg_add_cancel]
+    show r1 • u 0 + (-r0) • u 1 = 0
+    rw [hr0, hr1, smul_smul, mul_comm r1 r0, ← smul_smul, neg_smul,
+      add_neg_cancel]
   have hzero := Fintype.linearIndependent_iff.mp hindep
     (fun k => (![r1, -r0] : Fin 2 → ℚ) k) hsum 0
   simp only [Matrix.cons_val_zero] at hzero
@@ -573,7 +615,10 @@ theorem lineOne_not_monogenic (M : ℕ) [NeZero M] (hM : 2 ≤ M)
     intro h
     rw [h, zero_smul] at hr1
     exact lineClass_ne_zero_of_indep _ hindepM ⟨1, by omega⟩ hr1
-  exact monogenic_escape_pair r0 r1 hr0 hr1 hpair hr1ne
+  exact monogenic_escape_pair
+    (fun k : Fin 2 => lineOneClass M ω
+      ⟨k.val, by have := k.isLt; have := hM; omega⟩)
+    r0 r1 hr0 hr1 hpair hr1ne
 
 /-- **THE WEIGHT-ZERO NON-MONOGENICITY PIN.** -/
 theorem lineZero_not_monogenic (M : ℕ) [NeZero M] (hM : 2 ≤ M)
@@ -602,7 +647,10 @@ theorem lineZero_not_monogenic (M : ℕ) [NeZero M] (hM : 2 ≤ M)
     intro h
     rw [h, zero_smul] at hr1
     exact lineClass_ne_zero_of_indep _ hindepM ⟨1, by omega⟩ hr1
-  exact monogenic_escape_pair r0 r1 hr0 hr1 hpair hr1ne
+  exact monogenic_escape_pair
+    (fun k : Fin 2 => lineZeroClass M ω
+      ⟨k.val, by have := k.isLt; have := hM; omega⟩)
+    r0 r1 hr0 hr1 hpair hr1ne
 
 /-- **THE CAPACITY-FORCED ROW AT WEIGHT ONE.**  With the monogenic disjunct
 refuted, any trichotomy discharge of the honest weight-`1` chart lands in
@@ -613,16 +661,20 @@ theorem lineOne_capacity_forced (M : ℕ) [NeZero M] (hM : 2 ≤ M)
     (hω : ω ≠ 0)
     (hdisj : LineMonogenicChart M ω 1 ∨
       LiveCapacityChart (finiteLineWorld M) (lineDatum M ω) 1) :
-    LiveCapacityChart (finiteLineWorld M) (lineDatum M ω) 1 :=
-  hdisj.resolveLeft (lineOne_not_monogenic M hM ω hω)
+    LiveCapacityChart (finiteLineWorld M) (lineDatum M ω) 1 := by
+  rcases hdisj with hmono | hcap
+  · exact absurd hmono (lineOne_not_monogenic M hM ω hω)
+  · exact hcap
 
 /-- **THE CAPACITY-FORCED ROW AT WEIGHT ZERO.** -/
 theorem lineZero_capacity_forced (M : ℕ) [NeZero M] (hM : 2 ≤ M)
     (ω : singularCohomologyOf (TopCat.of unitSphereType) 2)
     (hdisj : LineMonogenicChart M ω 0 ∨
       LiveCapacityChart (finiteLineWorld M) (lineDatum M ω) 0) :
-    LiveCapacityChart (finiteLineWorld M) (lineDatum M ω) 0 :=
-  hdisj.resolveLeft (lineZero_not_monogenic M hM ω)
+    LiveCapacityChart (finiteLineWorld M) (lineDatum M ω) 0 := by
+  rcases hdisj with hmono | hcap
+  · exact absurd hmono (lineZero_not_monogenic M hM ω)
+  · exact hcap
 
 /-! ## §7 The dead weights -/
 
@@ -679,18 +731,21 @@ theorem anyDatum_chart_finiteness (M : ℕ) [NeZero M]
   subst hA'
   have hzero : hbig 0 = (lineDatum M ω).hodgeBigrading 0 := hbg' 0
   have hone : hbig 1 = (lineDatum M ω).hodgeBigrading 1 := hbg' 1
-  have hfib0 : ClassicalHodgeFiber (finiteLineWorld M) ⟨A, hbig, hclF⟩ 0
+  have hfib0 : ClassicalHodgeFiber (finiteLineWorld M)
+      ⟨finiteLineAnalytificationUnconditional M, hbig, hclF⟩ 0
       = ClassicalHodgeFiber (finiteLineWorld M) (lineDatum M ω) 0 := by
     show ↥(rationalHodgeSubspace (hbig 0)) =
         ↥(rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 0))
     rw [hzero]
-  have hfib1 : ClassicalHodgeFiber (finiteLineWorld M) ⟨A, hbig, hclF⟩ 1
+  have hfib1 : ClassicalHodgeFiber (finiteLineWorld M)
+      ⟨finiteLineAnalytificationUnconditional M, hbig, hclF⟩ 1
       = ClassicalHodgeFiber (finiteLineWorld M) (lineDatum M ω) 1 := by
     show ↥(rationalHodgeSubspace (hbig 1)) =
         ↥(rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 1))
     rw [hone]
   have hfibq : ∀ q' : Nat,
-      ClassicalHodgeFiber (finiteLineWorld M) ⟨A, hbig, hclF⟩ (q' + 2)
+      ClassicalHodgeFiber (finiteLineWorld M)
+        ⟨finiteLineAnalytificationUnconditional M, hbig, hclF⟩ (q' + 2)
         = ClassicalHodgeFiber (finiteLineWorld M) (lineDatum M ω) (q' + 2) := by
     intro q'
     show ↥(rationalHodgeSubspace (hbig (q' + 2))) =
