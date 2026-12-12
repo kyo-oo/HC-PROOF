@@ -265,7 +265,7 @@ theorem ambientLineChart_hodgeBigrading_one
 whole `H⁰` (the closed row's own fiber law `projectiveHodgeFiber_eq_top`). -/
 theorem ambientLineChart_fiber_zero
     (κ : RationalSingularCohomology (projectiveWorldAnalytification 1) 2) :
-    rationalHodgeSubspace (ambientLineChartDatum κ).hodgeBigrading 0 = ⊤ := by
+    rationalHodgeSubspace ((ambientLineChartDatum κ).hodgeBigrading 0) = ⊤ := by
   rw [ambientLineChart_hodgeBigrading_zero]
   exact projectiveHodgeFiber_eq_top 1 0
 
@@ -274,7 +274,7 @@ subspace is EXACTLY the rational span of the class (the kit's span fiber
 lemma, through the rfl-bridge of `hodgeBigrading_one`). -/
 theorem ambientLineChart_fiber_one
     (κ : RationalSingularCohomology (projectiveWorldAnalytification 1) 2) :
-    rationalHodgeSubspace (ambientLineChartDatum κ).hodgeBigrading 1 =
+    rationalHodgeSubspace ((ambientLineChartDatum κ).hodgeBigrading 1) =
       Submodule.span ℚ (Set.range (fun _ : Fin 1 => κ)) := by
   rw [ambientLineChart_hodgeBigrading_one]
   exact rationalHodgeSubspace_span_eq _ 1 (by omega)
@@ -295,7 +295,7 @@ Hodge fiber of the datum is `⊥` (the kit's stash engine; NO vanishing of
 `H^{2p}` is used — the off-diagonal slots absorb the complexification). -/
 theorem ambientLineChart_deadWeight
     (κ : RationalSingularCohomology (projectiveWorldAnalytification 1) 2) (q : ℕ) :
-    rationalHodgeSubspace (ambientLineChartDatum κ).hodgeBigrading (q + 2) = ⊥ := by
+    rationalHodgeSubspace ((ambientLineChartDatum κ).hodgeBigrading (q + 2)) = ⊥ := by
   rw [show (ambientLineChartDatum κ).hodgeBigrading (q + 2)
       = stashBigrading
           (RationalSingularCohomology (ambientLineChartDatum κ).analytification
@@ -412,7 +412,7 @@ at the `Fin 1`-constant family spelling). -/
 theorem ambientLineChart_live_one
     (κ : RationalSingularCohomology (projectiveWorldAnalytification 1) 2)
     (hκ : κ ≠ 0) :
-    rationalHodgeSubspace (ambientLineChartDatum κ).hodgeBigrading 1 ≠ ⊥ := by
+    rationalHodgeSubspace ((ambientLineChartDatum κ).hodgeBigrading 1) ≠ ⊥ := by
   rw [ambientLineChart_fiber_one κ]
   exact span_range_fin_one_ne_bot hκ
 
