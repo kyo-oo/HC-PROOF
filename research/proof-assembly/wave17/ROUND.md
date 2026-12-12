@@ -3,8 +3,15 @@
 **Branch:** integration/gst-hodge-proof-spine.
 **Lane 17-b commit:** 4266399 (module + lakefile root + inventory 1123→1124), repair
 rounds: 5599562 (the header-order/inventory repair), 2261315 (the four
-`rationalHodgeSubspace` parenthesization repairs). **CI: IN FLIGHT (round 3
-at 2261315) — see the worklog for the final verdict.**
+`rationalHodgeSubspace` parenthesization repairs), 41a798d (the haveI instance
+bridge, superseded), e194eef (the definitive fix: `ambientLineChartDatum`
+marked `@[reducible]` — the projection-spelling instance pathology).
+**GREEN: run 48926925200 at e194eef (job 150479568617) — ALL 13 STEPS
+SUCCESS, 9080 spine jobs, zero error, zero sorryAx, zero sorry.** Every
+`#print axioms` receipt of the module: `[propext, Classical.choice,
+Quot.sound]` — including THE LAW ITSELF
+(`GSTAmbientLineChartLaw.lean:469: 'ambientLineChart_orbitLaw' depends on
+axioms: [propext, Classical.choice, Quot.sound]`).
 **Lane 17-a (the draft):** GSTProjectiveLineSphereBridge.lean — TRACKED,
 UNREGISTERED, UNBUILT (the GSTLawStackRound43 draft discipline: outside
 every lane closure, never in a lakefile lib). NOT a CI claim.
@@ -100,6 +107,21 @@ as the next spine root, and fire `exists_live_ambient_line_chart`.
   sorry-cascade, the dead-tactic warnings — was downstream of these four
   roots. Fixed at 2261315. THE TWO-RFL WEIGHT-ZERO ROW HELD (the adapter
   repair point did not fire).
-* Round 3 (2261315): IN FLIGHT at record time.
+* Round 3 (2261315, run 48925842067, red ~2m): ONE error — the instance
+  synthesis at the monogenic engine's projection-spelled binder
+  (`Module ℚ (RationalSingularCohomology (ambientLineChartDatum κ)
+  .analytification (2 * 1))`); every other declaration of the module
+  elaborated. Repaired by a haveI bridge (41a798d).
+* Round 4 (41a798d, run 48926448706, red ~2m): the haveI path DIAMONDED
+  against the literal-spelling path (synthesized-vs-inferred AddCommMonoid
+  mismatch). THE ROOT OF BOTH ROUNDS: the datum's projections are stuck at
+  instances transparency (a regular def does not unfold there) — the
+  definitive fix: `@[reducible]` on `ambientLineChartDatum` (e194eef), the
+  haveI removed.
+* Round 5 (e194eef, run 48926925200): **GREEN.**
 
-Expected axiom receipts: [propext, Classical.choice, Quot.sound].
+Axiom receipts: all `[propext, Classical.choice, Quot.sound]` (the artifact
+audit; zero sorryAx). Era-scar banked: a CONSTRUCTED datum consumed by
+generic engines must be `@[reducible]` — its projections are needed at
+instances transparency, and no haveI bridge can repair the duality (the
+bridge itself diamonds).
