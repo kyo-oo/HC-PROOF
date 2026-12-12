@@ -491,7 +491,7 @@ theorem coneSphereLift_pole_continuousAt {x : projectiveCone 1}
             ≤ (4 : ℝ) / (16 / ε ^ 2 + 1) :=
           (div_le_div_iff₀ (by positivity) hpos).mpr (by linarith)
         have hsimpl : (4 : ℝ) / (16 / ε ^ 2 + 1) < ε ^ 2 := by
-          have hpos2 : (0 : ℝ) < ε ^ 2 := by positivity
+          have hpos2 : (0 : ℝ) < ε ^ 2 := pow_pos hε 2
           rw [div_lt_iff₀ hpos]
           field_simp
           nlinarith [hpos2, hε]
@@ -624,12 +624,14 @@ theorem quotientConeMap_eq (s : unitSphereType) :
   by_cases hpole : (s : EuclideanSpace ℝ (Fin 3)) 2 = 1
   · have hread : sphereToCoord s = none := by
       rw [sphereToCoord, if_pos hpole]
-    rw [quotientConeMap, hread, coneLiftOfSphere, if_pos hpole]
+    rw [quotientConeMap, hread,
+      show coneLiftOfSphere s = optToConePt none from if_pos hpole]
     rfl
   · have hread : sphereToCoord s = some (sphereAffine s) := by
       rw [sphereToCoord, if_neg hpole]
       rfl
-    rw [quotientConeMap, hread, coneLiftOfSphere, if_neg hpole]
+    rw [quotientConeMap, hread,
+      show coneLiftOfSphere s = optToConePt (some (sphereAffine s)) from if_neg hpole]
     rfl
 
 /-- The inverse's non-pole branch: continuity at every non-pole sphere
@@ -658,7 +660,9 @@ theorem quotientConeMap_continuousAt_nonpole {s : unitSphereType}
             exact one_ne_zero (h1.symm.trans (congrFun hzero 1))⟩ : projectiveCone 1)) := by
     filter_upwards [(hopen.mem_nhds hmem)] with z hz
     have := quotientConeMap_eq z
-    rw [this, coneLiftOfSphere, if_neg hz]
+    rw [this,
+      show coneLiftOfSphere z = optToConePt (some (sphereAffine z)) from if_neg hz]
+    rfl
   have hmk : @Continuous (projectiveCone 1) (projectiveConeSpace 1)
       (projectiveCone_topologicalSpace 1) (projectiveConeSpace_topologicalSpace 1)
       (Quotient.mk (projectiveConeSetoid 1)) :=
@@ -752,7 +756,10 @@ theorem quotientConeMap_continuousAt_pole :
   have hq₀ : quotientConeMap GSTFiniteLineRiemann.northPole
       = Quotient.mk (projectiveConeSetoid 1)
         (⟨coneEZero 1, coneEZero_ne_zero 1⟩ : projectiveCone 1) := by
-    rw [quotientConeMap_eq, coneLiftOfSphere, if_pos hp2]
+    rw [quotientConeMap_eq,
+      show coneLiftOfSphere GSTFiniteLineRiemann.northPole
+        = optToConePt none from if_pos hp2]
+    rfl
   have hmk : @Continuous (projectiveCone 1) (projectiveConeSpace 1)
       (projectiveCone_topologicalSpace 1) (projectiveConeSpace_topologicalSpace 1)
       (Quotient.mk (projectiveConeSetoid 1)) :=
@@ -871,8 +878,9 @@ theorem quotientConeMap_continuousAt_pole :
                 have h1 : (fun j : Fin (1 + 1) =>
                     if j = 0 then sphereAffine z else (1 : ℂ)) 1 = 1 := by simp [hfin]
                 exact one_ne_zero (h1.symm.trans (congrFun hzero 1))⟩ : projectiveCone 1) := by
-          rw [coneLiftOfSphere, if_neg hz2]
-          exact Subtype.ext rfl
+          rw [show coneLiftOfSphere z
+              = optToConePt (some (sphereAffine z)) from if_neg hz2]
+          rfl
         rw [hbranch]
         show (fun j : Fin (1 + 1) => if j = 0 then (1 : ℂ) else (sphereAffine z)⁻¹)
             = (sphereAffine z)⁻¹ • (fun j : Fin (1 + 1) =>
