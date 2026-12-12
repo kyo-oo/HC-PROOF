@@ -211,7 +211,15 @@ noncomputable def ambientProjectiveCycleClassWeight (n : Nat)
     intro q Z
     show nativeCycleMass (projectiveWorld n) p (q • Z) • kappa p =
       q • (nativeCycleMass (projectiveWorld n) p Z • kappa p)
-    rw [map_smul, smul_smul, ← smul_eq_mul]
+    -- CI round 1 scar: the corpus-green `rw [map_smul, smul_smul, ← smul_eq_mul]`
+    -- chain traps at general `p` - the reversed `smul_eq_mul` pattern `?a * ?b`
+    -- matches the degree index `2 * p` (a Nat mul) inside the dependent type of
+    -- `kappa p`, and the motive construction explodes (the lane-17-b original
+    -- had the degree-literal `2`, where the trap is absent).  The fix: close the
+    -- post-`map_smul` goal by the EXACT scalar-tower associator - no kabstract,
+    -- no motive, defeq unification only.
+    rw [map_smul]
+    exact smul_assoc q (nativeCycleMass (projectiveWorld n) p Z) (kappa p)
 
 /-- The value receipt: the designed map reads every cycle as its mass
 times the class, by reflexivity. -/
@@ -540,13 +548,13 @@ theorem ambientProjectiveChart_monogenic (n : Nat)
   rw [ambientProjectiveChart_fiberSeed_val, ambientProjectiveChart_seed_class n kappa q h]
   exact hr
 
-/-- **THE ALGEBRAIC-EQ-TOP ROW** - at a live chart (nonzero class below the
-cutoff), the algebraic Hodge subspace is EVERYTHING: the monogenic row +
+/-- **THE ALGEBRAIC-EQ-TOP ROW** - at every chart below the cutoff (live or
+degenerate), the algebraic Hodge subspace is EVERYTHING: the monogenic row +
 the seed's algebraic membership (the wave-13 eq-top engine, verbatim
-consumption at the positive-weight designed chart). -/
+consumption at the positive-weight designed chart; no nonvanishing needed -
+the row is κ-free and holds at the zero class too). -/
 theorem ambientProjectiveChart_algebraic_eq_top (n : Nat)
-    (kappa : AmbientProjectiveClassFamily n) (q : Nat) (h : q + 1 ≤ n)
-    (hk : kappa (q + 1) ≠ 0) :
+    (kappa : AmbientProjectiveClassFamily n) (q : Nat) (h : q + 1 ≤ n) :
     AlgebraicHodgeSubspace (projectiveWorld n) (ambientProjectiveChartDatum n kappa)
         (q + 1) = ⊤ := by
   apply top_unique
@@ -592,7 +600,7 @@ theorem ambientProjectiveChart_liveCapacityChart (n : Nat)
     fun x hneg =>
       GSTAmbientSuccessorFoldSupply.vacuous_return_law_coarsest _ x hneg,
     GSTAmbientSuccessorFoldSupply.coarsest_capacity_of_top _ _
-      (ambientProjectiveChart_algebraic_eq_top n kappa q h hk),
+      (ambientProjectiveChart_algebraic_eq_top n kappa q h),
     GSTAmbientSuccessorFoldSupply.successorFold_rank_one_mem_span
       (ambientProjectiveChart_fiberBasis n kappa q h hk)⟩
 
@@ -615,7 +623,7 @@ theorem ambientProjectiveChart_capacity_cyclic (n : Nat)
     (fun x hneg =>
       GSTAmbientSuccessorFoldSupply.vacuous_return_law_coarsest _ x hneg)
     (GSTAmbientSuccessorFoldSupply.coarsest_capacity_of_top _ _
-      (ambientProjectiveChart_algebraic_eq_top n kappa q h hk))
+      (ambientProjectiveChart_algebraic_eq_top n kappa q h))
     (GSTAmbientSuccessorFoldSupply.successorFold_rank_one_mem_span
       (ambientProjectiveChart_fiberBasis n kappa q h hk))
 
@@ -770,10 +778,16 @@ DESIGNATED CI REPAIR POINTS (pre-planned, honest; no `sorry` anywhere):
   direct `exact rationalHodgeSubspace_span_eq _ (q + 1) (by omega)`
   without the bridge rewrite.
 * The `map_smul'` field of `ambientProjectiveCycleClassWeight`: the
-  `rw [map_smul, smul_smul, ← smul_eq_mul]` chain is the verbatim
-  corpus-green body of the lane-17-b original at this module's spellings;
-  if the pin's `map_smul` display disagrees, close by
-  `show ...; rw [map_smul]; ring_nf` on the scalar slot.
+  corpus-green `rw [map_smul, smul_smul, ← smul_eq_mul]` chain TRAPS at
+  general `p` (CI round 1: the reversed `smul_eq_mul` pattern `?a * ?b`
+  matches the degree index `2 * p`, a Nat mul, and the motive explodes -
+  the lane-17-b original's degree-literal `2` is trap-free).  The cured
+  body: `rw [map_smul]; exact smul_assoc q (nativeCycleMass ... p Z)
+  (kappa p)` - no kabstract, no motive, defeq unification only.  Fallback
+  if `smul_assoc`'s tower instance mis-synthesizes at the local bridges:
+  `exact (smul_smul q (nativeCycleMass (projectiveWorld n) p Z)
+  (kappa p)).symm` (its LHS unifies with `(q * mass Z) • kappa p` up to
+  `smul_eq_mul`).
 * The `Subtype.ext` site in `ambientProjectiveChart_monogenic`: the
   `(r • fiberSeed).val` spelling must melt to `r • fiberSeed.val` at
   default transparency; if it stalls, `show` the valued equation with
