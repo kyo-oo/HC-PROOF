@@ -224,6 +224,20 @@ theorem lineOneFiber_eq_span (M : ℕ) [NeZero M]
   rw [hbig, hfun]
   exact rationalHodgeSubspace_span_eq _ 1 (by omega)
 
+/-- The membership receipt of every honest weight-one source class (the
+span receipt's membership transport - THE hmem SHAPE VERBATIM, stated once
+at the natural position next to the lemma it consumes; the round-6/7
+census isolated the homological dive to this receipt, and the identical
+body is CI-green as the hmem have of the monogenicity pin - the position
+and the plain-variable binder are the experiment's controlled variables). -/
+theorem lineOneClass_mem (M : ℕ) [NeZero M]
+    (ω : singularCohomologyOf (TopCat.of unitSphereType) 2)
+    (i : Fin M) :
+    lineOneClass M ω i ∈
+      rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 1) := by
+  rw [lineOneFiber_eq_span M ω]
+  exact Submodule.subset_span (Set.mem_range_self i)
+
 /-- **THE WEIGHT-ZERO SPAN RECEIPT.**  The weight-`0` fiber is forced `top`
 by the degree-zero law, and the whole `H^0` is the span of the component
 classes (the certified component-span receipt) - hence the span of the
@@ -250,6 +264,16 @@ theorem lineZeroFiber_eq_span (M : ℕ) [NeZero M]
     (finiteLineAnalytificationUnconditional M)
     (finiteLineAnalytificationUnconditional_space M)).symm ?_
   rw [hfun]
+
+/-- The membership receipt of every honest weight-zero source class (the
+weight-zero twin, next to its own fiber lemma). -/
+theorem lineZeroClass_mem (M : ℕ) [NeZero M]
+    (ω : singularCohomologyOf (TopCat.of unitSphereType) 2)
+    (i : Fin M) :
+    lineZeroClass M ω i ∈
+      rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 0) := by
+  rw [lineZeroFiber_eq_span M ω]
+  exact Submodule.subset_span (Set.mem_range_self i)
 
 /-! ## §2 The generic Finsupp-combination compiler -/
 
@@ -462,42 +486,14 @@ noncomputable def lineOneBasis (M : ℕ) [NeZero M]
       (rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 1))
       (lineOneCastFam_span M ω)).symm⟩
 
-/-- The membership receipt of the honest weight-one source class at the
-cast index — A STANDALONE CLEAN-CONTEXT THEOREM (the round-4/5 diagnosis:
-the identical proof inside the anonymous constructor's property slot dived
-into the homological machinery at the slot's coercion-instance check; the
-same proof-shape is CI-green at the `hmem` analogue of the monogenicity
-pin, so the poison was the by-block-in-a-slot context, not the proof). -/
-theorem lineOneClass_mem (M : ℕ) [NeZero M]
-    (ω : singularCohomologyOf (TopCat.of unitSphereType) 2)
-    (k : Fin (M - 1 + 1)) :
-    lineOneClass M ω ⟨k.val, lineCastUp_val_lt M k⟩ ∈
-      rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 1) := by
-  rw [lineOneFiber_eq_span M ω]
-  exact Submodule.subset_span
-    (Set.mem_range_self ⟨k.val, lineCastUp_val_lt M k⟩)
-
-/-- The membership receipt of the honest weight-zero source class at the
-cast index (the weight-zero twin, fully unconditional). -/
-theorem lineZeroClass_mem (M : ℕ) [NeZero M]
-    (ω : singularCohomologyOf (TopCat.of unitSphereType) 2)
-    (k : Fin (M - 1 + 1)) :
-    (lineDatum M ω).cycleClass 0
-        (finiteLineSourceZero M ⟨k.val, lineCastUp_val_lt M k⟩) ∈
-      rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 0) := by
-  rw [lineZeroFiber_eq_span M ω]
-  exact Submodule.subset_span
-    (Set.mem_range_self ⟨k.val, lineCastUp_val_lt M k⟩)
-
 /-- **THE WEIGHT-ONE BASIS-VECTOR RECEIPT.**  The `k`-th basis vector is the
 honest source class (the closed-point cycle's class as a fiber element). -/
 theorem lineOneBasis_apply (M : ℕ) [NeZero M]
     (ω : singularCohomologyOf (TopCat.of unitSphereType) 2)
     (hω : ω ≠ 0) (k : Fin (M - 1 + 1)) :
     lineOneBasis M ω hω k =
-      ⟨(lineDatum M ω).cycleClass 1
-          (finiteLineSourceOne M ⟨k.val, lineCastUp_val_lt M k⟩),
-        lineOneClass_mem M ω k⟩ := by
+      ⟨lineOneClass M ω ⟨k.val, lineCastUp_val_lt M k⟩,
+        lineOneClass_mem M ω ⟨k.val, lineCastUp_val_lt M k⟩⟩ := by
   have hrepr : (lineOneBasis M ω hω).repr =
       (spanEquiv (lineOneCastFam M ω) (lineOneCastFam_indep M ω hω)
         (rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 1))
@@ -527,9 +523,8 @@ theorem lineZeroBasis_apply (M : ℕ) [NeZero M]
     (ω : singularCohomologyOf (TopCat.of unitSphereType) 2)
     (k : Fin (M - 1 + 1)) :
     lineZeroBasis M ω k =
-      ⟨(lineDatum M ω).cycleClass 0
-          (finiteLineSourceZero M ⟨k.val, lineCastUp_val_lt M k⟩),
-        lineZeroClass_mem M ω k⟩ := by
+      ⟨lineZeroClass M ω ⟨k.val, lineCastUp_val_lt M k⟩,
+        lineZeroClass_mem M ω ⟨k.val, lineCastUp_val_lt M k⟩⟩ := by
   have hrepr : (lineZeroBasis M ω).repr =
       (spanEquiv (lineZeroCastFam M ω) (lineZeroCastFam_indep M ω)
         (rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 0))
