@@ -486,10 +486,17 @@ theorem coneSphereLift_pole_continuousAt {x : projectiveCone 1}
       have hbound : (4 : ℝ) / ((y.val 0 / y.val 1).re * (y.val 0 / y.val 1).re
           + (y.val 0 / y.val 1).im * (y.val 0 / y.val 1).im + 1) < ε ^ 2 := by
         have hpos : (0 : ℝ) < 16 / ε ^ 2 + 1 := by positivity
+        have hDENpos : (0 : ℝ) < (y.val 0 / y.val 1).re * (y.val 0 / y.val 1).re
+            + (y.val 0 / y.val 1).im * (y.val 0 / y.val 1).im + 1 := by
+          have h1 : (0 : ℝ) ≤ (y.val 0 / y.val 1).re * (y.val 0 / y.val 1).re :=
+            mul_self_nonneg _
+          have h2 : (0 : ℝ) ≤ (y.val 0 / y.val 1).im * (y.val 0 / y.val 1).im :=
+            mul_self_nonneg _
+          linarith
         have hle : (4 : ℝ) / ((y.val 0 / y.val 1).re * (y.val 0 / y.val 1).re
             + (y.val 0 / y.val 1).im * (y.val 0 / y.val 1).im + 1)
             ≤ (4 : ℝ) / (16 / ε ^ 2 + 1) :=
-          (div_le_div_iff₀ (by positivity) hpos).mpr (by linarith)
+          (div_le_div_iff₀ hDENpos hpos).mpr (by linarith)
         have hsimpl : (4 : ℝ) / (16 / ε ^ 2 + 1) < ε ^ 2 := by
           have hpos2 : (0 : ℝ) < ε ^ 2 := pow_pos hε 2
           rw [div_lt_iff₀ hpos]
