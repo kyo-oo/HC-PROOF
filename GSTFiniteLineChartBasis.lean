@@ -83,7 +83,7 @@ import GSTCanonicalGenuineFamily
 import GSTClassicalHodgeFiberedCosmology
 import GSTPositiveDimensionalLiveCoreKit
 
-set_option maxHeartbeats 40000000
+set_option maxHeartbeats 4000000
 
 noncomputable section
 
@@ -468,6 +468,16 @@ theorem lineOneBasis_apply (M : ℕ) [NeZero M]
         rw [lineOneFiber_eq_span]
         exact Submodule.subset_span
           (Set.mem_range_self ⟨k.val, lineCastUp_val_lt M k⟩)⟩ := by
+  have hrepr : (lineOneBasis M ω hω).repr =
+      (spanEquiv (lineOneCastFam M ω) (lineOneCastFam_indep M ω hω)
+        (rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 1))
+        (lineOneCastFam_span M ω)).symm := rfl
+  have hbs : (lineOneBasis M ω hω).repr.symm (Finsupp.single k (1 : ℚ))
+      = lineOneBasis M ω hω k := by
+    first
+    | rfl
+    | exact Module.Basis.repr_symm_apply (lineOneBasis M ω hω) k
+  rw [← hbs, hrepr, LinearEquiv.symm_symm]
   exact spanEquiv_single (lineOneCastFam M ω) (lineOneCastFam_indep M ω hω)
     (rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 1))
     (lineOneCastFam_span M ω) k
@@ -495,6 +505,16 @@ theorem lineZeroBasis_apply (M : ℕ) [NeZero M]
         rw [lineZeroFiber_eq_span]
         exact Submodule.subset_span
           (Set.mem_range_self ⟨k.val, lineCastUp_val_lt M k⟩)⟩ := by
+  have hrepr : (lineZeroBasis M ω).repr =
+      (spanEquiv (lineZeroCastFam M ω) (lineZeroCastFam_indep M ω)
+        (rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 0))
+        (lineZeroCastFam_span M ω)).symm := rfl
+  have hbs : (lineZeroBasis M ω).repr.symm (Finsupp.single k (1 : ℚ))
+      = lineZeroBasis M ω k := by
+    first
+    | rfl
+    | exact Module.Basis.repr_symm_apply (lineZeroBasis M ω) k
+  rw [← hbs, hrepr, LinearEquiv.symm_symm]
   exact spanEquiv_single (lineZeroCastFam M ω) (lineZeroCastFam_indep M ω)
     (rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 0))
     (lineZeroCastFam_span M ω) k
