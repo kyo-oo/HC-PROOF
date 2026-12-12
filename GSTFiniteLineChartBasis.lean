@@ -147,12 +147,39 @@ theorem lineCastDown_val_lt (M : ℕ) [NeZero M] (i : Fin M) :
 
 /-! ## §1 The honest datum and the two source-class families -/
 
-/-- **THE HONEST LINE DATUM** at the unconditional analytification. -/
-abbrev lineDatum (M : ℕ) [NeZero M]
+/-- **THE HONEST LINE DATUM** at the unconditional analytification — THE
+WAVE-17 REDUCIBLE-DATUM LAW (the era-scar verbatim: a datum consumed by
+generic engines must be reducible so its projections are available at
+instances transparency).  Round 5 diagnosis: the round-1..4 `abbrev` pointed
+at `finiteLineHodgeDataHonest`, a REGULAR def, so the datum's projections
+stuck at instances transparency, the generic carrier-instance bridges could
+not fire on the datum spelling, every synthesis at that spelling dove
+through `singularCohomologyObjOf` into the homological machinery (the 45MB
+term dumps of rounds 2-4), and no local instance placement could cure it.
+The body is the honest data's own structure instance inlined at the
+unconditional instantiation — every projection now iota-reduces at every
+transparency, the generic bridges fire on every spelling, and the two
+datum-level local instances of round 4 become unnecessary (deleted). -/
+@[reducible] noncomputable def lineDatum (M : ℕ) [NeZero M]
     (ω : singularCohomologyOf (TopCat.of unitSphereType) 2) :
     HodgeBigradedBettiData (finiteLineWorld M) :=
-  finiteLineHodgeDataHonest M (finiteLineAnalytificationUnconditional M)
-    (finiteLineAnalytificationUnconditional_space M) ω
+  { analytification := finiteLineAnalytificationUnconditional M
+    hodgeBigrading := fun p =>
+      match p with
+      | 0 => stashBigrading _ 0
+      | 1 => spanBigrading (finiteLinePointClass M (finiteLineWorld M)
+          (finiteLineAnalytificationUnconditional M)
+          (finiteLineAnalytificationUnconditional_space M) ω) 1 (by omega)
+      | (p + 2) => stashBigrading _ (2 * (p + 2))
+    cycleClass := fun p =>
+      match p with
+      | 0 => honestCycleClassZero M (finiteLineWorld M)
+          (finiteLineAnalytificationUnconditional M)
+          (finiteLineAnalytificationUnconditional_space M)
+      | 1 => honestCycleClassOne M (finiteLineWorld M)
+          (finiteLineAnalytificationUnconditional M)
+          (finiteLineAnalytificationUnconditional_space M) ω
+      | (p + 2) => 0 }
 
 /-- The analytification receipt of the honest line datum (definitional). -/
 theorem lineDatum_analytification (M : ℕ) [NeZero M]
@@ -160,31 +187,6 @@ theorem lineDatum_analytification (M : ℕ) [NeZero M]
     (lineDatum M ω).analytification =
       finiteLineAnalytificationUnconditional M :=
   rfl
-
-/-- The AddCommGroup-structure bridge at the honest datum's own
-analytification projection (the wave-57 discipline at the projected
-spelling the generic engines demand; declared AFTER `lineDatum` so the
-identifier resolves - the round-3 autoImplicit poison: an identifier used
-before its declaration becomes an implicitly bound variable, the instance
-silently fails to elaborate, and every later synthesis at this spelling
-dives through the global chain into the homological machinery). -/
-local instance (priority := high) instFLCBDatumAddCommGroup (M : ℕ)
-    [NeZero M] (ω : singularCohomologyOf (TopCat.of unitSphereType) 2)
-    (n : Nat) :
-    AddCommGroup (RationalSingularCohomology (lineDatum M ω).analytification n) :=
-  inferInstanceAs
-    (AddCommGroup (singularCohomologyOf
-      ((lineDatum M ω).analytification).space n))
-
-/-- The Module-structure bridge at the honest datum's own analytification
-projection (same placement law: after the `lineDatum` declaration). -/
-local instance (priority := high) instFLCBDatumModule (M : ℕ)
-    [NeZero M] (ω : singularCohomologyOf (TopCat.of unitSphereType) 2)
-    (n : Nat) :
-    Module ℚ (RationalSingularCohomology (lineDatum M ω).analytification n) :=
-  inferInstanceAs
-    (Module ℚ (singularCohomologyOf
-      ((lineDatum M ω).analytification).space n))
 
 /-- The honest weight-`0` source-class family: the class of the `i`-th
 component source cycle under the honest datum's genuine mass map. -/
@@ -759,26 +761,17 @@ theorem anyDatum_chart_finiteness (M : ℕ) [NeZero M]
   have hone : hbig 1 = (lineDatum M ω).hodgeBigrading 1 := hbg' 1
   have hfib0 : ClassicalHodgeFiber (finiteLineWorld M)
       ⟨finiteLineAnalytificationUnconditional M, hbig, hclF⟩ 0
-      = ClassicalHodgeFiber (finiteLineWorld M) (lineDatum M ω) 0 := by
-    show rationalHodgeSubspace (hbig 0) =
-        rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 0)
-    rw [hzero]
+      = ClassicalHodgeFiber (finiteLineWorld M) (lineDatum M ω) 0 :=
+    congrArg rationalHodgeSubspace hzero
   have hfib1 : ClassicalHodgeFiber (finiteLineWorld M)
       ⟨finiteLineAnalytificationUnconditional M, hbig, hclF⟩ 1
-      = ClassicalHodgeFiber (finiteLineWorld M) (lineDatum M ω) 1 := by
-    show rationalHodgeSubspace (hbig 1) =
-        rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 1)
-    rw [hone]
+      = ClassicalHodgeFiber (finiteLineWorld M) (lineDatum M ω) 1 :=
+    congrArg rationalHodgeSubspace hon
   have hfibq : ∀ q' : Nat,
       ClassicalHodgeFiber (finiteLineWorld M)
         ⟨finiteLineAnalytificationUnconditional M, hbig, hclF⟩ (q' + 2)
-        = ClassicalHodgeFiber (finiteLineWorld M) (lineDatum M ω) (q' + 2) := by
-    intro q'
-    show rationalHodgeSubspace (hbig (q' + 2)) =
-        rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading (q' + 2))
-    have hq : hbig (q' + 2) = (lineDatum M ω).hodgeBigrading (q' + 2) :=
-      hbg' (q' + 2)
-    rw [hq]
+        = ClassicalHodgeFiber (finiteLineWorld M) (lineDatum M ω) (q' + 2) :=
+    fun q' => congrArg rationalHodgeSubspace (hbg' (q' + 2))
   intro p
   rcases p with _ | q
   · rw [hfib0]
