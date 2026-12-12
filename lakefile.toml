@@ -2157,7 +2157,8 @@ roots = ["GSTHodgeProofSpine", "GSTHodgeProofTransport", "GSTHodgeProofScope",
          "GSTPointWorldOrbitLaw",
          "GSTFinitePointCapacityAssembly",
          "GSTAmbientLineChartLaw",
-         "GSTAmbientProjectiveChartLaw"]
+         "GSTAmbientProjectiveChartLaw",
+         "GSTProjectiveLineSphereBridge"]
 
 [[lean_lib]]
 name = "GSTHodgeProofReceiptsLib"

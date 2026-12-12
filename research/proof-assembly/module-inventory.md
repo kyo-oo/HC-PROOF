@@ -831,7 +831,7 @@ Total modules: 1126; active cone: 228; diagnostic-only cone: 48.
 | [GSTPrimitiveTransverseCycleExtraction](../../GSTPrimitiveTransverseCycleExtraction.lean) | research/archive | original X | 1 | 0 |
 | [GSTProjectiveAnalyticConnectedness](../../GSTProjectiveAnalyticConnectedness.lean) | research/archive | — | 5 | 1 |
 | [GSTProjectiveHodgeBigrading](../../GSTProjectiveHodgeBigrading.lean) | research/archive | — | 5 | 1 |
-| [GSTProjectiveLineSphereBridge](../../GSTProjectiveLineSphereBridge.lean) | research/archive | — | 10 | 0 |
+| [GSTProjectiveLineSphereBridge](../../GSTProjectiveLineSphereBridge.lean) | research/archive | — | 10 | 1 |
 | [GSTProjectiveOverC](../../GSTProjectiveOverC.lean) | active | finite line, original X, quadric | 0 | 4 |
 | [GSTProjectivePointsGate](../../GSTProjectivePointsGate.lean) | research/archive | — | 3 | 1 |
 | [GSTPureHodgeLefschetzKernel](../../GSTPureHodgeLefschetzKernel.lean) | active | finite line, original X, quadric | 2 | 4 |

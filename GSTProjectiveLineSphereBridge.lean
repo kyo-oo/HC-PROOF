@@ -83,6 +83,7 @@ open GSTSingularCohomologyMaps
 open GSTNonzeroCohomologyOfHomology
 open SphereOddDegree
 open GSTAmbientLineChartLaw
+open CategoryTheory
 
 namespace GSTProjectiveLineSphereBridge
 
@@ -317,7 +318,7 @@ theorem coneSphereLift_nonpole_continuousAt {x : projectiveCone 1}
     have hpre : {y : projectiveCone 1 | y.val 1 ≠ 0}
         = (fun y : projectiveCone 1 => y.val 1) ⁻¹' {z : ℂ | z ≠ 0} := rfl
     rw [hpre]
-    exact (continuous_subtype_val.comp (continuous_apply 1)).isOpen_preimage _ isOpen_ne
+    exact ((continuous_apply 1).comp continuous_subtype_val).isOpen_preimage _ isOpen_ne
   have hmem : x ∈ {y : projectiveCone 1 | y.val 1 ≠ 0} := hx1
   have hev : (fun y : projectiveCone 1 => coneSphereLift y)
       =ᶠ[𝓝 x] (fun y : projectiveCone 1 =>
@@ -329,14 +330,18 @@ theorem coneSphereLift_nonpole_continuousAt {x : projectiveCone 1}
     show coneSphereLift y = _
     rw [coneSphereLift, hread]
     rfl
-  have hcont : Continuous (fun y : projectiveCone 1 =>
+  have hz0 : Continuous (fun y : projectiveCone 1 => y.val 0) :=
+    (continuous_apply 0).comp continuous_subtype_val
+  have hz1 : Continuous (fun y : projectiveCone 1 => y.val 1) :=
+    (continuous_apply 1).comp continuous_subtype_val
+  have haffineOn : ContinuousOn (fun y : projectiveCone 1 => y.val 0 / y.val 1)
+      {y : projectiveCone 1 | y.val 1 ≠ 0} :=
+    ContinuousOn.div hz0.continuousOn hz1.continuousOn (fun y hy => hy)
+  have hbranchOn : ContinuousOn (fun y : projectiveCone 1 =>
       (⟨stereoImageVec (y.val 0 / y.val 1), stereoCoord_mem (y.val 0 / y.val 1)⟩ :
-        unitSphereType)) := by
-    refine stereoSphere_continuous.comp ?_
-    exact Continuous.div (continuous_subtype_val.comp (continuous_apply 0))
-      (continuous_subtype_val.comp (continuous_apply 1))
-      (fun y => by intro h; exact h rfl)
-  exact ContinuousAt.congr hcont.continuousAt hev
+        unitSphereType)) {y : projectiveCone 1 | y.val 1 ≠ 0} :=
+    stereoSphere_continuous.comp_continuousOn haffineOn
+  exact ContinuousAt.congr (ContinuousOn.continuousAt hbranchOn (hopen.mem_nhds hmem)) hev
 
 /-- **THE STEREOGRAPHIC DISTANCE FROM THE NORTH POLE.** The squared
 Euclidean distance from the stereographic image of `t` to the north pole
@@ -380,7 +385,8 @@ theorem coneSphereLift_pole_continuousAt {x : projectiveCone 1}
       fin_cases j
       · exact hzero
       · exact hx1)
-  rw [Metric.continuousAt_iff]
+  have hxabspos : (0 : ℝ) < |x.val 0| := Complex.abs_pos.mpr hx0
+  rw [Metric.continuousAt_iff']
   intro ε hε
   have hmin : (0 : ℝ) < min (|x.val 0| / 2) (|x.val 0| * ε / 8) := by
     have := Complex.abs_pos.mpr hx0
@@ -400,34 +406,43 @@ theorem coneSphereLift_pole_continuousAt {x : projectiveCone 1}
       rw [Complex.dist_eq] at hpi
       have hle : min (|x.val 0| / 2) (|x.val 0| * ε / 8) ≤ |x.val 0| / 2 :=
         min_le_left _ _
-      exact lt_of_le_of_lt hle hpi
+      exact lt_of_lt_of_le hpi hle
     have hy1' : |y.val 1 - x.val 1| < |x.val 0| * ε / 8 := by
       have hpi := (dist_pi_lt_iff hmin).mp hy 1
       rw [Complex.dist_eq] at hpi
       have hle : min (|x.val 0| / 2) (|x.val 0| * ε / 8) ≤ |x.val 0| * ε / 8 :=
         min_le_right _ _
-      exact lt_of_le_of_lt hle hpi
+      exact lt_of_lt_of_le hpi hle
     have hy1abs : |y.val 1| < |x.val 0| * ε / 8 := by
       rw [hx1, sub_zero] at hy1'
       exact hy1'
     have hy0abs : |y.val 0| ≥ |x.val 0| / 2 := by
-      have hle : |y.val 0| ≥ |x.val 0| - |y.val 0 - x.val 0| :=
-        (abs_sub_abs_le_abs_sub (y.val 0) (x.val 0)).le
-      have : |y.val 0 - x.val 0| ≤ |x.val 0| / 2 := le_of_lt hy0
-      have hxabs : |x.val 0| > 0 := Complex.abs_pos.mpr hx0
-      nlinarith
+      have htri := Complex.abs_add (y.val 0) (x.val 0 - y.val 0)
+      have hrew : y.val 0 + (x.val 0 - y.val 0) = x.val 0 := by ring
+      rw [hrew] at htri
+      have hcomm : Complex.abs (x.val 0 - y.val 0)
+          = Complex.abs (y.val 0 - x.val 0) := by
+        have h1 : Complex.abs (x.val 0 - y.val 0)
+            = Complex.abs (-(x.val 0 - y.val 0)) := (Complex.abs_neg _).symm
+        rw [h1]
+        congr 1
+        ring
+      rw [hcomm] at htri
+      have hsub2 : Complex.abs (y.val 0 - x.val 0) ≤ |x.val 0| / 2 := le_of_lt hy0
+      linarith
     -- the affine coordinate's normSq is large
     have hnormSq : Complex.normSq (y.val 0 / y.val 1) ≥ 16 / ε ^ 2 := by
       have habsdiv : Complex.abs (y.val 0 / y.val 1)
-          = |y.val 0| / |y.val 1) := by
+          = |y.val 0| / |y.val 1| := by
         rw [Complex.abs_div]
       have hy1pos : (0 : ℝ) < |y.val 1| := Complex.abs_pos.mpr hy1
       have hcalc : |y.val 0| / |y.val 1| ≥ (|x.val 0| / 2) / (|x.val 0| * ε / 8) := by
+        have hDpos : (0 : ℝ) < |x.val 0| * ε / 8 := by positivity
         have h1 : |y.val 0| * (|x.val 0| * ε / 8) ≥ (|x.val 0| / 2) * |y.val 1| := by
-          nlinarith [hy0abs, hy1abs, hy1pos]
-        exact (div_le_div_iff_of_pos hy1pos (by
+          nlinarith [hy0abs, hy1abs, hy1pos, hxabspos, hDpos]
+        exact (div_le_div_iff_of_pos (by
           have := Complex.abs_pos.mpr hx0
-          positivity)).mpr h1
+          positivity) hy1pos).mpr h1
       have hsimpl : (|x.val 0| / 2) / (|x.val 0| * ε / 8) = 4 / ε := by
         field_simp
         ring
@@ -467,14 +482,12 @@ theorem coneSphereLift_pole_continuousAt {x : projectiveCone 1}
         have hle : (4 : ℝ) / ((y.val 0 / y.val 1).re * (y.val 0 / y.val 1).re
             + (y.val 0 / y.val 1).im * (y.val 0 / y.val 1).im + 1)
             ≤ (4 : ℝ) / (16 / ε ^ 2 + 1) :=
-          div_le_div_of_le (by positivity) hdenom
+          div_le_div (le_refl _) (le_refl _) (by positivity) hdenom
         have hsimpl : (4 : ℝ) / (16 / ε ^ 2 + 1) < ε ^ 2 := by
+          have hpos2 : (0 : ℝ) < ε ^ 2 := by positivity
           rw [div_lt_iff hpos]
-          have hpos2 : (0 : ℝ) < ε ^ 2 := sq_pos_of_ne_zero ε (by positivity)
-          have hcalc : ((4 : ℝ) / ε ^ 2) * ε ^ 2 = 4 := by
-            field_simp
-          rw [div_mul_eq_mul_div, div_mul_eq_mul_div] at *
-          nlinarith [hε]
+          field_simp
+          nlinarith [hpos2, hε]
         linarith [hle, hsimpl]
       rw [hnormSq']
       exact hbound
@@ -490,7 +503,8 @@ theorem coneSphereLift_pole_continuousAt {x : projectiveCone 1}
         unitSphereType) : EuclideanSpace ℝ (Fin 3))‖ := norm_nonneg _
     have hpos : (0 : ℝ) < ε := hε
     have hsqnonneg : (0 : ℝ) ≤ ε ^ 2 := sq_nonneg ε
-    nlinarith [hdistsq, sq_pos_of_ne_zero ε (by positivity)]
+    have he2 : (0 : ℝ) < ε ^ 2 := by positivity
+    nlinarith [hdistsq, he2]
 
 /-- **THE FORWARD CONTINUITY AT THE CONE LEVEL.** -/
 theorem coneSphereLift_continuous : Continuous coneSphereLift := by
@@ -627,54 +641,262 @@ theorem quotientConeMap_continuousAt_nonpole {s : unitSphereType}
       (projectiveCone_topologicalSpace 1) (projectiveConeSpace_topologicalSpace 1)
       (Quotient.mk (projectiveConeSetoid 1)) :=
     continuous_coinduced_rng
-  have hconept : Continuous (fun z : unitSphereType =>
-      (⟨fun j => if j = 0 then sphereAffine z else 1, by
+  have h_read' : Continuous (fun z :
+      {z : unitSphereType // (z : EuclideanSpace ℝ (Fin 3)) 2 ≠ 1} =>
+      (fun j : Fin (1 + 1) => if j = 0 then sphereAffine (↑z : unitSphereType) else (1 : ℂ))) := by
+    have hz0 : Continuous (fun z :
+          {z : unitSphereType // (z : EuclideanSpace ℝ (Fin 3)) 2 ≠ 1} =>
+        ((↑(↑z) : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 0) :=
+      (continuous_apply 0).comp (continuous_subtype_val.comp continuous_subtype_val)
+    have hz1 : Continuous (fun z :
+          {z : unitSphereType // (z : EuclideanSpace ℝ (Fin 3)) 2 ≠ 1} =>
+        ((↑(↑z) : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 1) :=
+      (continuous_apply 1).comp (continuous_subtype_val.comp continuous_subtype_val)
+    have hz2 : Continuous (fun z :
+          {z : unitSphereType // (z : EuclideanSpace ℝ (Fin 3)) 2 ≠ 1} =>
+        ((↑(↑z) : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 2) :=
+      (continuous_apply 2).comp (continuous_subtype_val.comp continuous_subtype_val)
+    have hne : ∀ z : {z : unitSphereType // (z : EuclideanSpace ℝ (Fin 3)) 2 ≠ 1},
+        (1 : ℝ) - ((↑(↑z) : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 2 ≠ 0 :=
+      fun z => sub_ne_zero_of_ne (Ne.symm z.2)
+    have hE : Continuous (fun p : ℝ × ℝ => Complex.mk p.1 p.2) := by
+      have hco : (fun p : ℝ × ℝ => Complex.mk p.1 p.2)
+          = fun p : ℝ × ℝ =>
+            Complex.ofReal p.1 + Complex.I * Complex.ofReal p.2 := by
+        funext p
+        rw [Complex.ext_iff]
+        constructor
+        · simp [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
+            Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]
+        · simp [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
+            Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]
+      rw [hco]
+      exact (Complex.continuous_ofReal.comp continuous_fst).add
+        (continuous_const.mul (Complex.continuous_ofReal.comp continuous_snd))
+    refine continuous_pi fun j => ?_
+    fin_cases j
+    · show Continuous (fun z :
+          {z : unitSphereType // (z : EuclideanSpace ℝ (Fin 3)) 2 ≠ 1} =>
+          sphereAffine (↑z : unitSphereType))
+      have hident : (fun z :
+            {z : unitSphereType // (z : EuclideanSpace ℝ (Fin 3)) 2 ≠ 1} =>
+            sphereAffine (↑z : unitSphereType))
+          = (fun p : ℝ × ℝ => Complex.mk p.1 p.2) ∘
+            (fun z : {z : unitSphereType // (z : EuclideanSpace ℝ (Fin 3)) 2 ≠ 1} =>
+              (((↑(↑z) : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 0
+                  / (1 - ((↑(↑z) : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 2),
+               ((↑(↑z) : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 1
+                  / (1 - ((↑(↑z) : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 2))) := rfl
+      rw [hident]
+      exact hE.comp ((hz0.div (continuous_const.sub hz2) hne).prodMk
+        (hz1.div (continuous_const.sub hz2) hne))
+    · show Continuous (fun _ :
+          {z : unitSphereType // (z : EuclideanSpace ℝ (Fin 3)) 2 ≠ 1} => (1 : ℂ))
+      exact continuous_const
+  have hconeOn : ContinuousOn (fun z : unitSphereType =>
+      (⟨fun j => if j = 0 then sphereAffine z else (1 : ℂ), by
         intro hzero
         have hfin : (1 : Fin (1 + 1)) ≠ 0 := by
           intro h; exact absurd (congrArg Fin.val h) (by simp)
         have h1 : (fun j : Fin (1 + 1) =>
             if j = 0 then sphereAffine z else (1 : ℂ)) 1 = 1 := by simp [hfin]
-        exact one_ne_zero (hzero ▸ h1)⟩ : projectiveCone 1)) := by
-    apply continuous_induced_rng.mpr
-    apply continuous_pi
-    intro j
-    fin_cases j
-    · have hfin : ((0 : Fin (1 + 1)) = 0) = decide True := rfl
-      simp only [if_pos rfl]
-      exact Complex.continuous_ofReal_re.continuous_div |>.comp ?_ |>.comp ?_
-    · have hfin : ¬((1 : Fin (1 + 1)) = 0) := by
-        intro h; exact absurd (congrArg Fin.val h) (by simp)
-      simp only [if_neg hfin]
-      exact continuous_const
-  sorry  -- DESIGNATED REPAIR POINT (see footer): the non-pole branch's
-         -- continuity assembly (the affine-coordinate continuity + the
-         -- mk-composition); the mathematical route is complete above.
+        apply one_ne_zero
+        rw [← h1, congrFun hzero 1]⟩ : projectiveCone 1))
+      {z : unitSphereType | (z : EuclideanSpace ℝ (Fin 3)) 2 ≠ 1} := by
+    rw [continuousOn_iff_continuous_restrict]
+    exact continuous_induced_rng.mpr h_read'
+  have hcompOn : ContinuousOn (fun z : unitSphereType =>
+      Quotient.mk (projectiveConeSetoid 1)
+        (⟨fun j => if j = 0 then sphereAffine z else (1 : ℂ), by
+          intro hzero
+          have hfin : (1 : Fin (1 + 1)) ≠ 0 := by
+            intro h; exact absurd (congrArg Fin.val h) (by simp)
+          have h1 : (fun j : Fin (1 + 1) =>
+              if j = 0 then sphereAffine z else (1 : ℂ)) 1 = 1 := by simp [hfin]
+          apply one_ne_zero
+          rw [← h1, congrFun hzero 1]⟩ : projectiveCone 1))
+      {z : unitSphereType | (z : EuclideanSpace ℝ (Fin 3)) 2 ≠ 1} :=
+    hmk.comp_continuousOn hconeOn
+  exact ContinuousAt.congr
+    (ContinuousOn.continuousAt hcompOn (hopen.mem_nhds hmem)) hev
 
 /-- **THE INVERSE'S POLE CONTINUITY (THE TUBE ARGUMENT).** -/
 theorem quotientConeMap_continuousAt_pole :
-    ContinuousAt quotientConeMap (⟨WithLp.toLp 2 ![0, 0, 1], by
-      rw [mem_sphere_iff_coord]
-      simp only [PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons, Matrix.cons_val_two]
-      norm_num⟩ : unitSphereType) := by
-  sorry  -- DESIGNATED REPAIR POINT (see footer): the tube argument; the
-         -- mathematical route is designed in the module header.
+    ContinuousAt quotientConeMap northPole := by
+  have hp2 : ((northPole : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 2 = 1 := by
+    simp [northPole, PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.head_cons, Matrix.cons_val_two]
+  have hq₀ : quotientConeMap northPole
+      = Quotient.mk (projectiveConeSetoid 1)
+        (⟨coneEZero 1, coneEZero_ne_zero 1⟩ : projectiveCone 1) := by
+    rw [quotientConeMap_eq]
+    simp [coneLiftOfSphere, if_pos hp2]
+  have hmk : @Continuous (projectiveCone 1) (projectiveConeSpace 1)
+      (projectiveCone_topologicalSpace 1) (projectiveConeSpace_topologicalSpace 1)
+      (Quotient.mk (projectiveConeSetoid 1)) :=
+    continuous_coinduced_rng
+  show Filter.Tendsto quotientConeMap (𝓝 northPole) (𝓝 (quotientConeMap northPole))
+  rw [Filter.tendsto_def]
+  intro V hV
+  obtain ⟨t, htsub, htopen, htmem⟩ := mem_nhds_iff.mp hV
+  have ht'open : IsOpen ((fun v : projectiveCone 1 =>
+      Quotient.mk (projectiveConeSetoid 1) v) ⁻¹' t) :=
+    hmk.isOpen_preimage t htopen
+  have hv₀mem : (⟨coneEZero 1, coneEZero_ne_zero 1⟩ : projectiveCone 1) ∈
+      (fun v : projectiveCone 1 =>
+        Quotient.mk (projectiveConeSetoid 1) v) ⁻¹' t := by
+    show Quotient.mk (projectiveConeSetoid 1)
+        (⟨coneEZero 1, coneEZero_ne_zero 1⟩ : projectiveCone 1) ∈ t
+    rw [← hq₀]
+    exact htmem
+  obtain ⟨r₀, hr₀pos, hr₀⟩ :=
+    Metric.isOpen_iff.mp ht'open _ hv₀mem
+  have hTopen : IsOpen {z : unitSphereType |
+      (1 - r₀ ^ 2) / (1 + r₀ ^ 2) < (z : EuclideanSpace ℝ (Fin 3)) 2} := by
+    have hpre : {z : unitSphereType |
+        (1 - r₀ ^ 2) / (1 + r₀ ^ 2) < (z : EuclideanSpace ℝ (Fin 3)) 2}
+        = (fun z : unitSphereType => (z : EuclideanSpace ℝ (Fin 3)) 2) ⁻¹'
+          (Set.Ioi ((1 - r₀ ^ 2) / (1 + r₀ ^ 2))) := rfl
+    rw [hpre]
+    exact ((continuous_apply 2).comp continuous_subtype_val).isOpen_preimage _ isOpen_Ioi
+  have hTmem : northPole ∈ {z : unitSphereType |
+      (1 - r₀ ^ 2) / (1 + r₀ ^ 2) < (z : EuclideanSpace ℝ (Fin 3)) 2} := by
+    show (1 - r₀ ^ 2) / (1 + r₀ ^ 2) <
+      ((northPole : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 2
+    rw [hp2, div_lt_iff (by positivity : (0 : ℝ) < 1 + r₀ ^ 2)]
+    linarith
+  filter_upwards [(hTopen.mem_nhds hTmem)] with z hz
+  by_cases hz2 : ((z : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 2 = 1
+  · rw [eq_northPole_of_pole hz2]
+    exact htsub htmem
+  · have hzlt : (1 - r₀ ^ 2) / (1 + r₀ ^ 2) <
+        ((z : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 2 := hz
+    have hdenompos : (0 : ℝ) < 1 - ((z : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 2 :=
+      sphere_denom_pos z hz2
+    have hr₀sqpos : (0 : ℝ) < r₀ ^ 2 := by positivity
+    have hr₀one : (0 : ℝ) < 1 + r₀ ^ 2 := by positivity
+    rw [div_lt_iff hr₀one] at hzlt
+    have hz' : (1 : ℝ) - r₀ ^ 2 <
+        ((z : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 2
+          + ((z : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 2 * r₀ ^ 2 := by
+      have hmul : ((z : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 2 * (1 + r₀ ^ 2)
+          = ((z : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 2
+            + ((z : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 2 * r₀ ^ 2 := by ring
+      linarith
+    have hstep1 : (1 : ℝ) / r₀ ^ 2 <
+        (1 + ((z : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 2)
+          / (1 - ((z : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 2) := by
+      rw [div_lt_div_iff_of_pos hr₀sqpos hdenompos]
+      have h2 : (1 + ((z : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 2) * r₀ ^ 2
+          = r₀ ^ 2
+            + ((z : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 2 * r₀ ^ 2 := by ring
+      nlinarith [hz', h2]
+    have hstep2 : Complex.normSq (sphereAffine z) > 1 / r₀ ^ 2 := by
+      rw [sphereAffine_normSq z hz2]
+      exact hstep1
+    have habs2 : Complex.abs (sphereAffine z) ^ 2 > 1 / r₀ ^ 2 := by
+      rw [← Complex.normSq_eq_abs_sq]
+      exact hstep2
+    have hLabs : (1 : ℝ) < Complex.abs (sphereAffine z) * r₀ := by
+      have hA : (0 : ℝ) ≤ Complex.abs (sphereAffine z) := Complex.abs_nonneg _
+      have hexp : (Complex.abs (sphereAffine z) * r₀) ^ 2
+          = (Complex.abs (sphereAffine z)) ^ 2 * r₀ ^ 2 := by ring
+      have hcal : (1 : ℝ) / r₀ ^ 2 * r₀ ^ 2 = 1 := by field_simp
+      have hsq : (Complex.abs (sphereAffine z) * r₀) ^ 2 > 1 := by
+        rw [hexp]
+        nlinarith [habs2, hcal, hr₀sqpos]
+      by_contra hcon
+      push_neg at hcon
+      have h1x : (0 : ℝ) ≤ 1 + Complex.abs (sphereAffine z) * r₀ := by
+        linarith
+      have hle : (Complex.abs (sphereAffine z) * r₀) ^ 2 ≤ 1 := by
+        nlinarith [hcon, h1x]
+      linarith
+    have hLne : sphereAffine z ≠ 0 := by
+      intro hzero
+      rw [hzero, Complex.abs_zero, zero_mul] at hLabs
+      exact absurd hLabs (by norm_num)
+    have hzfin : (0 : Fin (1 + 1)) ≠ 1 := by
+      intro h; exact absurd (congrArg Fin.val h) (by simp)
+    obtain ⟨w, hw0, hw1, hwmk⟩ : ∃ w : projectiveCone 1,
+        w.val 0 = (1 : ℂ) ∧ w.val 1 = (sphereAffine z)⁻¹ ∧
+        quotientConeMap z = Quotient.mk (projectiveConeSetoid 1) w := by
+      refine ⟨⟨fun j => if j = 0 then (1 : ℂ) else (sphereAffine z)⁻¹, ?_⟩, ?_, ?_, ?_⟩
+      · intro hzero
+        have h3 : (fun j : Fin (1 + 1) =>
+            if j = 0 then (1 : ℂ) else (sphereAffine z)⁻¹) 1
+            = (sphereAffine z)⁻¹ := by
+          show (if (1 : Fin (1 + 1)) = 0 then (1 : ℂ) else (sphereAffine z)⁻¹)
+              = (sphereAffine z)⁻¹
+          rw [if_neg (fun h => hzfin h.symm)]
+        apply inv_ne_zero hLne
+        rw [← h3, congrFun hzero 1]
+      · show (if (0 : Fin (1 + 1)) = 0 then (1 : ℂ) else (sphereAffine z)⁻¹) = 1
+        rw [if_pos rfl]
+      · show (if (1 : Fin (1 + 1)) = 0 then (1 : ℂ) else (sphereAffine z)⁻¹)
+            = (sphereAffine z)⁻¹
+        rw [if_neg (fun h => hzfin h.symm)]
+      · rw [quotientConeMap_eq]
+        refine Quotient.sound ⟨(sphereAffine z)⁻¹, inv_ne_zero hLne, ?_⟩
+        have hbranch : coneLiftOfSphere z
+            = (⟨fun j => if j = 0 then sphereAffine z else (1 : ℂ), by
+                intro hzero
+                have hfin : (1 : Fin (1 + 1)) ≠ 0 := by
+                  intro h; exact absurd (congrArg Fin.val h) (by simp)
+                have h1 : (fun j : Fin (1 + 1) =>
+                    if j = 0 then sphereAffine z else (1 : ℂ)) 1 = 1 := by simp [hfin]
+                apply one_ne_zero
+                rw [← h1, congrFun hzero 1]⟩ : projectiveCone 1) := by
+          simp only [coneLiftOfSphere, if_neg hz2]
+        rw [hbranch]
+        show (fun j : Fin (1 + 1) => if j = 0 then (1 : ℂ) else (sphereAffine z)⁻¹)
+            = (sphereAffine z)⁻¹ • (fun j : Fin (1 + 1) =>
+                if j = 0 then sphereAffine z else (1 : ℂ))
+        funext j
+        fin_cases j
+        · show (if (0 : Fin (1 + 1)) = 0 then (1 : ℂ) else (sphereAffine z)⁻¹)
+              = (sphereAffine z)⁻¹ * (if (0 : Fin (1 + 1)) = 0 then sphereAffine z else (1 : ℂ))
+          rw [if_pos rfl, if_pos rfl, inv_mul_cancel₀ hLne]
+        · show (if (1 : Fin (1 + 1)) = 0 then (1 : ℂ) else (sphereAffine z)⁻¹)
+              = (sphereAffine z)⁻¹ * (if (1 : Fin (1 + 1)) = 0 then sphereAffine z else (1 : ℂ))
+          rw [if_neg (fun h => hzfin h.symm), if_neg (fun h => hzfin h.symm), mul_one]
+    have hwball : w ∈ Metric.ball
+        (⟨coneEZero 1, coneEZero_ne_zero 1⟩ : projectiveCone 1) r₀ := by
+      rw [Metric.mem_ball]
+      show dist (w.val) ((⟨coneEZero 1, coneEZero_ne_zero 1⟩ : projectiveCone 1).val) < r₀
+      refine (dist_pi_lt_iff hr₀pos).mpr fun j => ?_
+      fin_cases j
+      · have hv0 : ((⟨coneEZero 1, coneEZero_ne_zero 1⟩ : projectiveCone 1).val) 0 = 1 :=
+          coneEZero_zero 1
+        show dist (w.val 0) (((⟨coneEZero 1, coneEZero_ne_zero 1⟩ : projectiveCone 1).val) 0)
+            < r₀
+        rw [hw0, hv0, dist_self]
+        exact hr₀pos
+      · have hfin : (1 : Fin (1 + 1)) ≠ 0 := by
+          intro h; exact absurd (congrArg Fin.val h) (by simp)
+        have hv1 : ((⟨coneEZero 1, coneEZero_ne_zero 1⟩ : projectiveCone 1).val) 1 = 0 := by
+          show coneEZero 1 1 = 0
+          simp [coneEZero, hfin]
+        show dist (w.val 1) (((⟨coneEZero 1, coneEZero_ne_zero 1⟩ : projectiveCone 1).val) 1)
+            < r₀
+        rw [hw1, hv1, Complex.dist_eq, sub_zero, Complex.abs_inv,
+          inv_eq_one_div, div_lt_iff (Complex.abs_pos.mpr hLne)]
+        have hcomm : r₀ * Complex.abs (sphereAffine z)
+            = Complex.abs (sphereAffine z) * r₀ := mul_comm _ _
+        linarith
+    have hwt' : w ∈ (fun v : projectiveCone 1 =>
+        Quotient.mk (projectiveConeSetoid 1) v) ⁻¹' t := hr₀ hwball
+    rw [hwmk]
+    exact htsub hwt'
 
 /-- **THE INVERSE MAP IS CONTINUOUS.** -/
 theorem quotientConeMap_continuous : Continuous quotientConeMap := by
   rw [continuous_iff_continuousAt]
   intro s
   by_cases hpole : (s : EuclideanSpace ℝ (Fin 3)) 2 = 1
-  · have hs : s = (⟨WithLp.toLp 2 ![0, 0, 1], by
-      rw [mem_sphere_iff_coord]
-      simp only [PiLp.toLp_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons, Matrix.cons_val_two]
-      norm_num⟩ : unitSphereType) := by
-      have hnp := eq_northPole_of_pole hpole
-      sorry  -- DESIGNATED REPAIR POINT: northPole's element spelling
-    rw [hs]
+  · rw [eq_northPole_of_pole hpole]
     exact quotientConeMap_continuousAt_pole
-  · exact quotientConeMap_continuousAt_nonpole hnp
+  · exact quotientConeMap_continuousAt_nonpole hpole
 
 /-- **THE INVERSE MAP.** -/
 noncomputable def plSphereHopfInv :
@@ -695,12 +917,12 @@ theorem plSphereHopfInv_apply (s : unitSphereType) :
 /-- **THE FIRST CANCELLATION LAW (morphism level).** -/
 theorem plSphereHopf_comp_inv :
     plSphereHopf ≫ plSphereHopfInv = 𝟙 _ :=
-  TopCat.ext fun s => plSphereOfPt_plConeOfPt s  -- REPAIR POINT: the TopCat.ext binder shape
+  TopCat.ext fun p => plConeOfPt_plSphereOfPt p
 
 /-- **THE SECOND CANCELLATION LAW (morphism level).** -/
 theorem plSphereHopfInv_comp :
     plSphereHopfInv ≫ plSphereHopf = 𝟙 _ :=
-  TopCat.ext fun p => plConeOfPt_plSphereOfPt p
+  TopCat.ext fun s => plSphereOfPt_plConeOfPt s
 
 /-! ## §5 The cohomology transfer -/
 
@@ -722,8 +944,7 @@ theorem plConePullback_comp_pushback (k : ℕ) :
   rw [show plConePullback k = cohomologyPullbackOf plSphereHopf k from rfl,
     show plConePushback k = cohomologyPullbackOf plSphereHopfInv k from rfl,
     ← cohomologyPullbackOf_comp]
-  congr 1
-  exact plSphereHopf_comp_inv
+  rw [plSphereHopfInv_comp, cohomologyPullbackOf_id]
 
 /-- **THE SECOND ISO RECEIPT.** -/
 theorem plConePushback_comp_pullback (k : ℕ) :
@@ -731,8 +952,7 @@ theorem plConePushback_comp_pullback (k : ℕ) :
   rw [show plConePullback k = cohomologyPullbackOf plSphereHopf k from rfl,
     show plConePushback k = cohomologyPullbackOf plSphereHopfInv k from rfl,
     ← cohomologyPullbackOf_comp]
-  congr 1
-  exact plSphereHopfInv_comp
+  rw [plSphereHopf_comp_inv, cohomologyPullbackOf_id]
 
 /-- **THE TRANSFERRED CLASS.** The sphere class's image at the ambient
 line, at the Stage-2F family spelling (the two families are definitionally
@@ -771,13 +991,13 @@ sphere class is nonzero. -/
 theorem ambientLineChart_live_transferred
     (ω : singularCohomologyOf (TopCat.of unitSphereType) 2)
     (hω : ω ≠ 0) :
-    rationalHodgeSubspace (ambientLineChartDatum (ambientLineClassOf ω)).hodgeBigrading 1 ≠ ⊥ :=
+    rationalHodgeSubspace ((ambientLineChartDatum (ambientLineClassOf ω)).hodgeBigrading 1) ≠ ⊥ :=
   ambientLineChart_live_one _ (ambientLineClassOf_ne_zero ω hω)
 
 /-- **A LIVE AMBIENT LINE CHART DATUM EXISTS, UNCONDITIONALLY.** -/
 theorem exists_live_ambient_line_chart :
     ∃ κ : RationalSingularCohomology (projectiveWorldAnalytification 1) 2,
-      rationalHodgeSubspace (ambientLineChartDatum κ).hodgeBigrading 1 ≠ ⊥ := by
+      rationalHodgeSubspace ((ambientLineChartDatum κ).hodgeBigrading 1) ≠ ⊥ := by
   obtain ⟨ω, hω⟩ := exists_nonzero_cohomology_of_nontrivial_homology
     (TopCat.of unitSphereType) 2 (by omega) nontrivial_sphereHomology_two
   exact ⟨ambientLineClassOf ω, ambientLineChart_live_transferred ω hω⟩
