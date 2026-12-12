@@ -347,6 +347,20 @@ theorem ambientLineChart_cyclic_one
     (κ : RationalSingularCohomology (projectiveWorldAnalytification 1) 2) :
     ∃ C : RealizedCorrespondenceKrylovCertificate (projectiveWorld 1)
         (ambientLineChartDatum κ) 1, C.IsKrylovCyclic := by
+  -- CI round 3: the monogenic engine's binder elaboration needs the Module
+  -- and AddCommGroup instances at the CONSTRUCTED datum's own projection
+  -- spelling `(ambientLineChartDatum κ).analytification (2 * 1)`; the search
+  -- stalls there (the projection chain is stuck at instance transparency),
+  -- so provide the pair via haveI at the exact goal shape, derived from the
+  -- rfl-identified literal spelling (the wave-19 doctrine).
+  haveI hmod : Module ℚ (RationalSingularCohomology
+      (ambientLineChartDatum κ).analytification (2 * 1)) :=
+    inferInstanceAs (Module ℚ (RationalSingularCohomology
+      (projectiveWorldAnalytification 1) 2))
+  haveI hadd : AddCommGroup (RationalSingularCohomology
+      (ambientLineChartDatum κ).analytification (2 * 1)) :=
+    inferInstanceAs (AddCommGroup (RationalSingularCohomology
+      (projectiveWorldAnalytification 1) 2))
   refine exists_cyclic_certificate_of_monogenic_chart
     (V := projectiveWorld 1) (H := ambientLineChartDatum κ) (p := 1)
     (ambientSubspaceCycle 1 1 (by omega)) ?_ ?_
