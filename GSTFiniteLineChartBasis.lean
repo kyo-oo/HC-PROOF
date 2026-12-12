@@ -76,6 +76,8 @@ import GSTFiniteLineHonestHodgeData
 import GSTFiniteLineGeneralMLaw
 import GSTFiniteLinePrimitiveXSourceFamilies
 import GSTFiniteLinePointsGateDischarge
+import GSTSingularCohomologyMaps
+import GSTFinitePointHodgeData
 import GSTUniversalGenuineClosure
 import GSTCanonicalGenuineFamily
 import GSTClassicalHodgeFiberedCosmology
@@ -90,13 +92,18 @@ open AlgebraicGeometry
 open GSTProjectiveOverC
 open GSTGeometricRealizationStage2D GSTGeometricRealizationStage2F
 open GSTGeometricRealizationStage2G
-open GSTClassicalHodgeFiberedCosmology
-open GSTPositiveDimensionalLiveCoreKit
+open GSTSingularCohomologyMaps
+open GSTSphereUnionComponents
+open GSTFiniteLineFenceDischarge
 open GSTFiniteLineOverBase
 open GSTFiniteLineHonestHodgeData
 open GSTFiniteLineGeneralMLaw
-open GSTFiniteLinePrimitiveXSourceFamilies
 open GSTFiniteLinePointsGateDischarge
+open GSTFiniteLinePrimitiveXSource
+open GSTFinitePointHodgeData
+open GSTHodgeSingleHypothesisConditional
+open GSTClassicalHodgeFiberedCosmology
+open GSTPositiveDimensionalLiveCoreKit
 open GSTCanonicalGenuineFamily
 open GSTUniversalGenuineClosure
 
@@ -119,6 +126,23 @@ local instance (priority := high) instFLCBAddCommGroup
     {V : SmoothProjectiveComplexScheme} (A : AnalytificationData V) (n : Nat) :
     AddCommGroup (RationalSingularCohomology A n) :=
   inferInstanceAs (AddCommGroup (singularCohomologyOf A.space n))
+
+/-! ## §0b The fold-index cast bounds (the NeZero subtraction identity,
+provided once so the index casts never re-derive it) -/
+
+/-- The up-cast bound: every `Fin (M-1+1)` value is a `Fin M` value. -/
+theorem lineCastUp_val_lt (M : ℕ) [NeZero M] (k : Fin (M - 1 + 1)) :
+    k.val < M := by
+  have hM : 0 < M := Nat.pos_of_neZero M
+  have hk := k.isLt
+  omega
+
+/-- The down-cast bound: every `Fin M` value is a `Fin (M-1+1)` value. -/
+theorem lineCastDown_val_lt (M : ℕ) [NeZero M] (i : Fin M) :
+    i.val < M - 1 + 1 := by
+  have hM : 0 < M := Nat.pos_of_neZero M
+  have hi := i.isLt
+  omega
 
 /-! ## §1 The honest datum and the two source-class families -/
 
@@ -208,8 +232,7 @@ theorem finsuppComb_mem_span {VQ : Type} [AddCommGroup VQ] [Module ℚ VQ]
     finsuppComb c g ∈ Submodule.span ℚ (Set.range c) := by
   have hcomb : finsuppComb c g = ∑ i ∈ g.support, (g i : ℚ) • c i := rfl
   rw [hcomb]
-  apply Finset.sum_mem
-  intro i _
+  refine Submodule.sum_mem _ (fun i _ => ?_)
   exact Submodule.smul_mem _ _
     (Submodule.subset_span (Set.mem_range_self i))
 
@@ -231,7 +254,7 @@ theorem finsuppComb_inj_of_indep {VQ : Type} [AddCommGroup VQ] [Module ℚ VQ]
   have hfun : ∑ i : Fin M, (g i : ℚ) • c i = 0 := by
     calc ∑ i : Fin M, (g i : ℚ) • c i
         = ∑ i ∈ g.support, (g i : ℚ) • c i := by
-          exact (Finset.sum_subset g.support_subset_univ
+          exact (Finset.sum_subset (Finset.subset_univ g.support)
             (fun i _ hi => by rw [Finsupp.notMem_support_iff.mp hi, zero_smul])).symm
       _ = 0 := hcomb.symm
   have hzero : ∀ i : Fin M, (g i : ℚ) = 0 :=
@@ -271,10 +294,14 @@ noncomputable def spanEquiv {VQ : Type} [AddCommGroup VQ] [Module ℚ VQ]
   LinearEquiv.ofBijective
     (LinearMap.codRestrict (finsuppComb c) S
       (fun g => hS ▸ finsuppComb_mem_span c g))
-    ⟨fun g1 g2 hg => finsuppComb_inj_of_indep c hindep g1 g2
-        (congrArg Subtype.val hg),
+    ⟨fun g1 g2 hg => by
+        have hval : finsuppComb c g1 = finsuppComb c g2 := congrArg Subtype.val hg
+        have hzero : finsuppComb c (g1 - g2) = 0 := by
+          rw [map_sub, hval, sub_self]
+        have hsub : g1 - g2 = 0 := finsuppComb_inj_of_indep c hindep (g1 - g2) hzero
+        exact sub_eq_zero.mp hsub,
       fun s => by
-        obtain ⟨g, hg⟩ := finsuppComb_surj_of_mem c S hS s.1 s.2
+        obtain ⟨g, hg⟩ := finsuppComb_surj_of_mem c S hS s.val s.property
         exact ⟨g, Subtype.ext hg⟩⟩
 
 /-- The span-equivalence reads a Kronecker packet as the family element. -/
@@ -285,6 +312,7 @@ theorem spanEquiv_single {VQ : Type} [AddCommGroup VQ] [Module ℚ VQ]
     (spanEquiv c hindep S hS) (Finsupp.single i (1 : ℚ)) =
       ⟨c i, hS ▸ Submodule.subset_span (Set.mem_range_self i)⟩ := by
   apply Subtype.ext
+  show finsuppComb c (Finsupp.single i (1 : ℚ)) = c i
   exact finsuppComb_single c i
 
 /-! ## §3 The fold-index cast families -/
@@ -296,14 +324,14 @@ abbrev lineOneCastFam (M : ℕ) [NeZero M]
     (ω : singularCohomologyOf (TopCat.of unitSphereType) 2) :
     Fin (M - 1 + 1) → RationalSingularCohomology
       (finiteLineAnalytificationUnconditional M) 2 :=
-  fun k => lineOneClass M ω ⟨k.val, by omega⟩
+  fun k => lineOneClass M ω ⟨k.val, lineCastUp_val_lt M k⟩
 
 /-- The index cast of the weight-zero family. -/
 abbrev lineZeroCastFam (M : ℕ) [NeZero M]
     (ω : singularCohomologyOf (TopCat.of unitSphereType) 2) :
     Fin (M - 1 + 1) → RationalSingularCohomology
       (finiteLineAnalytificationUnconditional M) 0 :=
-  fun k => lineZeroClass M ω ⟨k.val, by omega⟩
+  fun k => lineZeroClass M ω ⟨k.val, lineCastUp_val_lt M k⟩
 
 /-- The cast ranges coincide. -/
 theorem lineOneCastFam_range (M : ℕ) [NeZero M]
@@ -312,11 +340,11 @@ theorem lineOneCastFam_range (M : ℕ) [NeZero M]
   ext y
   constructor
   · rintro ⟨k, rfl⟩
-    exact ⟨⟨k.val, by omega⟩, rfl⟩
+    exact ⟨⟨k.val, lineCastUp_val_lt M k⟩, rfl⟩
   · rintro ⟨i, rfl⟩
-    exact ⟨⟨i.val, by omega⟩, by
-      show lineOneClass M ω ⟨i.val, by omega⟩ = lineOneClass M ω i
-      rfl⟩
+    refine ⟨⟨i.val, lineCastDown_val_lt M i⟩, ?_⟩
+    show lineOneClass M ω ⟨i.val, lineCastDown_val_lt M i⟩ = lineOneClass M ω i
+    rfl
 
 /-- The weight-zero cast range. -/
 theorem lineZeroCastFam_range (M : ℕ) [NeZero M]
@@ -325,11 +353,11 @@ theorem lineZeroCastFam_range (M : ℕ) [NeZero M]
   ext y
   constructor
   · rintro ⟨k, rfl⟩
-    exact ⟨⟨k.val, by omega⟩, rfl⟩
+    exact ⟨⟨k.val, lineCastUp_val_lt M k⟩, rfl⟩
   · rintro ⟨i, rfl⟩
-    exact ⟨⟨i.val, by omega⟩, by
-      show lineZeroClass M ω ⟨i.val, by omega⟩ = lineZeroClass M ω i
-      rfl⟩
+    refine ⟨⟨i.val, lineCastDown_val_lt M i⟩, ?_⟩
+    show lineZeroClass M ω ⟨i.val, lineCastDown_val_lt M i⟩ = lineZeroClass M ω i
+    rfl
 
 /-- The cast-family independence at weight one. -/
 theorem lineOneCastFam_indep (M : ℕ) [NeZero M]
@@ -338,7 +366,7 @@ theorem lineOneCastFam_indep (M : ℕ) [NeZero M]
     LinearIndependent ℚ (lineOneCastFam M ω) :=
   (finiteLineSourceOne_independent M (finiteLineAnalytificationUnconditional M)
     (finiteLineAnalytificationUnconditional_space M) ω hω).comp
-    (fun k : Fin (M - 1 + 1) => (⟨k.val, by omega⟩ : Fin M))
+    (fun k : Fin (M - 1 + 1) => (⟨k.val, lineCastUp_val_lt M k⟩ : Fin M))
     (by
       intro a b hab
       apply Fin.ext
@@ -350,7 +378,7 @@ theorem lineZeroCastFam_indep (M : ℕ) [NeZero M]
     LinearIndependent ℚ (lineZeroCastFam M ω) :=
   (finiteLineSourceZero_independent M (finiteLineAnalytificationUnconditional M)
     (finiteLineAnalytificationUnconditional_space M) ω).comp
-    (fun k : Fin (M - 1 + 1) => (⟨k.val, by omega⟩ : Fin M))
+    (fun k : Fin (M - 1 + 1) => (⟨k.val, lineCastUp_val_lt M k⟩ : Fin M))
     (by
       intro a b hab
       apply Fin.ext
@@ -392,12 +420,12 @@ theorem lineOneBasis_apply (M : ℕ) [NeZero M]
     (hω : ω ≠ 0) (k : Fin (M - 1 + 1)) :
     lineOneBasis M ω hω k =
       ⟨(lineDatum M ω).cycleClass 1
-          (finiteLineSourceOne M ⟨k.val, by omega⟩), by
+          (finiteLineSourceOne M ⟨k.val, lineCastUp_val_lt M k⟩), by
         show (lineDatum M ω).cycleClass 1
-            (finiteLineSourceOne M ⟨k.val, by omega⟩) ∈ _
+            (finiteLineSourceOne M ⟨k.val, lineCastUp_val_lt M k⟩) ∈ _
         rw [lineOneFiber_eq_span]
         exact Submodule.subset_span
-          (Set.mem_range_self ⟨k.val, by omega⟩)⟩ := by
+          (Set.mem_range_self ⟨k.val, lineCastUp_val_lt M k⟩)⟩ := by
   have hrepr : (lineOneBasis M ω hω).repr =
       (spanEquiv (lineOneCastFam M ω) (lineOneCastFam_indep M ω hω)
         (rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 1))
@@ -426,12 +454,12 @@ theorem lineZeroBasis_apply (M : ℕ) [NeZero M]
     (k : Fin (M - 1 + 1)) :
     lineZeroBasis M ω k =
       ⟨(lineDatum M ω).cycleClass 0
-          (finiteLineSourceZero M ⟨k.val, by omega⟩), by
+          (finiteLineSourceZero M ⟨k.val, lineCastUp_val_lt M k⟩), by
         show (lineDatum M ω).cycleClass 0
-            (finiteLineSourceZero M ⟨k.val, by omega⟩) ∈ _
+            (finiteLineSourceZero M ⟨k.val, lineCastUp_val_lt M k⟩) ∈ _
         rw [lineZeroFiber_eq_span]
         exact Submodule.subset_span
-          (Set.mem_range_self ⟨k.val, by omega⟩)⟩ := by
+          (Set.mem_range_self ⟨k.val, lineCastUp_val_lt M k⟩)⟩ := by
   have hrepr : (lineZeroBasis M ω).repr =
       (spanEquiv (lineZeroCastFam M ω) (lineZeroCastFam_indep M ω)
         (rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 0))
@@ -531,11 +559,12 @@ theorem lineOne_not_monogenic (M : ℕ) [NeZero M] (hM : 2 ≤ M)
     intro i
     rw [lineOneFiber_eq_span M ω]
     exact Submodule.subset_span (Set.mem_range_self i)
-  obtain ⟨r0, hr0⟩ := hgen _ (hmem ⟨0, by omega⟩)
+  obtain ⟨r0, hr0⟩ := hgen _ (hmem ⟨0, Nat.pos_of_neZero M⟩)
   obtain ⟨r1, hr1⟩ := hgen _ (hmem ⟨1, by omega⟩)
   have hpair : LinearIndependent ℚ
-      (fun k : Fin 2 => lineOneClass M ω ⟨k.val, by omega⟩) :=
-    hindepM.comp (fun k : Fin 2 => (⟨k.val, by omega⟩ : Fin M))
+      (fun k : Fin 2 => lineOneClass M ω
+        ⟨k.val, by have := k.isLt; omega⟩) :=
+    hindepM.comp (fun k : Fin 2 => (⟨k.val, by have := k.isLt; have := hM; omega⟩ : Fin M))
       (by
         intro a b hab
         apply Fin.ext
@@ -559,11 +588,12 @@ theorem lineZero_not_monogenic (M : ℕ) [NeZero M] (hM : 2 ≤ M)
     intro i
     rw [lineZeroFiber_eq_span M ω]
     exact Submodule.subset_span (Set.mem_range_self i)
-  obtain ⟨r0, hr0⟩ := hgen _ (hmem ⟨0, by omega⟩)
+  obtain ⟨r0, hr0⟩ := hgen _ (hmem ⟨0, Nat.pos_of_neZero M⟩)
   obtain ⟨r1, hr1⟩ := hgen _ (hmem ⟨1, by omega⟩)
   have hpair : LinearIndependent ℚ
-      (fun k : Fin 2 => lineZeroClass M ω ⟨k.val, by omega⟩) :=
-    hindepM.comp (fun k : Fin 2 => (⟨k.val, by omega⟩ : Fin M))
+      (fun k : Fin 2 => lineZeroClass M ω
+        ⟨k.val, by have := k.isLt; omega⟩) :=
+    hindepM.comp (fun k : Fin 2 => (⟨k.val, by have := k.isLt; have := hM; omega⟩ : Fin M))
       (by
         intro a b hab
         apply Fin.ext

@@ -487,7 +487,7 @@ Total modules: 1127; active cone: 228; diagnostic-only cone: 48.
 | [GSTFiniteDominantAllCodimensionDescent](../../GSTFiniteDominantAllCodimensionDescent.lean) | research/archive | — | 1 | 0 |
 | [GSTFiniteGroupCocycleAveraging](../../GSTFiniteGroupCocycleAveraging.lean) | research/archive | — | 0 | 1 |
 | [GSTFiniteLineAnalytification](../../GSTFiniteLineAnalytification.lean) | research/archive | finite line, quadric | 3 | 1 |
-| [GSTFiniteLineChartBasis](../../GSTFiniteLineChartBasis.lean) | research/archive | — | 9 | 1 |
+| [GSTFiniteLineChartBasis](../../GSTFiniteLineChartBasis.lean) | research/archive | — | 11 | 1 |
 | [GSTFiniteLineClosedImmersion](../../GSTFiniteLineClosedImmersion.lean) | research/archive | finite line, quadric | 3 | 1 |
 | [GSTFiniteLineCycleCorrespondence](../../GSTFiniteLineCycleCorrespondence.lean) | research/archive | finite line | 4 | 1 |
 | [GSTFiniteLineCycleCorrespondenceAction](../../GSTFiniteLineCycleCorrespondenceAction.lean) | research/archive | finite line, quadric | 4 | 1 |
