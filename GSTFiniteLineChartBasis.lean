@@ -128,25 +128,6 @@ local instance (priority := high) instFLCBAddCommGroup
     AddCommGroup (RationalSingularCohomology A n) :=
   inferInstanceAs (AddCommGroup (singularCohomologyOf A.space n))
 
-/-- The AddCommGroup-structure bridge at the honest datum's own
-analytification projection (the same wave-57 discipline at the projected
-spelling the generic engines demand). -/
-local instance (priority := high) instFLCBDatumAddCommGroup (M : ℕ)
-    [NeZero M] (ω : singularCohomologyOf (TopCat.of unitSphereType) 2)
-    (n : Nat) :
-    AddCommGroup (RationalSingularCohomology (lineDatum M ω).analytification n) :=
-  inferInstanceAs
-    (AddCommGroup (singularCohomologyOf (lineDatum M ω).analytification |>.space n))
-
-/-- The Module-structure bridge at the honest datum's own analytification
-projection. -/
-local instance (priority := high) instFLCBDatumModule (M : ℕ)
-    [NeZero M] (ω : singularCohomologyOf (TopCat.of unitSphereType) 2)
-    (n : Nat) :
-    Module ℚ (RationalSingularCohomology (lineDatum M ω).analytification n) :=
-  inferInstanceAs
-    (Module ℚ (singularCohomologyOf (lineDatum M ω).analytification |>.space n))
-
 /-! ## §0b The fold-index cast bounds (the NeZero subtraction identity,
 provided once so the index casts never re-derive it) -/
 
@@ -179,6 +160,31 @@ theorem lineDatum_analytification (M : ℕ) [NeZero M]
     (lineDatum M ω).analytification =
       finiteLineAnalytificationUnconditional M :=
   rfl
+
+/-- The AddCommGroup-structure bridge at the honest datum's own
+analytification projection (the wave-57 discipline at the projected
+spelling the generic engines demand; declared AFTER `lineDatum` so the
+identifier resolves - the round-3 autoImplicit poison: an identifier used
+before its declaration becomes an implicitly bound variable, the instance
+silently fails to elaborate, and every later synthesis at this spelling
+dives through the global chain into the homological machinery). -/
+local instance (priority := high) instFLCBDatumAddCommGroup (M : ℕ)
+    [NeZero M] (ω : singularCohomologyOf (TopCat.of unitSphereType) 2)
+    (n : Nat) :
+    AddCommGroup (RationalSingularCohomology (lineDatum M ω).analytification n) :=
+  inferInstanceAs
+    (AddCommGroup (singularCohomologyOf
+      ((lineDatum M ω).analytification).space n))
+
+/-- The Module-structure bridge at the honest datum's own analytification
+projection (same placement law: after the `lineDatum` declaration). -/
+local instance (priority := high) instFLCBDatumModule (M : ℕ)
+    [NeZero M] (ω : singularCohomologyOf (TopCat.of unitSphereType) 2)
+    (n : Nat) :
+    Module ℚ (RationalSingularCohomology (lineDatum M ω).analytification n) :=
+  inferInstanceAs
+    (Module ℚ (singularCohomologyOf
+      ((lineDatum M ω).analytification).space n))
 
 /-- The honest weight-`0` source-class family: the class of the `i`-th
 component source cycle under the honest datum's genuine mass map. -/
@@ -754,22 +760,22 @@ theorem anyDatum_chart_finiteness (M : ℕ) [NeZero M]
   have hfib0 : ClassicalHodgeFiber (finiteLineWorld M)
       ⟨finiteLineAnalytificationUnconditional M, hbig, hclF⟩ 0
       = ClassicalHodgeFiber (finiteLineWorld M) (lineDatum M ω) 0 := by
-    show ↥(rationalHodgeSubspace (hbig 0)) =
-        ↥(rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 0))
+    show rationalHodgeSubspace (hbig 0) =
+        rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 0)
     rw [hzero]
   have hfib1 : ClassicalHodgeFiber (finiteLineWorld M)
       ⟨finiteLineAnalytificationUnconditional M, hbig, hclF⟩ 1
       = ClassicalHodgeFiber (finiteLineWorld M) (lineDatum M ω) 1 := by
-    show ↥(rationalHodgeSubspace (hbig 1)) =
-        ↥(rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 1))
+    show rationalHodgeSubspace (hbig 1) =
+        rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading 1)
     rw [hone]
   have hfibq : ∀ q' : Nat,
       ClassicalHodgeFiber (finiteLineWorld M)
         ⟨finiteLineAnalytificationUnconditional M, hbig, hclF⟩ (q' + 2)
         = ClassicalHodgeFiber (finiteLineWorld M) (lineDatum M ω) (q' + 2) := by
     intro q'
-    show ↥(rationalHodgeSubspace (hbig (q' + 2))) =
-        ↥(rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading (q' + 2)))
+    show rationalHodgeSubspace (hbig (q' + 2)) =
+        rationalHodgeSubspace ((lineDatum M ω).hodgeBigrading (q' + 2))
     have hq : hbig (q' + 2) = (lineDatum M ω).hodgeBigrading (q' + 2) :=
       hbg' (q' + 2)
     rw [hq]
