@@ -93,6 +93,12 @@ local instance plCarrierTopology (n : ℕ) :
     TopologicalSpace (ComplexPoint (projectiveWorld n)) :=
   honestTopology theProjectivePointsGate (projectiveWorld n)
 
+/-- **The cone carrier's metric** (the induced subtype metric; Mathlib does not
+synthesize it for this Subtype, so it is declared locally for the ε-δ
+continuity work). -/
+local instance coneCarrierMetric : PseudoMetricSpace (projectiveCone 1) :=
+  PseudoMetricSpace.induced (·.val) inferInstance
+
 namespace GSTProjectiveLineSphereBridge
 
 /-! ## §0 The cone-OPTION roundtrips -/
@@ -159,29 +165,23 @@ theorem coneToOpt_optToCone (o : Option ℂ) :
   cases o with
   | none =>
       rw [optToCone, coneToOpt_mk]
-      have h1 : (coneEZero 1 : Fin (1 + 1) → ℂ) 1 = 0 := by
+      have h1 : (optToConePt none).val 1 = (0 : ℂ) := by
+        show coneEZero 1 1 = 0
         have hfin : (1 : Fin (1 + 1)) ≠ 0 := by
           intro h; exact absurd (congrArg Fin.val h) (by simp)
         simp [coneEZero, hfin]
-      simp only [optToConePt, coneToOptPt]
-      split
-      · rfl
-      · next h => exact absurd h1 h
+      rw [coneToOptPt, if_pos h1]
   | some t =>
       rw [optToCone, coneToOpt_mk]
-      have h1 : ¬((1 : Fin (1 + 1)) = 0) := by
+      have hfin : (1 : Fin (1 + 1)) ≠ 0 := by
         intro h; exact absurd (congrArg Fin.val h) (by simp)
-      have hne : ¬((fun j : Fin (1 + 1) => if j = 0 then t else (1 : ℂ)) 1
-          = (0 : ℂ)) := by
+      have hne : ¬((optToConePt (some t)).val 1 = (0 : ℂ)) := by
         show ¬((if (1 : Fin (1 + 1)) = 0 then t else (1 : ℂ)) = (0 : ℂ))
-        rw [if_neg h1]
+        rw [if_neg hfin]
         exact one_ne_zero
-      simp only [optToConePt, coneToOptPt]
-      split
-      · next h => exact absurd hne h
-      · show (some ((fun j : Fin (1 + 1) => if j = 0 then t else (1 : ℂ)) 0
-          / (fun j : Fin (1 + 1) => if j = 0 then t else (1 : ℂ)) 1)) = some t
-        exact congrArg some (div_one t)
+      rw [coneToOptPt, if_neg hne]
+      show some (t / 1) = some t
+      exact congrArg some (div_one t)
 
 /-- **THE SECOND ROUNDTRIP.** The reading followed by the section is the
 identity on the `ℂ*`-line space. -/
@@ -589,7 +589,6 @@ theorem sphereAffine_normSq (s : unitSphereType)
   have hdiv : ∀ (a c : ℝ), c ≠ 0 → a / c * (a / c) = a * a / (c * c) := by
     intro a c hc
     field_simp
-    ring
   show (sphereAffine s).re * (sphereAffine s).re
       + (sphereAffine s).im * (sphereAffine s).im
       = (1 + (s : EuclideanSpace ℝ (Fin 3)) 2)
@@ -624,14 +623,17 @@ theorem quotientConeMap_eq (s : unitSphereType) :
       rw [sphereToCoord, if_pos hpole]
     rw [quotientConeMap, hread]
     simp only [optToCone, coneLiftOfSphere]
-    rw [if_pos hpole]
+    split
+    · rfl
+    · next h => exact absurd hpole h
   · have hread : sphereToCoord s = some (sphereAffine s) := by
       rw [sphereToCoord, if_neg hpole]
       rfl
     rw [quotientConeMap, hread]
     simp only [optToCone, coneLiftOfSphere]
-    rw [if_neg hpole]
-    exact Quotient.sound ⟨1, one_ne_zero, (one_smul ℂ _).symm⟩
+    split
+    · next h => exact absurd h hpole
+    · exact Quotient.sound ⟨1, one_ne_zero, (one_smul ℂ _).symm⟩
 
 /-- The inverse's non-pole branch: continuity at every non-pole sphere
 point, through the continuous quotient map and the affine coordinate's
@@ -661,8 +663,9 @@ theorem quotientConeMap_continuousAt_nonpole {s : unitSphereType}
     have := quotientConeMap_eq z
     rw [this]
     simp only [coneLiftOfSphere]
-    rw [if_neg hz]
-    exact Quotient.sound ⟨1, one_ne_zero, (one_smul ℂ _).symm⟩
+    split
+    · next h => exact absurd h hz
+    · exact Quotient.sound ⟨1, one_ne_zero, (one_smul ℂ _).symm⟩
   have hmk : @Continuous (projectiveCone 1) (projectiveConeSpace 1)
       (projectiveCone_topologicalSpace 1) (projectiveConeSpace_topologicalSpace 1)
       (Quotient.mk (projectiveConeSetoid 1)) :=
@@ -758,7 +761,9 @@ theorem quotientConeMap_continuousAt_pole :
         (⟨coneEZero 1, coneEZero_ne_zero 1⟩ : projectiveCone 1) := by
     rw [quotientConeMap_eq]
     simp only [coneLiftOfSphere]
-    rw [if_pos hp2]
+    split
+    · rfl
+    · next h => exact absurd hp2 h
   have hmk : @Continuous (projectiveCone 1) (projectiveConeSpace 1)
       (projectiveCone_topologicalSpace 1) (projectiveConeSpace_topologicalSpace 1)
       (Quotient.mk (projectiveConeSetoid 1)) :=
@@ -918,6 +923,7 @@ theorem quotientConeMap_continuousAt_pole :
         linarith
     have hwt' : w ∈ (fun v : projectiveCone 1 =>
         Quotient.mk (projectiveConeSetoid 1) v) ⁻¹' t := hr₀ hwball
+    show quotientConeMap z ∈ V
     rw [hwmk]
     exact htsub hwt'
 
@@ -947,14 +953,14 @@ theorem plSphereHopfInv_apply (s : unitSphereType) :
 
 /-! ## §4 The morphism cancellations -/
 
-/-- **THE FIRST CANCELLATION LAW (morphism level).** -/
 open CategoryTheory in
+/-- **THE FIRST CANCELLATION LAW (morphism level).** -/
 theorem plSphereHopf_comp_inv :
     plSphereHopf ≫ plSphereHopfInv = 𝟙 _ :=
   TopCat.ext fun p => plConeOfPt_plSphereOfPt p
 
-/-- **THE SECOND CANCELLATION LAW (morphism level).** -/
 open CategoryTheory in
+/-- **THE SECOND CANCELLATION LAW (morphism level).** -/
 theorem plSphereHopfInv_comp :
     plSphereHopfInv ≫ plSphereHopf = 𝟙 _ :=
   TopCat.ext fun s => plSphereOfPt_plConeOfPt s
@@ -1004,7 +1010,7 @@ theorem ambientLineClassOf_ne_zero
   intro hzero
   apply hω
   have h1 : (plConePushback 2) (ambientLineClassOf ω)
-      = (plConePushback 2) 0 := by rw [hzero, map_zero]
+      = (plConePushback 2) 0 := by rw [hzero]
   rw [show (plConePushback 2) (ambientLineClassOf ω)
       = ((plConePushback 2).comp (plConePullback 2)) ω from rfl,
     plConePullback_comp_pushback, LinearMap.id_apply, map_zero] at h1
