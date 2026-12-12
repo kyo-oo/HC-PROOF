@@ -402,10 +402,12 @@ theorem coneSphereLift_pole_continuousAt {x : projectiveCone 1}
   by_cases hy1 : y.val 1 = 0
   · have hlift : coneSphereLift y = GSTFiniteLineRiemann.northPole := by
       rw [coneSphereLift, coneToOptPt, if_pos hy1]
+      rfl
     have hxval : coneSphereLift x = GSTFiniteLineRiemann.northPole := by
       rw [coneSphereLift, coneToOptPt, if_pos hx1]
-    rw [hlift, hxval]
-    simp [dist_self]
+      rfl
+    rw [hlift, hxval, dist_self]
+    exact hε
   · -- the ball readout: both coordinates are within the min-radius
     have hy0 : ‖y.val 0 - x.val 0‖ < ‖x.val 0‖ / 2 := by
       have hpi0 : dist (y.val) (x.val) <
@@ -453,8 +455,8 @@ theorem coneSphereLift_pole_continuousAt {x : projectiveCone 1}
         field_simp
         ring
       have hfinal : ‖y.val 0 / y.val 1‖ ≥ 4 / ε := by
-        rw [habsdiv, hsimpl] at hcalc
-        exact hcalc
+        rw [habsdiv]
+        linarith [hcalc, hsimpl]
       have hsq : (‖y.val 0 / y.val 1‖) ^ 2 ≥ (4 / ε) ^ 2 := by
         have hbase : (0 : ℝ) ≤ 4 / ε := by positivity
         have hnonneg : (0 : ℝ) ≤ ‖y.val 0 / y.val 1‖ := norm_nonneg _
@@ -477,7 +479,7 @@ theorem coneSphereLift_pole_continuousAt {x : projectiveCone 1}
       have hconv : Complex.normSq (y.val 0 / y.val 1)
           = (y.val 0 / y.val 1).re * (y.val 0 / y.val 1).re
             + (y.val 0 / y.val 1).im * (y.val 0 / y.val 1).im := rfl
-      rw [← hconv] at hnormSq
+      rw [hconv] at hnormSq
       have hdenom : (y.val 0 / y.val 1).re * (y.val 0 / y.val 1).re
           + (y.val 0 / y.val 1).im * (y.val 0 / y.val 1).im + 1
           ≥ 16 / ε ^ 2 + 1 := by linarith
@@ -498,6 +500,7 @@ theorem coneSphereLift_pole_continuousAt {x : projectiveCone 1}
       exact hbound
     have hxval : coneSphereLift x = GSTFiniteLineRiemann.northPole := by
       rw [coneSphereLift, coneToOptPt, if_pos hx1]
+      rfl
     have hsub : dist (coneSphereLift y) (coneSphereLift x)
         = ‖stereoImageVec (y.val 0 / y.val 1) - ((GSTFiniteLineRiemann.northPole :
             unitSphereType) : EuclideanSpace ℝ (Fin 3))‖ := by
@@ -621,19 +624,13 @@ theorem quotientConeMap_eq (s : unitSphereType) :
   by_cases hpole : (s : EuclideanSpace ℝ (Fin 3)) 2 = 1
   · have hread : sphereToCoord s = none := by
       rw [sphereToCoord, if_pos hpole]
-    rw [quotientConeMap, hread]
-    simp only [optToCone, coneLiftOfSphere]
-    split
-    · rfl
-    · next h => exact absurd hpole h
+    rw [quotientConeMap, hread, coneLiftOfSphere, if_pos hpole]
+    rfl
   · have hread : sphereToCoord s = some (sphereAffine s) := by
       rw [sphereToCoord, if_neg hpole]
       rfl
-    rw [quotientConeMap, hread]
-    simp only [optToCone, coneLiftOfSphere]
-    split
-    · next h => exact absurd h hpole
-    · exact Quotient.sound ⟨1, one_ne_zero, (one_smul ℂ _).symm⟩
+    rw [quotientConeMap, hread, coneLiftOfSphere, if_neg hpole]
+    rfl
 
 /-- The inverse's non-pole branch: continuity at every non-pole sphere
 point, through the continuous quotient map and the affine coordinate's
@@ -661,11 +658,7 @@ theorem quotientConeMap_continuousAt_nonpole {s : unitSphereType}
             exact one_ne_zero (h1.symm.trans (congrFun hzero 1))⟩ : projectiveCone 1)) := by
     filter_upwards [(hopen.mem_nhds hmem)] with z hz
     have := quotientConeMap_eq z
-    rw [this]
-    simp only [coneLiftOfSphere]
-    split
-    · next h => exact absurd h hz
-    · exact Quotient.sound ⟨1, one_ne_zero, (one_smul ℂ _).symm⟩
+    rw [this, coneLiftOfSphere, if_neg hz]
   have hmk : @Continuous (projectiveCone 1) (projectiveConeSpace 1)
       (projectiveCone_topologicalSpace 1) (projectiveConeSpace_topologicalSpace 1)
       (Quotient.mk (projectiveConeSetoid 1)) :=
@@ -759,11 +752,7 @@ theorem quotientConeMap_continuousAt_pole :
   have hq₀ : quotientConeMap GSTFiniteLineRiemann.northPole
       = Quotient.mk (projectiveConeSetoid 1)
         (⟨coneEZero 1, coneEZero_ne_zero 1⟩ : projectiveCone 1) := by
-    rw [quotientConeMap_eq]
-    simp only [coneLiftOfSphere]
-    split
-    · rfl
-    · next h => exact absurd hp2 h
+    rw [quotientConeMap_eq, coneLiftOfSphere, if_pos hp2]
   have hmk : @Continuous (projectiveCone 1) (projectiveConeSpace 1)
       (projectiveCone_topologicalSpace 1) (projectiveConeSpace_topologicalSpace 1)
       (Quotient.mk (projectiveConeSetoid 1)) :=
@@ -866,7 +855,7 @@ theorem quotientConeMap_continuousAt_pole :
               = (sphereAffine z)⁻¹
           rw [if_neg (fun h => hzfin h.symm)]
         apply inv_ne_zero hLne
-        rw [← h3, congrFun hzero 1]
+        exact h3.symm.trans (congrFun hzero 1)
       · show (if (0 : Fin (1 + 1)) = 0 then (1 : ℂ) else (sphereAffine z)⁻¹) = 1
         rw [if_pos rfl]
       · show (if (1 : Fin (1 + 1)) = 0 then (1 : ℂ) else (sphereAffine z)⁻¹)
@@ -882,10 +871,8 @@ theorem quotientConeMap_continuousAt_pole :
                 have h1 : (fun j : Fin (1 + 1) =>
                     if j = 0 then sphereAffine z else (1 : ℂ)) 1 = 1 := by simp [hfin]
                 exact one_ne_zero (h1.symm.trans (congrFun hzero 1))⟩ : projectiveCone 1) := by
-          simp only [coneLiftOfSphere]
-          split
-          · next h => exact absurd h hz2
-          · exact Subtype.ext rfl
+          rw [coneLiftOfSphere, if_neg hz2]
+          exact Subtype.ext rfl
         rw [hbranch]
         show (fun j : Fin (1 + 1) => if j = 0 then (1 : ℂ) else (sphereAffine z)⁻¹)
             = (sphereAffine z)⁻¹ • (fun j : Fin (1 + 1) =>
@@ -1009,12 +996,15 @@ theorem ambientLineClassOf_ne_zero
     (hω : ω ≠ 0) : ambientLineClassOf ω ≠ 0 := by
   intro hzero
   apply hω
-  have h1 : (plConePushback 2) (ambientLineClassOf ω)
-      = (plConePushback 2) 0 := by rw [hzero]
-  rw [show (plConePushback 2) (ambientLineClassOf ω)
-      = ((plConePushback 2).comp (plConePullback 2)) ω from rfl,
-    plConePullback_comp_pushback, LinearMap.id_apply, map_zero] at h1
-  exact h1
+  have hid : ((plConePushback 2).comp (plConePullback 2)) ω
+      = (plConePushback 2) (ambientLineClassOf ω) := rfl
+  have hB : ω = ((plConePushback 2).comp (plConePullback 2)) ω := by
+    rw [plConePullback_comp_pushback, LinearMap.id_apply]
+  have hC : (plConePushback 2) (ambientLineClassOf ω)
+      = (0 : singularCohomologyOf (TopCat.of unitSphereType) 2) := by
+    rw [hzero]
+    exact map_zero (plConePushback 2)
+  exact hB.trans (hid.trans hC)
 
 /-- **THE FIRST UNCONDITIONAL NONZERO POSITIVE-DEGREE CLASS AT AN AMBIENT
 PROJECTIVE WORLD.** -/
