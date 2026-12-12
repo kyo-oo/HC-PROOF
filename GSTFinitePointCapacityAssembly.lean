@@ -302,7 +302,6 @@ theorem coreBasisRepr_surjective (M : ℕ)
       ((coreFiberEquiv M hbig hcl).symm
         ((coreFiberEquiv M hbig hcl) (g : Fin (M+1) → ℚ)))) i = g i
   rw [equivFun_symm_apply, hsymm]
-  rfl
 
 /-- **THE POINT-CLASS BASIS** — the anonymous repr-structure constructor
 (the wave-13 discipline: this vintage's `Module.Basis` takes the single
@@ -423,56 +422,6 @@ theorem corePointPairLetter_hodgeOp_val (M : ℕ)
         (corePointPairLetter_hodgeCompatible M hbig hcl hcl0 r c) x).1
       = matrixUnitOp (M+1) r c x.1 := rfl
 
-/-- The endomorphism extensionality at the point-class basis: two fiber
-endomorphisms agreeing on every basis vector are equal — proved from the
-fiber equivalence's own decomposition (no external basis-API). -/
-private theorem coreEnd_ext (M : ℕ)
-    (hbig : ∀ p : Nat, HodgeBigrading
-      (RationalSingularCohomology (finitePointAnalytification (M+1)) (2 * p)) (2 * p))
-    (hcl : ∀ p : Nat, codimensionCycles (finitePointWorld (M+1)).X p →ₗ[ℚ]
-      RationalSingularCohomology (finitePointAnalytification (M+1)) (2 * p))
-    (hcl0 : hcl 0 = zeroCycleClass (M+1))
-    (f g : Module.End ℚ
-      (ClassicalHodgeFiber (finitePointWorld (M+1)) (coreDatum M hbig hcl) 0))
-    (h : ∀ j : Fin (M+1), f (corePointClassBasis M hbig hcl j)
-        = g (corePointClassBasis M hbig hcl j)) :
-    f = g := by
-  apply LinearMap.ext
-  intro x
-  have hps : (coreFiberEquiv M hbig hcl).symm x
-      = ∑ i, ((coreFiberEquiv M hbig hcl).symm x) i • Pi.single i (1 : ℚ) := by
-    funext k
-    simp [Finset.sum_apply, Pi.single_apply, Pi.smul_apply, smul_eq_mul,
-      mul_ite, Finset.sum_ite_eq, Finset.sum_ite_eq']
-  have hxE : x = (coreFiberEquiv M hbig hcl)
-      ((coreFiberEquiv M hbig hcl).symm x) :=
-    ((coreFiberEquiv M hbig hcl).apply_symm_apply x).symm
-  rw [hxE, hps]
-  have hsplit : ∀ (F : Module.End ℚ
-      (ClassicalHodgeFiber (finitePointWorld (M+1)) (coreDatum M hbig hcl) 0)),
-      F ((coreFiberEquiv M hbig hcl)
-          (∑ i, ((coreFiberEquiv M hbig hcl).symm x) i • Pi.single i (1 : ℚ)))
-        = ∑ i, ((coreFiberEquiv M hbig hcl).symm x) i •
-          F ((coreFiberEquiv M hbig hcl) (Pi.single i (1 : ℚ))) := by
-    intro F
-    rw [map_sum, map_sum]
-    exact Finset.sum_congr rfl fun i _ => by rw [map_smul, map_smul]
-  rw [hsplit f, hsplit g]
-  have hb : ∀ i : Fin (M+1), f ((coreFiberEquiv M hbig hcl) (Pi.single i (1 : ℚ)))
-        = g ((coreFiberEquiv M hbig hcl) (Pi.single i (1 : ℚ))) := by
-    intro i
-    have hE : (coreFiberEquiv M hbig hcl) (Pi.single i (1 : ℚ))
-        = corePointClassBasis M hbig hcl i := by
-      rw [corePointClassBasis_apply M hbig hcl hcl0]
-      apply Subtype.ext
-      show (finitePointCohomologyIso (M+1)).symm (Pi.single i (1 : ℚ))
-          = (corePointClass M hbig hcl i).1
-      have h0 := corePointClass_iso M hbig hcl hcl0 i
-      rw [← h0]
-      exact (finitePointCohomologyIso (M+1)).symm_apply_apply (Pi.single i (1 : ℚ))
-    rw [hE]
-    exact h i
-  exact Finset.sum_congr rfl fun i _ => by rw [hb i]
 /-- **(iii) THE SUCCESSOR-FOLD OPERATOR SUPPLY AT THE NON-MONOGENIC
 CHART.**  The nilpotent successor fold on the point-class basis is the
 finite sum of the `M` genuine off-diagonal point-pair letters' Hodge
@@ -491,7 +440,7 @@ theorem coreSuccessorFold_eq_letterSum (M : ℕ)
           ⟨i.val + 1, by omega⟩ ⟨i.val, by omega⟩).hodgeOperator
         (corePointPairLetter_hodgeCompatible M hbig hcl hcl0
           ⟨i.val + 1, by omega⟩ ⟨i.val, by omega⟩) := by
-  refine coreEnd_ext M hbig hcl hcl0 _ _ (fun j => ?_)
+  refine Module.Basis.ext (corePointClassBasis M hbig hcl) (fun j => ?_)
   have hdual : ∀ i k : Fin (M+1), (corePointClassBasis M hbig hcl).coord i
       ((corePointClassBasis M hbig hcl) k) = if i = k then 1 else 0 := by
     intro i k

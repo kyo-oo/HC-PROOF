@@ -211,6 +211,7 @@ theorem uniqueChainGen_d (A : AnalytificationData V)
       ((TopCat.toSSet.obj A.space).δ i (chosenSimplex A hne (n + 1)))
       (chosenSimplex A hne n)]
   rw [hlhs, ← Finset.sum_smul, altFaceSum]
+  rfl
 
 /-- The element-level form of the boundary collapse. -/
 theorem uniqueChainGen_d_element (A : AnalytificationData V)
@@ -463,7 +464,6 @@ theorem rationalSingularCohomology_subsingleton_of_subsingleton_space
           (a.1.hom ((uniqueChainGen A hne (2 * j)).hom (1 : ℚ))
             - b.1.hom ((uniqueChainGen A hne (2 * j)).hom (1 : ℚ)))
           (chosenSimplex A hne ((ComplexShape.up ℕ).prev (2 * j)))
-        rw [ModuleCat.hom_comp, LinearMap.comp_apply] at hsc
         exact hsc
       -- the difference of the two kernel classes lies in the boundary range
       rw [Submodule.mkQ_apply, Submodule.mkQ_apply, Submodule.Quotient.eq]
@@ -541,6 +541,7 @@ theorem rationalSingularCohomology_subsingleton_of_subsingleton_space
             ((rationalSingularCochains A).sc (2 * j + 1)).g.hom)).1
             = a.1 - b.1 from rfl]
         rw [hker a, hker b, sub_self]
+        rfl
       rw [hab]
       exact Submodule.zero_mem _
   -- the empty-chart homology transport (verbatim template)
