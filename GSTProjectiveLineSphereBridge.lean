@@ -78,6 +78,7 @@ open GSTProjectiveOverC
 open GSTGeometricRealizationStage2F
 open GSTGeometricRealizationStage2G
 open GSTG0GateDischargeGAGA
+open GSTProjectiveHodgeBigrading
 open GSTProjectiveAnalyticConnectedness
 open GSTSingularCohomologyMaps
 open GSTNonzeroCohomologyOfHomology
@@ -94,27 +95,18 @@ otherwise. -/
 def coneToOptPt (x : projectiveCone 1) : Option ℂ :=
   if x.val 1 = 0 then none else some (x.val 0 / x.val 1)
 
-/-- The second-coordinate scaling receipt: `c • x` reads its second
-coordinate as `c * x₁`. -/
-theorem smul_cone_val_one (x : projectiveCone 1) {c : ℂ} :
-    (c • x).val 1 = c * x.val 1 := by
-  simp [Pi.smul_apply]
-
-/-- The first-coordinate scaling receipt. -/
-theorem smul_cone_val_zero (x : projectiveCone 1) {c : ℂ} :
-    (c • x).val 0 = c * x.val 0 := by
-  simp [Pi.smul_apply]
-
 /-- The reading respects the `ℂ*`-scaling setoid. -/
 theorem coneToOptPt_respect (x y : projectiveCone 1)
     (hxy : projectiveScaling 1 x y) : coneToOptPt x = coneToOptPt y := by
   obtain ⟨c, hc, hy⟩ := hxy
   have hy1 : y.val 1 = c * x.val 1 := by
-    have : y.val 1 = (c • x.val) 1 := by rw [hy]; rfl
-    rw [this]; simp [Pi.smul_apply]
+    have hy1' : y.val 1 = (c • x.val) 1 := by rw [hy]
+    rw [hy1']
+    simp [Pi.smul_apply]
   have hy0 : y.val 0 = c * x.val 0 := by
-    have : y.val 0 = (c • x.val) 0 := by rw [hy]; rfl
-    rw [this]; simp [Pi.smul_apply]
+    have hy0' : y.val 0 = (c • x.val) 0 := by rw [hy]
+    rw [hy0']
+    simp [Pi.smul_apply]
   by_cases hx1 : x.val 1 = 0
   · have hy1z : y.val 1 = 0 := by rw [hy1, hx1, mul_zero]
     simp [coneToOptPt, hx1, hy1z]
@@ -163,12 +155,22 @@ theorem coneToOpt_optToCone (o : Option ℂ) :
         have hfin : (1 : Fin (1 + 1)) ≠ 0 := by
           intro h; exact absurd (congrArg Fin.val h) (by simp)
         simp [coneEZero, hfin]
-      simp only [optToConePt, coneToOptPt, h1]
+      simp only [optToConePt, coneToOptPt]
+      rw [if_pos h1]
   | some t =>
       rw [optToCone, coneToOpt_mk]
       have h1 : ¬((1 : Fin (1 + 1)) = 0) := by
         intro h; exact absurd (congrArg Fin.val h) (by simp)
-      simp only [optToConePt, coneToOptPt, if_neg h1, div_one]
+      have hne : ¬((fun j : Fin (1 + 1) => if j = 0 then t else (1 : ℂ)) 1
+          = (0 : ℂ)) := by
+        show ¬((if (1 : Fin (1 + 1)) = 0 then t else (1 : ℂ)) = (0 : ℂ))
+        rw [if_neg h1]
+        exact one_ne_zero
+      simp only [optToConePt, coneToOptPt]
+      rw [if_neg hne]
+      show (some ((fun j : Fin (1 + 1) => if j = 0 then t else (1 : ℂ)) 0
+          / (fun j : Fin (1 + 1) => if j = 0 then t else (1 : ℂ)) 1)) = some t
+      rw [div_one]
 
 /-- **THE SECOND ROUNDTRIP.** The reading followed by the section is the
 identity on the `ℂ*`-line space. -/
@@ -187,7 +189,7 @@ theorem optToCone_coneToOpt (q : projectiveConeSpace 1) :
       rw [coneToOpt_mk]
       simp [coneToOptPt, hx1]
     rw [hread, optToCone]
-    refine Quotient.sound ⟨x.val 0⁻¹, inv_ne_zero hx0, ?_⟩
+    refine Quotient.sound ⟨(x.val 0)⁻¹, inv_ne_zero hx0, ?_⟩
     funext j
     fin_cases j
     · show (x.val 0)⁻¹ * x.val 0 = coneEZero 1 0
@@ -201,7 +203,7 @@ theorem optToCone_coneToOpt (q : projectiveConeSpace 1) :
       rw [coneToOpt_mk]
       simp [coneToOptPt, hx1]
     rw [hread, optToCone]
-    refine Quotient.sound ⟨x.val 1⁻¹, inv_ne_zero hx1, ?_⟩
+    refine Quotient.sound ⟨(x.val 1)⁻¹, inv_ne_zero hx1, ?_⟩
     funext j
     fin_cases j
     · show (x.val 1)⁻¹ * x.val 0
@@ -332,7 +334,8 @@ theorem coneSphereLift_nonpole_continuousAt {x : projectiveCone 1}
       (⟨stereoImageVec (y.val 0 / y.val 1), stereoCoord_mem (y.val 0 / y.val 1)⟩ :
         unitSphereType)) {y : projectiveCone 1 | y.val 1 ≠ 0} :=
     stereoSphere_continuous.comp_continuousOn haffineOn
-  exact ContinuousAt.congr (ContinuousOn.continuousAt hbranchOn (hopen.mem_nhds hmem)) hev
+  exact ContinuousAt.congr (ContinuousOn.continuousAt hbranchOn (hopen.mem_nhds hmem))
+    hev.symm
 
 /-- **THE STEREOGRAPHIC DISTANCE FROM THE NORTH POLE.** The squared
 Euclidean distance from the stereographic image of `t` to the north pole
@@ -389,9 +392,9 @@ theorem coneSphereLift_pole_continuousAt {x : projectiveCone 1}
   intro y hy
   by_cases hy1 : y.val 1 = 0
   · have hlift : coneSphereLift y = GSTFiniteLineRiemann.northPole := by
-      simp [coneSphereLift, coneToOptPt, hy1, coordToSphere]
+      rw [coneSphereLift, coneToOptPt, if_pos hy1]
     have hxval : coneSphereLift x = GSTFiniteLineRiemann.northPole := by
-      simp [coneSphereLift, coneToOptPt, hx1, coordToSphere]
+      rw [coneSphereLift, coneToOptPt, if_pos hx1]
     rw [hlift, hxval]
     simp [dist_self]
   · -- the ball readout: both coordinates are within the min-radius
@@ -457,8 +460,8 @@ theorem coneSphereLift_pole_continuousAt {x : projectiveCone 1}
     have hlift : coneSphereLift y
         = ⟨stereoImageVec (y.val 0 / y.val 1),
           stereoCoord_mem (y.val 0 / y.val 1)⟩ := by
-      rw [coneSphereLift]
-      simp [coneToOptPt, hy1, coordToSphere]
+      rw [coneSphereLift, coneToOptPt, if_neg hy1]
+      rfl
     have hdistsq : ‖stereoImageVec (y.val 0 / y.val 1) - ((GSTFiniteLineRiemann.northPole :
         unitSphereType) : EuclideanSpace ℝ (Fin 3))‖ ^ 2 < ε ^ 2 := by
       have hnormSq' := dist_stereoImageVec_northPole_sq (y.val 0 / y.val 1)
@@ -485,7 +488,7 @@ theorem coneSphereLift_pole_continuousAt {x : projectiveCone 1}
       rw [hnormSq']
       exact hbound
     have hxval : coneSphereLift x = GSTFiniteLineRiemann.northPole := by
-      simp [coneSphereLift, coneToOptPt, hx1, coordToSphere]
+      rw [coneSphereLift, coneToOptPt, if_pos hx1]
     have hsub : dist (coneSphereLift y) (coneSphereLift x)
         = ‖stereoImageVec (y.val 0 / y.val 1) - ((GSTFiniteLineRiemann.northPole :
             unitSphereType) : EuclideanSpace ℝ (Fin 3))‖ := by
@@ -519,7 +522,7 @@ universal property — the corpus's green descent lemma
 `Continuous.quotient_lift`). -/
 theorem quotientSphereMap_continuous : Continuous quotientSphereMap := by
   have hlift : Continuous (Quotient.lift coneSphereLift coneSphereLift_respect) :=
-    Continuous.quotient_lift coneSphereLift_continuous
+    Continuous.quotient_lift coneSphereLift_continuous coneSphereLift_respect
   have hfun : quotientSphereMap
       = Quotient.lift coneSphereLift coneSphereLift_respect := by
     funext q
@@ -567,20 +570,17 @@ theorem sphereAffine_normSq (s : unitSphereType)
     linarith
   have hposdenom : (0 : ℝ) < 1 - (s : EuclideanSpace ℝ (Fin 3)) 2 :=
     sphere_denom_pos hnp
-  have hsum : ((s : EuclideanSpace ℝ (Fin 3)) 0) * ((s : EuclideanSpace ℝ (Fin 3)) 0)
-      + ((s : EuclideanSpace ℝ (Fin 3)) 1) * ((s : EuclideanSpace ℝ (Fin 3)) 1)
-      = 1 - ((s : EuclideanSpace ℝ (Fin 3)) 2) * ((s : EuclideanSpace ℝ (Fin 3)) 2) := by
-    rw [pow_two, pow_two, pow_two] at hs
-    linarith
-  have hfac : (1 : ℝ) - ((s : EuclideanSpace ℝ (Fin 3)) 2) * ((s : EuclideanSpace ℝ (Fin 3)) 2)
+  have hsum : ((s : EuclideanSpace ℝ (Fin 3)) 0) ^ 2 +
+      ((s : EuclideanSpace ℝ (Fin 3)) 1) ^ 2
+      = 1 - ((s : EuclideanSpace ℝ (Fin 3)) 2) ^ 2 := by linarith
+  have hfac : (1 : ℝ) - ((s : EuclideanSpace ℝ (Fin 3)) 2) ^ 2
       = (1 - (s : EuclideanSpace ℝ (Fin 3)) 2)
         * (1 + (s : EuclideanSpace ℝ (Fin 3)) 2) := by ring
-  show (sphereAffine s).re * (sphereAffine s).re
-      + (sphereAffine s).im * (sphereAffine s).im
+  show (sphereAffine s).re ^ 2 + (sphereAffine s).im ^ 2
       = (1 + (s : EuclideanSpace ℝ (Fin 3)) 2)
         / (1 - (s : EuclideanSpace ℝ (Fin 3)) 2)
   simp only [sphereAffine]
-  rw [div_mul_div_eq, div_mul_div_eq, ← add_div, hsum, hfac]
+  rw [div_pow, div_pow, ← add_div, hsum, hfac]
   field_simp
 
 /-- The point-level lift of the inverse: the sphere point's affine
@@ -608,12 +608,15 @@ theorem quotientConeMap_eq (s : unitSphereType) :
   · have hread : sphereToCoord s = none := by
       rw [sphereToCoord, if_pos hpole]
     rw [quotientConeMap, hread]
-    simp [optToCone, coneLiftOfSphere, if_pos hpole]
+    simp only [optToCone, coneLiftOfSphere]
+    rw [if_pos hpole]
   · have hread : sphereToCoord s = some (sphereAffine s) := by
       rw [sphereToCoord, if_neg hpole]
       rfl
     rw [quotientConeMap, hread]
-    simp [optToCone, coneLiftOfSphere, if_neg hpole]
+    simp only [optToCone, coneLiftOfSphere]
+    rw [if_neg hpole]
+    exact Quotient.sound ⟨1, one_ne_zero, (one_smul ℂ _).symm⟩
 
 /-- The inverse's non-pole branch: continuity at every non-pole sphere
 point, through the continuous quotient map and the affine coordinate's
@@ -626,7 +629,8 @@ theorem quotientConeMap_continuousAt_nonpole {s : unitSphereType}
         = (fun z : unitSphereType => (z : EuclideanSpace ℝ (Fin 3)) 2) ⁻¹'
           {r : ℝ | r ≠ 1} := rfl
     rw [hpre]
-    exact ((PiLp.continuous_apply 2).comp continuous_subtype_val).isOpen_preimage _ isOpen_ne
+    exact ((PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 2).comp
+      continuous_subtype_val).isOpen_preimage _ isOpen_ne
   have hmem : s ∈ {z : unitSphereType | (z : EuclideanSpace ℝ (Fin 3)) 2 ≠ 1} := hnp
   have hev : (fun z : unitSphereType => quotientConeMap z)
       =ᶠ[nhds s] (fun z : unitSphereType =>
@@ -641,7 +645,9 @@ theorem quotientConeMap_continuousAt_nonpole {s : unitSphereType}
     filter_upwards [(hopen.mem_nhds hmem)] with z hz
     have := quotientConeMap_eq z
     rw [this]
-    simp [coneLiftOfSphere, if_neg hz]
+    simp only [coneLiftOfSphere]
+    rw [if_neg hz]
+    exact Quotient.sound ⟨1, one_ne_zero, (one_smul ℂ _).symm⟩
   have hmk : @Continuous (projectiveCone 1) (projectiveConeSpace 1)
       (projectiveCone_topologicalSpace 1) (projectiveConeSpace_topologicalSpace 1)
       (Quotient.mk (projectiveConeSetoid 1)) :=
@@ -652,15 +658,18 @@ theorem quotientConeMap_continuousAt_nonpole {s : unitSphereType}
     have hz0 : Continuous (fun z :
           {z : unitSphereType // (z : EuclideanSpace ℝ (Fin 3)) 2 ≠ 1} =>
         ((↑(↑z) : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 0) :=
-      (PiLp.continuous_apply 0).comp (continuous_subtype_val.comp continuous_subtype_val)
+      (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 0).comp
+        (continuous_subtype_val.comp continuous_subtype_val)
     have hz1 : Continuous (fun z :
           {z : unitSphereType // (z : EuclideanSpace ℝ (Fin 3)) 2 ≠ 1} =>
         ((↑(↑z) : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 1) :=
-      (PiLp.continuous_apply 1).comp (continuous_subtype_val.comp continuous_subtype_val)
+      (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 1).comp
+        (continuous_subtype_val.comp continuous_subtype_val)
     have hz2 : Continuous (fun z :
           {z : unitSphereType // (z : EuclideanSpace ℝ (Fin 3)) 2 ≠ 1} =>
         ((↑(↑z) : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 2) :=
-      (PiLp.continuous_apply 2).comp (continuous_subtype_val.comp continuous_subtype_val)
+      (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 2).comp
+        (continuous_subtype_val.comp continuous_subtype_val)
     have hne : ∀ z : {z : unitSphereType // (z : EuclideanSpace ℝ (Fin 3)) 2 ≠ 1},
         (1 : ℝ) - ((↑(↑z) : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 2 ≠ 0 :=
       fun z => sub_ne_zero_of_ne (Ne.symm z.2)
@@ -721,7 +730,7 @@ theorem quotientConeMap_continuousAt_nonpole {s : unitSphereType}
       {z : unitSphereType | (z : EuclideanSpace ℝ (Fin 3)) 2 ≠ 1} :=
     hmk.comp_continuousOn hconeOn
   exact ContinuousAt.congr
-    (ContinuousOn.continuousAt hcompOn (hopen.mem_nhds hmem)) hev
+    (ContinuousOn.continuousAt hcompOn (hopen.mem_nhds hmem)) hev.symm
 
 /-- **THE INVERSE'S POLE CONTINUITY (THE TUBE ARGUMENT).** -/
 theorem quotientConeMap_continuousAt_pole :
@@ -733,7 +742,8 @@ theorem quotientConeMap_continuousAt_pole :
       = Quotient.mk (projectiveConeSetoid 1)
         (⟨coneEZero 1, coneEZero_ne_zero 1⟩ : projectiveCone 1) := by
     rw [quotientConeMap_eq]
-    simp [coneLiftOfSphere, if_pos hp2]
+    simp only [coneLiftOfSphere]
+    rw [if_pos hp2]
   have hmk : @Continuous (projectiveCone 1) (projectiveConeSpace 1)
       (projectiveCone_topologicalSpace 1) (projectiveConeSpace_topologicalSpace 1)
       (Quotient.mk (projectiveConeSetoid 1)) :=
@@ -762,13 +772,15 @@ theorem quotientConeMap_continuousAt_pole :
         = (fun z : unitSphereType => (z : EuclideanSpace ℝ (Fin 3)) 2) ⁻¹'
           (Set.Ioi ((1 - r₀ ^ 2) / (1 + r₀ ^ 2))) := rfl
     rw [hpre]
-    exact ((PiLp.continuous_apply 2).comp continuous_subtype_val).isOpen_preimage _ isOpen_Ioi
+    exact ((PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) 2).comp
+      continuous_subtype_val).isOpen_preimage _ isOpen_Ioi
   have hTmem : GSTFiniteLineRiemann.northPole ∈ {z : unitSphereType |
       (1 - r₀ ^ 2) / (1 + r₀ ^ 2) < (z : EuclideanSpace ℝ (Fin 3)) 2} := by
     show (1 - r₀ ^ 2) / (1 + r₀ ^ 2) <
       ((GSTFiniteLineRiemann.northPole : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 2
+    have hr₀2 : (0 : ℝ) < r₀ ^ 2 := by positivity
     rw [hp2, div_lt_iff₀ (by positivity : (0 : ℝ) < 1 + r₀ ^ 2)]
-    linarith
+    linarith [hr₀2]
   filter_upwards [(hTopen.mem_nhds hTmem)] with z hz
   by_cases hz2 : ((z : unitSphereType) : EuclideanSpace ℝ (Fin 3)) 2 = 1
   · rw [eq_northPole_of_pole hz2]
@@ -815,7 +827,7 @@ theorem quotientConeMap_continuousAt_pole :
         linarith
       have hle : (‖sphereAffine z‖ * r₀) ^ 2 ≤ 1 := by
         nlinarith [hcon, h1x]
-      linarith
+      exact (not_le.mpr hsq) hle
     have hLne : sphereAffine z ≠ 0 := by
       intro hzero
       rw [hzero, norm_zero, zero_mul] at hLabs
@@ -850,7 +862,9 @@ theorem quotientConeMap_continuousAt_pole :
                 have h1 : (fun j : Fin (1 + 1) =>
                     if j = 0 then sphereAffine z else (1 : ℂ)) 1 = 1 := by simp [hfin]
                 exact one_ne_zero (h1.symm.trans (congrFun hzero 1))⟩ : projectiveCone 1) := by
-          simp only [coneLiftOfSphere, if_neg hz2]
+          simp only [coneLiftOfSphere]
+          rw [if_neg hz2]
+          exact Subtype.ext rfl
         rw [hbranch]
         show (fun j : Fin (1 + 1) => if j = 0 then (1 : ℂ) else (sphereAffine z)⁻¹)
             = (sphereAffine z)⁻¹ • (fun j : Fin (1 + 1) =>
