@@ -12,6 +12,8 @@ import Mathlib.Algebra.Polynomial.FieldDivision
 import Mathlib.Algebra.Polynomial.BigOperators
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.Data.Int.GCD
+import Mathlib.Algebra.Group.Subgroup.ZPowers.Lemmas
 
 /-!
 # GST coprime wave fusion
@@ -531,6 +533,70 @@ theorem native_cyclic_of_joint_character_detectors
     (native_combined_fold_return cl N T h c) P f hdec hf hcop
     (fun i => Polynomial.irreducible_X_sub_C (μ i)) hstable
     (fun i => (hrank i).trans (Polynomial.natDegree_X_sub_C (μ i)).symm) hdet⟩
+
+/-! ## Signed multi-leg tensor wave arithmetic
+
+On a split Weil plane, opposite eigenline contractions remove one plus
+and one minus. External products add the integer address; conjugating
+coefficients negates it. The genuine geometrical implementation is in
+research/proof-assembly/gst-native-tensor-dfold-source.md. This section
+only proves the exact finite address compiler; it does not assume these
+addresses are present on all varieties.
+-/
+
+/-- The nonnegative generator of the finite signed tensor addresses. -/
+def signedWaveGCD : List ℤ → ℕ
+  | [] => 0
+  | w :: ws => Int.gcd w (signedWaveGCD ws : ℤ)
+
+/-- A finite family of already realized signed addresses produces its
+gcd by products, reversal and integer repetitions. -/
+theorem signedWaveGCD_mem (S : AddSubgroup ℤ) (ws : List ℤ)
+    (h : ∀ w ∈ ws, w ∈ S) : (signedWaveGCD ws : ℤ) ∈ S := by
+  induction ws with
+  | nil => exact S.zero_mem
+  | cons w ws ih =>
+    have hw : w ∈ S := h w (by simp)
+    have hg : (signedWaveGCD ws : ℤ) ∈ S :=
+      ih (fun x hx => h x (by simp [hx]))
+    rw [signedWaveGCD, Int.gcd_eq_gcd_ab]
+    have h₁ := S.zsmul_mem hw (Int.gcdA w (signedWaveGCD ws : ℤ))
+    have h₂ := S.zsmul_mem hg (Int.gcdB w (signedWaveGCD ws : ℤ))
+    rw [zsmul_eq_mul, mul_comm] at h₁ h₂
+    exact S.add_mem h₁ h₂
+
+/-- The gcd divides each member of the original list. -/
+theorem signedWaveGCD_dvd_member (ws : List ℤ) (w : ℤ) (h : w ∈ ws) :
+    (signedWaveGCD ws : ℤ) ∣ w := by
+  induction ws with
+  | nil => simp at h
+  | cons x xs ih =>
+    rw [signedWaveGCD]
+    rcases List.mem_cons.mp h with rfl | hx
+    · exact Int.gcd_dvd_left _ _
+    · exact dvd_trans (Int.gcd_dvd_right _ _) (ih hx)
+
+/-- Exact address closure, not merely a sufficient gcd test. -/
+theorem signedWave_closure_eq_gcd (ws : List ℤ) :
+    AddSubgroup.closure {w : ℤ | w ∈ ws} =
+      AddSubgroup.zmultiples (signedWaveGCD ws : ℤ) := by
+  apply le_antisymm
+  · apply (AddSubgroup.closure_le _).2
+    intro w hw
+    exact Int.mem_zmultiples_iff.mpr (signedWaveGCD_dvd_member ws w hw)
+  · apply AddSubgroup.zmultiples_le.mpr
+    exact signedWaveGCD_mem _ ws (fun w hw => AddSubgroup.subset_closure hw)
+
+/-- A concrete coprime list supplies the weight-one address. -/
+theorem signedWave_one_of_gcd (S : AddSubgroup ℤ) (ws : List ℤ)
+    (h : ∀ w ∈ ws, w ∈ S) (hg : signedWaveGCD ws = 1) : (1 : ℤ) ∈ S := by
+  have hm := signedWaveGCD_mem S ws h
+  simpa [hg] using hm
+
+#print axioms signedWaveGCD_mem
+#print axioms signedWaveGCD_dvd_member
+#print axioms signedWave_closure_eq_gcd
+#print axioms signedWave_one_of_gcd
 
 #print axioms native_cyclic_of_joint_character_detectors
 #print axioms exists_joint_character_separator

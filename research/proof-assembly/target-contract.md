@@ -47,6 +47,21 @@ countable catalogue of finite covers with traced actual cycle families.
 The remaining source must come from the corresponding discrete cycle
 components (or another actual geometric construction).
 
+**Current tensor D-fold attack:** [native tensor source birth](gst-native-tensor-dfold-source.md)
+uses actual cycles on powers of the unchanged X, diagonal contractions and
+proper trace to construct one-leg native sources. A Gram contraction gives its
+own algebraic projector, and finite tensor-network outputs span exactly the
+fixed subspace of the common orthogonal stabilizer. On Weil charts actual
+eigenline projectors from isogeny graphs give signed tensor addresses; their
+gcd is the exact source criterion. Invertible self-adjoint anti-K maps give
+actual one-leg sources via divisor powers; invertible skew-adjoint anti-K
+maps give an actual weight-two tensor on A^2, without assuming an individual
+source. Four finite signed-address lemmas checked in GSTCoprimeWaveFusion.lean.
+Actual symmetry-breaking inputs on every arbitrary X have not been supplied.
+The separate [odd-rank stabilization test](gst-odd-rank-stabilization-test.md)
+constructs a completely algebraic auxiliary quadric family, but proves that
+its primitive cylinder vanishes, so it cannot replace the exact native return.
+
 ## Exact implications, never interchangeable
 
 | Gate | Exact declaration / required witness | Scope |
