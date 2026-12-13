@@ -1,0 +1,4 @@
+Actual Wolfram Language evaluation, December 13 2026.
+Columns: m, independent graph modes per block, old lower bound, mixed-wave count, coefficient-difference count.
+{{{1,1,2,2,2},{2,1,5,5,5},{3,1,12,15,15},{4,1,29,51,51},{5,1,73,188,188},{6,1,195,731,731},{7,1,556,2950,2950},{8,1,1685,12235,12235}},{{1,2,3,3,3},{2,2,10,10,10},{3,2,31,37,37},{4,2,94,150,150},{5,2,284,654,654},{6,2,860,3012,3012},{7,2,2615,14445,14445},{8,2,7990,71398,71398}}}
+This verifies finite integer arithmetic only; the general formula is derived in proof.md.

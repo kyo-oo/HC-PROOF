@@ -192,3 +192,25 @@ In particular GSTHodgeNativeWorldtraceOrbit and its actual original
 GST landing were kernel checked. The new theorems have only the
 standard foundational axioms propext, Classical.choice, Quot.sound
 in their receipts; no sorryAx or new source axiom.
+
+## Owner graph matching, mixed source birth and independent N-hole fold (Dec 13)
+
+See [full derivation](owner-matching-wave/proof.md) and `GSTOwnerMatchingWaveBirth.lean`.
+This extends the owner's earlier middle Catalan Koszul theorem to all weights,
+all emergent slot-block sizes by an exact rational return, and mixed source
+birth on actual products of the owner's independently constructed native
+primitive graph and divisor sectors. The key improvement is to freeze any
+chosen genuine graph primitive block, then globally rematch all other slots,
+not merely choose P/D locally on each original pair.
+For m positive-genus curve pairs with r_j genuine independent graph primitives,
+the constructed middle primitive rank is sum_T C_(m-|T|) prod_{j in T} r_j.
+For six CM pairs with two graph channels each the lower bound rises from
+860 to 3012 independent original-product sources. The native complementary
+readouts encode the actual V3 NShape, and a single distinct-readout cyclic
+fold traverses the full resulting frame. Lean checks the cardinal commutator,
+recursive wave cancellation and split, concrete raising/clone return,
+symmetric multiplicity, triangular/integer frame argument, N-hole readout
+and the exact one-fold orbit compiler. The 7059 finite matching checks and
+mixed-sector checks over three primes, and Wolfram count check through
+eight blocks, are independent audits rather than proofs of universal sources.
+The formal geometry interfaces and unrestricted source gate are unchanged.
