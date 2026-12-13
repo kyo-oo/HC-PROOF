@@ -46,6 +46,7 @@ LANES = {
     "owner matching wave birth": "GSTOwnerMatchingWaveBirth",
     "owner affine quotient wave": "GSTOwnerAffineQuotientWave",
     "owner nonabelian reserve": "GSTOwnerNonabelianReserve",
+    "owner tagged strict return": "GSTOwnerTaggedStrictReturn",
     "original twelve-cell": "GSTHypothesisSpanningProof",
     "finite line": "GSTFiniteLinePointsGateDischarge",
     "quadric": "GSTQuadricFinalAssembly",
@@ -64,7 +65,7 @@ ACTIVE = {
 DIAGNOSTICS = {"permanent geometry reserve", "persistent D-fold wave", "persistent D-fold graph", "native curvature path", "relative Gram trace", "effective Chow budget", "calibration cancellation",
                "local excess branch", "Weil seed discriminator",
                "codimension-one readout", "concentration budget", "middle Chow support",
-               "middle telescoping", "special cut defect", "collision recursion", "strict fiber padding", "owner matching wave birth", "owner affine quotient wave"}
+               "middle telescoping", "special cut defect", "collision recursion", "strict fiber padding", "owner matching wave birth", "owner affine quotient wave", "owner nonabelian reserve", "owner tagged strict return"}
 LEGACY = {"original twelve-cell", "finite line", "quadric", "original X"}
 LEGACY_SUFFIXES = ("GSTHypothesisComplete", "GSTHypothesisSpanningProof",
                    "GSTHypothesisSpanningCompilerFace")

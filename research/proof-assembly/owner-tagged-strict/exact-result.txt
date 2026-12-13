@@ -1,0 +1,11 @@
+independent plus and minus signed shear recovered exactly mod 17
+non-equivariant S3 shear, exact finite left-fiber readouts: 3243
+collision profiles: [((1, 1, 1, 1, 1, 1), 3158), ((2, 1, 1, 1, 1), 75), ((3, 1, 1, 1), 10)]
+all fiber counts and translation-invariant scores preserved
+double S3 weight 0 cover rank 1 invariant rank 1 dead signed orbits 0 unrestricted compression dimension 1
+double S3 weight 1 cover rank 100 invariant rank 24 dead signed orbits 0 unrestricted compression dimension 576
+double S3 weight 2 cover rank 2025 invariant rank 354 dead signed orbits 8 unrestricted compression dimension 125316
+double S3 weight 3 cover rank 14400 invariant rank 2444 dead signed orbits 0 unrestricted compression dimension 5973136
+double S3 weight 4 cover rank 44100 invariant rank 7379 dead signed orbits 48 unrestricted compression dimension 54449641
+double S3 weight 5 cover rank 63504 invariant rank 10704 dead signed orbits 0 unrestricted compression dimension 114575616
+PASS: signed CM shear, tagged strict multiplicity, independent compressed rank-one sectors

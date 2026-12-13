@@ -271,3 +271,13 @@ strict word compiler on known native frames is unchanged. These results
 do not establish unrestricted source existence on arbitrary original X.
 The algebraic action, tag and defect laws are kernel-checked; canonical
 scheme/Betti instantiation is a separate mathematical derivation.
+
+The [marked strict return](owner-tagged-strict/proof.md) and
+`GSTOwnerTaggedStrictReturn.lean` remove the commuting-graph
+restriction on the affine CM reserve with an invariant elliptic
+line: finite collision levels are separated by actual algebraic
+translations; signed CM shear returns build independent directions;
+split compression builds the full invariant block operator span.
+The resulting rational strict word is assembled from individually
+realized carriers. Arbitrary-chart strict transfer is available
+after elliptic padding, without asserting new arbitrary-chart sources.

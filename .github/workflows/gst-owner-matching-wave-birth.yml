@@ -7,11 +7,13 @@ on:
       - 'GSTOwnerMatchingWaveBirth.lean'
       - 'GSTOwnerAffineQuotientWave.lean'
       - 'GSTOwnerNonabelianReserve.lean'
+      - 'GSTOwnerTaggedStrictReturn.lean'
       - 'lakefile.toml'
       - 'GSTUniversalChowSourceSaturation.lean'
       - 'waves/GSTNCohomology*.lean'
       - 'research/proof-assembly/owner-matching-wave/**'
       - 'research/proof-assembly/owner-nonabelian-reserve/**'
+      - 'research/proof-assembly/owner-tagged-strict/**'
       - '.github/workflows/gst-owner-matching-wave-birth.yml'
   workflow_dispatch:
 permissions:
@@ -50,6 +52,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE=1 python3 research/proof-assembly/owner-matching-wave/quotient_check.py
           PYTHONDONTWRITEBYTECODE=1 python3 research/proof-assembly/owner-matching-wave/spectral_quotient_check.py
           PYTHONDONTWRITEBYTECODE=1 python3 research/proof-assembly/owner-nonabelian-reserve/check.py --large
+          PYTHONDONTWRITEBYTECODE=1 python3 research/proof-assembly/owner-tagged-strict/check.py
       - name: Preserve kernel report
         if: always()
         uses: actions/upload-artifact@v4

@@ -2205,4 +2205,4 @@ roots = ["GSTNativeCurvaturePath", "GSTRelativeGramTrace", "GSTNativeEffectiveCh
 # Owner-native graph matching and affine quotient source diagnostics.
 [[lean_lib]]
 name = "GSTOwnerMatchingWaveBirthLib"
-roots = ["GSTUniversalChowSourceSaturation", "GSTOwnerMatchingWaveBirth", "GSTOwnerAffineQuotientWave", "GSTOwnerNonabelianReserve"]
+roots = ["GSTUniversalChowSourceSaturation", "GSTOwnerMatchingWaveBirth", "GSTOwnerAffineQuotientWave", "GSTOwnerNonabelianReserve", "GSTOwnerTaggedStrictReturn"]
