@@ -281,3 +281,14 @@ split compression builds the full invariant block operator span.
 The resulting rational strict word is assembled from individually
 realized carriers. Arbitrary-chart strict transfer is available
 after elliptic padding, without asserting new arbitrary-chart sources.
+
+[Proper-subgroup wave fusion and infinitesimal cardinal levels](owner-subgroup-wave/proof.md)
+gives explicit signed native source reconstruction from proper quotient
+sources, with the all-prime slope partition kernel-checked. It also
+extends marked carrier compression to nongraph left-finite carriers,
+and constructs actual strict ramified finite-flat letters on any
+elliptic-padded chart by the closed relative-diagonal multiplicity levels.
+The mixed full-symplectic curve and CM product source frames combine
+independently and descend through actual finite-dominant maps.
+The proper-subquotient source and mixed-domination hypotheses are
+not claimed on arbitrary X.

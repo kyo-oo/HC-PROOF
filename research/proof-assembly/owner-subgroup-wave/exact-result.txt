@@ -1,0 +1,20 @@
+F_2^2 order 4 proper blocks 3 sizes [(2, 3)] identity charge 2
+F_3^2 order 9 proper blocks 4 sizes [(3, 4)] identity charge 3
+F_5^2 order 25 proper blocks 6 sizes [(5, 6)] identity charge 5
+F_7^2 order 49 proper blocks 8 sizes [(7, 8)] identity charge 7
+F_11^2 order 121 proper blocks 12 sizes [(11, 12)] identity charge 11
+F_13^2 order 169 proper blocks 14 sizes [(13, 14)] identity charge 13
+F_17^2 order 289 proper blocks 18 sizes [(17, 18)] identity charge 17
+F_19^2 order 361 proper blocks 20 sizes [(19, 20)] identity charge 19
+F_23^2 order 529 proper blocks 24 sizes [(23, 24)] identity charge 23
+F_29^2 order 841 proper blocks 30 sizes [(29, 30)] identity charge 29
+F_31^2 order 961 proper blocks 32 sizes [(31, 32)] identity charge 31
+Heisenberg_3 order 27 proper blocks 13 sizes [(3, 13)] identity charge 12
+Heisenberg_5 order 125 proper blocks 31 sizes [(5, 31)] identity charge 30
+Heisenberg_7 order 343 proper blocks 57 sizes [(7, 57)] identity charge 56
+Heisenberg_11 order 1331 proper blocks 133 sizes [(11, 133)] identity charge 132
+S3 order 6 proper blocks 4 sizes [(2, 3), (3, 1)] identity charge 3
+A4 order 12 proper blocks 7 sizes [(2, 3), (3, 4)] identity charge 6
+Artinian monomial local schemes 7337 exact infinitesimal level tests 158692
+finite flat family parameter strata 1600
+PASS
