@@ -6,6 +6,25 @@ No twelve-cell seed, no surrogate carrier, no new geometric axioms.
 
 **Current execution:** [owner-native source return](gst-owner-native-execution.md). The sections below recording classical-first trials are preserved as historical research, not authorization to substitute a different proof route.
 
+**Current direct-source checkpoint (Dec 13):** the same owner radix
+return now has three independently written actual geometric constructions.
+[genuine component compression and overlap return](gst-codimension-compression-native-return.md)
+proves codimension-two source algebraicity on quadratically embedded X of
+geometric codimension <=4, even with an arbitrarily larger generator list,
+and further rank-dependent cases. [Multi-equation D-fold](gst-multi-equation-dfold-native-return.md)
+has adjustable auxiliary dimension n+2s, with an explicit integral
+nonzero normal coefficient which can always be made a ternary unit.
+[Ample pencil unit return](gst-ample-pencil-unit-return.md) improves the
+s=1 construction to exact R T = -id. Under lower-codimension induction,
+every hypothetical nonzero primitive residual survives in the single
+H^1(U,R^(2p+1) f_* Q) channel of a specific projective pencil with known
+algebraic even-degree smooth-fiber classes and algebraic nodal supports
+in the needed degree. For p=2 the fiber and nodal laws require no
+unresolved lower-codimension premise. Attack the actual marked
+curve-variation cycle source there; the unit return and existing strict
+compiler then return it to the unchanged original X. This is not a
+universal source theorem or a closed GSTHypothesis term.
+
 ## Exact implications, never interchangeable
 
 | Gate | Exact declaration / required witness | Scope |
