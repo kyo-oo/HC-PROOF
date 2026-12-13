@@ -214,3 +214,35 @@ and the exact one-fold orbit compiler. The 7059 finite matching checks and
 mixed-sector checks over three primes, and Wolfram count check through
 eight blocks, are independent audits rather than proofs of universal sources.
 The formal geometry interfaces and unrestricted source gate are unchanged.
+
+## Affine quotient extension of the owner matching wave
+
+[Affine quotient return](owner-matching-wave/quotient-return.md) combines the
+same native frame with the actual finite-dominant return law. On a cyclic
+product of m elliptic pairs, shift the blocks and translate the wrapped
+block by a point of order m. The action has order m² and is free: the
+owner affine chain gcd law excludes every premature return. Its smooth
+projective quotient has b₁=4 and dimension 2m, so is not abelian for m>1.
+Averaging the true mixed source packets and pushing gives actual primitive
+sources on the original quotient in every weight, with exact invariant
+rank from cyclic orbits of the graph-address labels. Moreover the full
+existing CM pairing generation on elliptic powers supplies the whole
+quotient Hodge fiber for CM E. The congruence-preserving block-circulant
+CM endomorphism of the cover descends to one finite self-map of the
+quotient. Polynomial avoidance on the independent CM eigenvalue parameters
+and native seed gives simple spectrum and one graph orbit, in the exact
+strict forward-graph category. This is a mathematical all-weight GST
+family result on these nonabelian quotients; the Lean module checks the
+affine-chain and native average/return arithmetic, not full actual scheme
+instantiation or the arbitrary-X universal source gate.
+
+The graph-only quotient result generalizes to every free finite affine
+quotient of a CM elliptic power whose linear holonomy is abelian. Recenter
+the affine marks by an actual |G|-division point of their sum; every mark
+then becomes |G|-torsion. The CM centralizer of the commuting finite-order
+linear matrices has independent diagonal entries after complexification;
+its integer congruence lattice yields a single equivariant simple-spectrum
+isogeny via the checked spectral avoidance theorem. It descends to one
+strict forward graph on the original quotient. The cyclic case with one
+elliptic factor per block gives nonabelian examples in every dimension
+N>=2. The unrestricted arbitrary-X source theorem is not inferred.

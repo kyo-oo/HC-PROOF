@@ -1,0 +1,5 @@
+m 2 trial 1 exact distinct full Hodge monomial eigenvalues 70 Gaussian coefficients [([-3, -2], [-3, 7]), ([1, 7], [0, 2])]
+m 3 trial 1 exact distinct full Hodge monomial eigenvalues 924 Gaussian coefficients [([5, 0, 6], [7, 2, 6]), ([-6, -7, -2], [-4, -2, 5])]
+m 4 trial 1 exact distinct full Hodge monomial eigenvalues 12870 Gaussian coefficients [([2, -6, -7, -7], [-7, 7, -6, 4]), ([4, 7, 7, 5], [-4, -2, 7, 1])]
+m 5 trial 1 exact distinct full Hodge monomial eigenvalues 184756 Gaussian coefficients [([-7, -3, 5, 2, -6], [-5, -7, 1, 6, 2]), ([5, 4, -1, -6, -2], [-6, -4, -6, -7, 4])]
+PASS: full spectrum in exact cyclotomic coordinates; affine congruence built into form

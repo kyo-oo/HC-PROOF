@@ -5,6 +5,8 @@ on:
       - integration/gst-hodge-proof-spine
     paths:
       - 'GSTOwnerMatchingWaveBirth.lean'
+      - 'GSTOwnerAffineQuotientWave.lean'
+      - 'lakefile.toml'
       - 'GSTUniversalChowSourceSaturation.lean'
       - 'waves/GSTNCohomology*.lean'
       - 'research/proof-assembly/owner-matching-wave/**'
@@ -38,11 +40,13 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$HOME/.elan/bin:$PATH"
-          python3 scripts/gst_lean_dependency_roots.py GSTOwnerMatchingWaveBirthLib GSTOwnerMatchingWaveBirth
-          lake build GSTOwnerMatchingWaveBirth 2>&1 | tee gst-owner-matching-lean.log
+          lake build GSTOwnerMatchingWaveBirthLib 2>&1 | tee gst-owner-matching-lean.log
           if grep -E "declaration uses 'sorry'|sorryAx" gst-owner-matching-lean.log; then exit 1; fi
       - name: Exact finite graph and cardinal-rank checks
-        run: python3 research/proof-assembly/owner-matching-wave/check.py
+        run: |
+          python3 research/proof-assembly/owner-matching-wave/check.py
+          PYTHONDONTWRITEBYTECODE=1 python3 research/proof-assembly/owner-matching-wave/quotient_check.py
+          PYTHONDONTWRITEBYTECODE=1 python3 research/proof-assembly/owner-matching-wave/spectral_quotient_check.py
       - name: Preserve kernel report
         if: always()
         uses: actions/upload-artifact@v4
