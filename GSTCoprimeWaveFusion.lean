@@ -436,6 +436,105 @@ theorem native_cyclic_of_irreducible_sector_detectors
   exact waveSpan_eq_sector_of_irreducible T (LinearMap.range (P i))
     (P i x) hx ⟨x, rfl⟩ (hstable i) (f i) (hirr i) (hf i x) (hrank i)
 
+
+/-- Jointly distinct sector characters admit a single rational coefficient
+vector separating all of them. The same vector may be used in the native
+and Betti fold sums. No one letter need separate any fixed pair globally. -/
+theorem exists_joint_character_separator
+    {ι κ : Type*} [Finite ι] [Fintype κ]
+    (chi : ι → κ → ℚ) (hinj : Function.Injective chi) :
+    ∃ c : κ → ℚ, Function.Injective (fun i => ∑ k, c k * chi i k) := by
+  classical
+  let J := {p : ι × ι // p.1 ≠ p.2}
+  let L : J → (κ → ℚ) →ₗ[ℚ] ℚ := fun p =>
+    { toFun := fun c => ∑ k, c k * (chi p.1.1 k - chi p.1.2 k)
+      map_add' := by
+        intro a b
+        simp only [Pi.add_apply, add_mul, Finset.sum_add_distrib]
+      map_smul' := by
+        intro r a
+        simp only [Pi.smul_apply, smul_eq_mul, mul_assoc, Finset.mul_sum]
+        rfl }
+  have hK : ∀ p : J, LinearMap.ker (L p) ≠ ⊤ := by
+    intro p htop
+    have hne : chi p.1.1 ≠ chi p.1.2 := fun h => p.2 (hinj h)
+    obtain ⟨k, hk⟩ : ∃ k, chi p.1.1 k ≠ chi p.1.2 k := by
+      by_contra h
+      push Not at h
+      exact hne (funext h)
+    let c : κ → ℚ := fun j => if j = k then 1 else 0
+    have hm : c ∈ LinearMap.ker (L p) := by rw [htop]; trivial
+    have hz : (∑ j, c j * (chi p.1.1 j - chi p.1.2 j)) = 0 := hm
+    apply hk
+    apply sub_eq_zero.mp
+    simpa [c, Finset.sum_ite_eq', Finset.mem_univ] using hz
+  obtain ⟨c, hc⟩ := Submodule.exists_forall_notMem_of_forall_ne_top
+    (fun p : J => LinearMap.ker (L p)) hK
+  refine ⟨c, ?_⟩
+  intro i j hij
+  by_contra hn
+  apply hc ⟨(i,j),hn⟩
+  change (∑ k, c k * (chi i k - chi j k)) = 0
+  simp only [mul_sub, Finset.sum_sub_distrib, hij, sub_self]
+
+/-- All genuine letters commute with their native counterpart; a rational
+fold sum has the identical native/Betti compatibility. -/
+theorem native_combined_fold_return
+    {A : Type*} [AddCommGroup A] [Module ℚ A]
+    {κ : Type*} [Fintype κ]
+    (cl : A →ₗ[ℚ] M) (N : κ → Module.End ℚ A) (T : κ → Module.End ℚ M)
+    (h : ∀ k z, cl (N k z) = T k (cl z)) (c : κ → ℚ) (z : A) :
+    cl ((∑ k, c k • N k) z) = (∑ k, c k • T k) (cl z) := by
+  simp only [LinearMap.sum_apply, LinearMap.smul_apply, map_sum, map_smul, h]
+
+
+/-- Joint-character collision resolution on one-dimensional sectors.
+A rational combination of the given native folds is enough: no new
+cross-sector matrix unit or successor letter is assumed. -/
+theorem native_cyclic_of_joint_character_detectors
+    {A : Type*} [AddCommGroup A] [Module ℚ A]
+    {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
+    (cl : A →ₗ[ℚ] M) (N : κ → Module.End ℚ A) (T : κ → Module.End ℚ M)
+    (h : ∀ k z, cl (N k z) = T k (cl z))
+    (P : ι → Module.End ℚ M) (chi : ι → κ → ℚ)
+    [∀ i, FiniteDimensional ℚ (LinearMap.range (P i))]
+    (hdec : ∀ x : M, x = ∑ i, P i x)
+    (heig : ∀ k i x, T k (P i x) = chi i k • P i x)
+    (hinj : Function.Injective chi)
+    (hrank : ∀ i, Module.finrank ℚ (LinearMap.range (P i)) = 1)
+    (hdet : ∀ i, ∃ z : A, P i (cl z) ≠ 0) :
+    ∃ c : κ → ℚ, ∃ z : A,
+      waveSpan (∑ k, c k • T k) (cl z) = ⊤ ∧ Function.Surjective cl := by
+  classical
+  obtain ⟨c, hc⟩ := exists_joint_character_separator chi hinj
+  let U : Module.End ℚ M := ∑ k, c k • T k
+  let R : Module.End ℚ A := ∑ k, c k • N k
+  let μ : ι → ℚ := fun i => ∑ k, c k * chi i k
+  have hU : ∀ i x, U (P i x) = μ i • P i x := by
+    intro i x
+    simp only [U, μ, LinearMap.sum_apply, LinearMap.smul_apply, heig,
+      smul_smul, Finset.sum_smul]
+  let f : ι → ℚ[X] := fun i => Polynomial.X - Polynomial.C (μ i)
+  have hf : ∀ i x, Polynomial.aeval U (f i) (P i x) = 0 := by
+    intro i x
+    simp [f, hU]
+  have hcop : ∀ i j, i ≠ j → IsCoprime (f i) (f j) := by
+    intro i j hij
+    exact Polynomial.isCoprime_X_sub_C_of_isUnit_sub
+      (sub_ne_zero.mpr (fun he => hij (hc he))).isUnit
+  have hstable : ∀ i x, x ∈ LinearMap.range (P i) → U x ∈ LinearMap.range (P i) := by
+    intro i x hx
+    obtain ⟨y, rfl⟩ := hx
+    rw [hU]
+    exact Submodule.smul_mem _ _ ⟨y, rfl⟩
+  exact ⟨c, native_cyclic_of_irreducible_sector_detectors cl R U
+    (native_combined_fold_return cl N T h c) P f hdec hf hcop
+    (fun i => Polynomial.irreducible_X_sub_C (μ i)) hstable
+    (fun i => (hrank i).trans (Polynomial.natDegree_X_sub_C (μ i)).symm) hdet⟩
+
+#print axioms native_cyclic_of_joint_character_detectors
+#print axioms exists_joint_character_separator
+#print axioms native_combined_fold_return
 #print axioms waveSpan_add_eq_sup_of_coprime
 #print axioms finite_seed_mem_fused_wave
 #print axioms fused_wave_eq_top

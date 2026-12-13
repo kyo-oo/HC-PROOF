@@ -1,11 +1,11 @@
 # Coprime wave fusion — 2026-12-13
 
 Base: a1318a324627cfe6e29ffead5ce2f3282df3afdd (Wave 20).
-Source: `GSTCoprimeWaveFusion.lean`. 21 theorem declarations.
+Source: `GSTCoprimeWaveFusion.lean`. 24 theorem declarations.
 The module was independently checked with the repository's pinned
 Lean 4.33.0-rc2 and cached Mathlib using
 `lake env lean GSTCoprimeWaveFusion.lean` (exit 0).
-All thirteen principal printed axiom receipts contain only
+All sixteen principal printed axiom receipts contain only
 `propext, Classical.choice, Quot.sound`.
 
 ## The actual advance
@@ -72,3 +72,22 @@ The earlier finite-line apex already establishes the orbit law on its
 constructed family; Wave 20 develops a different capacity-route
 formalization. Do not make that model-specific nilpotent supply a
 mandatory prerequisite for an original GST certificate.
+
+## Joint-character collision resolution (second pass)
+
+Three more checked theorems handle collisions across a finite family of
+folds. `exists_joint_character_separator` gives rational coefficients c_k
+such that all sector eigenvalues mu_i = sum_k c_k chi_i(k) are distinct,
+provided the joint characters chi_i are distinct. The proof avoids the
+finite family of proper hyperplanes indexed by pairs of distinct sectors.
+`native_combined_fold_return` proves that the same coefficients preserve
+exact native/Betti commutation. `native_cyclic_of_joint_character_detectors`
+then constructs one cyclic native seed and proves surjectivity for a family
+of one-dimensional, jointly separated, actually detected sectors.
+
+The rational sum is compatible with the existing `realizedWordPair`
+(definition in GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra), whose
+list entries already are rational multiples of genuine letters. The
+abstract theorem is not itself a construction of those geometric letters
+or their native detections on arbitrary X. It closes the finite
+joint-character collision and fusion obligations under its stated inputs.
