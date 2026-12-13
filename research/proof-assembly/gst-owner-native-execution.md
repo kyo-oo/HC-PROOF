@@ -301,3 +301,18 @@ navigation. For two distinct noncommuting involutions only three
 proper cyclic quotient raw norms are needed; explicit deck-graph
 recursion returns the original class modulo any precision with
 the stated divisibility loss, or exactly from exact witnesses.
+
+## Weakened numerical GST and forced residual rank tests
+
+[Weak universal GST and forced residual rank](owner-weak-forced/proof.md)
+proves a complete one-word cyclic orbit on every finite numerical
+signature sector, plus full endomorphism lifts. The original cycle
+carrier is used directly in the Stage-2G bridge. Dual primitive
+matching tags on connected products amplify the original algebraic
+defect by 2^r, with exact quotient splitting for complete tag charts.
+Odd tensor majority gives a distinct finite rank forcing condition:
+a sufficiently large algebraic pure-tensor family, or the stated
+coarse bound on total auxiliary chart defect, forces every primitive
+original source by the owner's tensor D-fold. The exact counting
+and quotient-rank laws are kernel-checked. Neither rank estimate
+is asserted universally; the original GST hypothesis is unchanged.

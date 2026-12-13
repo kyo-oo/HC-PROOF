@@ -1,0 +1,10 @@
+exact numerical fold matrices and permanent idempotents 89
+blocks 1 primitive tag count 2 full dual Gram verified
+blocks 2 primitive tag count 4 full dual Gram verified
+blocks 3 primitive tag count 8 full dual Gram verified
+blocks 4 primitive tag count 16 full dual Gram verified
+blocks 5 primitive tag count 32 full dual Gram verified
+exact eigenvalue alphabet depth tests 122760 sharp reflection checked
+exact all-weight central binomial lower bounds 139425
+exact inner-shell threshold checks 70785
+PASS
