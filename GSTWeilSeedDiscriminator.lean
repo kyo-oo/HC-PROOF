@@ -1,5 +1,8 @@
 import GSTQuadraticBlockOrbit
 import Mathlib.Tactic.Linarith
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.Tactic.NormNum
 
 /-! A coordinate test for the existing [2+i] GST block.
 The basis is (ambient b, exceptional e, T e). This arithmetic is not
@@ -174,6 +177,21 @@ theorem span_of_arbitrary_mixed_weil_seed
       (mixed_channel_cover T ambient e a b c ha hbc he hcover)
 
 end AbstractSeed
+
+/-- The exact determinant of the inverse-derivative trace pairing in
+a quartic monomial basis. The zero entries and anti-diagonal units follow
+from Lagrange interpolation in the geometric proof. No choice of a
+geometric CM source is asserted by this arithmetic lemma. -/
+theorem inverseDerivativeTraceDet (u v w : ℚ) :
+    Matrix.det !![0, 0, 0, 1; 0, 0, 1, u; 0, 1, u, v; 1, u, v, w] = 1 := by
+  rw [Matrix.det_succ_row_zero]
+  simp [Fin.sum_univ_succ, Matrix.det_fin_three, Matrix.submatrix_apply]
+  norm_num [Fin.succAbove]
+  have hc : (Fin.castSucc (2 : Fin 3) : Fin 4) < 3 := by decide
+  rw [if_pos hc]
+  rfl
+
+#print axioms inverseDerivativeTraceDet
 
 #print axioms span_of_arbitrary_mixed_weil_seed
 #print axioms mixed_channel_cover

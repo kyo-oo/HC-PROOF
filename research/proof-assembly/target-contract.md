@@ -62,6 +62,20 @@ The separate [odd-rank stabilization test](gst-odd-rank-stabilization-test.md)
 constructs a completely algebraic auxiliary quadric family, but proves that
 its primitive cylinder vanishes, so it cannot replace the exact native return.
 
+**Additional actual Weil source:** [quaternionic field and CM
+polarization switch](gst-quaternionic-discriminant-field-switch.md)
+proves original Weil-cycle existence for every nonsimple Weil fourfold,
+and for simple Weil fourfolds whose endomorphism algebra strictly
+contains the defining imaginary quadratic field. Two explicit
+discriminant-one constructions are (i) the pure-quaternion norm
+product and field Q(q_1 q_2) on the same fourfold and (ii) a totally
+positive inverse-derivative trace polarization in the full-CM case.
+The previously branch-authenticated discriminant-one geometric source
+theorem is invoked only after verifying its discriminant hypothesis;
+the other cases give actual divisor cycles. The original generic
+simple End^0=K, fixed nontrivial discriminant remains beyond this
+route. There is no universal G2 proof in this scoped theorem.
+
 ## Exact implications, never interchangeable
 
 | Gate | Exact declaration / required witness | Scope |
