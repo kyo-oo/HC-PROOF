@@ -1,6 +1,7 @@
 import GSTClassicalHodgeAtomicAnnihilator
 import GSTClassicalHodgeIntegralSquareLocalization
 import Mathlib.Tactic
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 /-!
 # Native GST worldtrace return on the unchanged variety
@@ -282,5 +283,45 @@ theorem actual_source_of_residual_unit_digit_sources
 #print axioms ternary_window_detects
 #print axioms mem_of_native_worldtrace_windows
 #print axioms actual_source_of_native_worldtrace_windows
+
+/-- One fixed nonzero integral charge places an exact ceiling on the
+precision of any traced native congruence with zero charge. -/
+theorem finite_trace_precision_bound
+    (A e t z : ℤ) (k : ℕ)
+    (hA : A ≠ 0) (he : e ≠ 0) (ht : t ≠ 0)
+    (hzero : A * e * t + (3 : ℤ)^k * z = 0) :
+    k ≤ padicValInt 3 A + padicValInt 3 e + padicValInt 3 t := by
+  have : Fact (Nat.Prime 3) := ⟨by decide⟩
+  have hd : (3 : ℤ)^k ∣ A * e * t := by
+    refine ⟨-z, ?_⟩
+    linarith
+  have hne : A * e * t ≠ 0 := mul_ne_zero (mul_ne_zero hA he) ht
+  have hk : k ≤ padicValInt 3 (A * e * t) :=
+    ((padicValInt_dvd_iff (p := 3) k (A * e * t)).mp hd).resolve_left hne
+  simpa only [padicValInt.mul (mul_ne_zero hA he) ht,
+    padicValInt.mul hA he] using hk
+
+/-- An actual trace that satisfies a sufficiently precise congruence
+must have nonzero charge. Pullback and trace are given additive maps;
+their geometric realization is an independent input. -/
+theorem native_trace_detects_of_precision
+    {M N : Type*} [AddCommGroup M] [AddCommGroup N]
+    (pull : M →+ N) (trace : N →+ M) (charge : M →+ ℤ)
+    (A e : ℤ) (k : ℕ) (a : M) (z err : N)
+    (hA : A ≠ 0) (he : e ≠ 0) (ht : charge a ≠ 0)
+    (htrace : trace (pull a) = e • a)
+    (hcong : z = A • pull a + ((3 : ℤ)^k) • err)
+    (hprec : padicValInt 3 A + padicValInt 3 e + padicValInt 3 (charge a) < k) :
+    charge (trace z) ≠ 0 := by
+  intro hkill
+  have hzero : A * e * charge a + (3 : ℤ)^k * charge (trace err) = 0 := by
+    rw [hcong, map_add, map_zsmul, map_zsmul, htrace, map_add,
+      map_zsmul, map_zsmul, map_zsmul] at hkill
+    simpa only [zsmul_eq_mul, Int.cast_id, mul_assoc] using hkill
+  exact (not_le_of_gt hprec)
+    (finite_trace_precision_bound A e (charge a) (charge (trace err)) k hA he ht hzero)
+
+#print axioms finite_trace_precision_bound
+#print axioms native_trace_detects_of_precision
 
 end GSTNativeWorldtraceSourceReturn

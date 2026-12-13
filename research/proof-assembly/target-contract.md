@@ -25,6 +25,21 @@ curve-variation cycle source there; the unit return and existing strict
 compiler then return it to the unchanged original X. This is not a
 universal source theorem or a closed GSTHypothesis term.
 
+**Current marked source criterion:** [canonical variable normal function
+and cardinal descent](gst-variable-normal-function-cardinal-source.md).
+The constant-invariant contribution is excluded by weights on the
+punctured projective line, so the actual class determines an independent
+variable normal-function mark. Matching actual homologically trivial
+fiber cycles (allowing integer scale and torsion) at uncountably many
+parameters promotes them via relative Hilbert schemes, algebraic zero
+loci and finite trace to one actual original-X cycle. The exact
+one-charge precision alternative is k>v_3(A)+v_3(e)+v_3(t), for a
+genuine family on a finite cover of degree e, scale A and the fixed
+nonzero primitive charge t. Its two arithmetic lemmas are in the
+existing GSTNativeWorldtraceSourceReturn.lean. Neither criterion
+constructs the universal matching family; arbitrary finite-cover
+torsion killing and continuous curve-level sources do not supply it.
+
 ## Exact implications, never interchangeable
 
 | Gate | Exact declaration / required witness | Scope |
