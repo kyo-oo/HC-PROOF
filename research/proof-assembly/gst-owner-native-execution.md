@@ -246,3 +246,28 @@ isogeny via the checked spectral avoidance theorem. It descends to one
 strict forward graph on the original quotient. The cyclic case with one
 elliptic factor per block gives nonabelian examples in every dimension
 N>=2. The unrestricted arbitrary-X source theorem is not inferred.
+
+
+## Noncommuting reserve and colored D-fold return
+
+The next continuation [nonabelian reserve](owner-nonabelian-reserve/proof.md)
+and `GSTOwnerNonabelianReserve.lean` construct a free affine coset-charge
+action for every finite group from exact-order elliptic marks, without
+assuming commuting transformations. Actual coordinate tag cycles preserve
+even noninvariant original-X classes through a free diagonal quotient:
+the root dual readout returns precisely the original class and yields an
+exact equivalence of actual source existence. Distinct binary or mixed
+radix addresses compress the tag chart to N ceil(log2 N) dimensions for
+a faithful N-slot permutation action, rather than N! for the regular S_N
+tags (excluding the separate free padding). The quotient defect is exactly
+the invariant defect, whereas tagged return preserves all original defects.
+The explicit five-slot S3 CM quotient has simple invariant spectrum by
+ternary occupation labels, hence a mathematical original strict single
+forward graph, and the family extends to extra fixed factors and products
+of independent S3 blocks. The double S3 standard channel gives a
+two-dimensional repeated eigenspace for every equivariant isogeny,
+so this stricter graph-only method cannot work everywhere; the original
+strict word compiler on known native frames is unchanged. These results
+do not establish unrestricted source existence on arbitrary original X.
+The algebraic action, tag and defect laws are kernel-checked; canonical
+scheme/Betti instantiation is a separate mathematical derivation.

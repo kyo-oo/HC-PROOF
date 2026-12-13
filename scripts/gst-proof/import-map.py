@@ -45,6 +45,7 @@ LANES = {
     "strict fiber padding": "GSTStrictFiberPadding",
     "owner matching wave birth": "GSTOwnerMatchingWaveBirth",
     "owner affine quotient wave": "GSTOwnerAffineQuotientWave",
+    "owner nonabelian reserve": "GSTOwnerNonabelianReserve",
     "original twelve-cell": "GSTHypothesisSpanningProof",
     "finite line": "GSTFiniteLinePointsGateDischarge",
     "quadric": "GSTQuadricFinalAssembly",

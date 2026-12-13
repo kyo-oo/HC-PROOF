@@ -1,0 +1,18 @@
+S3 order 6 dimension 5 cyclic marks [2, 3] exact cocycles 180
+S3 strict spectral dimension 5 Hodge ranks [1, 6, 19, 19, 6, 1]
+S3 strict spectral dimension 6 Hodge ranks [1, 11, 41, 76, 41, 11, 1]
+S3 strict spectral dimension 7 Hodge ranks [1, 18, 86, 225, 225, 86, 18, 1]
+S3 strict spectral dimension 8 Hodge ranks [1, 27, 172, 571, 900, 571, 172, 27, 1]
+S3 strict spectral dimension 9 Hodge ranks [1, 38, 323, 1323, 2891, 2891, 1323, 323, 38, 1]
+S3 strict spectral dimension 10 Hodge ranks [1, 51, 569, 2864, 8036, 11564, 8036, 2864, 569, 51, 1]
+S3 strict spectral dimension 11 Hodge ranks [1, 66, 946, 5841, 20196, 38808, 38808, 20196, 5841, 946, 66, 1]
+D4 order 8 dimension 10 cyclic marks [2, 2, 4] exact cocycles 640
+D5 order 10 dimension 7 cyclic marks [2, 5] exact cocycles 700
+A4 order 12 dimension 10 cyclic marks [3, 2] exact cocycles 1440
+S4 order 24 dimension 26 cyclic marks [2, 3, 4] exact cocycles 14976
+D7 order 14 dimension 9 cyclic marks [2, 7] exact cocycles 1764
+A5 order 60 dimension 62 cyclic marks [3, 2, 5] exact cocycles 223200
+S5 order 120 dimension 74 cyclic marks [4, 6, 5] exact cocycles 1065600
+orthogonal binary colored tags 46233
+double S3 standard determinant channel invariant multiplicity 2
+PASS: noncommuting coset cocycles, free affine actions, exact ternary spectrum and independent character ranks
