@@ -335,6 +335,29 @@ determinant manipulation: total positivity is checked through
 the simultaneous real ordering, and actual ample polarization
 is derived from the original positive Riemann form.
 
+### 6a. Exact nontrivial-discriminant test
+
+Take the arithmetic model F=Q(sqrt(2),sqrt(3)), a=sqrt(2)+sqrt(3),
+P(T)=T^4-10T^2+1, K=Q(i), c=P'(a)(a+5).
+All real embeddings of a+5 are positive. Thus c has the required
+two positive and two negative signs. Its trace determinant has class
+
+    Norm_F(a+5)=P(-5)=376=2^3 47
+
+modulo K-norms (the squared polynomial discriminant is a norm).
+This class is nontrivial because 47=3 mod 4 occurs to odd exponent.
+The new c'=1/P'(a) has f=1/(P'(a)^2(a+5)) totally positive.
+Wolfram returns exactly
+
+    Tr(a^(r+s)/P'(a)) = [[0,0,0,1],[0,0,1,0],
+                          [0,1,0,10],[1,0,10,0]], det=1.
+
+It also gives discriminant P=147456 and Norm(a+5)=376. This is
+a concrete exact arithmetic example of changing a nontrivial norm
+class to the trivial one while retaining all polarization signs.
+It is not a claim that this numerical field/model is a simple
+abelian variety, nor a computational proof of algebraicity.
+
 ## 7. Exhaustion of extra endomorphism cases for SIMPLE Weil fourfolds
 
 Combine sections 4--6. For simple A, E=End^0(A) is a division
