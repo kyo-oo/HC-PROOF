@@ -128,3 +128,34 @@ Over C the two CM embeddings separate the centralizer into the two independent m
 On each (p,p) exterior space, form the discriminant of the ordinary cohomological F^* characteristic polynomial (a polynomial of the parameters because the exterior entries are polynomial in the entries of F). Multiply the discriminants across the finitely many live degrees and the determinant of F on H¹, ignoring zero/one-dimensional discriminants. At the independent diagonal complex specialization λ_j=2^(2^j), every relevant exterior monomial has distinct nonzero eigenvalue. Consequently the product polynomial is not identically zero. The exact affine-lattice avoidance theorem gives a single integer tuple z_i avoiding all degeneracies. The resulting genuine CM isogeny commutes with the full affine deck group and descends to a genuine finite endomorphism of Y.
 
 Apply the existing complete CM pairing generation and native finite degree return exactly as in §5a, so the original quotient's Hodge fiber has an explicit spanning genuine algebraic source family at every weight. Restrict the one isogeny's simple spectrum to the invariant fibers, use the native finite polynomial seed avoidance, then the owner's Vandermonde cyclicity. This gives the original strict forward-graph GST law on this entire family of quotients, including non-cyclic abelian linear holonomy and arbitrary affine translations. All of this is a mathematical result of the existing geometry and the new affine/spectral combination; fully typed universal scheme/Betti integration in Lean is still separate. No reduction of an arbitrary smooth projective variety to such a quotient is asserted.
+
+## Full cyclic quotient rank and integer seed
+
+The *full* CM Hodge dimension is different from the restricted mixed-sector
+dimension. For \(m\) blocks of \(b\) coordinates, let \(A_{p,r}\) count
+\(p\)-element choices among the \(bm\) slots of residues \(0,\ldots,m-1\),
+each repeated \(b\) times, whose sum is \(r\) modulo \(m\). The two CM
+eigenchannels give the exact number of invariant paired monomials:
+\[
+h^{p,p}(Y)=\sum_{r\bmod m} A_{p,r}A_{p,-r}.
+\]
+Each is represented in the rational span of the descended source frame
+by the preceding CM pairing argument. This uses the owner's residue
+navigation and is independent of the earlier primitive-sector bound.
+Dynamic programming adds a slot of residue \(s\) by adding the preceding
+count \(A_{p-1,r-s}\). The exact count is implemented in
+`quotient_check.py`; e.g. \(m=5,b=2,p=5\) gives 12,704 and
+\(m=8,b=2,p=8\) gives 20,705,236.
+
+The final seed no longer requires a generic rational choice as an informal
+step. Lean theorem `native_seed_all_readouts` proves that for every
+finite source matrix \(v_{ji}\) with a nonzero entry in every row,
+there is one integer vector \(a\) such that
+\[
+\forall j,\quad \sum_i a_i v_{ji}\ne0.
+\]
+Use the nonzero polynomials \(p_j=\sum_i v_{ji}X_i\), multiply them,
+and apply the affine integer grid theorem. With \(v_{ji}\) the readout
+of descended cycle \(Z_i\) at the \(j\)-th simple graph eigenchannel,
+\(\sum_i a_i Z_i\) is an actual rational algebraic cycle and is cyclic
+under the graph operator by the existing Vandermonde orbit law.

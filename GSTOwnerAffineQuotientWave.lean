@@ -256,6 +256,23 @@ theorem avoid_all_affine_spectral_zeros {J : Type*} [Fintype J]
   obtain ⟨a,ha⟩ := nonzero_on_affine_integer_grid (∏ j,p j) hprod offset step hs
   rw [map_prod] at ha
   exact ⟨a, fun j => Finset.prod_ne_zero_iff.mp ha j (Finset.mem_univ j)⟩
+/-- A genuine finite native source frame admits one integer seed whose
+readout is nonzero at every channel, with no prescribed seed assumption. -/
+theorem native_seed_all_readouts {J : Type*} [Fintype I] [Fintype J]
+    (v : J → I → K) (hv : ∀ j, ∃ i, v j i≠0) :
+    ∃ a : I → ℤ, ∀ j, (∑ i, (a i : K)*v j i)≠0 := by
+  classical
+  let p : J → MvPolynomial I K := fun j => ∑ i, MvPolynomial.C (v j i)*MvPolynomial.X i
+  have hp : ∀ j, p j≠0 := by
+    intro j h
+    obtain ⟨i,hi⟩ := hv j
+    have he := congrArg (MvPolynomial.eval (fun k : I => if k=i then (1:K) else 0)) h
+    simp [p, mul_ite, hi] at he
+  obtain ⟨a,ha⟩ := avoid_all_affine_spectral_zeros p hp (fun _=>0) 1 one_ne_zero
+  refine ⟨a,fun j=>?_⟩
+  simpa [p, mul_comm] using ha j
+
+#print axioms native_seed_all_readouts
 end CongruenceSpectrum
 
 #print axioms nonzero_on_affine_integer_grid
