@@ -292,3 +292,12 @@ The mixed full-symplectic curve and CM product source frames combine
 independently and descend through actual finite-dominant maps.
 The proper-subquotient source and mixed-domination hypotheses are
 not claimed on arbitrary X.
+
+[Weighted subgroup Worldtrace fusion](owner-worldtrace-subgroup/proof.md)
+allows overlapping subgroup carriers with constant weighted nonroot
+membership, giving a raw root-charge return. The owner ternary
+windows are preserved by actual signed integer sums and Bezout
+navigation. For two distinct noncommuting involutions only three
+proper cyclic quotient raw norms are needed; explicit deck-graph
+recursion returns the original class modulo any precision with
+the stated divisibility loss, or exactly from exact witnesses.

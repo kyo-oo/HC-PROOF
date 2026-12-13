@@ -1,0 +1,15 @@
+overlap 2 2 hyperplanes 3 shared weight 1 root charge 2
+overlap 2 3 hyperplanes 7 shared weight 3 root charge 4
+overlap 2 4 hyperplanes 15 shared weight 7 root charge 8
+overlap 2 5 hyperplanes 31 shared weight 15 root charge 16
+overlap 3 2 hyperplanes 4 shared weight 1 root charge 3
+overlap 3 3 hyperplanes 13 shared weight 4 root charge 9
+overlap 3 4 hyperplanes 40 shared weight 13 root charge 27
+overlap 5 2 hyperplanes 6 shared weight 1 root charge 5
+overlap 5 3 hyperplanes 31 shared weight 6 root charge 25
+overlap 7 2 hyperplanes 8 shared weight 1 root charge 7
+overlap 7 3 hyperplanes 57 shared weight 8 root charge 49
+overlap 11 2 hyperplanes 12 shared weight 1 root charge 11
+noncommuting involution ordered pairs verified 10142
+large signed modular address packets 14400
+PASS
