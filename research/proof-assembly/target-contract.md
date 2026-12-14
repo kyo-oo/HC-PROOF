@@ -1056,3 +1056,42 @@ dimension alone. The geometry proofs are mathematical derivations;
 the companion Lean algebra checks the chart relations, not the
 existence of ordinary Betti/Chow theories or the whole geometry.
 No change to GSTHypothesis or its original implication.
+
+## Compressed original-geometry primitive chamber and ordinary logarithmic wave
+
+[Compressed primitive chamber](owner-compressed-chamber/proof.md) replaces
+the larger rational carrier by a fixed-dimensional smooth rational
+(n+2)-fold using a smooth strict transform C of a finite birational
+hypersurface projection of X. The proper morphism rho:C->X provides
+native and Betti retraction, so original targets (not altered classes)
+return exactly. Actual codimension-two disjoint blowups provide primitive
+zero-charge jet transport, exact relative primitive trace kernels, and
+finite flat polarized quotient maps together with distinct birational
+blowdowns. If the root primitive defect is positive then the actual
+relative primitive defect is at least r_a-r_b; independently proving a
+strict smaller bound would produce the source. At a first middle
+obstruction under the specified lower-dimensional and lower-grade
+completeness hypotheses, the primitive amplification includes every
+address, even the invariant one.
+
+[Ordinary logarithmic wave](owner-compressed-chamber/logarithmic-wave.md)
+constructs a unique genuine rational Tate lift for every zero-sum packet
+on a smooth rational open, using explicit units and a closed divisor
+Gysin. Ordinary higher Chow localization returns actual cycles with one
+matching terminal residue. The full log wave lies in the higher Betti
+image iff its native root cycle exists; a weak one-residue hit suffices.
+No higher regulator surjectivity or primitive defect bound is assumed.
+Lean verifies the chart/operator consequences, not the existence of
+universal geometric sources or the underlying classical geometry.
+No change to the original GSTHypothesis or its implication.
+
+[Permanent dual-read wave](owner-compressed-chamber/permanent-dual-wave.md)
+uses the actual finite norm and old-address birational read together.
+The genuine primitive Hodge-Riemann norm is the sum of root-coordinate
+squared norms, with no cardinal normalization. On a zero-charge
+dual-coherent tower a nonzero unit mass persists and forces absolute
+mass growth; a fixed denominator also forces actual energy growth.
+The bounded-mass implication is kernel-checked. A concrete rational
+dual-coherent wave has bounded energy with growing denominators,
+so energy boundedness alone cannot be asserted to close the source
+gap. No independent permanent-residual regularity bound is assumed.
