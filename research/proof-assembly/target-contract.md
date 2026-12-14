@@ -1028,3 +1028,31 @@ correspondences. This is a genuine conditional graph source formula;
 the unrestricted multiplication model fails the expected-dimension
 gate. Wolfram independently checked all 56 incidence rank cases
 in gst-cayley-incidence-check.wl.
+
+## Owner original-geometry subspace (same original X, independent finite charts)
+
+[Original geometry subspace](owner-original-subspace/proof.md) constructs
+a root-preserving actual tangent/cotangent projective bundle tower for
+any original smooth projective X, with independently defined Chow/Betti
+Chern-dual entry and exit correspondences. Two central geometric folds
+generate the entire scalar address matrix algebra, a single live
+navigation slot routes every matrix unit, and the owner's persistent
+D-fold recurrence acts on the native actual cycle packet, not an
+invented Hodge-to-cycle assignment.
+
+[Fixed-dimensional rational original-geometry chamber](owner-original-subspace/rational-subspace.md)
+adds a non-fibered rational carrier obtained from a projective ambient
+space by blowing up a freely permuted prime-power collection of
+pairwise disjoint copies of the original X. The ambient dimension and
+single auxiliary grade n+1 do not change with the number of slots.
+The prime jet is now the finite-difference word of an actual geometric
+automorphism; the finite-group quotient ladder provides actual
+compression and expansion correspondences. The exact defect in grade
+n+1 is r times the sum of all original defects. Hence any independently
+proved strict defect bound <r on this specific chart would give all
+original native sources at once, which land by the existing strict
+converse. This is not a bound derived from rationality or fixed
+dimension alone. The geometry proofs are mathematical derivations;
+the companion Lean algebra checks the chart relations, not the
+existence of ordinary Betti/Chow theories or the whole geometry.
+No change to GSTHypothesis or its original implication.
