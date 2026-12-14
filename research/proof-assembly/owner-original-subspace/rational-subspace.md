@@ -328,3 +328,55 @@ supply the sources required by that existing landing. There
 is no claim that an auxiliary graph automorphism is itself
 an endomorphism of the original X, nor any weakening of the
 original target definition.
+
+## 8. Permanent choices: a single infinite chain of actual rooted blowups
+
+The auxiliary embedding need not be re-chosen at every depth.
+Fix compatible roots of unity zeta_a=exp(2 pi i/l^a), so
+g_(a+1)^l=g_a under the diagonal formula. The torsion subgroup
+G_infty=union_a <g_a> is countable. For every nonidentity h in
+this group, all eigenvalues of h are distinct, so the same
+incidence argument of section 1 supplies a proper closed
+bad subset of PGL_(M+1). Over C the union of COUNTABLY many
+proper algebraic closed subsets cannot cover PGL: each has
+empty interior in the complex analytic topology, and the
+complex manifold PGL is a nonempty locally compact Hausdorff
+Baire space. Choose a single u in their complement. All
+translates indexed by G_infty are therefore mutually disjoint,
+in the SAME P^M; no infinite-dimensional ordinary algebraic
+variety or infinite blowup is being asserted.
+
+Now use that one u at each finite depth. The centers of Z_a
+are included in those of Z_(a+1), with old address j mapped
+to l*j. Adding the new, disjoint centers is an actual blowup
+of Z_a (canonically isomorphic to the original ambient near
+those new centers), giving a proper birational morphism
+    b_(a+1,a): Z_(a+1) -> Z_a.
+It is an isomorphism in neighborhoods of ALL old exceptional
+divisors, including the marked original X at address zero.
+Thus these form a single coherent inverse tower of smooth
+fixed-dimensional rational varieties rooted in the same X.
+The fold of depth a is the restriction of the l-th power of
+the depth a+1 fold to old ports; the full finer cyclic
+generator need not descend to the coarser blowup.
+
+For every exceptional shift s, ordinary pushforward along b
+returns E_(l*j,s) to E_(j,s); all new ports are sent to zero,
+by q_* h^(s-1)=0 for s<=c-1 after blowdown. Pullback along b
+sends each old E_(j,s) to E_(l*j,s), since b is an isomorphism
+near that exceptional divisor. These identities also hold
+in Betti cohomology, and iterate exactly. They give the
+owner two distinct geometrically realized operations:
+persistence along inclusion of old addresses (this section),
+and cyclic quotient windows summing all addresses of a
+residue class (section 6). They must not be conflated.
+A permanent finite-support source at any earlier depth
+survives at every finer depth without changing its actual
+original cycle or choosing a new X.
+
+This proves simultaneous compatibility of the finite rational
+charts themselves, not only of the algebraic matrix compiler.
+Sigma_X may be described as the original owner's dimensionless
+operational subspace with both this proper inverse system of
+fixed-dimensional observations and the first increasing
+projective system of dimension-emergence observations.

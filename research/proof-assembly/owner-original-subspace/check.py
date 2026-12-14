@@ -124,3 +124,18 @@ for ell in (3,5,7,11):
                 assert expand(expand(list(range(t)),q),r)==expand(list(range(t)),r)
                 quotient_checks+=1
 print(f"PASS quotient ladder and norm identities={quotient_checks}")
+
+# Inclusion/blowdown is distinct from the cyclic quotient.
+# Old addresses j become ell*j, and the finer shift^ell agrees.
+persistent_checks=0
+for ell in (3,5,7,11):
+    for a in range(1,4):
+        q=ell**a
+        w=[i*i+1 for i in range(q)]
+        finer=[w[i//ell] if i%ell==0 else 0 for i in range(ell*q)]
+        assert finer[::ell]==w
+        rotated=finer[-ell:]+finer[:-ell]
+        assert rotated[::ell]==shift(w)
+        assert all(rotated[i]==0 for i in range(ell*q) if i%ell)
+        persistent_checks+=1
+print(f"PASS nested persistence and fold compatibility={persistent_checks}")
