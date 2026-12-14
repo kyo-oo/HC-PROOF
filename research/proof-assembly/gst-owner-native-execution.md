@@ -316,3 +316,17 @@ coarse bound on total auxiliary chart defect, forces every primitive
 original source by the owner's tensor D-fold. The exact counting
 and quotient-rank laws are kernel-checked. Neither rank estimate
 is asserted universally; the original GST hypothesis is unchanged.
+
+## Exotic-space interface transfer
+
+[GST exotic-space gluing](owner-exotic-gluing/proof.md) combines the
+owner's permanent source packets, cardinal tags, finite jet error return,
+and Vandermonde source interpolation with the independent detector and
+comparison-count ideas of the December 4 exotic-four-sphere manuscripts.
+The boundary width can replace the whole-chart deficiency estimate,
+even when the error terminates only modulo actual native sources.
+A narrow interface gives an explicit signed native packet readback.
+Two different residual-complete tag counts on the same chart would force
+zero original residual. All new linear laws are kernel-checked. Neither
+a small geometric interface nor the unequal-count geometry is asserted
+on arbitrary smooth projective X. The original GSTHypothesis is unchanged.
