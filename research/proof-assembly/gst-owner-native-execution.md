@@ -376,3 +376,48 @@ different genuine native source mechanism without assuming original
 representatives. No universal equality of the singular-body defects
 or universal odd-edge source existence has been established, and the
 original GSTHypothesis remains unchanged.
+
+## Primitive-open grouped collision and recursive cyclic source waves
+
+[Arbitrary grouped geometric collision](owner-primitive-collision/proof.md)
+removes the earlier F-algebraicity premise completely. The contracted
+interiors are actual P^1 bundles over the original X on closed group
+edges and over the reduced common hyperplane F on open group edges.
+Their exact signed path computes both the native Chow kernel and the
+lowest-weight Tate kernel, with a separate proof of Chow descent by
+lifting rational equivalences. Each group merger removes precisely one
+copy of the Chow/Tate affine-open chart U=X\F, with natural prefix
+return even on infinite-dimensional Chow spaces. In the defect the
+removed quotient is Pi_p(X)=Hdg^p/(actual native + L Hdg^(p-1)) for
+all weights, with no lower algebraicity input. For m distinct vs
+m coincident layers the total all-weight jump is (m-1) sum_p dim Pi_p(X).
+A bound smaller than the number of open edges would force every
+weight via the actual graded divisor multiplication return.
+
+[Cyclic quotient tower](owner-primitive-collision/cyclotomic-wave.md)
+realizes the power maps of the actual ruled bundle for every divisor
+of m. It includes the nonreduced sigma^k intersection check and
+native finite-flat norm. The exact invariant counts force every
+nontrivial rational cyclotomic sector to have defect phi(d) dim Pi_p(X).
+One nontrivial character with defect strictly below phi(d) suffices,
+and the native signed subgroup wave and divisor-lattice arithmetic
+are kernel-checked. The actual Stage-2G class-map compiler accepts
+that geometric bound without changing the target.
+
+[Recursive affine exotic graph suspension](owner-primitive-collision/affine-graph-wave.md)
+uses affine graphs instead of projective graphs, and vanishing of
+the ambient higher Chow groups in the specified grades. At arbitrary
+height s, the signed cycle-chain boundary returns CH_q(V_s,s)
+isomorphically to CH_q(U), with the same Betti boundary and fixed
+weight -2q. The exact original class-map return and residual
+equivalence are kernel-checked. It also checks the actual local
+depth and degree-range obstruction to claiming that exotic
+dimension padding by itself makes all sources.
+
+The new geometric comparisons use the original finite signed
+path, graph navigation, N-cohomological receipts and weighted
+worldtrace group norms. They remove all unknown lower seam
+corrections and isolate the remaining primitive-open source.
+Neither a universal small-character defect bound nor a general
+iterated affine graph native source theorem has been established;
+the original canonical GSTHypothesis strict-word target is unchanged.

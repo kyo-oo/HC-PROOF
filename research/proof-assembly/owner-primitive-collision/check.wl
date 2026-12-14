@@ -1,0 +1,4 @@
+(* Independent exact Wolfram checks; finite arithmetic, not geometry. *)
+Module[{A,R,checks}, checks=Flatten[Table[A=Transpose[Table[UnitVector[n+1,i]-UnitVector[n+1,i+1],{i,n}]]; Table[R=Flatten[Table[Table[Flatten[Outer[Times,A[[All,i]],UnitVector[d,j]]],{j,If[bits[[i]]==1,l,d]}],{i,n}],1]; (n+1)*d-If[Length[R]==0,0,MatrixRank[R]]==d+Total[bits]*(d-l),{bits,Tuples[{0,1},n]}],{n,1,5},{d,1,4},{l,0,d}]]; {Length[checks],Count[checks,True],And@@checks}]
+Module[{e,p,checks}, checks=Flatten[Table[e[r_]:=Table[If[Mod[j,r]==0,r/m,0],{j,0,m-1}]; p[d_]:=Total[Table[MoebiusMu[d/r] e[r],{r,Divisors[d]}]]; Table[(m First[p[d]]==EulerPhi[d]) && (Total[Table[p[t],{t,Divisors[d]}]]==e[d]),{d,Divisors[m]}],{m,1,64}]]; {Length[checks],Count[checks,True],And@@checks}]
+(* Recorded kernel results: {868,868,True}, {280,280,True}. *)
