@@ -342,3 +342,37 @@ different readback identities, but its anti-invariant repair remains
 equivalent to original source existence and is not presumed. The new
 Stage-2G bridge accepts either geometric certificate on genuine original
 cycle-class maps, while the strict cyclic-orbit target is unchanged.
+
+## Observable seams and nonproduct geometric collision
+
+[Owner observable-interface return](owner-observable-seam/proof.md)
+weakens the mixed jet to a read-specific quotient of its actual
+initial and terminal seam profiles. The exact joint-rank surplus,
+rather than ambient width, suffices to return an original native
+cycle from two reached nodes of the original seven-axis graph and
+one lower seam correction. This is a stronger source compiler,
+with a sharp exact kernel test for hypothetical residuals.
+
+A new [geometric collision](owner-observable-seam/geometric-collision.md)
+constructs a twisted projective-bundle conic on arbitrary X, with a
+repeated physical discriminant seam, finite cyclic quotient, and
+smooth ordered resolution. Their distinct source counts are exact:
+the m-1 contracted line bundles have precisely m-1 copies of the
+original defect. Moving two sections before collision reduces the
+contracted seam to their proper intersection F; its correction is
+unconditional in original codimension two. The diagonal, signed
+path and native return arithmetic are kernel-checked. The unknown
+source defect is now exactly the jump (8) in that specific geometric
+family, not a general ambient-width guess.
+
+Independently the [double graph suspension](owner-observable-seam/graph-suspension.md)
+constructs two actual projective-space graphs meeting scheme-theoretically
+along arbitrary X, with a geometric swap and Tate quotient. The
+entire anti-invariant odd seam is exactly the degree-zero original
+Hodge problem; a finite signed higher Chow edge chain has an actual
+cycle boundary on X. The exact anti-average, original degree correction,
+and unchanged chart return are kernel-checked. This provides a
+different genuine native source mechanism without assuming original
+representatives. No universal equality of the singular-body defects
+or universal odd-edge source existence has been established, and the
+original GSTHypothesis remains unchanged.

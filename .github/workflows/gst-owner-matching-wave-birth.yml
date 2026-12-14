@@ -28,6 +28,11 @@ on:
       - 'GSTOwnerExoticPairCollision.lean'
       - 'GSTOwnerExoticStage2G.lean'
       - 'GSTOwnerExoticJetTrace.lean'
+      - 'GSTOwnerExoticObservableSeam.lean'
+      - 'GSTOwnerExoticObservableGraph.lean'
+      - 'GSTOwnerExoticSeamPath.lean'
+      - 'GSTOwnerGraphSuspension.lean'
+      - 'GSTOwnerObservableStage2G.lean'
       - 'GSTPersistentDFold.lean'
       - 'GSTPersistentDFoldGraph.lean'
       - 'lakefile.toml'
@@ -40,6 +45,7 @@ on:
       - 'research/proof-assembly/owner-worldtrace-subgroup/**'
       - 'research/proof-assembly/owner-weak-forced/**'
       - 'research/proof-assembly/owner-exotic-gluing/**'
+      - 'research/proof-assembly/owner-observable-seam/**'
       - '.github/workflows/gst-owner-matching-wave-birth.yml'
   workflow_dispatch:
 permissions:
@@ -83,6 +89,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE=1 python3 research/proof-assembly/owner-worldtrace-subgroup/check.py
           PYTHONDONTWRITEBYTECODE=1 python3 research/proof-assembly/owner-weak-forced/check.py
           PYTHONDONTWRITEBYTECODE=1 python3 research/proof-assembly/owner-exotic-gluing/check.py
+          PYTHONDONTWRITEBYTECODE=1 python3 research/proof-assembly/owner-observable-seam/check.py
       - name: Preserve kernel report
         if: always()
         uses: actions/upload-artifact@v4
