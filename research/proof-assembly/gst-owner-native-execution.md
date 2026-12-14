@@ -421,3 +421,33 @@ corrections and isolate the remaining primitive-open source.
 Neither a universal small-character defect bound nor a general
 iterated affine graph native source theorem has been established;
 the original canonical GSTHypothesis strict-word target is unchanged.
+
+## Prime-power cyclic jets, actual modular read and permanent residual reserve
+
+[Prime jets and the infinite residual D-fold](owner-prime-jet/proof.md)
+uses the actual open conic product and its integral exceptional
+reads. Saturate the original native image inside its Tate lattice
+before reduction; then the moving residual is literally a cyclic
+zero-charge lattice. Signed differences produce unit terminal
+receipts in every characteristic. At m=ell^r the modular augmentation
+has one full length-(m-1) nilpotent chain per original unresolved
+label. The rank of its j-th jet is exactly (m-1-j) times the original
+primitive-defect rank. The original N-hole count now admits a new
+modular bound test, and the actual prime-power quotient maps become
+truncation and multiplication by (t-1)^(m-d), respectively.
+
+Under actual pullback the backwards cardinal addresses stabilize.
+Their directed union is a finite-support residual space, with a
+surjective but locally nilpotent backwards shift. Any bounded-depth
+intertwining receiver kills it; a receiver independently shown to
+retain the original residual read would force original completeness.
+The actual vertex read does not automatically intertwine. The
+prime jet ranks and finite-receiver law are kernel-checked.
+A separate modular batch test compiles a single genuine auxiliary
+cycle with the specified triangular unit receipts into all original
+rational cycles, using a nonzero integer determinant and actual
+rational linear combinations. The cycle is not assumed to have an
+exact Hodge-wave class. No genuine universal modular batch or faithful
+bounded receiver has been obtained in this round. All comparisons
+leave the original GSTHypothesis and strict realized-word compiler
+unchanged.

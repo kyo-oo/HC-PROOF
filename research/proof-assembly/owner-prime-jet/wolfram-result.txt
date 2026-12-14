@@ -1,0 +1,1 @@
+Out[1]= <|"Ranks" -> 197, "Pullback" -> 290, "Pushforward" -> 544, "Passed" -> True|>

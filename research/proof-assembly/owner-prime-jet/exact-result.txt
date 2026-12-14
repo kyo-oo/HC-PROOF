@@ -1,0 +1,6 @@
+integer unit receipts: 3239
+exact prime-power modular tail ranks: 373
+push / pull wave equations: 1822
+recursive finite-world preimages: 372
+exact original inverse batches with arbitrary carries: 210
+all exact checks passed
