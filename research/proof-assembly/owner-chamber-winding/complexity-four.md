@@ -70,3 +70,33 @@ counting high fixed strata. It is directly testable from
 chamber sign data; the general signed certificate of the
 main module allows additional non-extreme equations if the
 opposite graph alone does not ground all components.
+
+## General grounded-grade induction (no complexity bound)
+
+In fact the graph test has an all-degree form. Let Y be any smooth
+connected projective torus variety. Mark any set of fixed components
+whose actual defects already vanish as ground. The other components
+are unknown, with no assumed dimension bound. Use exactly the same
+extreme graph, with all marked components identified with ground.
+An unknown vertex need not itself have a nonempty extreme cone in
+general; in that case this graph condition cannot connect it.
+
+**Theorem.** If every unknown component is connected to ground in
+the extreme graph, then all actual fixed defects, and therefore
+D_Y, vanish. Proof: induct on codimension p, treating out-of-range
+coefficients as zero. Assume d_q(F)=0 for every unknown F and
+all q<p, true vacuously at p=0. In the coefficient of t^p of
+the two opposing actual chamber decompositions, every term with
+a_i>0 (respectively b_i>0) comes from a previously zero coefficient
+d_(p-a_i) (respectively d_(p-b_i)), while marked components contribute
+zero in all degrees. Only the two extreme components remain:
+d_p(S(lambda))=d_p(S(-lambda)). This equates the p-th charge along
+every edge. Ground connectivity gives d_p(F)=0 for every unknown F.
+Induction over the finite maximum fixed dimension proves the claim.
+The actual BB correspondence decomposition then supplies cycles on Y.
+
+The complexity-four result is the case when only the p=2 stage
+might be nonzero. This stronger certificate can be used for any
+number of emergent grades without requiring algebraic cycles as
+input on the unknown fixed components. It still requires actual
+grounded geometric chambers for the variety in question.
