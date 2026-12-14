@@ -43,6 +43,7 @@ on:
       - 'GSTOwnerChamberWinding.lean'
       - 'GSTOwnerOriginalGeometrySubspace.lean'
       - 'GSTOwnerCompressedPrimitiveChamber.lean'
+      - 'GSTOwnerBottSupportLanding.lean'
       - 'GSTPersistentDFold.lean'
       - 'GSTPersistentDFoldGraph.lean'
       - 'lakefile.toml'
@@ -61,6 +62,7 @@ on:
       - 'research/proof-assembly/owner-chamber-winding/**'
       - 'research/proof-assembly/owner-original-subspace/**'
       - 'research/proof-assembly/owner-compressed-chamber/**'
+      - 'research/proof-assembly/owner-bott-support/**'
       - '.github/workflows/gst-owner-matching-wave-birth.yml'
   workflow_dispatch:
 permissions:
@@ -110,6 +112,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE=1 python3 research/proof-assembly/owner-chamber-winding/check.py
           PYTHONDONTWRITEBYTECODE=1 python3 research/proof-assembly/owner-original-subspace/check.py
           PYTHONDONTWRITEBYTECODE=1 python3 research/proof-assembly/owner-compressed-chamber/check.py
+          PYTHONDONTWRITEBYTECODE=1 python3 research/proof-assembly/owner-bott-support/check.py
       - name: Preserve kernel report
         if: always()
         uses: actions/upload-artifact@v4

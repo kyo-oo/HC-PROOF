@@ -1095,3 +1095,46 @@ The bounded-mass implication is kernel-checked. A concrete rational
 dual-coherent wave has bounded energy with growing denominators,
 so energy boundedness alone cannot be asserted to close the source
 gap. No independent permanent-residual regularity bound is assumed.
+
+## Actual finite-coefficient higher native wave and one-step support landing
+
+[Higher source birth and support landing](owner-bott-support/proof.md)
+constructs a genuinely geometric finite-coefficient higher Chow batch
+on the same original-root smooth open, not merely a Betti target.
+At grade q=p the named finite-coefficient motivic comparison provides
+actual root cycles; the owner's nonwrapped signed jets and explicit
+puncture units supply their whole balanced logarithmic wave at that
+grade for every prime power. At a first obstructed order/dimension,
+one Bott step q=p to q=p-1 suffices if the lower lift's actual
+projection-support Bockstein cost t plus the fixed original-X
+integral Hodge projection cost v is less than the precision nu.
+At q=1 the rational support extraction uses divisors alone.
+No inverse Bott law, algebraic projector or bounded denominator
+assumption is inserted; the actual Hodge cycle return uses proper
+maps from smooth support resolutions in the indicated range.
+
+[Generic field descent and exact transfer cost](owner-bott-support/field-descent.md)
+identifies the first-step finite obstruction with the generic field
+read and its prime-power order with the integral generic divisibility
+height. A finite cover of ell-adic degree cost s can land only when
+s+t+v<nu; killing a full-order generic read would spend every digit.
+A fixed open or nested compatible supports would suffice at
+unbounded precision. Different covers/prime units and independently
+landed terminal subsets are allowed. [Nodal support budget](owner-bott-support/nodal-budget.md)
+computes the support torsion bound from the smooth slice torsion and
+the vanishing-sphere lattice, without asserting saturation for all cuts.
+The companion Lean module checks the abstract algebra, not the
+classical comparison and weight-theoretic geometry. The universal
+first-step geometric hit with sufficient residual precision has not
+been established. The original GST hypothesis and implication are
+unchanged.
+
+[Joint Bockstein recycling](owner-bott-support/charge-recycling.md)
+combines genuine supports by finite union and retains zero-target
+support witnesses as dark charge recyclers. The canonical quotient
+of unrecycled charges gives the exact recovered read rank
+rank R - rank Omega, even when every selected terminal separately
+has nonzero Bockstein. Its full-recycling criterion, kernel rank
+bound and restriction-divider saturation identity are kernel checked.
+The method requires actual lower-dimensional support witnesses
+and a geometric charge rank bound for a universal conclusion.
