@@ -76,6 +76,24 @@ the other cases give actual divisor cycles. The original generic
 simple End^0=K, fixed nontrivial discriminant remains beyond this
 route. There is no universal G2 proof in this scoped theorem.
 
+**Current owner D-fold chamber and tensor rotation:** [actual chamber
+winding and tensor source return](owner-chamber-winding/proof.md) proves
+that an unequal closed polynomial return, or a positive signed
+multi-chamber certificate (even one-sided budgets), annihilates the
+whole graded residual. Arbitrary weight equivariant smooth blowups
+have an exact local correction and cannot produce a fake imbalance.
+The actual multilinear incidence rotate/read construction supplies
+original cycles in every grade whenever one real complementary
+contraction is empty or dimension at most three; the theorem covers
+explicit smooth bilinear complete intersections of arbitrarily large
+dimension. The nonrational non-uniruled dimension bound excludes a
+universal lowering by pure multilinear rotation. The
+[linear odd-rank recursion](owner-chamber-winding/linear-parity.md)
+makes every parameter odd and the new carrier algebraic, but
+each activated direction exchanges a base equation for a solvable
+affine fiber, so the source return to unrestricted X is not retained.
+These are independently checked constructions, not a closed G2 term.
+
 ## Exact implications, never interchangeable
 
 | Gate | Exact declaration / required witness | Scope |

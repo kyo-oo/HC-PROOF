@@ -1,0 +1,6 @@
+Wolfram Language evaluator (exact symbolic arithmetic):
+{4095, True, t + t^2 + t^3 + t^4 + t^5 + t^6 + t^7 + t^8 + t^9 + t^10 + t^11,
+ t + t^2 + t^3 + t^4 + t^5 + t^6 + t^7 + t^8, {6, 2}, {1, 2}}
+The evaluator displayed a warning about undefined global symbols at parsing;
+the definitions then evaluated and returned the explicit exact result above.
+Independent Python verification covers arbitrary repeated weight groups.

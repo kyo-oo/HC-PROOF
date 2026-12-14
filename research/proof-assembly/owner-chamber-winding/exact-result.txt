@@ -1,0 +1,4 @@
+arbitrary repeated weight profiles checked: 92377
+all distinct coordinate chamber placements checked: 13456
+all tensor dimension checks passed
+signed positive chamber certificate: (1,2)
