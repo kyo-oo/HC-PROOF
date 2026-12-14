@@ -136,7 +136,7 @@ complements.
 
 The equivalences (13), full-recycling criterion, elementary
 kernel dimension bound, and (16) are Lean checked in
-GSTOwnerBottSupportLanding.lean. The canonical quotient (14)
-and rank identity (15) follow from ordinary exact linear
-algebra as above. Both are limited to the stated actual
-support input.
+GSTOwnerBottSupportLanding.lean. The canonical quotient kernel (14) and rank identity (15)
+are additionally Lean checked as canonical_charge_kernel and
+canonical_charge_rank once a modular read section is chosen.
+All are limited to the stated actual support input.

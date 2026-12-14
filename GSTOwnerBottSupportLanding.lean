@@ -500,6 +500,47 @@ theorem full_integral_read_iff_recycling
     obtain ⟨a,ha⟩ := (integral_read_iff_charge_recycled red r delta hzero hexact b).mpr (h b)
     exact ⟨a,ha.trans hb⟩
 
+/-- The exact canonical obstruction is the charge modulo all
+zero-read charges. The kernel equals the complete uncharged
+read subspace, for any chosen modular section. -/
+theorem canonical_charge_kernel
+    (r : B →ₗ[K] F) (delta : B →ₗ[K] T) (s : F →ₗ[K] B)
+    (hs : ∀ x, r (s x) = x) :
+    let D := Submodule.map delta r.ker
+    let omega := D.mkQ.comp (delta.comp s)
+    omega.ker = Submodule.map r delta.ker := by
+  dsimp only
+  ext x
+  constructor
+  · intro hx
+    have hzero := LinearMap.mem_ker.mp hx
+    change (Submodule.map delta r.ker).mkQ (delta (s x)) = 0 at hzero
+    obtain ⟨w,hw,he⟩ := Submodule.mem_map.mp
+      ((Submodule.Quotient.mk_eq_zero _).mp hzero)
+    refine Submodule.mem_map.mpr ⟨s x - w,?_,?_⟩
+    · rw [LinearMap.mem_ker,map_sub,he,sub_self]
+    · rw [map_sub,hs,LinearMap.mem_ker.mp hw,sub_zero]
+  · intro hx
+    obtain ⟨z,hz,he⟩ := Submodule.mem_map.mp hx
+    apply LinearMap.mem_ker.mpr
+    change (Submodule.map delta r.ker).mkQ (delta (s x)) = 0
+    apply (Submodule.Quotient.mk_eq_zero _).mpr
+    refine Submodule.mem_map.mpr ⟨s x-z,?_,?_⟩
+    · rw [LinearMap.mem_ker,map_sub,hs,he,sub_self]
+    · rw [map_sub,LinearMap.mem_ker.mp hz,sub_zero]
+
+/-- Exact loss formula, counting only irrecyclable charges. -/
+theorem canonical_charge_rank [FiniteDimensional K F]
+    (r : B →ₗ[K] F) (delta : B →ₗ[K] T) (s : F →ₗ[K] B)
+    (hs : ∀ x, r (s x) = x) :
+    let omega := (Submodule.map delta r.ker).mkQ.comp (delta.comp s)
+    Module.finrank K (Submodule.map r delta.ker) +
+      Module.finrank K omega.range = Module.finrank K F := by
+  dsimp only
+  have hh := ((Submodule.map delta r.ker).mkQ.comp (delta.comp s)).finrank_range_add_finrank_ker
+  rw [canonical_charge_kernel r delta s hs] at hh
+  omega
+
 end ChargeRecycling
 
 section Saturation
@@ -518,6 +559,8 @@ theorem supported_carry_iff_divider_recycles
 
 end Saturation
 
+#print axioms canonical_charge_kernel
+#print axioms canonical_charge_rank
 #print axioms integral_read_iff_charge_recycled
 #print axioms charge_kernel_has_integral_reads
 #print axioms charge_kernel_rank

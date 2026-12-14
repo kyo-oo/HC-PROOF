@@ -1134,7 +1134,8 @@ combines genuine supports by finite union and retains zero-target
 support witnesses as dark charge recyclers. The canonical quotient
 of unrecycled charges gives the exact recovered read rank
 rank R - rank Omega, even when every selected terminal separately
-has nonzero Bockstein. Its full-recycling criterion, kernel rank
-bound and restriction-divider saturation identity are kernel checked.
+has nonzero Bockstein. Its full-recycling criterion, exact canonical quotient
+kernel and rank identity, kernel rank bound, and restriction-divider
+saturation identity are kernel checked.
 The method requires actual lower-dimensional support witnesses
 and a geometric charge rank bound for a universal conclusion.
