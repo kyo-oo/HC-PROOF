@@ -57,6 +57,16 @@ LANES = {
     "owner visible algebraic orbit": "GSTOwnerVisibleAlgebraicOrbit",
     "owner exotic gluing": "GSTOwnerExoticGluing",
     "owner exotic trace arc": "GSTOwnerExoticTraceArc",
+    "persistent D-fold core": "GSTPersistentDFoldCore",
+    "persistent D-fold graph core": "GSTPersistentDFoldGraphCore",
+    "owner exotic N-hole": "GSTOwnerExoticNHole",
+    "owner exotic persistent wave": "GSTOwnerExoticPersistentWave",
+    "owner exotic mixed receipt": "GSTOwnerExoticMixedReceipt",
+    "owner exotic navigation": "GSTOwnerExoticNavigation",
+    "owner exotic graph wave": "GSTOwnerExoticGraphWave",
+    "owner exotic pair collision": "GSTOwnerExoticPairCollision",
+    "owner exotic stage2g": "GSTOwnerExoticStage2G",
+    "owner exotic jet trace": "GSTOwnerExoticJetTrace",
     "original twelve-cell": "GSTHypothesisSpanningProof",
     "finite line": "GSTFiniteLinePointsGateDischarge",
     "quadric": "GSTQuadricFinalAssembly",
@@ -75,7 +85,7 @@ ACTIVE = {
 DIAGNOSTICS = {"permanent geometry reserve", "persistent D-fold wave", "persistent D-fold graph", "native curvature path", "relative Gram trace", "effective Chow budget", "calibration cancellation",
                "local excess branch", "Weil seed discriminator",
                "codimension-one readout", "concentration budget", "middle Chow support",
-               "middle telescoping", "special cut defect", "collision recursion", "strict fiber padding", "owner matching wave birth", "owner affine quotient wave", "owner nonabelian reserve", "owner tagged strict return", "owner subgroup wave fusion", "owner worldtrace subgroup fusion", "owner numerical visible fold", "owner residual defect amplification", "owner odd tensor majority", "owner numerical stage2g", "owner graded defect amplification", "owner visible algebraic orbit", "owner exotic gluing", "owner exotic trace arc"}
+               "middle telescoping", "special cut defect", "collision recursion", "strict fiber padding", "owner matching wave birth", "owner affine quotient wave", "owner nonabelian reserve", "owner tagged strict return", "owner subgroup wave fusion", "owner worldtrace subgroup fusion", "owner numerical visible fold", "owner residual defect amplification", "owner odd tensor majority", "owner numerical stage2g", "owner graded defect amplification", "owner visible algebraic orbit", "owner exotic gluing", "owner exotic trace arc", "persistent D-fold core", "persistent D-fold graph core", "owner exotic N-hole", "owner exotic persistent wave", "owner exotic mixed receipt", "owner exotic navigation", "owner exotic graph wave", "owner exotic pair collision", "owner exotic stage2g", "owner exotic jet trace"}
 LEGACY = {"original twelve-cell", "finite line", "quadric", "original X"}
 LEGACY_SUFFIXES = ("GSTHypothesisComplete", "GSTHypothesisSpanningProof",
                    "GSTHypothesisSpanningCompilerFace")

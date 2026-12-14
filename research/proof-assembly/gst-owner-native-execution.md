@@ -330,3 +330,15 @@ Two different residual-complete tag counts on the same chart would force
 zero original residual. All new linear laws are kernel-checked. Neither
 a small geometric interface nor the unequal-count geometry is asserted
 on arbitrary smooth projective X. The original GSTHypothesis is unchanged.
+
+The direct exotic-wave integration now imports the original D-fold and
+seven-axis graph definitions from their exact extracted cores. The mixed
+receipt law permits singular navigation matrices and nonnilpotent but
+natively repairable terminal jet errors; the active navigation rank is
+computed exactly. The rank-free paired-seam law instead needs two equal
+boundary profiles and distinct native receipts, and handles a second
+terminal interface. The actual P¹×P¹ swap geometry supplies the two
+different readback identities, but its anti-invariant repair remains
+equivalent to original source existence and is not presumed. The new
+Stage-2G bridge accepts either geometric certificate on genuine original
+cycle-class maps, while the strict cyclic-orbit target is unchanged.
