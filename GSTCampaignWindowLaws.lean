@@ -51,18 +51,19 @@ theorem crossover_stays_crossed {kappa tau : Nat} (hk : 1 ≤ kappa)
     (ht : 1 ≤ tau) {n : Nat}
     (h : kappa * (n + 1) * tau < 3 ^ n) :
     kappa * (n + 2) * tau < 3 ^ (n + 1) := by
-  have h3 : (3 : Nat) ^ (n + 1) = 3 * 3 ^ n := Nat.pow_succ 3 n
+  have h3 : (3 : Nat) ^ (n + 1) = 3 * 3 ^ n := by
+    have hsucc := Nat.pow_succ 3 n
+    rw [Nat.mul_comm (3 ^ n) 3] at hsucc
+    exact hsucc
   have key : n + 2 ≤ 3 * (n + 1) := by omega
-  have budget : kappa * (n + 1) * tau * 3 ≤ kappa * (n + 2) * tau := by
-    calc kappa * (n + 1) * tau * 3 = kappa * tau * (3 * (n + 1)) := by ring
-      _ ≤ kappa * tau * (n + 2) := Nat.mul_le_mul_left _ key
-      _ = kappa * (n + 2) * tau := by ring
-  have step : kappa * (n + 1) * tau * 3 < 3 * 3 ^ n := by
-    exact Nat.mul_lt_mul_left _ h
-  have combined : kappa * (n + 2) * tau < 3 * 3 ^ n :=
-    Nat.lt_of_lt_of_le step budget
-  calc kappa * (n + 2) * tau < 3 * 3 ^ n := combined
-    _ = 3 ^ (n + 1) := (h3).symm
+  have budget : kappa * (n + 2) * tau ≤ 3 * (kappa * (n + 1) * tau) := by
+    calc kappa * (n + 2) * tau = kappa * tau * (n + 2) := by ring
+      _ ≤ kappa * tau * (3 * (n + 1)) := Nat.mul_le_mul_left _ key
+      _ = 3 * (kappa * (n + 1) * tau) := by ring
+  have step : 3 * (kappa * (n + 1) * tau) < 3 * 3 ^ n := by omega
+  calc kappa * (n + 2) * tau ≤ 3 * (kappa * (n + 1) * tau) := budget
+    _ < 3 * 3 ^ n := step
+    _ = 3 ^ (n + 1) := h3.symm
 
 /-! ## §2 Vacuity at maximal charge -/
 
@@ -79,11 +80,12 @@ theorem maximal_charge_no_fire {kappa : Nat} (hk : 1 ≤ kappa) (n h : Nat) :
       Nat.mul_le_mul_left _ (by omega)
     have h2 : kappa * 1 * h ≤ kappa * (n + 1) * h :=
       Nat.mul_le_mul h1 (Nat.le_refl h)
+    have hk1 : 1 ≤ kappa * 1 := by omega
     have h3 : h ≤ kappa * 1 * h := by
       calc h = 1 * h := by ring
-        _ ≤ kappa * 1 * h := Nat.mul_le_mul hk (Nat.le_refl h)
+        _ ≤ kappa * 1 * h := Nat.mul_le_mul hk1 (Nat.le_refl h)
     exact Nat.le_trans h3 h2
-  have hbig : h < 3 ^ n := Nat.lt_of_lt_of_le hcross floor_le
+  have hbig : h < 3 ^ n := Nat.lt_of_le_of_lt floor_le hcross
   exact Nat.lt_irrefl _ (Nat.lt_trans hbig hpop)
 
 /-! ## §3 The window is an interval (upward closure below the sector rank) -/
@@ -104,7 +106,7 @@ ternary populations (the upper end of the window is reached exactly when
 the population meets the sector rank). -/
 theorem pow_population_mono {m n : Nat} (hmn : m ≤ n) :
     3 ^ m ≤ 3 ^ n :=
-  Nat.pow_le_pow_left hmn 3
+  Nat.pow_le_pow_right (by decide) hmn
 
 /-! ## §4 The tolerance ladder -/
 
@@ -115,11 +117,16 @@ Each sector-rank rung multiplies the window tolerance (the rung ladder
 because this inequality holds at every `m`). -/
 theorem tau_ladder_strict (m : Nat) :
     3 ^ m * (m + 2) < 3 ^ (m + 1) * (m + 1) := by
-  have h3 : (3 : Nat) ^ (m + 1) = 3 * 3 ^ m := Nat.pow_succ 3 m
-  have key : m + 2 < 3 * (m + 1) := by omega
-  calc 3 ^ m * (m + 2) < 3 ^ m * (3 * (m + 1)) :=
-        Nat.mul_lt_mul_left _ key
-    _ = 3 ^ (m + 1) * (m + 1) := by rw [h3]; ring
+  have h3 : (3 : Nat) ^ (m + 1) = 3 * 3 ^ m := by
+    have hsucc := Nat.pow_succ 3 m
+    rw [Nat.mul_comm (3 ^ m) 3] at hsucc
+    exact hsucc
+  have hpow : 0 < 3 ^ m := Nat.pow_pos (by decide)
+  have split : 3 ^ (m + 1) * (m + 1)
+      = 3 ^ m * (m + 2) + 3 ^ m * (2 * m) + 3 ^ m := by
+    rw [h3]; ring
+  rw [split]
+  omega
 
 /-- The dual lower step of the ladder (for rung arithmetic): the crossing
 at depth `m + 1` implies the crossing at depth `m` with the SAME budget
@@ -130,7 +137,7 @@ theorem crossover_downward_reflects {kappa tau : Nat} (hk : 1 ≤ kappa)
     kappa * (m + 1) * tau < 3 ^ (m + 1) := by
   have h1 : kappa * (m + 1) * tau ≤ kappa * (m + 2) * tau := by
     have key : m + 1 ≤ m + 2 := by omega
-    exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ key)
+    exact Nat.mul_le_mul (Nat.mul_le_mul_left kappa key) (Nat.le_refl tau)
   exact Nat.lt_of_le_of_lt h1 hnext
 
 /-! ## §5 The firing threshold (the minimal crossing depth exists) -/
@@ -153,14 +160,24 @@ theorem exists_minimal_crossing {kappa tau : Nat} (hk : 1 ≤ kappa)
       by_cases hstep : kappa * (n + 1) * tau < 3 ^ n
       · obtain ⟨m, hmle, hmcross, hminimal⟩ := ih hstep
         exact ⟨m, Nat.le_trans hmle (Nat.le_succ n), hmcross, hminimal⟩
-      · push_neg at hstep
+      · push Not at hstep
         refine ⟨n + 1, Nat.le_refl _, h, ?_⟩
         intro k hk
         have hk' : k ≤ n := Nat.le_of_lt_succ hk
-        have hpop : 3 ^ k ≤ 3 ^ n := Nat.pow_le_pow_left hk' 3
-        have hmid : 3 ^ n ≤ kappa * (n + 1) * tau := Nat.le_of_not_gt hstep
-        exact Nat.le_trans hpop (Nat.le_trans hmid
-          (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hk')))
+        by_cases hcase : kappa * (k + 1) * tau < 3 ^ k
+        · have climb : ∀ d, kappa * (k + d + 1) * tau < 3 ^ (k + d) := by
+            intro d
+            induction d with
+            | zero => exact hcase
+            | succ d dih => exact crossover_stays_crossed hk ht dih
+          have heq : k + (n - k) = n := by omega
+          have hbad : kappa * (n + 1) * tau < 3 ^ n := by
+            have hd := climb (n - k)
+            rw [heq] at hd
+            exact hd
+          exact absurd (Nat.lt_of_le_of_lt hstep hbad) (Nat.lt_irrefl (3 ^ n))
+        · push Not at hcase
+          exact hcase
 
 end GSTCampaignWindowLaws
 

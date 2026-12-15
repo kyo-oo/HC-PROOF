@@ -83,6 +83,7 @@ open GSTClassicalHodgeFiberedCosmology
 open GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra
 open GSTClassicalHodgeRealizedCorrespondenceKrylovFinale
 open GSTClassicalHodgeDiagonalIdentityCorrespondence
+open GSTClassicalHodgeExactClayStatement
 open GSTHodgeSingleHypothesisConditional
 open GSTCanonicalGenuineFamily
 open GSTUniversalGenuineClosure
@@ -166,12 +167,12 @@ theorem letterSupply_of_fin_one_basis {V : SmoothProjectiveComplexScheme}
     calc T x = T (c₁ • v) := by rw [hc₁]
       _ = c₁ • T v := LinearMap.map_smul T c₁ v
       _ = c₁ • (c₀ • v) := by rw [hc₀]
-      _ = c₀ • (c₁ • v) := by rw [smul_smul, smul_smul, mul_comm]
+      _ = c₀ • (c₁ • v) := by module
       _ = c₀ • x := by rw [hc₁]
       _ = (c₀ • LinearMap.id) x := by simp
   refine ⟨0, b, Unit, fun _ => diagonalRealized,
     fun _ => diagonalRealized_hodgeCompatible, ?_⟩
-  rw [Set.range_const]
+  simp only [Set.range_const]
   refine Submodule.eq_top_iff'.mpr fun T _ => ?_
   obtain ⟨c, hc⟩ := hend T
   refine Submodule.mem_span_singleton.mpr ⟨c, ?_⟩
@@ -208,7 +209,7 @@ theorem universal_GSTHypothesis_of_rank_one_charts (inp : ClassicalG0Inputs)
   refine universal_GSTHypothesis_of_inputs inp hC1 ?_
   intro V p hb
   obtain ⟨Z, hZ, hne, hrank⟩ := hRO V p hb
-  exact Or.inr (Or.inr (liveCapacityChart_of_finrank_one_seed Z hZ hne hrank))
+  exact Or.inr (liveCapacityChart_of_finrank_one_seed Z hZ hne hrank)
 
 /-- **CHART-HODGE SUPPLIES THE SEED.**  Under the canonical Hodge
 conjecture S-1 (the Stage-2G normal form), the rank-one chart premise
@@ -226,6 +227,8 @@ theorem rankOneCharts_of_hodge (inp : ClassicalG0Inputs)
   obtain ⟨d, ⟨b⟩⟩ := hb
   have hcard := Module.finrank_eq_card_basis b
   rw [Fintype.card_fin] at hcard
+  have h1 := hfin V p
+  rw [hcard] at h1
   have hd : d = 0 := by omega
   subst hd
   obtain ⟨v, hv⟩ := exists_ne_zero_of_fin_one_basis

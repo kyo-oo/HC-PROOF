@@ -246,7 +246,7 @@ theorem orbit_count_le_carrier_count {α β ι : Type*}
     · rintro ⟨i, -, rfl⟩
       exact ⟨rep i, Finset.mem_univ _, rfl⟩
   calc (Finset.univ.image carrier).card
-      = (Finset.univ.image (fun i => carrier (rep i))).card := hEq
+      = (Finset.univ.image (fun i => carrier (rep i))).card := by rw [hEq]
     _ ≤ (Finset.univ : Finset ι).card := Finset.card_image_le
     _ = Fintype.card ι := Finset.card_univ
 
@@ -342,7 +342,7 @@ across the fold's address bookkeeping. -/
 theorem augmentationSector_pw_mem (m : ℕ) (K : Module.End ℚ V)
     (w : Fin m → V) (hw : w ∈ augmentationSector m) :
     pw m K w ∈ augmentationSector m := by
-  apply (mem_augmentationSector m).mpr
+  apply (mem_augmentationSector m (pw m K w)).mpr
   exact pw_sum_zero m K w ((mem_augmentationSector m w).mp hw)
 
 /-- The coupling term of the fold law is a function of the CHARGE CLASS
