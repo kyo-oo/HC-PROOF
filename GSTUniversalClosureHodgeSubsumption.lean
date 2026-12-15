@@ -178,7 +178,7 @@ theorem letterSupply_of_fin_one_basis {V : SmoothProjectiveComplexScheme}
   have key : T = c • (diagonalRealized (V := V) (H := H) (p := p)).hodgeOperator
       (diagonalRealized_hodgeCompatible (V := V) (H := H) (p := p)) := by
     rw [hc, hop]
-  exact Submodule.mem_span_singleton.mpr ⟨c, key⟩
+  exact Submodule.mem_span_singleton.mpr ⟨c, key.symm⟩
 
 /-! ## §3 The rank-one territory of the canonical family -/
 
