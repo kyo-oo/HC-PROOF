@@ -172,13 +172,17 @@ theorem letterSupply_of_fin_one_basis {V : SmoothProjectiveComplexScheme}
       _ = (c₀ • LinearMap.id) x := by simp
   refine ⟨0, b, Unit, fun _ => diagonalRealized,
     fun _ => diagonalRealized_hodgeCompatible, ?_⟩
-  simp only [Set.range_const]
-  refine Submodule.eq_top_iff'.mpr fun T _ => ?_
+  apply top_unique
+  intro T _
   obtain ⟨c, hc⟩ := hend T
-  have key : T = c • (diagonalRealized (V := V) (H := H) (p := p)).hodgeOperator
-      (diagonalRealized_hodgeCompatible (V := V) (H := H) (p := p)) := by
-    rw [hc, hop]
-  exact Submodule.mem_span_singleton.mpr ⟨c, key.symm⟩
+  have hopmem : (diagonalRealized (V := V) (H := H) (p := p)).hodgeOperator
+      (diagonalRealized_hodgeCompatible (V := V) (H := H) (p := p)) ∈
+      Submodule.span ℚ (Set.range (fun i : Unit =>
+        ((fun _ => diagonalRealized (V := V) (H := H) (p := p)) i).hodgeOperator
+          ((fun _ => diagonalRealized_hodgeCompatible (V := V) (H := H) (p := p)) i))) :=
+    Submodule.subset_span (Set.mem_range_self ())
+  rw [hc, ← hop]
+  exact Submodule.smul_mem _ _ hopmem
 
 /-! ## §3 The rank-one territory of the canonical family -/
 
