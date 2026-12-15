@@ -71,3 +71,34 @@ receipts.  Import-map gate exit 0; inventory regenerated (1175 modules);
 dependency audit clean.  CI lane: gst-proof-spine (proof job, now building
 the campaign support laws lib) + gst-owner-matching-wave-birth (verify job)
 on this branch.
+
+## FINAL CI RECEIPTS (the four-round repair ledger)
+
+The coverage repair exposed that GSTCampaignWindowLaws and
+GSTCampaignSupportLaws had NEVER been machine-compiled (the round-6 report's
+"four CI-green modules" claim was true only for TheoremSK, via the spine
+lib, and StallHandoff, via the owner-matching lib; the support-laws lib was
+registered but built by no workflow).  Four repair rounds followed:
+
+* `e1c41e8` — proof RED (16 errors: 13 WindowLaws Mathlib-vintage drift, 3
+  SupportLaws, 6 first-compile defects of the subsumption module).  verify
+  GREEN.
+* `7e9c6c0` — SupportLaws fully GREEN; subsumption 7/8 green; one
+  name-shadow and one stuck instance left.
+* `789f691` — WindowLaws fully GREEN (all seven theorems
+  `[propext, Quot.sound]`, zero sorryAx).
+* `1485070` — **PROOF LANE GREEN**: the subsumption module's all eight
+  theorems certified (receipts `[propext, Classical.choice, Quot.sound]`;
+  the job's own error/sorryAx grep gate passed), SupportLaws' seventeen
+  theorems certified, WindowLaws' seven theorems certified, TheoremSK
+  re-certified with the spine lib.  The verify lane's last run (e1c41e8,
+  success) covers the owner-matching content unchanged since.
+
+The repair era-scars banked: the mem_span_singleton witness orientation
+(`c • a = x`); the instance-path mismatch of eq_top_iff' + span-membership
+at a beta-reduced constant family (cured by the corpus's own
+top_unique + subset_span + smul_mem pattern); the module tactic for
+dependent-motive scalar exchanges; the autoImplicit poison cured by
+`open GSTClassicalHodgeExactClayStatement`; the shadowed `hk` inside the
+climb induction; omega fed pure-Nat hypotheses only (the d+1 ≤ 1
+pre-step).
