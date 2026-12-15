@@ -85,7 +85,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          lake build GSTHodgeProofSpineLib GSTTriangularOrbitLib GSTHodgeProofReceiptsLib GSTHodgeOneSidedOrbitBridgeLib GSTHodgeWeilForwardOrbitLib GSTHodgeOrbitFrontierLib 2>&1 | tee gst-proof-spine.log
+          lake build GSTHodgeProofSpineLib GSTTriangularOrbitLib GSTHodgeProofReceiptsLib GSTHodgeOneSidedOrbitBridgeLib GSTHodgeWeilForwardOrbitLib GSTHodgeOrbitFrontierLib GSTCampaignSupportLawsLib 2>&1 | tee gst-proof-spine.log
           if grep -nE 'error:|sorryAx|declaration uses .sorry.' gst-proof-spine.log; then
             exit 1
           fi

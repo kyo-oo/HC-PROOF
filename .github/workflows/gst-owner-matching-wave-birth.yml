@@ -46,6 +46,7 @@ on:
       - 'GSTOwnerBottSupportLanding.lean'
       - 'GSTPersistentDFold.lean'
       - 'GSTPersistentDFoldGraph.lean'
+      - 'GSTCampaignStallHandoff.lean'
       - 'lakefile.toml'
       - 'GSTUniversalChowSourceSaturation.lean'
       - 'waves/GSTNCohomology*.lean'
