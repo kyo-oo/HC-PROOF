@@ -2162,7 +2162,7 @@ roots = ["GSTHodgeProofSpine", "GSTHodgeProofTransport", "GSTHodgeProofScope",
          "GSTFiniteLineChartBasis",
          "GSTCoprimeWaveFusion",
          "GSTProductRadixGraphOrbit",
-         "GSTShiftedBlockWave"]
+         "GSTShiftedBlockWave", "GSTCampaignTheoremSK"]
 
 [[lean_lib]]
 name = "GSTHodgeProofReceiptsLib"
@@ -2205,4 +2205,14 @@ roots = ["GSTNativeCurvaturePath", "GSTRelativeGramTrace", "GSTNativeEffectiveCh
 # Owner-native graph matching and affine quotient source diagnostics.
 [[lean_lib]]
 name = "GSTOwnerMatchingWaveBirthLib"
-roots = ["GSTUniversalChowSourceSaturation", "GSTOwnerMatchingWaveBirth", "GSTOwnerAffineQuotientWave", "GSTOwnerNonabelianReserve", "GSTOwnerTaggedStrictReturn", "GSTOwnerSubgroupWaveFusion", "GSTOwnerWorldtraceSubgroupFusion", "GSTOwnerNumericalVisibleFold", "GSTOwnerDefectAmplification", "GSTOwnerOddTensorMajority", "GSTOwnerNumericalStage2G", "GSTOwnerGradedDefectAmplification", "GSTOwnerVisibleAlgebraicOrbit", "GSTOwnerExoticGluing", "GSTOwnerExoticTraceArc", "GSTPersistentDFoldCore", "GSTPersistentDFoldGraphCore", "GSTOwnerExoticNHole", "GSTOwnerExoticPersistentWave", "GSTOwnerExoticMixedReceipt", "GSTOwnerExoticNavigation", "GSTOwnerExoticGraphWave", "GSTOwnerExoticPairCollision", "GSTOwnerExoticStage2G", "GSTOwnerExoticJetTrace", "GSTOwnerExoticObservableSeam", "GSTOwnerExoticObservableGraph", "GSTOwnerExoticSeamPath", "GSTOwnerGraphSuspension", "GSTOwnerObservableStage2G", "GSTOwnerPrimitiveCollision", "GSTOwnerPartitionCollision", "GSTOwnerCyclotomicCollision", "GSTOwnerAffineGraphWave", "GSTOwnerPrimeJetCollision", "GSTOwnerPrimeResidualReserve", "GSTOwnerPrimeNativeBatch", "GSTOwnerChamberWinding", "GSTOwnerOriginalGeometrySubspace", "GSTOwnerCompressedPrimitiveChamber", "GSTOwnerBottSupportLanding"]
+roots = ["GSTUniversalChowSourceSaturation", "GSTOwnerMatchingWaveBirth", "GSTOwnerAffineQuotientWave", "GSTOwnerNonabelianReserve", "GSTOwnerTaggedStrictReturn", "GSTOwnerSubgroupWaveFusion", "GSTOwnerWorldtraceSubgroupFusion", "GSTOwnerNumericalVisibleFold", "GSTOwnerDefectAmplification", "GSTOwnerOddTensorMajority", "GSTOwnerNumericalStage2G", "GSTOwnerGradedDefectAmplification", "GSTOwnerVisibleAlgebraicOrbit", "GSTOwnerExoticGluing", "GSTOwnerExoticTraceArc", "GSTPersistentDFoldCore", "GSTPersistentDFoldGraphCore", "GSTOwnerExoticNHole", "GSTOwnerExoticPersistentWave", "GSTOwnerExoticMixedReceipt", "GSTOwnerExoticNavigation", "GSTOwnerExoticGraphWave", "GSTOwnerExoticPairCollision", "GSTOwnerExoticStage2G", "GSTOwnerExoticJetTrace", "GSTOwnerExoticObservableSeam", "GSTOwnerExoticObservableGraph", "GSTOwnerExoticSeamPath", "GSTOwnerGraphSuspension", "GSTOwnerObservableStage2G", "GSTOwnerPrimitiveCollision", "GSTOwnerPartitionCollision", "GSTOwnerCyclotomicCollision", "GSTOwnerAffineGraphWave", "GSTOwnerPrimeJetCollision", "GSTOwnerPrimeResidualReserve", "GSTOwnerPrimeNativeBatch", "GSTOwnerChamberWinding", "GSTOwnerOriginalGeometrySubspace", "GSTOwnerCompressedPrimitiveChamber", "GSTOwnerBottSupportLanding", "GSTCampaignStallHandoff"]
+
+# Wave-6 campaign support-complexity laws (W6-2): the fold
+# support-recursion count law (R14 Theorem C), the orbit-count law
+# (R14 Theorem A1), and the chamber charge coupling-kill fragment
+# (R20 Theorem CA) — a single fresh-lane root crossing the three
+# grounding lanes (PHR's orbit-frontier lane, the spine's finite-point
+# capacity lane, the owner chamber lane).
+[[lean_lib]]
+name = "GSTCampaignSupportLawsLib"
+roots = ["GSTCampaignSupportLaws", "GSTCampaignWindowLaws"]
