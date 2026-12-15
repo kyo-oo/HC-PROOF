@@ -2217,3 +2217,11 @@ roots = ["GSTUniversalChowSourceSaturation", "GSTOwnerMatchingWaveBirth", "GSTOw
 [[lean_lib]]
 name = "GSTCampaignSupportLawsLib"
 roots = ["GSTCampaignSupportLaws", "GSTCampaignWindowLaws"]
+
+# Round-2 source-construction campaign (audit-defect repairs): the integral
+# charge-recycling layer repair (DEFECT 1), the integral-lattice comparison
+# theorems (DEFECT 2), the chamber rank inequality (DEFECT 3), and the
+# weight-zero gate discharge (C-0). All modules zero-sorry, zero-new-axiom.
+[[lean_lib]]
+name = "GSTSourceConstructionLib"
+roots = ["GSTIntegralChargeRecycling", "GSTIntegralLatticeIndex", "GSTChamberRankInequality", "GSTWeightZeroGateDischarge"]

@@ -1,0 +1,65 @@
+name: GST source-construction campaign (round 2)
+on:
+  push:
+    branches:
+      - integration/gst-hodge-proof-spine
+    paths:
+      - 'GSTIntegralChargeRecycling.lean'
+      - 'GSTIntegralLatticeIndex.lean'
+      - 'GSTChamberRankInequality.lean'
+      - 'GSTWeightZeroGateDischarge.lean'
+      - 'GSTIntegralHandoffBridge.lean'
+      - 'GSTFieldLetterStrong.lean'
+      - 'GSTGeometricSupportWitness.lean'
+      - 'GSTSupportGrowthRecursion.lean'
+      - 'GSTModerateLatticeGate.lean'
+      - 'GSTRecycledCycleBirth.lean'
+      - 'GSTCommonSupportPacket.lean'
+      - 'GSTCardinalAmplificationWindow.lean'
+      - 'GSTReadInvisibleCanceller.lean'
+      - 'GSTRecursiveDFoldSource.lean'
+      - 'GSTExoticNavigationSource.lean'
+      - 'GSTCardinalWaveProducer.lean'
+      - 'GSTBettiFinitenessGate.lean'
+      - 'GSTDiagonalSeedUnit.lean'
+      - 'GSTLiveTailGates.lean'
+      - 'lakefile.toml'
+      - '.github/workflows/gst-source-construction.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.elan
+          key: hc-lean-toolchain-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}
+          restore-keys: hc-lean-toolchain-${{ runner.os }}-
+      - name: Restore pinned Lean and Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -x "$HOME/.elan/bin/lake" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.33.0-rc2
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+      - name: Kernel-check source-construction modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake build GSTSourceConstructionLib 2>&1 | tee gst-source-construction.log
+          if grep -E "declaration uses 'sorry'|sorryAx" gst-source-construction.log; then exit 1; fi
+      - name: Preserve kernel report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gst-source-construction-log
+          path: gst-source-construction.log
+          retention-days: 14
