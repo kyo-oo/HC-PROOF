@@ -65,7 +65,7 @@ integer is trivial.
 - `AddCommGroup.zmodModule` (the canonical `Module (ZMod n)` on an `n`-torsion group),
   `ZMod.map_smul`, `AddMonoidHom.toZModLinearMap` (`Mathlib/Algebra/Module/ZMod.lean`).
 - `ZMod.intCast_zmod_cast`, `ZMod.cast_eq_val`, `ZModModule.char_nsmul_eq_zero`,
-  `ZMod.nontrivial` (`Mathlib/Data/ZMod/Basic.lean`).
+  `ZMod.one_eq_zero_iff`, `ZMod.nontrivial` (`Mathlib/Data/ZMod/Basic.lean`).
 - `Field (ZMod p)` under `[Fact p.Prime]` (`Mathlib/Algebra/Field/ZMod.lean`).
 - `Nat.Prime.one_lt'` (`Mathlib/Data/Nat/Prime/Defs.lean`) supplies `Nontrivial (ZMod ell)`
   and hence `StrongRankCondition (ZMod ell)` for `Module.finrank`.
@@ -98,7 +98,11 @@ theorem ker_delta_eq_range_red (red : A →+ B) (delta : B →+ T)
     delta.ker = AddMonoidHom.range red := by
   ext b
   rw [AddMonoidHom.mem_ker, AddMonoidHom.mem_range]
-  exact ⟨hexact b, fun ⟨a, rfl⟩ => hzero a⟩
+  constructor
+  · exact hexact b
+  · rintro ⟨a, ha⟩
+    rw [← ha]
+    exact hzero a
 
 /-- Additive port of `GSTOwnerBottSupportLanding.integral_read_iff_charge_recycled`
 (lines 447-460), over integral groups only. A modular read `r b` is realized by
@@ -197,7 +201,7 @@ multiplication by the residue representative (`ZMod.cast_eq_val`). -/
 theorem zmod_smul_eq_val_smul {B : Type*} [AddCommGroup B] [Module (ZMod ell) B]
     (x : ZMod ell) (b : B) : x • b = (x.val : ℤ) • b := by
   have hp : ell.Prime := Fact.out
-  haveI : NeZero ell := ⟨hp.ne_zero⟩
+  have : NeZero ell := ⟨hp.ne_zero⟩
   rw [zmod_smul_eq_intCast, ZMod.cast_eq_val]
 
 /-- Existence of the canonical `F_ell`-vector-space structure on an additive
@@ -247,8 +251,11 @@ theorem integral_layer_nonvacuous (x : ZMod ell) :
     ell • x = 0 ∧ ¬ Subsingleton (ZMod ell) := by
   refine ⟨ZModModule.char_nsmul_eq_zero ell x, ?_⟩
   have hp : ell.Prime := Fact.out
-  haveI : Fact (1 < ell) := ⟨hp.one_lt⟩
-  exact fun h => zero_ne_one (Subsingleton.allEq h 0 1)
+  have h10 : (1 : ZMod ell) ≠ 0 := by
+    intro h
+    exact hp.ne_one (ZMod.one_eq_zero_iff.mp h)
+  intro hsub
+  exact h10 (Subsingleton.elim (1 : ZMod ell) 0)
 
 end FiniteCoefficientLayer
 
@@ -361,7 +368,7 @@ theorem rational_typing_trivializes {B : Type*} [AddCommGroup B] [Module ℚ B]
     have hellq : (ell : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hell
     calc b = (1 : ℚ) • b := (one_smul ℚ b).symm
       _ = ((ell : ℚ)⁻¹ * (ell : ℚ)) • b := by rw [inv_mul_cancel₀ hellq]
-      _ = (ell : ℚ)⁻¹ • ((ell : ℚ) • b) := smul_smul _ _ _
+      _ = (ell : ℚ)⁻¹ • ((ell : ℚ) • b) := by rw [← smul_smul]
       _ = (ell : ℚ)⁻¹ • (0 : B) := by rw [hq]
       _ = 0 := smul_zero _
   rw [key b₁, key b₂]

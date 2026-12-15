@@ -409,12 +409,14 @@ theorem zero_spine_datum_refutes_weight_zero_generator
       have h := congrFun h0 hz0
       simpa using h
     exact zero_ne_one h1.symm
-  -- the constant-one class lands in the weight-zero fiber (which is all of H⁰)
+  -- the constant-one class lands in the weight-zero fiber (which is all of H⁰);
+  -- routed through §1's fiber membership receipt (compiled) so that no fresh
+  -- `Module ℚ` instance synthesis on the degree-0 cohomology is needed here
   have hmem : (componentCohomologyZeroEquiv H.analytification).symm
       (fun _ => (1 : ℚ)) ∈
-      rationalHodgeSubspace ((zeroCycleClassData H).hodgeBigrading 0) := by
-    rw [rationalHodgeSubspace_eq_top_of_degree_zero]
-    exact Submodule.mem_top
+      rationalHodgeSubspace ((zeroCycleClassData H).hodgeBigrading 0) :=
+    mem_weight_zero_fiber V (zeroCycleClassData H)
+      ((componentCohomologyZeroEquiv H.analytification).symm (fun _ => (1 : ℚ)))
   obtain ⟨q, hq⟩ := hgen
     ⟨(componentCohomologyZeroEquiv H.analytification).symm (fun _ => (1 : ℚ)), hmem⟩
   -- transport the fiber equation down to the cohomology value
@@ -433,8 +435,13 @@ theorem zero_spine_datum_refutes_weight_zero_generator
       ((componentCohomologyZeroEquiv H.analytification).symm (fun _ => (1 : ℚ))) =
       (fun _ => (1 : ℚ)) :=
     (componentCohomologyZeroEquiv H.analytification).apply_symm_apply (fun _ => (1 : ℚ))
-  rw [hval, map_zero] at hE
-  exact hE.symm
+  rw [hval] at hE
+  -- `E 0 = fun _ => 1` is the intended contradiction target (the zero datum's
+  -- fundamental class IS 0); close it by the explicit equiv map-zero term —
+  -- the corpus's kernel-checked idiom (`GSTProjectiveAnalyticConnectedness.
+  -- lean:517-518`), which needs no `map_zero` pattern rewrite
+  exact hE.symm.trans
+    (LinearEquiv.map_zero (componentCohomologyZeroEquiv H.analytification))
 
 /-! ## Receipts -/
 
