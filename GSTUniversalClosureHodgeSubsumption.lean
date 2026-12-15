@@ -175,8 +175,10 @@ theorem letterSupply_of_fin_one_basis {V : SmoothProjectiveComplexScheme}
   simp only [Set.range_const]
   refine Submodule.eq_top_iff'.mpr fun T _ => ?_
   obtain ⟨c, hc⟩ := hend T
-  refine Submodule.mem_span_singleton.mpr ⟨c, ?_⟩
-  rw [hc, hop]
+  have key : T = c • (diagonalRealized (V := V) (H := H) (p := p)).hodgeOperator
+      (diagonalRealized_hodgeCompatible (V := V) (H := H) (p := p)) := by
+    rw [hc, hop]
+  exact Submodule.mem_span_singleton.mpr ⟨c, key⟩
 
 /-! ## §3 The rank-one territory of the canonical family -/
 

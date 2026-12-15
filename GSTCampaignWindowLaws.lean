@@ -162,8 +162,8 @@ theorem exists_minimal_crossing {kappa tau : Nat} (hk : 1 ≤ kappa)
         exact ⟨m, Nat.le_trans hmle (Nat.le_succ n), hmcross, hminimal⟩
       · push Not at hstep
         refine ⟨n + 1, Nat.le_refl _, h, ?_⟩
-        intro k hk
-        have hk' : k ≤ n := Nat.le_of_lt_succ hk
+        intro k hkm
+        have hk' : k ≤ n := Nat.le_of_lt_succ hkm
         by_cases hcase : kappa * (k + 1) * tau < 3 ^ k
         · have climb : ∀ d, kappa * (k + d + 1) * tau < 3 ^ (k + d) := by
             intro d
