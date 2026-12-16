@@ -16,9 +16,9 @@ The product chart carries a δ-ring structure whose three geometric inputs are
 isolated as hypotheses of `TensorChargeStructure` and `TensorChargeDatum`:
 
 * Leibniz law (`hLeibniz`): the Bockstein derivation on the product chart
-  splits as `δ₁₂ (b ⊗ c) = λ₁ b c + λ₂ b c`, where `λ₁` couples the left
-  charge with the right class and `λ₂` the left class with the right charge.
-  Classically `λ₁ b c = δ₁ b ⊗ c` and `λ₂ b c = ε • (b ⊗ δ₂ c)` for the
+  splits as `δ₁₂ (b ⊗ c) = lamL b c + lamR b c`, where `lamL` couples the left
+  charge with the right class and `lamR` the left class with the right charge.
+  Classically `lamL b c = δ₁ b ⊗ c` and `lamR b c = ε • (b ⊗ δ₂ c)` for the
   cup-product Bockstein derivation; the sign `ε` of the research report
   disappears in this encoding because the coupling laws `hl1`/`hl2` are
   stated on charges, not on lifted classes.
@@ -66,7 +66,7 @@ section Swap
 /-- The swap-cancellation identity of abelian groups consumed by the tensor
 witness computation: at the witness `W = w ⊗ c + b ⊗ w' - w ⊗ w'` the two
 mixed charge couplings cancel and only the two pure couplings
-`λ₁ b c + λ₂ b c = δ₁₂ (b ⊗ c)` survive. -/
+`lamL b c + lamR b c = δ₁₂ (b ⊗ c)` survive. -/
 theorem swap_cancel {G : Type*} [AddCommGroup G] (a b c d : G) :
     (a + b) + (c + d) - (c + b) = a + d := by
   have hcd : c + d + -c = d := by
@@ -119,7 +119,7 @@ section Charge
 charges `δ₁` and `δ₂` (genuine torsion Bocksteins), the product chart
 carries `δ₁₂`, and the cross product `tprod` is an additive bihom on actual
 classes. The Leibniz law `hLeibniz` says the product charge of a cross
-product splits into the left/right charge couplings `λ₁`, `λ₂` (classically
+product splits into the left/right charge couplings `lamL`, `lamR` (classically
 `δ₁ b ⊗ c` and `ε • (b ⊗ δ₂ c)` for the Bockstein cup-product derivation).
 The coupling laws `hl1`/`hl2` say each coupling reads its own factor charge
 only — the derivation property of the Bockstein operator at the product
@@ -141,16 +141,16 @@ structure TensorChargeStructure
   /-- Additivity of the cross product in the right slot. -/
   hot_add_right : ∀ b c c', tprod b (c + c') = tprod b c + tprod b c
   /-- The left charge coupling: classically `δ₁ b ⊗ c`. -/
-  λ₁ : B₁ → B₂ → T₁₂
+  lamL : B₁ → B₂ → T₁₂
   /-- The right charge coupling: classically `ε • (b ⊗ δ₂ c)`. -/
-  λ₂ : B₁ → B₂ → T₁₂
+  lamR : B₁ → B₂ → T₁₂
   /-- The Leibniz law for the product charge: the Bockstein derivation
   property on actual products. -/
-  hLeibniz : ∀ b c, δ₁₂ (tprod b c) = λ₁ b c + λ₂ b c
+  hLeibniz : ∀ b c, δ₁₂ (tprod b c) = lamL b c + lamR b c
   /-- The left coupling depends only on the left charge. -/
-  hl1 : ∀ b b' c, δ₁ b = δ₁ b' → λ₁ b c = λ₁ b' c
+  hl1 : ∀ b b' c, δ₁ b = δ₁ b' → lamL b c = lamL b' c
   /-- The right coupling depends only on the right charge. -/
-  hl2 : ∀ b c c', δ₂ c = δ₂ c' → λ₂ b c = λ₂ b c'
+  hl2 : ∀ b c c', δ₂ c = δ₂ c' → lamR b c = lamR b c'
 
 variable {B₁ B₂ B₁₂ T₁ T₂ T₁₂ : Type*}
   [AddCommGroup B₁] [AddCommGroup B₂] [AddCommGroup B₁₂]
@@ -189,14 +189,14 @@ theorem tensor_charge_recycled
     (b : B₁) (c : B₂) (w : B₁) (w' : B₂)
     (hw : S.δ₁ w = S.δ₁ b) (hw' : S.δ₂ w' = S.δ₂ c) :
     S.δ₁₂ (S.tprod w c + S.tprod b w' - S.tprod w w') = S.δ₁₂ (S.tprod b c) := by
-  have e1 : S.δ₁₂ (S.tprod w c) = S.λ₁ b c + S.λ₂ w c := by
+  have e1 : S.δ₁₂ (S.tprod w c) = S.lamL b c + S.lamR w c := by
     rw [S.hLeibniz w c, S.hl1 w b c hw]
-  have e2 : S.δ₁₂ (S.tprod b w') = S.λ₁ b w' + S.λ₂ b c := by
+  have e2 : S.δ₁₂ (S.tprod b w') = S.lamL b w' + S.lamR b c := by
     rw [S.hLeibniz b w', S.hl2 b w' c hw']
-  have e3 : S.δ₁₂ (S.tprod w w') = S.λ₁ b w' + S.λ₂ w c := by
+  have e3 : S.δ₁₂ (S.tprod w w') = S.lamL b w' + S.lamR w c := by
     rw [S.hLeibniz w w', S.hl1 w b w' hw, S.hl2 w w' c hw']
   rw [map_sub, map_add, e1, e2, e3, S.hLeibniz b c]
-  exact swap_cancel (S.λ₁ b c) (S.λ₂ w c) (S.λ₁ b w') (S.λ₂ b c)
+  exact swap_cancel (S.lamL b c) (S.lamR w c) (S.lamL b w') (S.lamR b c)
 
 /-- THE BINARY AMPLIFICATION LAW: a product of charge-free classes is
 charge-free. Obtained as the zero-witness case `w = w' = 0` of the recycled
@@ -264,8 +264,8 @@ def TensorChargeDatum.chargeStructure
   tprod := D.tprod
   hot_add_left := D.hot_add_left
   hot_add_right := D.hot_add_right
-  λ₁ := D.λ₁
-  λ₂ := D.λ₂
+  lamL := D.lamL
+  lamR := D.lamR
   hLeibniz := D.hLeibniz
   hl1 := D.hl1
   hl2 := D.hl2

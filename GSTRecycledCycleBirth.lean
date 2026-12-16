@@ -209,8 +209,9 @@ theorem linearIndependent_of_forall_notMem_span {k : ℕ} {W : Type*} [AddCommGr
   by_contra hgj0
   have hgj : g j ≠ 0 := hgj0
   refine h j ?_
-  have hg' : g j • c j + ∑ i ∈ Finset.univ.erase j, g i • c i = 0 :=
-    Eq.trans (Finset.sum_erase_add Finset.univ (fun i => g i • c i) (Finset.mem_univ j)) hg
+  have hg' : g j • c j + ∑ i ∈ Finset.univ.erase j, g i • c i = 0 := by
+    rw [add_comm]
+    exact Eq.trans (Finset.sum_erase_add Finset.univ (fun i => g i • c i) (Finset.mem_univ j)) hg
   have hneg : g j • c j = -(∑ i ∈ Finset.univ.erase j, g i • c i) :=
     eq_neg_of_add_eq_zero_left hg'
   have hcj : c j = (g j)⁻¹ • -(∑ i ∈ Finset.univ.erase j, g i • c i) := by
