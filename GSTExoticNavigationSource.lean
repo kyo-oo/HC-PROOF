@@ -101,8 +101,7 @@ SAME source lattice `A`). The transport `π : BE →+ B` lands satellite reads
 back into the ambient read space, and `hπ` says the ambient read factors
 through the satellite read along `π`. -/
 structure ExoticNavigation (A B T BE TE : Type*) [AddCommGroup A]
-    [AddCommGroup B] [AddCommGroup T] [AddCommGroup BE] [AddCommGroup TE] :
-    Type* where
+    [AddCommGroup B] [AddCommGroup T] [AddCommGroup BE] [AddCommGroup TE] where
   /-- The ambient finite-coefficient read of actual cycles. -/
   red : A →+ B
   /-- The ambient charge (the obstruction; no vanishing is assumed). -/
@@ -292,7 +291,7 @@ ambient chart — their ambient reads agree (`hred`) — whose transports cover
 the ambient read space (`hcover`). -/
 structure ExoticGluing (A B T B₁ T₁ B₂ T₂ : Type*) [AddCommGroup A]
     [AddCommGroup B] [AddCommGroup T] [AddCommGroup B₁] [AddCommGroup T₁]
-    [AddCommGroup B₂] [AddCommGroup T₂] : Type* where
+    [AddCommGroup B₂] [AddCommGroup T₂] where
   /-- The first exotic satellite's navigation datum. -/
   nav₁ : ExoticNavigation A B T B₁ T₁
   /-- The second exotic satellite's navigation datum. -/
