@@ -166,3 +166,22 @@ Next actions recorded: (1) compute the automorphism image at the Round-41
 octic worlds (`Aut(S) → μ(E)` — if it generates E, I-LETTER closes there
 with integral graph letters); (2) the derived-Torelli route `[C-DT]`;
 (3) the K3 absoluteness gap `[O-AbsK3]`.
+
+## 5. THE X-5 DISCOVERY (campaign-critical)
+
+`GSTChartExactnessFiniteWorld` proves chart exactness at the finite world BY
+CONSTRUCTION (integer lifts of ZMod coordinates = actual point-cycle
+combinations, the read exact by `ZMod.intCast_zmod_cast`) — and proves the
+obstruction that reshapes the producer architecture:
+
+**`rational_source_read_vanishes`**: every additive hom from a ℚ-vector
+space to an ℓ-torsion group (ℓ ≠ 0) is identically zero. The corpus's
+`codimensionCycles V.X p` is a `Submodule ℚ` — hence DIVISIBLE — so NO
+nontrivial mod-ℓ read exists on it (`rational_zero_cycle_reads_vanish`,
+and exactness there forces `ell = 1`). DEFECT 1 therefore lives on the
+SOURCE side as well: the producer's `red : codimensionCycles →+ B` layer
+can never fire nontrivially. The honest producer shape re-points the
+read over an INTEGRAL cycle lattice with a realization hom into the
+rational cycle group — exactly `finite_world_cycle_birth`, where the
+exactness is a THEOREM, not a hypothesis. All producer modules must be
+read through this re-pointing.
