@@ -126,7 +126,7 @@ def diagIdx (i : Fin N) : Fin (N * N) :=
 /-- The diagonal index is injective: distinct points give distinct diagonal
 pair-points. -/
 theorem diagIdx_injective (a b : Fin N) (h : diagIdx N a = diagIdx N b) : a = b :=
-  congrArg Prod.fst (pairIdx_injective N (a, a) (b, b) h)
+  congrArg Prod.fst (pairIdx_injective N h)
 
 /-! ## §2 The diagonal seed cycle and its class -/
 
@@ -153,7 +153,9 @@ theorem diagonalCycle_class_read :
     (finitePointCohomologyIso (N * N))
         ((finitePointHodgeData (N * N)).cycleClass 0 (diagonalCycle N))
       = ∑ i : Fin N, Pi.single (diagIdx N i) (1 : ℚ) := by
-  rw [diagonalCycle_eq, finitePointHodgeData_cycleClass_zero, map_sum, map_sum]
+  rw [diagonalCycle_eq, finitePointHodgeData_cycleClass_zero]
+  rw [map_sum]
+  rw [map_sum]
   exact Finset.sum_congr rfl fun i _ => zeroCycleClass_point (N * N) (diagIdx N i)
 
 /-- **THE DIAGONAL INDICATOR IS NONZERO.**  Evaluated at any diagonal index,

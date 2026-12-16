@@ -124,15 +124,19 @@ targets is made. -/
 theorem label_surplus_sources {n : ℕ} (labels : Set (Fin (n+1) → ZMod 3))
     (h : 3 ^ n < Nat.card labels) :
     ∃ L : Finset (Fin (n+1) → ZMod 3), ↑L ⊆ labels ∧ 3 ^ n < L.card := by
+  have hpos : 0 < Nat.card labels := by
+    have h3 : 0 < 3 ^ n := Nat.pos_pow _ (by omega)
+    omega
   have hfin : labels.Finite :=
-    Set.finite_of_ncard_pos (by rw [← Nat.card_coe_set_eq]; omega)
+    Set.finite_of_ncard_pos (by rw [← Nat.card_coe_set_eq]; exact hpos)
   have hcard : hfin.toFinset.card = Nat.card labels := by
     rw [← Set.ncard_eq_toFinset_card labels hfin, Nat.card_coe_set_eq]
   refine ⟨hfin.toFinset, ?_, ?_⟩
   · rw [hfin.coe_toFinset]
     intro a ha
     exact ha
-  · omega
+  · rw [hcard]
+    omega
 
 /-- **THE RECURRENT SURPLUS BUDGET.**  At a live chart, the surplus labels
 extracted from the capacity count are recurrent: each of them is returned

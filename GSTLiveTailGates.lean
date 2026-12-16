@@ -447,6 +447,7 @@ theorem mixedFiniteEnd_family_finite (K L : FiniteClosedCorrespondence V)
     (f : ι → K.carrier) (hleft : ∀ i, K.left (f i) = x)
     (g : ι → L.carrier) (hlink : ∀ i, L.left (g i) = K.right (f i)) :
     ∃ s : Finset (K.carrier × L.carrier), ∀ i, (f i, g i) ∈ s := by
+  classical
   refine ⟨(K.leftFiberFinset x).biUnion
     (fun a => (L.leftFiberFinset (K.right a)).image (fun b => (a, b))), ?_⟩
   intro i
