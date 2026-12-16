@@ -163,7 +163,8 @@ theorem moderate_read_surjective
     exact htri i j hij
   have hdet : Mp.det = 1 := by
     rw [Matrix.det_of_isUpperTriangular hupper]
-    simp [Mp, hdiag]
+    show (∏ i, (M i i : ZMod ell)) = 1
+    exact Finset.prod_eq_one (fun i _ => hdiag i)
   have hdetne : Mp.det ≠ 0 := by
     rw [hdet]
     exact one_ne_zero
@@ -199,8 +200,9 @@ theorem moderate_read_surjective
         rw [hcl]
     _ = ∑ j, (x j : ZMod ell) * Mp i j := by
         rw [map_sum, Finset.sum_apply]
-        simp only [castCoordHom_apply, Pi.smul_apply, smul_eq_mul, hMp]
-        push_cast
+        refine Finset.sum_congr rfl ?_
+        intro j _
+        rw [castCoordHom_apply, Pi.smul_apply, smul_eq_mul, Int.cast_mul, hMp i j]
     _ = y i := by
         simp only [hx]
         rw [← hvv i]

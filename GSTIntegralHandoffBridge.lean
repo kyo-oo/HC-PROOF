@@ -79,6 +79,25 @@ structure IntegralChargeChart (ell c : ℕ) where
   /-- Every uncharged read class is the read of an actual cycle. -/
   hexact : ∀ b : B, delta b = 0 → ∃ a : Λ, red a = b
 
+/-- The instance fields of `IntegralChargeChart` only scope the structure's own
+field types (`red`, `hB`, `hT`): their projections take the chart as an
+*explicit* argument, so typeclass synthesis cannot see them at use sites
+(`chart.F →+ chart.B`, `0 : chart.T`, `x j • cert.R j`).  We therefore
+re-export each layer's additive group structure as a standalone instance
+indexed by the chart itself; synthesis at `chart.Λ` / `chart.B` / `chart.T` /
+`chart.F` then succeeds everywhere. -/
+instance {ell c : ℕ} (chart : IntegralChargeChart ell c) : AddCommGroup chart.Λ :=
+  chart.instΛ
+
+instance {ell c : ℕ} (chart : IntegralChargeChart ell c) : AddCommGroup chart.B :=
+  chart.instB
+
+instance {ell c : ℕ} (chart : IntegralChargeChart ell c) : AddCommGroup chart.T :=
+  chart.instT
+
+instance {ell c : ℕ} (chart : IntegralChargeChart ell c) : AddCommGroup chart.F :=
+  chart.instF
+
 /-! ## §2 The chart weld and the recyclable sector -/
 
 /-- **THE CHART WELD.**  A residual target whose chosen carrier section `s x`
@@ -194,7 +213,7 @@ theorem integral_modular_read_surjective
   let v : Fin c → ZMod ell := Mp⁻¹ *ᵥ y
   have hv : Mp *ᵥ v = y := by
     dsimp [v]
-    rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hdetne),
+    rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ (by rw [hdet]; exact isUnit_one),
       Matrix.one_mulVec]
   have hvv : ∀ i, ∑ j, Mp i j * v j = y i := by
     intro i
@@ -220,8 +239,8 @@ theorem integral_modular_read_surjective
         rw [hcl]
     _ = ∑ j, (x j : ZMod ell) * Mp i j := by
         rw [map_sum, Finset.sum_apply]
-        simp only [castCoordHom_apply, Pi.smul_apply, smul_eq_mul, hMp]
-        push_cast
+        refine Finset.sum_congr rfl fun j _ => ?_
+        rw [castCoordHom_apply, Pi.smul_apply, smul_eq_mul, hMp, Int.cast_mul]
     _ = y i := by
         simp only [hx]
         rw [← hvv i]
@@ -257,14 +276,17 @@ theorem rational_read_up_to_denominator
   have hdvd : ∀ i, ∃ t : ℤ, (∏ j, ((q j).den : ℤ)) = ((q i).den : ℤ) * t :=
     fun i => Finset.dvd_prod_of_mem (fun j => ((q j).den : ℤ)) (Finset.mem_univ i)
   choose t ht using hdvd
-  -- The scaled targets are integral.
-  have hscale : ∀ i, ((∏ j, ((q j).den : ℤ)) : ℚ) * q i
+  -- The scaled targets are integral.  Note the inner `: ℤ` ascription: it
+  -- forces the product to elaborate over `ℤ` before the cast to `ℚ` is
+  -- inserted, so `rw [ht i]` can find the integer product.
+  have hscale : ∀ i, (((∏ j, ((q j).den : ℤ)) : ℤ) : ℚ) * q i
       = ((t i * (q i).num : ℤ) : ℚ) := by
     intro i
     have hd := Rat.den_mul_eq_num (q i)
     rw [ht i]
     push_cast
-    linear_combination (t i : ℚ) * hd
+    calc (q i).den * (t i : ℚ) * q i = (t i : ℚ) * (((q i).den : ℚ) * q i) := by ring
+      _ = (t i : ℚ) * ((q i).num : ℚ) := by rw [hd]
   -- Read the scaled target modulo `ell` by an actual cycle.
   obtain ⟨a, ha⟩ :=
     integral_modular_read_surjective chart cert hc
