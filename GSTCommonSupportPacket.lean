@@ -224,7 +224,7 @@ theorem denominator_invisible_zmod
   have h0 : ((u * k - 1 : ℤ) : ZMod ell) = 0 := by
     rw [Int.cast_sub,Int.cast_one,huk,sub_self]
   exact denominator_invisible_mod_ell red r (ell : ℤ) u k
-    ((ZMod.intCast_eq_zero_iff_dvd (u * k - 1) ell).mp h0) htorsion x a h
+    ((ZMod.intCast_zmod_eq_zero_iff_dvd (u * k - 1) ell).mp h0) htorsion x a h
 
 end IndexComparison
 

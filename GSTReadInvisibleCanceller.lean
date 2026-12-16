@@ -236,7 +236,7 @@ canceller pair condition. -/
 theorem conjugation_pairs (r : B →+ F) (delta : B →+ T) (sigma : B →+ B)
     (h : DeckConjugation r delta sigma) (b : B) :
     CancellerPair r delta b (sigma b) := by
-  refine ⟨h.read b, ?_⟩
+  refine ⟨(h.read b).symm, ?_⟩
   rw [h.charge b]
   abel
 

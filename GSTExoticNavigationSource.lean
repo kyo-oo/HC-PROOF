@@ -84,8 +84,6 @@ All layers are additive: the source lattice `A` and the read spaces `B`,
 coefficients appear anywhere in the source construction.
 -/
 
-import Mathlib
-
 noncomputable section
 
 namespace GSTExoticNavigationSource
