@@ -33,7 +33,8 @@ normalization bridge; the I-MODTATE lattice law `moderate_lattice_law`
 **Module: `GSTIntegralHandoffBridge`** — the repaired handoff:
 `IntegralChargeChart` (all six layers distinct, the certificate family
 typed over the integral lattice `Λ` — actual cycles, no ℚ structure),
-`chart_weld` (recycling → integral sources),
+`chart_weld` (recycling → integral sources, GIVEN the chart's exactness
+field `hexact` — the mod-ℓ source-existence input),
 `IntegralHandoffCertificate` (integral coordinates of actual lattice
 elements with the unit-triangular mod-ell pattern),
 `integral_modular_read_surjective` (mod-ell surjectivity of the integral
@@ -42,43 +43,63 @@ integral lifting, with the common denominator and the explicit ell-power
 error).
 
 ### DEFECT 3 — point-pair counts instead of geometric support bounds
-**Module: `GSTChamberRankInequality`** — THE OMITTED CHAMBER RANK
-INEQUALITY (W4-d Theorem CA), built and proven: the chamber charge map
-`Omega := B ∘ Σ`, the factorization through the augmentation quotient, the
-one-chamber core `rank Ω ≤ rank B` (sharp: `range Ω = range B` at a
-nonempty chamber), the N_ch face (`rank_le_sum_of_spanning_family`), the
-full bound `rank Ω_J ≤ N_ch · ρ_max`, the K3-square singleton face, and
-the transport-invariance of the charge on zero-sum orbits.
+**Module: `GSTChamberRankInequality`** — the chamber rank inequality at
+the corpus's rational chamber prototype (per the X-9 audit: composition
+algebra over ℚ, with `Ω := B ∘ Σ` definitional): the factorization through
+the augmentation quotient, the one-chamber core `rank Ω ≤ rank B` (sharp:
+`range Ω = range B` at a nonempty chamber), the covering bound
+`rank Ω_J ≤ N_ch · ρ_max` GIVEN per-chamber rank bounds (`ρ_max` a named
+input; `rank B` the unconditional instance), the K3-square singleton face,
+and the charge transport-invariance on zero-sum orbits. A geometric bound
+on `ρ_max` itself (Theorem CA's true content) is NOT yet established.
 **Module: `GSTSupportGrowthRecursion`** — the general carrier datum over
-ARBITRARY carrier types (not Fin-indexed point pairs), the universal growth
-law `π(n) ≤ n+1`, the grade-exchange trade-off (`#carriers + rank ≥ n+1`),
-and the point-pair world as an INSTANCE (subsumption with exact count M).
+ARBITRARY carrier types (not Fin-indexed point pairs) and the arithmetic
+iteration of its two named geometric input fields: the per-step law
+(`hnew`: each fold step mints at most one new subvariety carrier — the
+consumer-supplied geometric content) yields `π(n) ≤ n+1`; the exchange law
+(`hexchange` + the rank datum `chargeFreeRank`) yields the trade-off
+`#carriers + rank ≥ n+1`. The point-pair world is an INSTANCE (exact count
+M via the corpus injectivity); its tight trade-off is definitional (the
+rank is the complementary budget). The geometric support bound at a
+positive-dimensional world (proving `hnew` there) is NOT yet established.
 **Module: `GSTGeometricSupportWitness`** — actual geometric witnesses: the
 off-diagonal point-pair subvariety (its image computed, its coordinates
 provably distinct, its read the nonzero row point class — unconditional)
-and the fundamental witness at the ambient world, each with the
-indivisibility bridge to the modular-read layer.
+and the fundamental witness at the ambient world; the modular-read
+bridges are rational-layer placeholders as stated (their force appears at
+a ZMod-ell read space — per the X-9 audit).
 
 ### DEFECT 4 — the weak field letter
 **Module: `GSTFieldLetterStrong`** — `SKFieldLetterStrong`: a unital ring
 EMBEDDING of a field into the endomorphism algebra, every element realized
 by a genuine Hodge-compatible correspondence (the old gate was satisfied
 by any singleton); the cyclic spanning DERIVED from the field structure
-(`orbit_span_of_field_module`, `SKSpan_of_strong_letter`) — no `SKSpan`
-assumption; the repaired chart closure.
+(`orbit_span_of_field_module`, `SKSpan_of_strong_letter` — derived from
+the field embedding PLUS the rank-1 covering of the sector by the seed's
+field orbit (`hrank1`, a named input as strong as cyclicity), the
+primitive element, and sector stability); the repaired chart closure.
 **Module: `GSTOneLetterFieldGeneration`** (independent-discovery Theorem A)
 — the realized-operator algebra closure (`realized_id/add/comp/smul/pow`)
-and `one_letter_generates_field`: ONE non-scalar letter + primitive element
-+ sector stability ⟹ the whole field is matched on the sector. I-LETTER is
-reduced to a single letter plus free structure.
+and `one_letter_generates_field`: ONE non-scalar letter + primitive
+element + sector stability ⟹ the whole field is matched on the sector BY
+THE GENERATED ALGEBRA; the passage to single correspondences is the
+composite-to-single leaf (`hsingle` — classical at the cycle level but
+corpus-absent, a named input). I-LETTER reduces to one letter + the ring
+closure + `hsingle`.
 
 ## 2. PRODUCER LAWS (new ordinary cycles)
 
-- **`GSTRecycledCycleBirth`** — THE PRODUCER LAW: charge-free modular
-  direction ⟹ an ACTUAL cycle `Z : codimensionCycles V.X p` of the
-  canonical family, with read, charge-freeness, weld, and Hodge-class
-  landing receipts; the newness face (`new_cycle_not_in_old_span`); the
-  batch birth with `LinearIndependent ℚ` classes.
+- **`GSTRecycledCycleBirth`** — THE RECYCLING TRANSPORT (naming its inputs
+  per the X-9 audit): GIVEN chart exactness (`hexact`: every uncharged
+  read class is the read of an actual cycle — itself the mod-ℓ
+  source-existence statement, an irreducible named input) and the
+  read-separation law (`hsep`), a charge-free modular direction lifts to
+  an ACTUAL cycle `Z : codimensionCycles V.X p` of the canonical family,
+  with read, charge-freeness, weld, and Hodge-class landing receipts; the
+  newness face (`new_cycle_not_in_old_span`, consuming `hsep`); the batch
+  birth with `LinearIndependent ℚ` classes. The module's derived content
+  is the transport chain and the torsion receipts — NOT the construction
+  of `hexact`.
 - **`GSTCommonSupportPacket`** — the common-support integral packet
   (charge-kernel reads, equal-charge differences ⟹ c−1 recyclable
   directions, the denominator-invisibility mod ell).
@@ -91,9 +112,10 @@ reduced to a single letter plus free structure.
   (`cardinal_wave_cycle_production`), the window ratchet, and the
   LiveCapacityChart composition.
 - **`GSTTensorAmplification`** (independent-discovery Theorem D, NOVEL) —
-  the δ-ring calculus: Leibniz + read multiplicativity + charge
-  functoriality; recyclable ⊗ recyclable = recyclable with the explicit
-  witness `W = w⊗c + b⊗w' − w⊗w'`; binary and 2^k charge-free
+  the δ-ring calculus OVER THREE NAMED INPUT LAWS (the Leibniz law, the
+  read multiplicativity, the charge-functoriality of the couplings —
+  structure fields, the geometric instantiation being the classical
+  input): recyclable ⊗ recyclable = recyclable with the explicit witness `W = w⊗c + b⊗w' − w⊗w'`; binary and 2^k charge-free
   amplification; tensor source birth.
 - **`GSTPatternReduction`** (independent-discovery Theorem C) — the
   handoff pattern is GENERATED by mod-ell unit letters (exact integral jet
@@ -104,8 +126,9 @@ reduced to a single letter plus free structure.
   h+1 consecutive steps mint a cycle in a bounded-charge world), the
   word-realization bridge.
 - **`GSTExoticNavigationSource`** — the obstruction-invariant extraction
-  law (the ambient charge NEVER enters the source extraction), the
-  two-satellite gluing, the charge-free landing.
+  law (GIVEN satellite source-completeness `hexactE` and the transport
+  factorization `hπ` — both named inputs; the ambient charge never enters
+  the transport), the two-satellite gluing, the charge-free landing.
 
 ## 3. GATE STATUS (the honest ledger)
 
@@ -132,9 +155,12 @@ free (Theorem B — algebraic at surfaces with integral cycles), the ring
 structure converts one letter into the whole field (Theorem A), the jet
 machinery converts unit letters into the full pattern (Theorem C), the
 tensor/Frobenius/symmetric calculus multiplies supply (Theorems D–E). The
-first letter is exactly the chart's Hodge-conjecture content; the
-campaign's source-existence problem is thereby reduced from a field of
-demands to a single letter plus free structure.
+first letter is exactly the chart's Hodge-conjecture content. The X-9
+audit adds the second irreducible input: chart exactness (`hexact` — every
+uncharged read class is the read of an actual cycle), which the producer
+modules consume rather than construct. The campaign's source-existence
+problem is thereby reduced to: chart exactness + one letter + the
+composite-to-single leaf + the named classical supplies.
 
 Next actions recorded: (1) compute the automorphism image at the Round-41
 octic worlds (`Aut(S) → μ(E)` — if it generates E, I-LETTER closes there
