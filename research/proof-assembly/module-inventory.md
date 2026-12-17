@@ -43,7 +43,7 @@ Total modules: 1203; active cone: 228; diagnostic-only cone: 90.
 | [GSTCMRankTwoKrylovDischarge](../../GSTCMRankTwoKrylovDischarge.lean) | research/archive | — | 6 | 0 |
 | [GSTCampaignStallHandoff](../../GSTCampaignStallHandoff.lean) | research/archive | — | 2 | 1 |
 | [GSTCampaignSupportLaws](../../GSTCampaignSupportLaws.lean) | research/archive | — | 3 | 1 |
-| [GSTCampaignTerminalClosure](../../GSTCampaignTerminalClosure.lean) | research/archive | — | 2 | 0 |
+| [GSTCampaignTerminalClosure](../../GSTCampaignTerminalClosure.lean) | research/archive | — | 2 | 1 |
 | [GSTCampaignTheoremSK](../../GSTCampaignTheoremSK.lean) | research/archive | — | 2 | 1 |
 | [GSTCampaignWindowLaws](../../GSTCampaignWindowLaws.lean) | research/archive | — | 0 | 1 |
 | [GSTCanonicalCarryDynamics](../../GSTCanonicalCarryDynamics.lean) | active | finite line, original X, quadric | 1 | 4 |
