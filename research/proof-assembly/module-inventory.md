@@ -749,7 +749,7 @@ Total modules: 1205; active cone: 228; diagnostic-only cone: 90.
 | [GSTInfiniteWorldClassification](../../GSTInfiniteWorldClassification.lean) | research/archive | — | 2 | 1 |
 | [GSTIntegralChargeRecycling](../../GSTIntegralChargeRecycling.lean) | research/archive | — | 0 | 1 |
 | [GSTIntegralCycleBirth](../../GSTIntegralCycleBirth.lean) | research/archive | — | 2 | 1 |
-| [GSTIntegralCycleGroup](../../GSTIntegralCycleGroup.lean) | research/archive | — | 1 | 0 |
+| [GSTIntegralCycleGroup](../../GSTIntegralCycleGroup.lean) | research/archive | — | 2 | 1 |
 | [GSTIntegralHandoffBridge](../../GSTIntegralHandoffBridge.lean) | research/archive | — | 3 | 1 |
 | [GSTIntegralLatticeIndex](../../GSTIntegralLatticeIndex.lean) | research/archive | — | 2 | 1 |
 | [GSTIntegralProjectionCorrection](../../GSTIntegralProjectionCorrection.lean) | research/archive | — | 0 | 1 |
