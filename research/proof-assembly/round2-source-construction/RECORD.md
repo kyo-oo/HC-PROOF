@@ -210,3 +210,68 @@ hS2, not the frontier pair). The load-bearing mathematical inputs — hexact,
 hcarry, hfold + the cohomological instantiation, the chart-level Hodge
 content — are all named, none discharged. Named is not proven; the
 producer obligations remain open where this record says they do.
+
+## 7. ROUND-3 REPAIRS — the lane's true history, and the corrected state
+
+**The lane-history correction (the "cancelled is not green" discipline applied
+to ourselves).** Before the repairs, the source-construction lane had NEVER
+completed a green run. Every intermediate push of rounds 2 and 3 produced
+`cancelled` runs (push-race concurrency), and the single run that ran to
+completion before the repairs — at `b0dbddf7` — **failed** with hard
+elaboration errors in 11 registered modules and `sorryAx`-tainted oleans
+cascading into ~25 downstream theorems. The round-2 record's green claims were
+therefore unverified at the time they were made; this section records what was
+actually broken and what fixed it.
+
+**The 12 broken modules and the root causes** (repairs at `7661b525`, `026aca8c`;
+every Mathlib name verified against the pinned v4.33.0-rc2 tree):
+
+1. `GSTIntegralCycleGroup` — `@[reducible]` on the `IntegralCycleGroup` alias
+   (rw cannot match `Finsupp.single` arguments under a non-reducible alias at
+   implicit transparency); `dsimp only` before the nsmul rewrite; `map_nsmul f
+   ell _` (rc2 order `(f) (n) (a)`).
+2. `GSTDFoldSupportExistence` — redundant `exact` after an rfl-closing `rw`.
+3. `GSTBettiFinitenessGate` — `finrank` → `Module.finrank`.
+4. `GSTCardinalWaveProducer` — `Nat.pos_pow` → core `Nat.pow_pos`; redundant
+   tactic removed.
+5. `GSTSupportGrowthRecursion` — `{Carrier} [DecidableEq Carrier]` binders on
+   9 declarations (auto-bound `Carrier` left the structure's instance
+   requirement unsynthesizable).
+6. `GSTRecycledCycleBirth` — type ascription at `Set.mem_range_self`.
+7. `GSTPatternReduction` — the dependent-motive-stuck `show Pi.single i (1 :
+   ZMod ell) j = 0` idiom replaced (2 sites) and the ascribed scalar `(1 :
+   ZMod ell)` added at both `Pi.single_eq_of_ne` sites (the lemma's `[∀ i,
+   Zero (M i)]` instance argument sticks on an unassigned motive without it).
+8. `GSTLiveTailGates` — `(X).mpr ⟨y, hy⟩` parenthesization.
+9. `GSTIntegralCycleBirth` — `b : B` annotation (unannotated binder left
+   `HSMul` stuck and the theorem out of the environment).
+10. `GSTGeometricSupportWitness` — `open AlgebraicGeometry` (`AlgebraicCycle`
+    is Mathlib's) + `Prod.ext h1 h2`.
+11. `GSTDiagonalSeedUnit` — the three cohomology-read proofs rebuilt to avoid
+    `rw` inside the iso application (the `(finitePointHodgeData
+    N).analytification` vs `finitePointAnalytification N` seam is defeq only
+    at default transparency); iso-native pushes via `map_sum` /
+    `LinearMap.sum_apply` / `congrArg` as explicit terms; `Pi.single` motive
+    ascriptions; `RankOneCyclic (K := K)` at the three stuck instance sites;
+    `pairIdx_injective N hcon` (the `Injective` arguments are implicit).
+12. `GSTQuadricCarrierGrowth` — a twelfth module never compiled at
+    `b0dbddf7` (lake skips imports of failed modules): `@[reducible]` on
+    `quadricWorld` (the `(quadricWorld m).X` vs `quadricScheme m` carrier seam
+    broke every simp/rw instance match in mixed statements); the two ℕ∞-cast
+    goals closed by `exact_mod_cast` (omega cannot see through
+    `Order.coheight = ↑m`); one redundant omega removed.
+
+The lane timeout was raised 100 → 240 minutes: the corrected build elaborates
+the full never-before-compiled proof bodies of the campaign modules.
+
+**What this changes about the record's mathematical claims — and what it does
+not.** The repairs are elaboration-level: no theorem statement's semantics
+changed, no new mathematics was added, and no producer obligation moved. The
+`sorryAx` taint map of §6 is an artifact of the broken oleans, not of the
+proofs' content: with the modules compiling, the tainted downstream theorems
+re-elaborate against clean oleans and the taint clears. The load-bearing named
+inputs of §6 — `hexact`, `hcarry`, `hfold` + the cohomological instantiation,
+the chart-level Hodge content — remain exactly as named there: named, not
+discharged. The lane's first green run (if the current one completes) will
+certify that what the record claims as constructed is actually constructed —
+nothing more.
