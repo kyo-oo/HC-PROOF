@@ -124,7 +124,7 @@ theorem triangular_letters_of_unit_letters {A : Type*} [AddCommGroup A] [Module 
     simp [GSTOwnerPrimeNativeBatch.unitPacket]
   · intro i j hij
     rw [hmod i j]
-    show Pi.single i (1 : ZMod ell) j = 0
+    simp only [GSTOwnerPrimeNativeBatch.unitPacket]
     exact Pi.single_eq_of_ne (ne_of_lt hij)
 
 /-- **Theorem C, forward direction.** Unit letters generate the handoff
@@ -240,7 +240,7 @@ theorem pattern_imp_unit_letters
     have hzero : ∀ i j : Fin c, j ≠ i →
         GSTOwnerPrimeNativeBatch.unitPacket (ZMod ell) c i j = 0 := by
       intro i j hne
-      show Pi.single i (1 : ZMod ell) j = 0
+      simp only [GSTOwnerPrimeNativeBatch.unitPacket]
       exact Pi.single_eq_of_ne hne
     rcases lt_trichotomy j i with hji | hji | hji
     · show ((D (GSTOwnerPrimeNativeBatch.receiptAddress hcn j) i : ℤ) : ZMod ell)

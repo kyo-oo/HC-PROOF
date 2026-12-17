@@ -153,16 +153,25 @@ theorem diagonalCycle_class_read :
     (finitePointCohomologyIso (N * N))
         ((finitePointHodgeData (N * N)).cycleClass 0 (diagonalCycle N))
       = ∑ i : Fin N, Pi.single (diagIdx N i) (1 : ℚ) := by
-  rw [diagonalCycle_eq, finitePointHodgeData_cycleClass_zero]
-  rw [map_sum]
-  rw [map_sum]
-  exact Finset.sum_congr rfl fun i _ => zeroCycleClass_point (N * N) (diagIdx N i)
+  -- REP-05: the iso-native intermediate (every piece stated in
+  -- `finitePointCohomologyIso`'s own domain type, so the `map_sum` rewrites
+  -- abstract applications that typecheck — the `(finitePointHodgeData
+  -- (N*N)).analytification` vs `finitePointAnalytification (N*N)` seam is
+  -- defeq only at default transparency, which `rw` does not use).
+  have hstep1 : (finitePointCohomologyIso (N * N))
+      (zeroCycleClass (N * N) (∑ i : Fin N, codimensionPointCycle
+        (finitePointWorld (N * N)).X 0 (finitePointPt (N * N) (diagIdx N i)))) =
+      ∑ i : Fin N, Pi.single (diagIdx N i) (1 : ℚ) := by
+    rw [map_sum, map_sum]
+    exact Finset.sum_congr rfl fun i _ => zeroCycleClass_point (N * N) (diagIdx N i)
+  exact hstep1
 
 /-- **THE DIAGONAL INDICATOR IS NONZERO.**  Evaluated at any diagonal index,
 the diagonal indicator reads `1` (exactly one summand survives: the diagonal
 index itself). -/
 theorem diagonalIndicator_apply (i₀ : Fin N) :
-    (∑ i : Fin N, Pi.single (diagIdx N i) (1 : ℚ)) (diagIdx N i₀) = 1 := by
+    ((∑ i : Fin N, (Pi.single (diagIdx N i) (1 : ℚ) : Fin (N * N) → ℚ)))
+      (diagIdx N i₀) = 1 := by
   rw [Finset.sum_apply]
   rw [Finset.sum_eq_single i₀]
   · rw [Pi.single_apply, if_pos rfl]
@@ -181,7 +190,8 @@ theorem diagonalCycle_class_pair_read (r c : Fin N) :
         ((finitePointHodgeData (N * N)).cycleClass 0 (diagonalCycle N)))
       (pairIdx N (r, c)) = if r = c then (1 : ℚ) else 0 := by
   rw [diagonalCycle_class_read, Finset.sum_apply]
-  have hexp : ∀ i : Fin N, Pi.single (diagIdx N i) (1 : ℚ) (pairIdx N (r, c))
+  have hexp : ∀ i : Fin N, (Pi.single (diagIdx N i) (1 : ℚ) : Fin (N * N) → ℚ)
+      (pairIdx N (r, c))
       = if (r, c) = (i, i) then (1 : ℚ) else 0 := by
     intro i
     rw [Pi.single_apply]
@@ -217,12 +227,25 @@ diagonal indicator, which evaluates to `1` at the first diagonal index. -/
 theorem diagonalCycle_class_ne_zero :
     (finitePointHodgeData (N * N)).cycleClass 0 (diagonalCycle N) ≠ 0 := by
   intro hzero
-  have hread := diagonalCycle_class_read N
-  rw [hzero, map_zero] at hread
-  have hval := diagonalIndicator_apply N ⟨0, Nat.pos_of_neZero N⟩
-  rw [← hread] at hval
-  rw [Pi.zero_apply] at hval
-  exact zero_ne_one hval
+  -- REP-05: evaluate the read at the first diagonal index and kill it through
+  -- the iso-native zero (congrArg at default transparency; no `rw` inside
+  -- the iso application — see `diagonalCycle_class_read` for the seam).
+  have happr : (finitePointCohomologyIso (N * N))
+      ((finitePointHodgeData (N * N)).cycleClass 0 (diagonalCycle N))
+      (diagIdx N ⟨0, Nat.pos_of_neZero N⟩) = 1 := by
+    rw [diagonalCycle_class_read N]
+    exact diagonalIndicator_apply N ⟨0, Nat.pos_of_neZero N⟩
+  have hiso0 : (finitePointCohomologyIso (N * N))
+      ((finitePointHodgeData (N * N)).cycleClass 0 (diagonalCycle N)) =
+      (finitePointCohomologyIso (N * N))
+        (0 : RationalSingularCohomology (finitePointAnalytification (N * N)) 0) :=
+    congrArg _ hzero
+  have hz0 : (finitePointCohomologyIso (N * N))
+      (0 : RationalSingularCohomology (finitePointAnalytification (N * N)) 0)
+      (diagIdx N ⟨0, Nat.pos_of_neZero N⟩) = (0 : ℚ) := by
+    simp
+  rw [hiso0, hz0] at happr
+  exact zero_ne_one happr
 
 /-- **THE I-SEED INSTANCE AT THE FINITE-POINT SELF-PRODUCT WORLD.**  The
 I-SEED gate `SKSeed` of `GSTCampaignTheoremSK.lean:152-156` holds
@@ -258,7 +281,17 @@ theorem diagonal_letters_id
     (u : RationalSingularCohomology (finitePointHodgeData N).analytification 0) :
     (∑ i : Fin N, matrixUnitOp N i i) u = u := by
   apply (finitePointCohomologyIso N).injective
-  rw [LinearMap.sum_apply, map_sum]
+  -- REP-05: push the iso through the sum with explicit terms (default
+  -- transparency); `rw` inside the iso application dies at the
+  -- `(finitePointHodgeData N).analytification` vs `finitePointAnalytification N`
+  -- seam (implicit transparency).
+  have h2 : (finitePointCohomologyIso N) ((∑ i : Fin N, matrixUnitOp N i i) u)
+      = (finitePointCohomologyIso N) (∑ i : Fin N, (matrixUnitOp N i i) u) :=
+    congrArg _ (LinearMap.sum_apply _ _ _)
+  have h3 : (finitePointCohomologyIso N) (∑ i : Fin N, (matrixUnitOp N i i) u)
+      = ∑ i : Fin N, (finitePointCohomologyIso N) ((matrixUnitOp N i i) u) :=
+    map_sum _ _ _
+  rw [h2, h3]
   funext k
   rw [Finset.sum_apply]
   simp [matrixUnitOp_apply, Finset.sum_ite_eq]
@@ -281,7 +314,7 @@ field module with cyclic seed `κ`, every NONZERO element is a nonzero scalar
 multiple of the seed — the seed's orbit under the nonzero scalars (the unit
 group of the field) covers the nonzero elements.  The proof is one step: the
 rank-1 multiple `k` cannot be `0`, since `0 • κ = 0` would force `w = 0`. -/
-theorem unit_of_field_module {κ : W} (hrank1 : RankOneCyclic κ)
+theorem unit_of_field_module {κ : W} (hrank1 : RankOneCyclic (K := K) κ)
     {w : W} (hw : w ≠ 0) :
     ∃ k : K, w = k • κ ∧ k ≠ 0 := by
   have hcyc : ∀ w' : W, ∃ k : K, w' = k • κ := hrank1
@@ -294,7 +327,7 @@ theorem unit_of_field_module {κ : W} (hrank1 : RankOneCyclic κ)
 /-- **THE SEED OF A NONTRIVIAL RANK-1 MODULE IS NONZERO.**  If the module
 carries a nonzero element, the cyclic seed itself is nonzero (a zero seed
 would force every element to be `k • 0 = 0`). -/
-theorem seed_ne_zero_of_rank_one {κ : W} (hrank1 : RankOneCyclic κ)
+theorem seed_ne_zero_of_rank_one {κ : W} (hrank1 : RankOneCyclic (K := K) κ)
     (hW : ∃ w : W, w ≠ 0) : κ ≠ 0 := by
   have hcyc : ∀ w' : W, ∃ k : K, w' = k • κ := hrank1
   obtain ⟨w, hw⟩ := hW
@@ -306,7 +339,7 @@ theorem seed_ne_zero_of_rank_one {κ : W} (hrank1 : RankOneCyclic κ)
 /-- **THE UNIT FORM OF THE ORBIT COROLLARY.**  Over a field, the covering
 multiples are units: every nonzero element of a rank-1 field module is a
 UNIT multiple of the seed. -/
-theorem unit_of_field_module_units {κ : W} (hrank1 : RankOneCyclic κ)
+theorem unit_of_field_module_units {κ : W} (hrank1 : RankOneCyclic (K := K) κ)
     {w : W} (hw : w ≠ 0) :
     ∃ k : K, IsUnit k ∧ w = k • κ := by
   obtain ⟨k, hk, hk0⟩ := unit_of_field_module hrank1 hw

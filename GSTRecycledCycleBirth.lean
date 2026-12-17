@@ -222,7 +222,8 @@ theorem linearIndependent_of_forall_notMem_span {k : ℕ} {W : Type*} [AddCommGr
   refine Submodule.smul_mem _ _ (Submodule.neg_mem _ (Submodule.sum_mem _ ?_))
   intro i hi
   exact Submodule.smul_mem _ _
-    (Submodule.subset_span (Set.mem_range_self ⟨i, (Finset.mem_erase.mp hi).1⟩))
+    (Submodule.subset_span
+      (Set.mem_range_self (⟨i, (Finset.mem_erase.mp hi).1⟩ : {i : Fin k // i ≠ j})))
 
 /-! ## §5 The batch form: `k` charge-free directions, `k` mutually new cycles -/
 

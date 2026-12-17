@@ -19,7 +19,7 @@ theorem naive_separation_forces_read_zero
     {A B C : Type*} [AddCommGroup A] [AddCommGroup B]
     [AddCommGroup C] [Module ℚ C]
     (red : A →+ B) (ell : ℕ) (hell : 0 < ell)
-    (hB : ∀ b, (ell:ℤ) • b = 0) (iota : A →+ C)
+    (hB : ∀ b : B, (ell:ℤ) • b = 0) (iota : A →+ C)
     (hread : ∀ a b : A, Submodule.span ℚ {iota a} = Submodule.span ℚ {iota b} →
       red a = red b) :
     ∀ a : A, red a = 0 := by

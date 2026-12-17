@@ -127,11 +127,11 @@ theorem fiber_finiteness_of_finite_cohomology
   haveI hamb := hfin
   haveI hfib : FiniteDimensional ℚ (ClassicalHodgeFiber V H p) :=
     FiniteDimensional.finiteDimensional_submodule (rationalHodgeSubspace (H.hodgeBigrading p))
-  by_cases h0 : finrank ℚ (ClassicalHodgeFiber V H p) = 0
+  by_cases h0 : Module.finrank ℚ (ClassicalHodgeFiber V H p) = 0
   · exact Or.inl (Module.finrank_zero_iff.mp h0)
-  · refine Or.inr ⟨finrank ℚ (ClassicalHodgeFiber V H p) - 1, ?_⟩
-    have hm : finrank ℚ (ClassicalHodgeFiber V H p) =
-        finrank ℚ (ClassicalHodgeFiber V H p) - 1 + 1 := by omega
+  · refine Or.inr ⟨Module.finrank ℚ (ClassicalHodgeFiber V H p) - 1, ?_⟩
+    have hm : Module.finrank ℚ (ClassicalHodgeFiber V H p) =
+        Module.finrank ℚ (ClassicalHodgeFiber V H p) - 1 + 1 := by omega
     exact ⟨Module.finBasisOfFinrankEq ℚ (ClassicalHodgeFiber V H p) hm⟩
 
 /-! ## §3 The weight-0 leg: the component H⁰ machine -/

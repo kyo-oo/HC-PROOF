@@ -125,7 +125,7 @@ theorem label_surplus_sources {n : ℕ} (labels : Set (Fin (n+1) → ZMod 3))
     (h : 3 ^ n < Nat.card labels) :
     ∃ L : Finset (Fin (n+1) → ZMod 3), ↑L ⊆ labels ∧ 3 ^ n < L.card := by
   have hpos : 0 < Nat.card labels := by
-    have h3 : 0 < 3 ^ n := Nat.pos_pow _ (by omega)
+    have h3 : 0 < 3 ^ n := Nat.pow_pos (by omega)
     omega
   have hfin : labels.Finite :=
     Set.finite_of_ncard_pos (by rw [← Nat.card_coe_set_eq]; exact hpos)
@@ -133,8 +133,6 @@ theorem label_surplus_sources {n : ℕ} (labels : Set (Fin (n+1) → ZMod 3))
     rw [← Set.ncard_eq_toFinset_card labels hfin, Nat.card_coe_set_eq]
   refine ⟨hfin.toFinset, ?_, ?_⟩
   · rw [hfin.coe_toFinset]
-    intro a ha
-    exact ha
   · rw [hcard]
     omega
 

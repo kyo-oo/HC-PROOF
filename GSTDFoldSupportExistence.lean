@@ -165,7 +165,6 @@ theorem dfold_support_existence (schedule : ℕ → D) (x : State I A)
         ∑ i ∈ S, (P.nativeRun schedule x N).1 i • P.source d i := by
   refine ⟨x.1.support, ?_, ?_⟩
   · rw [P.run_permanent schedule x N]
-    exact Finset.Subset.rfl
   · rw [P.run_permanent schedule x N]
     exact P.birth_covers_packet d x.1
 

@@ -82,6 +82,7 @@ set_option maxRecDepth 1000000
 
 noncomputable section
 
+open AlgebraicGeometry
 open GSTProjectiveOverC
 open GSTGeometricRealizationStage2D
 open GSTGeometricRealizationStage2F
@@ -245,7 +246,7 @@ theorem pointPair_carrier_pair_eq (M : ℕ) (i : Fin M)
   have h2 : (pointPairGeometry (M+1) ⟨i.val + 1, by omega⟩ ⟨i.val, by omega⟩).right z
       = ((finitePointEquiv (M+1)) ⟨i.val + 1, by omega⟩).1 :=
     pointPair_right_apply (M+1) ⟨i.val + 1, by omega⟩ ⟨i.val, by omega⟩ z
-  rw [h1, h2]
+  exact Prod.ext h1 h2
 
 /-- **THE SUPPORT IS THE CARRIER'S IMAGE, COMPUTED**: the image of the
 closed immersion is exactly the single closed point pair — the actual

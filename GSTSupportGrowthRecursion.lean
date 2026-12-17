@@ -122,14 +122,16 @@ structure FoldCarrierDatum (Carrier : Type*) [DecidableEq Carrier] where
 /-! ## §2 The general growth law (the π-form `π(n) ≤ n+1`) -/
 
 /-- The support is monotone along the fold. -/
-theorem carrier_subset_succ (D : FoldCarrierDatum Carrier) (n : ℕ) :
+theorem carrier_subset_succ {Carrier : Type*} [DecidableEq Carrier]
+    (D : FoldCarrierDatum Carrier) (n : ℕ) :
     D.carriers n ⊆ D.carriers (n+1) := by
   rw [D.hstep n]
   exact Finset.subset_union_left
 
 /-- The per-step increment bound: each fold step raises the carrier count by
 at most one (`hnew`, read through the support recursion `hstep`). -/
-theorem carrier_succ_card_le (D : FoldCarrierDatum Carrier) (n : ℕ) :
+theorem carrier_succ_card_le {Carrier : Type*} [DecidableEq Carrier]
+    (D : FoldCarrierDatum Carrier) (n : ℕ) :
     (D.carriers (n+1)).card ≤ (D.carriers n).card + 1 := by
   rw [D.hstep n]
   have h1 := Finset.card_union_le (D.carriers n) (D.step n)
@@ -141,7 +143,8 @@ theorem carrier_succ_card_le (D : FoldCarrierDatum Carrier) (n : ℕ) :
 estimate, by induction on the fold: the seed carries at most one carrier
 (`hinit`) and each fold step mints at most one more (`hnew` through
 `carrier_succ_card_le`). -/
-theorem carrier_count_bound (D : FoldCarrierDatum Carrier) :
+theorem carrier_count_bound {Carrier : Type*} [DecidableEq Carrier]
+    (D : FoldCarrierDatum Carrier) :
     ∀ n, (D.carriers n).card ≤ n + 1 := by
   intro n
   induction n with
@@ -152,19 +155,22 @@ theorem carrier_count_bound (D : FoldCarrierDatum Carrier) :
 
 /-- The support-growth function `π` of a fold-carrier datum: `π n` counts the
 distinct subvariety carriers supporting the fold after `n` steps. -/
-def supportGrowth (D : FoldCarrierDatum Carrier) (n : ℕ) : ℕ := (D.carriers n).card
+def supportGrowth {Carrier : Type*} [DecidableEq Carrier]
+    (D : FoldCarrierDatum Carrier) (n : ℕ) : ℕ := (D.carriers n).card
 
 /-- **The π-form of the support-growth law.**  The support-growth function
 satisfies `π(n) ≤ n+1`: after `n` fold steps the fold's support occupies at
 most `n+1` subvariety carriers, whatever the world — the `π(n) ≤ n+1` face of
 the campaign's support-recursion law, now for general carriers. -/
-theorem support_growth_pi (D : FoldCarrierDatum Carrier) (n : ℕ) :
+theorem support_growth_pi {Carrier : Type*} [DecidableEq Carrier]
+    (D : FoldCarrierDatum Carrier) (n : ℕ) :
     supportGrowth D n ≤ n + 1 :=
   carrier_count_bound D n
 
 /-- The per-step π-form: `π(n+1) ≤ π(n) + 1` — at most one new subvariety
 carrier enters the support per fold step. -/
-theorem support_growth_step (D : FoldCarrierDatum Carrier) (n : ℕ) :
+theorem support_growth_step {Carrier : Type*} [DecidableEq Carrier]
+    (D : FoldCarrierDatum Carrier) (n : ℕ) :
     supportGrowth D (n+1) ≤ supportGrowth D n + 1 :=
   carrier_succ_card_le D n
 
@@ -199,7 +205,8 @@ structure FoldGrowthDatum (Carrier : Type*) [DecidableEq Carrier] extends
   hunit : 1 ≤ (carriers 0).card + chargeFreeRank 0
 
 /-- Every fold-growth datum rests on its underlying fold-carrier datum. -/
-def FoldGrowthDatum.toCarrierDatum (D : FoldGrowthDatum Carrier) :
+def FoldGrowthDatum.toCarrierDatum {Carrier : Type*} [DecidableEq Carrier]
+    (D : FoldGrowthDatum Carrier) :
     FoldCarrierDatum Carrier where
   carriers := D.carriers
   step := D.step
@@ -212,7 +219,8 @@ step adds one unit to the carrier-plus-charge-free-rank budget.  If the step
 mints a new carrier, the carrier count grows by one (`carrier_succ_card_le`);
 if it does not, the exchange law `hexchange` mints a new charge-free
 direction. -/
-theorem growth_exchange_step (D : FoldGrowthDatum Carrier) (n : ℕ) :
+theorem growth_exchange_step {Carrier : Type*} [DecidableEq Carrier]
+    (D : FoldGrowthDatum Carrier) (n : ℕ) :
     (D.carriers n).card + D.chargeFreeRank n + 1
       ≤ (D.carriers (n+1)).card + D.chargeFreeRank (n+1) := by
   have hsub : D.carriers n ⊆ D.carriers (n+1) := by
@@ -237,7 +245,8 @@ Along any fold-growth datum,
 (a new subvariety carrier) or in the charge-free rank (a new independent
 charge-free direction).  This is how the support recursion bounds geometric
 growth on a general world. -/
-theorem growth_exchange (D : FoldGrowthDatum Carrier) :
+theorem growth_exchange {Carrier : Type*} [DecidableEq Carrier]
+    (D : FoldGrowthDatum Carrier) :
     ∀ n, (D.carriers n).card + D.chargeFreeRank n ≥ n + 1 := by
   intro n
   induction n with

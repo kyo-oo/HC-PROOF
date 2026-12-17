@@ -239,8 +239,8 @@ theorem not_divisible_of_surviving_budget_read [IsAddTorsionFree A]
     (x : A) (hrec : (ell ^ (t + v)) • red x ≠ 0) :
     ¬∃ y : A, x = (ell ^ (ν - (t + v))) • y := by
   rintro ⟨y, hy⟩
-  exact hrec (GSTOwnerBottSupportLanding.pow_reduction_zero_iff_division
-    ell ν (t + v) hne hk red hker x).mpr ⟨y, hy⟩
+  exact hrec ((GSTOwnerBottSupportLanding.pow_reduction_zero_iff_division
+    ell ν (t + v) hne hk red hker x).mpr ⟨y, hy⟩)
 
 /-- **THE FULL-HEIGHT CHARACTERIZATION.**  At a height-`ν` chart with
 `0 < ν`, surviving every read strictly below `ν` is EXACTLY

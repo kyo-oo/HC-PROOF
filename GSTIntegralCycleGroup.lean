@@ -93,6 +93,7 @@ genuine codimension-`p` carriers of `V.X` — the same carrier index
 `CodimensionPoint V.X p` on which the corpus's rational finite presentations
 are built, with integer coefficients instead of rational ones. Additive group
 only: no `Module ℚ` structure is put on this group, ever. -/
+@[reducible]
 def IntegralCycleGroup (V : SmoothProjectiveComplexScheme) (p : Nat) : Type _ :=
   CodimensionPoint V.X p →₀ ℤ
 
@@ -136,7 +137,7 @@ theorem integralCycleGroup_nsmul_eq_zero (V : SmoothProjectiveComplexScheme)
     (p : Nat) {n : Nat} (hn : n ≠ 0)
     (phi : IntegralCycleGroup V p) (hphi : n • phi = 0) :
     phi = 0 :=
-  IsAddTorsionFree.nsmul_right_injective hn (by rw [hphi, nsmul_zero])
+  IsAddTorsionFree.nsmul_right_injective hn (by dsimp only; rw [hphi, nsmul_zero])
 
 /-! ## Section 2 — Layer 2: the realization homomorphism into rational cycles
 -/
@@ -213,7 +214,7 @@ theorem rational_cycle_read_trivial {B : Type*} [AddCommGroup B] {ell : Nat}
     rw [smul_smul, mul_inv_cancel₀ (Nat.cast_ne_zero.mpr hell), one_smul]
   calc f Z = f (((ell : ℚ) • (((ell : ℚ)⁻¹) • Z))) := by rw [hkey]
     _ = f (ell • (((ell : ℚ)⁻¹) • Z)) := by rw [Nat.cast_smul_eq_nsmul ℚ]
-    _ = ell • f (((ell : ℚ)⁻¹) • Z) := map_nsmul f _ ell
+    _ = ell • f (((ell : ℚ)⁻¹) • Z) := map_nsmul f ell _
     _ = 0 := hB _
 
 /-- Corollary: the composite rational read through the realization is also
