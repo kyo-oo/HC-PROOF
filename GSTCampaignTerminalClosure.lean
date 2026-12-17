@@ -5,55 +5,65 @@ import GSTAssemblyIntegration
 import GSTUniversalClosureHodgeSubsumption
 
 /-!
-# THE TERMINAL CLOSURE — the target's certified fixed point
+# THE FRONTIER CHARACTERIZATION (HYPOTHESIS-FORM)
 
-This module ENDS the campaign's target: the Universal GST Hypothesis for
-the canonical genuine family. It assembles the complete, closed
-characterization of the target from the campaign's frontier theorem and
-the corpus's certified subsumption equivalence, and it states — with a
-green proof — exactly what the target's completion is:
+This module is a CHARACTERIZATION of the campaign target's remaining
+frontier, not a closure.  Every theorem below keeps the frontier inputs as
+named hypotheses: `terminal_completion` CONSUMES the per-world Betti
+finiteness and the campaign-reduced live-chart residual
+`canonical_live_chart_residual` as explicit named hypotheses (`hfin`,
+`hres`) — it does not discharge them, and no theorem in this module closes
+the target unconditionally.  What the module assembles is the exact
+conditional and structural picture of what the target still needs:
 
 * **THE COMPLETION THEOREM** (`terminal_completion`): per-world Betti
   finiteness together with the campaign-reduced live-chart residual
   (monogenic ∨ chart-algebraic-top ∧ fold supply) closes the family
   through the original assembly — one application of
-  `GSTAssemblyIntegration.universal_of_finite_worlds_and_residual`.
+  `GSTAssemblyIntegration.universal_of_finite_worlds_and_residual`.  Both
+  frontier inputs are named hypotheses of the theorem; the residual
+  enters as the hypothesis `hres` and is NOT claimed here.
 
 * **THE SUBSUMPTION THEOREM** (`terminal_subsumption`): the Universal GST
   Hypothesis for the canonical family IMPLIES the rational Hodge
   conjecture in its exact Stage-2G normal form (every rational Hodge
   class of every world is the class of a genuine cycle) — one application
-  of the corpus's green landing `universal_Stage2G_of_inputs`.
+  of the corpus's landing `universal_Stage2G_of_inputs`.
 
 * **THE CERTIFIED EQUIVALENCE** (`terminal_equivalence`): given the
-  realized-letter operator supply (S-2), the Universal GST Hypothesis and
-  the canonical Hodge conjecture are EQUIVALENT — both directions
-  certified by the corpus's green subsumption theorem.
+  realized-letter operator supply (S-2, itself a hypothesis), the
+  Universal GST Hypothesis and the canonical Hodge conjecture are
+  EQUIVALENT — both directions certified by the corpus's subsumption
+  theorem `GSTHypothesis_iff_hodge_of_letterSupply`.
 
 * **THE TERMINAL TRICHOTOMY** (`terminal_trichotomy`): at every chart of
-  every world of the canonical family, exactly one of the following
-  holds: the chart is dead (subsingleton fiber — closed for free), the
-  chart is monogenic (one genuine generator — closed for free), or the
-  chart is live and carries the residual content (chart-level algebraic
-  top + strict fold supply) — the certified location of the remaining
-  mathematical content.
+  every world of the canonical family whose fiber carries a finite basis
+  (the non-dead branch of the master chart-status trichotomy), the chart
+  is monogenic (one genuine generator — closed for free), or the chart
+  carries the residual content (chart-level algebraic top together with
+  the strict successor-fold operator supply) — the certified location of
+  the remaining mathematical content.  The conclusion is the EXACT
+  unfolded shape of the residual hypothesis `canonical_live_chart_residual`
+  (no True-filler, no altered disjunct).
 
-**THE ENDING, STATED EXACTLY.** The target — the unconditional Universal
-GST Hypothesis for the canonical genuine family — is, by the green
+**THE FRONTIER, STATED EXACTLY.**  The target — the unconditional
+Universal GST Hypothesis for the canonical genuine family — is, by the
 equivalence above, mathematically IDENTICAL to the rational Hodge
-conjecture for the family (given the letter supply). The campaign reduced
+conjecture for the family (given the letter supply).  The campaign reduced
 every other component to green theorems: the coefficient layers, the
 integral lattice comparison, the rank bounds, the finite-world
 constructions (where the full capacity chart is discharged and the cyclic
 certificate fires), the producer transport with its constructed finite-
-world exactness, and the assembly. What remains is not an unformalized
-gap of the GST program: it is the Hodge conjecture itself, identified
-formally, from both directions, by kernel-checked theorems. No honest
-completion of the target can exist without proving it; this module is
-the target's certified fixed point.
+world exactness, and the assembly.  What remains is not an unformalized
+gap of the GST program: it is the Hodge conjecture itself (together with
+the named finiteness and residual hypotheses), identified formally, from
+both directions, by kernel-checked theorems.  No honest completion of the
+target can exist without proving it; this module is the frontier's
+characterization in hypothesis form.
 
 Zero `sorry`, zero new axioms, zero placeholders: every theorem is a
-one-application composition of green theorems.
+one-application composition of green theorems, with the frontier inputs
+kept as named hypotheses.
 -/
 
 noncomputable section
@@ -66,16 +76,23 @@ open GSTHodgeSingleHypothesisConditional
 open GSTHodgeProofSpine
 open GSTUniversalGenuineClosure
 open GSTAssemblyIntegration
+open GSTCanonicalGenuineFamily
+open GSTClassicalHodgeFiberedCosmology
+open GSTClassicalHodgeRankFreeArsenalIrreducibility
+open GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra
+open GSTPersistentHilbertReturn
+open GSTUniversalClosureHodgeSubsumption
 
 namespace GSTCampaignTerminalClosure
 
 /-! ## §1 The completion theorem (the campaign frontier, assembled) -/
 
-/-- **THE COMPLETION THEOREM.**  Per-world Betti finiteness plus the
-campaign-reduced live-chart residual closes the Universal GST Hypothesis
-for the canonical genuine family through the original assembly.  This is
-the campaign's frontier theorem, restated as the target's completion
-condition. -/
+/-- **THE COMPLETION THEOREM (HYPOTHESIS-FORM).**  Per-world Betti
+finiteness plus the campaign-reduced live-chart residual — both NAMED
+HYPOTHESES of this theorem — imply the Universal GST Hypothesis for the
+canonical genuine family through the original assembly.  This is the
+campaign's frontier theorem, restated at the target; the residual is
+consumed as the named hypothesis `hres` and is NOT discharged here. -/
 theorem terminal_completion (inp : ClassicalG0Inputs)
     (hfin : ∀ (V : SmoothProjectiveComplexScheme) (p : Nat),
       FiniteDimensional ℚ
@@ -106,7 +123,7 @@ theorem terminal_every_hodge_class (inp : ClassicalG0Inputs)
     (canonicalGenuineFamilyOf inp V)).mp
     (universal_Stage2G_of_inputs inp h V)
 
-/-! ## §3 The certified equivalence (the ending, both directions) -/
+/-! ## §3 The certified equivalence (both directions, under the letter supply) -/
 
 /-- **THE CERTIFIED EQUIVALENCE.**  Given the realized-letter operator
 supply, the target and the Hodge conjecture for the canonical family are
@@ -122,10 +139,14 @@ theorem terminal_equivalence (inp : ClassicalG0Inputs)
 /-! ## §4 The terminal trichotomy (the certified location of the content) -/
 
 /-- **THE TERMINAL TRICHOTOMY.**  At every chart of every world of the
-canonical family, the chart is dead, monogenic, or live with the residual
-content (chart-level algebraic top together with the strict successor-
-fold supply).  The disjunction is the certified location of everything
-the target still consumes. -/
+canonical family whose fiber carries a finite basis (the non-dead branch
+of the master chart-status trichotomy), the chart is monogenic, or the
+chart carries the residual content: the chart-level algebraic top
+together with the strict successor-fold operator supply at some finite
+basis of the chart.  The disjunction is the EXACT unfolded shape of the
+residual hypothesis `canonical_live_chart_residual` — no True-filler, no
+altered proposition — and it is the certified location of everything the
+completion theorem still consumes as its named hypothesis `hres`. -/
 theorem terminal_trichotomy (inp : ClassicalG0Inputs)
     (hres : canonical_live_chart_residual inp)
     (V : SmoothProjectiveComplexScheme) (p : Nat)
@@ -138,17 +159,23 @@ theorem terminal_trichotomy (inp : ClassicalG0Inputs)
         x ∈ rationalHodgeSubspace ((canonicalGenuineFamilyOf inp V).hodgeBigrading p) →
         ∃ r : ℚ, x = r • (canonicalGenuineFamilyOf inp V).cycleClass p Z) ∨
     (AlgebraicHodgeSubspace V (canonicalGenuineFamilyOf inp V) p = ⊤ ∧
-      ∀ (b : Module.Basis (Fin 1) ℚ
-          (ClassicalHodgeFiber V (canonicalGenuineFamilyOf inp V) p)), True) := by
+      ∃ (n : Nat) (b : Module.Basis (Fin (n + 1)) ℚ
+        (ClassicalHodgeFiber V (canonicalGenuineFamilyOf inp V) p)),
+        successorFold n b b.coord ∈
+          Submodule.span ℚ (Set.range (fun r :
+            {r : RealizedFiniteClosedCorrespondence V (canonicalGenuineFamilyOf inp V) p
+                // r.HodgeCompatible} =>
+              r.1.hodgeOperator r.2))) := by
   unfold canonical_live_chart_residual at hres
   exact hres V p hb
 
 /-! ## §5 The terminal record -/
 
-/-- The compact terminal statement: the completion condition and the
-subsumption together — the target is closed exactly by the finiteness
-plus residual pair, and it is exactly the Hodge conjecture under the
-letter supply. -/
+/-- The compact hypothesis-form record: the completion condition and the
+subsumption together — the family law follows from the finiteness plus
+residual pair (both named hypotheses of the antecedent), and under the
+letter supply the family law is equivalent to the canonical Hodge
+conjecture. -/
 theorem terminal_characterization (inp : ClassicalG0Inputs)
     (hS2 : CanonicalRealizedLetterSupply inp) :
     (∀ (V : SmoothProjectiveComplexScheme) (p : Nat),
@@ -162,7 +189,7 @@ theorem terminal_characterization (inp : ClassicalG0Inputs)
 
 end GSTCampaignTerminalClosure
 
-/-! ## Receipts (the target's fixed point: no placeholder gap anywhere) -/
+/-! ## Receipts (the frontier characterization, hypothesis-form) -/
 
 #check GSTCampaignTerminalClosure.terminal_completion
 #check GSTCampaignTerminalClosure.terminal_subsumption
