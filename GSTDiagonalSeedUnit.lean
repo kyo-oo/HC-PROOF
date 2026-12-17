@@ -199,7 +199,7 @@ theorem diagonalCycle_class_pair_read (r c : Fin N) :
     · have hp : pairIdx N (r, c) = diagIdx N i := congrArg (pairIdx N) hic
       rw [if_pos hp, if_pos hic]
     · have hn : ¬ (pairIdx N (r, c) = diagIdx N i) :=
-        fun hcon => hic (pairIdx_injective N (r, c) (i, i) hcon)
+        fun hcon => hic (pairIdx_injective N hcon)
       rw [if_neg hn, if_neg hic]
   rw [Finset.sum_congr rfl (fun i _ => hexp i)]
   by_cases hrc : r = c

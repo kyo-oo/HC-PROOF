@@ -117,6 +117,7 @@ closed immersion (strike 126); F2c: the smoothness (strike 127); the
 over-base square (this module).  The `ProjectiveOverC` witness: the
 ambient `P^{2m+1}`, the embedding, the closed-immersion certification,
 the over-base compatibility. -/
+@[reducible]
 noncomputable def quadricWorld (m : ℕ) : SmoothProjectiveComplexScheme :=
   ⟨quadricScheme m, quadricStructureMap m, quadric_smoothness m,
     ⟨2 * m + 1, quadricEmbedding m, quadric_closedImmersion m,

@@ -372,8 +372,10 @@ theorem quadric_carriers_positive_dimensional (m : ℕ) [NeZero m]
       1 ≤ Order.coheight (quadricRulingPointB m) := by
   have hm : 0 < m := Nat.pos_of_neZero m
   refine ⟨?_, ?_⟩
-  · rw [h.1]; omega
-  · rw [h.2]; omega
+  · rw [h.1]
+    exact_mod_cast Nat.succ_le_of_lt hm
+  · rw [h.2]
+    exact_mod_cast Nat.succ_le_of_lt hm
 
 /-! ## §3 The charge-free rank from the ruling classes, and the honest residual
 
@@ -438,7 +440,6 @@ hit both rulings). -/
 theorem quadricChargeFreeRank_sat (m : ℕ) (n : ℕ) (hn : 1 ≤ n) :
     quadricChargeFreeRank m n = 0 := by
   rw [quadricChargeFreeRank_eq m n, quadric_carrier_saturation m n hn]
-  omega
 
 /-- The ruling index realizes the two ruling generic points (index `0` is the
 first ruling, index `1` the second) — the index-carrier bridge for reading
