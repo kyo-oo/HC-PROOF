@@ -185,3 +185,28 @@ read over an INTEGRAL cycle lattice with a realization hom into the
 rational cycle group — exactly `finite_world_cycle_birth`, where the
 exactness is a THEOREM, not a hypothesis. All producer modules must be
 read through this re-pointing.
+
+## 6. ROUND-3 (the producer-construction round) — the X-R3 audit absorbed
+
+Constructed (per the round-3 adversarial audit): the separation counterexample
+(a real refutation of the naive law); the integral cycle lattice on genuine
+coheight-p carriers with the divisibility contrast (rational_cycle_read_trivial
+— no nontrivial ell-torsion read exists on rational cycle groups; the integral
+group's ell-torsion read capability REMAINS UNCONSTRUCTED — the hypothesis
+hex of integral_read_can_be_nontrivial is unsatisfiable for ell-torsion targets
+and this is NOT a capability theorem); the quadric involution action (genuinely
+constructed, with real nontriviality — but the 'canceller pair' language is
+withdrawn: the charge-antisymmetry face is NOT delivered); the exotic
+source-completeness by the nilpotent telescope (genuine, precondition hcarry
+named); the terminal-trichotomy exact-shape repair. The D-fold support existence
+is definitional bookkeeping (the uniform support is the initial support);
+the chamber 'identification' is corpus-carry-law repackaging — the bridge
+from the carry law to the chamber coupling is prose-only and the module
+should be read as a restatement, not an identification (the cohomological
+instantiation hsq/hexact/hker and the carry-to-chamber bridge both remain
+named inputs); producer_residual_gap's residual leg is definitional packaging;
+terminal_characterization has a dead antecedent (the equivalence needs only
+hS2, not the frontier pair). The load-bearing mathematical inputs — hexact,
+hcarry, hfold + the cohomological instantiation, the chart-level Hodge
+content — are all named, none discharged. Named is not proven; the
+producer obligations remain open where this record says they do.

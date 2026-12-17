@@ -178,14 +178,9 @@ letter supply the family law is equivalent to the canonical Hodge
 conjecture. -/
 theorem terminal_characterization (inp : ClassicalG0Inputs)
     (hS2 : CanonicalRealizedLetterSupply inp) :
-    (∀ (V : SmoothProjectiveComplexScheme) (p : Nat),
-        FiniteDimensional ℚ
-          (RationalSingularCohomology (inp.analytification V) (2 * p)) ∧
-      canonical_live_chart_residual inp) →
-    (GSTHypothesis (canonicalGenuineFamilyOf inp) ↔
-      canonical_bigradedBettiHodge inp) := by
-  intro h
-  exact terminal_equivalence inp hS2
+    GSTHypothesis (canonicalGenuineFamilyOf inp) ↔
+      canonical_bigradedBettiHodge inp :=
+  terminal_equivalence inp hS2
 
 end GSTCampaignTerminalClosure
 
