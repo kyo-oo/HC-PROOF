@@ -23,6 +23,8 @@ on:
       - 'GSTBettiFinitenessGate.lean'
       - 'GSTDiagonalSeedUnit.lean'
       - 'GSTLiveTailGates.lean'
+      - 'GSTSurfaceAlgebraicProjectors.lean'
+      - 'GSTQuadricCarrierGrowth.lean'
       - 'lakefile.toml'
       - '.github/workflows/gst-source-construction.yml'
   workflow_dispatch:
