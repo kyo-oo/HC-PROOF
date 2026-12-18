@@ -31,6 +31,54 @@ on:
 permissions:
   contents: read
 jobs:
+  diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.elan
+          key: hc-lean-toolchain-${{ runner.os }}-lane
+          restore-keys: |
+            hc-lean-toolchain-${{ runner.os }}-
+      - uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: hc-lane-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-${{ github.sha }}-diagnostic
+          restore-keys: |
+            hc-lane-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-
+      - name: Restore pinned Lean and Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -x "$HOME/.elan/bin/lake" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.33.0-rc2
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+      - name: Ten-minute replay probe
+        shell: bash
+        run: |
+          set +e
+          export PATH="$HOME/.elan/bin:$PATH"
+          timeout -k 30 10m lake build GSTSourceConstructionLib > probe.log 2>&1
+          echo "probe exit: $?"
+          echo "=== replayed count ==="
+          grep -c "Replayed" probe.log
+          echo "=== built count ==="
+          grep -cE "Built [A-Za-z]" probe.log
+          echo "=== last 8 progress lines ==="
+          grep -E "Replayed|Built|Building" probe.log | tail -8
+          echo "=== head of log ==="
+          head -5 probe.log
+      - name: Save probe checkpoint
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .lake/build
+          key: hc-lane-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-${{ github.sha }}-diagnostic
   slice-1:
     runs-on: ubuntu-24.04
     timeout-minutes: 75
