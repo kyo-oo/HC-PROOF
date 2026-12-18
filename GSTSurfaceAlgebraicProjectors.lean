@@ -325,7 +325,16 @@ theorem diagProjector_mem_range_iff (i : Fin N)
   · rintro ⟨c, rfl⟩
     refine LinearMap.mem_range.mpr ⟨(finitePointCohomologyIso N).symm
       (Pi.single i c), ?_⟩
-    rw [diagProjector_apply_line, LinearEquiv.apply_symm_apply]
+    -- have-hoist (the GSTFinitePointShiftWord.lean:696 pattern): the bare
+    -- `rw [diagProjector_apply_line]` dies at the coe-instance seam -- the
+    -- symm-application is native-typed while matrixUnitOp's slot is
+    -- HodgeData-typed; hoist the lemma at the goal's own spelling.
+    have hd : matrixUnitOp N i i ((finitePointCohomologyIso N).symm
+        (Pi.single i c)) =
+        ((finitePointCohomologyIso N) ((finitePointCohomologyIso N).symm
+          (Pi.single i c)) i) • ptClass N i :=
+      diagProjector_apply_line N i _
+    rw [hd, LinearEquiv.apply_symm_apply]
     simp [Pi.single_apply]
 
 /-- **THE FINITE-WORLD KÜNNETH DECOMPOSITION (THE UNCONDITIONAL SEED OF
@@ -457,7 +466,7 @@ theorem kunnethProjectorWord_cohomologyOperator
     (realizedWordPair (kunnethProjectorWord RΔ RU RV)).cohomologyOperator =
       RΔ.cohomologyOperator - RU.cohomologyOperator - RV.cohomologyOperator := by
   rw [kunnethProjectorWord_eq, wordOp_cons, wordOp_cons, wordOp_cons, wordOp_nil]
-  simp only [one_smul, neg_smul, sub_eq_add_neg]
+  simp only [one_smul, smul_smul, mul_one, sub_eq_add_neg]
   abel
 
 /-- **THE NATIVE OPERATOR OF THE PROJECTOR WORD.**  The word acts on native
@@ -471,7 +480,7 @@ theorem kunnethProjectorWord_cycleOperator
         RV.geometry.nativeOperator p := by
   rw [kunnethProjectorWord_eq, wordOp_cons_cycle, wordOp_cons_cycle,
     wordOp_cons_cycle, wordOp_nil_cycle]
-  simp only [one_smul, neg_smul, sub_eq_add_neg]
+  simp only [one_smul, smul_smul, mul_one, sub_eq_add_neg]
   abel
 
 /-- **THE PROJECTOR WORD IS AN EXACT CYCLE-CLASS OPERATOR PAIR.**  The

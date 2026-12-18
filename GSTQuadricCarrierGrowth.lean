@@ -287,7 +287,7 @@ theorem quadricRulingCarriers_subset (m : ℕ) (n : ℕ) :
       · rw [hxo, ha]
         exact Finset.mem_insert.2 (Or.inl rfl)
       · rw [hxo, hb]
-        exact Finset.mem_insert.2 (Or.inr rfl)
+        exact Finset.mem_insert.2 (Or.inr (Finset.mem_singleton_self _))
 
 /-! ## §2 The growth bounds at the quadric world -/
 

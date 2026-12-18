@@ -125,7 +125,7 @@ theorem triangular_letters_of_unit_letters {A : Type*} [AddCommGroup A] [Module 
   · intro i j hij
     rw [hmod i j]
     simp only [GSTOwnerPrimeNativeBatch.unitPacket]
-    exact Pi.single_eq_of_ne (ne_of_lt hij) (1 : ZMod ell)
+    rw [Pi.single_apply, if_neg (ne_of_lt hij)]
 
 /-- **Theorem C, forward direction.** Unit letters generate the handoff
 certificate. The native family `R i := highJets n c Z i` is balanced, its
@@ -241,7 +241,7 @@ theorem pattern_imp_unit_letters
         GSTOwnerPrimeNativeBatch.unitPacket (ZMod ell) c i j = 0 := by
       intro i j hne
       simp only [GSTOwnerPrimeNativeBatch.unitPacket]
-      exact Pi.single_eq_of_ne hne (1 : ZMod ell)
+      rw [Pi.single_apply, if_neg hne]
     rcases lt_trichotomy j i with hji | hji | hji
     · show ((D (GSTOwnerPrimeNativeBatch.receiptAddress hcn j) i : ℤ) : ZMod ell)
           = GSTOwnerPrimeNativeBatch.unitPacket (ZMod ell) c i j
