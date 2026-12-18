@@ -58,21 +58,17 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           export PATH="$HOME/.elan/bin:$PATH"
           lake exe cache get
-      - name: Ten-minute replay probe
+      - name: Capstone bisect probe (which module is the bomb)
         shell: bash
         run: |
           set +e
           export PATH="$HOME/.elan/bin:$PATH"
-          timeout -k 30 10m lake build GSTSourceConstructionLib > probe.log 2>&1
-          echo "probe exit: $?"
-          echo "=== replayed count ==="
-          grep -c "Replayed" probe.log
-          echo "=== built count ==="
-          grep -cE "Built [A-Za-z]" probe.log
-          echo "=== last 8 progress lines ==="
-          grep -E "Replayed|Built|Building" probe.log | tail -8
-          echo "=== head of log ==="
-          head -5 probe.log
+          for M in GSTSurfaceAlgebraicProjectors GSTResidualProducerComposition GSTAssemblyIntegration GSTCampaignTerminalClosure; do
+            echo "=== probing $M (15-minute budget) ==="
+            timeout -k 30 15m lake build $M > probe-$M.log 2>&1
+            echo "$M exit: $?"
+            tail -2 probe-$M.log | head -2
+          done
       - name: Save probe checkpoint
         if: always()
         uses: actions/cache/save@v4
