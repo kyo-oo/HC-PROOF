@@ -30,10 +30,22 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  CACHE_PREFIX: hc-lane-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
 jobs:
-  verify:
+  # The lane's build takes ~100+ min from scratch, and GitHub runners on this
+  # account receive external shutdown signals at unpredictable intervals
+  # (observed: 130, 96, 56 min; exit 143, logs error-free).  The build is
+  # therefore run as a CHAIN of short resumable slices: each slice restores
+  # the newest checkpoint cache, builds under a 45-minute command timeout
+  # (graceful, so the cache-save step still runs), and saves its own
+  # checkpoint.  Lake's olean tracing makes each slice resume where the
+  # previous one stopped.  The final job re-runs the build without a
+  # timeout (fast, once the slices have accumulated the artifacts) and
+  # performs the actual kernel check.
+  slice-1: &slice
     runs-on: ubuntu-24.04
-    timeout-minutes: 240
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
       - uses: actions/cache/restore@v4
@@ -41,9 +53,130 @@ jobs:
           path: |
             ~/.elan
             .lake/build
-          key: hc-lane-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-${{ github.sha }}
+          key: ${{ env.CACHE_PREFIX }}-${{ github.sha }}-slice-1
           restore-keys: |
-            hc-lane-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-
+            ${{ env.CACHE_PREFIX }}-
+      - name: Restore pinned Lean and Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -x "$HOME/.elan/bin/lake" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.33.0-rc2
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+      - name: Build slice (45-minute budget)
+        shell: bash
+        run: |
+          set -uo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          timeout -k 60 45m lake build GSTSourceConstructionLib 2>&1 | tee -a gst-source-construction-slice.log
+          exit 0
+      - name: Save checkpoint
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.elan
+            .lake/build
+          key: ${{ env.CACHE_PREFIX }}-${{ github.sha }}-slice-1
+  slice-2:
+    needs: slice-1
+    <<: *slice
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.elan
+            .lake/build
+          key: ${{ env.CACHE_PREFIX }}-${{ github.sha }}-slice-2
+          restore-keys: |
+            ${{ env.CACHE_PREFIX }}-${{ github.sha }}-slice-1
+            ${{ env.CACHE_PREFIX }}-
+      - name: Restore pinned Lean and Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -x "$HOME/.elan/bin/lake" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.33.0-rc2
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+      - name: Build slice (45-minute budget)
+        shell: bash
+        run: |
+          set -uo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          timeout -k 60 45m lake build GSTSourceConstructionLib 2>&1 | tee -a gst-source-construction-slice.log
+          exit 0
+      - name: Save checkpoint
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.elan
+            .lake/build
+          key: ${{ env.CACHE_PREFIX }}-${{ github.sha }}-slice-2
+  slice-3:
+    needs: slice-2
+    <<: *slice
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.elan
+            .lake/build
+          key: ${{ env.CACHE_PREFIX }}-${{ github.sha }}-slice-3
+          restore-keys: |
+            ${{ env.CACHE_PREFIX }}-${{ github.sha }}-slice-2
+            ${{ env.CACHE_PREFIX }}-${{ github.sha }}-slice-1
+            ${{ env.CACHE_PREFIX }}-
+      - name: Restore pinned Lean and Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -x "$HOME/.elan/bin/lake" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.33.0-rc2
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+      - name: Build slice (45-minute budget)
+        shell: bash
+        run: |
+          set -uo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          timeout -k 60 45m lake build GSTSourceConstructionLib 2>&1 | tee -a gst-source-construction-slice.log
+          exit 0
+      - name: Save checkpoint
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.elan
+            .lake/build
+          key: ${{ env.CACHE_PREFIX }}-${{ github.sha }}-slice-3
+  verify:
+    needs: slice-3
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.elan
+            .lake/build
+          key: ${{ env.CACHE_PREFIX }}-${{ github.sha }}-verify
+          restore-keys: |
+            ${{ env.CACHE_PREFIX }}-${{ github.sha }}-slice-3
+            ${{ env.CACHE_PREFIX }}-${{ github.sha }}-slice-2
+            ${{ env.CACHE_PREFIX }}-${{ github.sha }}-slice-1
+            ${{ env.CACHE_PREFIX }}-
       - name: Restore pinned Lean and Mathlib
         shell: bash
         run: |
@@ -61,6 +194,14 @@ jobs:
           export PATH="$HOME/.elan/bin:$PATH"
           lake build GSTSourceConstructionLib 2>&1 | tee gst-source-construction.log
           if grep -E "declaration uses 'sorry'|sorryAx" gst-source-construction.log; then exit 1; fi
+      - name: Save build cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.elan
+            .lake/build
+          key: ${{ env.CACHE_PREFIX }}-${{ github.sha }}-verify
       - name: Preserve kernel report
         if: always()
         uses: actions/upload-artifact@v4
@@ -68,11 +209,3 @@ jobs:
           name: gst-source-construction-log
           path: gst-source-construction.log
           retention-days: 14
-      - name: Save project build cache
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            ~/.elan
-            .lake/build
-          key: hc-lane-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-${{ github.sha }}
