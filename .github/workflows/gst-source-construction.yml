@@ -38,9 +38,12 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/cache/restore@v4
         with:
-          path: ~/.elan
-          key: hc-lean-toolchain-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}
-          restore-keys: hc-lean-toolchain-${{ runner.os }}-
+          path: |
+            ~/.elan
+            .lake/build
+          key: hc-lane-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-${{ github.sha }}
+          restore-keys: |
+            hc-lane-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-
       - name: Restore pinned Lean and Mathlib
         shell: bash
         run: |
@@ -65,3 +68,11 @@ jobs:
           name: gst-source-construction-log
           path: gst-source-construction.log
           retention-days: 14
+      - name: Save project build cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.elan
+            .lake/build
+          key: hc-lane-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-${{ github.sha }}
