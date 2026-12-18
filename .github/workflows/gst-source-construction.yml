@@ -59,7 +59,7 @@ jobs:
         run: |
           set +e
           export PATH="$HOME/.elan/bin:$PATH"
-          timeout -k 60 45m lake build GSTSourceConstructionLib 2>&1 | tee -a gst-source-construction-slice.log
+          timeout -k 60 45m lake build GSTSourceConstructionLib >> gst-source-construction-slice.log 2>&1
           exit 0
       - name: Save checkpoint
         if: always()
@@ -99,7 +99,7 @@ jobs:
         run: |
           set +e
           export PATH="$HOME/.elan/bin:$PATH"
-          timeout -k 60 45m lake build GSTSourceConstructionLib 2>&1 | tee -a gst-source-construction-slice.log
+          timeout -k 60 45m lake build GSTSourceConstructionLib >> gst-source-construction-slice.log 2>&1
           exit 0
       - name: Save checkpoint
         if: always()
@@ -140,7 +140,7 @@ jobs:
         run: |
           set +e
           export PATH="$HOME/.elan/bin:$PATH"
-          timeout -k 60 45m lake build GSTSourceConstructionLib 2>&1 | tee -a gst-source-construction-slice.log
+          timeout -k 60 45m lake build GSTSourceConstructionLib >> gst-source-construction-slice.log 2>&1
           exit 0
       - name: Save checkpoint
         if: always()
@@ -182,7 +182,7 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$HOME/.elan/bin:$PATH"
-          lake build GSTSourceConstructionLib 2>&1 | tee gst-source-construction.log
+          lake build GSTSourceConstructionLib > gst-source-construction.log 2>&1
           if grep -E "declaration uses 'sorry'|sorryAx" gst-source-construction.log; then exit 1; fi
       - name: Save build cache
         if: always()
