@@ -38,9 +38,13 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/cache/restore@v4
         with:
-          path: |
-            ~/.elan
-            .lake/build
+          path: ~/.elan
+          key: hc-lean-toolchain-${{ runner.os }}-lane
+          restore-keys: |
+            hc-lean-toolchain-${{ runner.os }}-
+      - uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
           key: hc-lane-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-${{ github.sha }}-slice-1
           restore-keys: |
             hc-lane-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-
@@ -65,9 +69,7 @@ jobs:
         if: always()
         uses: actions/cache/save@v4
         with:
-          path: |
-            ~/.elan
-            .lake/build
+          path: .lake/build
           key: hc-lane-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-${{ github.sha }}-slice-1
   slice-2:
     needs: slice-1
@@ -77,9 +79,13 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/cache/restore@v4
         with:
-          path: |
-            ~/.elan
-            .lake/build
+          path: ~/.elan
+          key: hc-lean-toolchain-${{ runner.os }}-lane
+          restore-keys: |
+            hc-lean-toolchain-${{ runner.os }}-
+      - uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
           key: hc-lane-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-${{ github.sha }}-slice-2
           restore-keys: |
             hc-lane-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-${{ github.sha }}-slice-1
@@ -105,9 +111,7 @@ jobs:
         if: always()
         uses: actions/cache/save@v4
         with:
-          path: |
-            ~/.elan
-            .lake/build
+          path: .lake/build
           key: hc-lane-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-${{ github.sha }}-slice-2
   slice-3:
     needs: slice-2
@@ -117,9 +121,13 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/cache/restore@v4
         with:
-          path: |
-            ~/.elan
-            .lake/build
+          path: ~/.elan
+          key: hc-lean-toolchain-${{ runner.os }}-lane
+          restore-keys: |
+            hc-lean-toolchain-${{ runner.os }}-
+      - uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
           key: hc-lane-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-${{ github.sha }}-slice-3
           restore-keys: |
             hc-lane-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-${{ github.sha }}-slice-2
@@ -146,9 +154,7 @@ jobs:
         if: always()
         uses: actions/cache/save@v4
         with:
-          path: |
-            ~/.elan
-            .lake/build
+          path: .lake/build
           key: hc-lane-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-${{ github.sha }}-slice-3
   verify:
     needs: slice-3
@@ -158,9 +164,13 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/cache/restore@v4
         with:
-          path: |
-            ~/.elan
-            .lake/build
+          path: ~/.elan
+          key: hc-lean-toolchain-${{ runner.os }}-lane
+          restore-keys: |
+            hc-lean-toolchain-${{ runner.os }}-
+      - uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
           key: hc-lane-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-${{ github.sha }}-verify
           restore-keys: |
             hc-lane-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-${{ github.sha }}-slice-3
@@ -188,9 +198,7 @@ jobs:
         if: always()
         uses: actions/cache/save@v4
         with:
-          path: |
-            ~/.elan
-            .lake/build
+          path: .lake/build
           key: hc-lane-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}-${{ github.sha }}-verify
       - name: Preserve kernel report
         if: always()
