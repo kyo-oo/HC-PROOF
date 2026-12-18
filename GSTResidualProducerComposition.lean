@@ -6,6 +6,10 @@ import GSTConstructedCancellers
 import GSTExoticSpaceConstruction
 import GSTDFoldSupportExistence
 
+-- CI profiling (temporary): name the declaration that consumes the build budget
+set_option profiler true
+
+
 /-!
 # F-1 — THE RESIDUAL PRODUCER COMPOSITION (round 3, obligation F)
 
