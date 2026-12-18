@@ -33,17 +33,7 @@ permissions:
 env:
   CACHE_PREFIX: hc-lane-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lakefile.toml') }}
 jobs:
-  # The lane's build takes ~100+ min from scratch, and GitHub runners on this
-  # account receive external shutdown signals at unpredictable intervals
-  # (observed: 130, 96, 56 min; exit 143, logs error-free).  The build is
-  # therefore run as a CHAIN of short resumable slices: each slice restores
-  # the newest checkpoint cache, builds under a 45-minute command timeout
-  # (graceful, so the cache-save step still runs), and saves its own
-  # checkpoint.  Lake's olean tracing makes each slice resume where the
-  # previous one stopped.  The final job re-runs the build without a
-  # timeout (fast, once the slices have accumulated the artifacts) and
-  # performs the actual kernel check.
-  slice-1: &slice
+  slice-1:
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     steps:
@@ -83,7 +73,8 @@ jobs:
           key: ${{ env.CACHE_PREFIX }}-${{ github.sha }}-slice-1
   slice-2:
     needs: slice-1
-    <<: *slice
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
       - uses: actions/cache/restore@v4
@@ -122,7 +113,8 @@ jobs:
           key: ${{ env.CACHE_PREFIX }}-${{ github.sha }}-slice-2
   slice-3:
     needs: slice-2
-    <<: *slice
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
       - uses: actions/cache/restore@v4
