@@ -242,7 +242,15 @@ theorem matrixUnitOp_comp_apply (r c r' c' : Fin N)
     · simp [hkr]
   · rw [if_neg hcr]
     apply (finitePointCohomologyIso N).injective
-    rw [matrixUnitOp_apply, matrixUnitOp_apply, map_zero]
+    rw [matrixUnitOp_apply, matrixUnitOp_apply]
+    -- have-hoist (the GSTFinitePointShiftWord.lean:696 pattern): the bare
+    -- `rw [map_zero]` on the RHS dies at the coe-instance seam -- the goal's
+    -- zero is HodgeData-typed while the iso's domain is native; hoist the
+    -- push at the goal's own spelling (term mode, default transparency).
+    have hz : (finitePointCohomologyIso N)
+        (0 : RationalSingularCohomology (finitePointHodgeData N).analytification 0) =
+        (0 : Fin N → ℚ) := map_zero _
+    rw [hz]
     funext k
     by_cases hkr : k = r
     · simp [hkr, hcr]
@@ -466,8 +474,7 @@ theorem kunnethProjectorWord_cohomologyOperator
     (realizedWordPair (kunnethProjectorWord RΔ RU RV)).cohomologyOperator =
       RΔ.cohomologyOperator - RU.cohomologyOperator - RV.cohomologyOperator := by
   rw [kunnethProjectorWord_eq, wordOp_cons, wordOp_cons, wordOp_cons, wordOp_nil]
-  simp only [one_smul, smul_smul, mul_one, sub_eq_add_neg]
-  abel
+  module
 
 /-- **THE NATIVE OPERATOR OF THE PROJECTOR WORD.**  The word acts on native
 cycles by the difference of the three letters' genuine native cycle
@@ -480,8 +487,7 @@ theorem kunnethProjectorWord_cycleOperator
         RV.geometry.nativeOperator p := by
   rw [kunnethProjectorWord_eq, wordOp_cons_cycle, wordOp_cons_cycle,
     wordOp_cons_cycle, wordOp_nil_cycle]
-  simp only [one_smul, smul_smul, mul_one, sub_eq_add_neg]
-  abel
+  module
 
 /-- **THE PROJECTOR WORD IS AN EXACT CYCLE-CLASS OPERATOR PAIR.**  The
 Künneth word's native and cohomological operators fit into the exact
@@ -506,7 +512,7 @@ theorem kunnethProjectorWord_hodgeCompatible
   intro alpha
   rw [kunnethProjectorWord_cohomologyOperator]
   simp only [LinearMap.sub_apply]
-  exact Submodule.sub_mem (Submodule.sub_mem (hΔ alpha) (hU alpha)) (hV alpha)
+  exact Submodule.sub_mem _ (Submodule.sub_mem _ (hΔ alpha) (hU alpha)) (hV alpha)
 
 /-- **THE KÜNNETH PROJECTOR AT THE CHART.**  The fiber operator of the word
 `[Delta] - [U] - [V]` on the genuine rational Hodge fiber — the chart-level
