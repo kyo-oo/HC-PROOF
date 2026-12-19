@@ -139,7 +139,7 @@ theorem liveCutoff_successorFold_lt {k : ℕ} (x : Fin k → ℚ) (hx : 0 < live
       show (j : ℕ) + 1 ≤ liveCutoff x - 1
       omega
     · simp only [successorFold, LinearMap.coe_mk, AddHom.coe_mk, dif_neg hj'] at hj
-      exact hj rfl
+      exact absurd rfl hj
   omega
 
 /-- **THE PRODUCER'S DEFECT IS A CARDINAL WAVE DEFECT**: the successor fold
