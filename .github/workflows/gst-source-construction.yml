@@ -54,6 +54,8 @@ on:
       - 'GSTOffWorldWeightZero.lean'
       - 'GSTGeometricTargetSpaceExtension.lean'
       - 'GSTCompositionDFoldGeneralization.lean'
+      - 'GSTWeightZeroFoldSupply.lean'
+      - 'GSTQuadricTruncationZ.lean'
       - 'lakefile.toml'
       - '.github/workflows/gst-source-construction.yml'
   workflow_dispatch:
