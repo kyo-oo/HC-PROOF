@@ -2164,7 +2164,9 @@ roots = ["GSTHodgeProofSpine", "GSTHodgeProofTransport", "GSTHodgeProofScope",
          "GSTProductRadixGraphOrbit",
          "GSTShiftedBlockWave", "GSTCampaignTheoremSK",
          "GSTUniversalClosureHodgeSubsumption",
-         "GSTG0DebtPn"]
+         "GSTG0DebtPn", "GSTLineBlockEmbedding", "GSTClosedImmersionResidueWeight",
+         "GSTBlockPairNativeImage", "GSTCanonicalOrbitLaws",
+         "GSTQuadricRulingLetterSupply"]
 
 [[lean_lib]]
 name = "GSTHodgeProofReceiptsLib"

@@ -36,7 +36,7 @@ Total modules: 1237; active cone: 228; diagnostic-only cone: 90.
 | [GSTAssemblyIntegration](../../GSTAssemblyIntegration.lean) | research/archive | — | 5 | 1 |
 | [GSTBettiFinitenessGate](../../GSTBettiFinitenessGate.lean) | research/archive | — | 2 | 1 |
 | [GSTBladeWave](../../GSTBladeWave.lean) | active | finite line, original X, quadric | 1 | 4 |
-| [GSTBlockPairNativeImage](../../GSTBlockPairNativeImage.lean) | research/archive | — | 2 | 1 |
+| [GSTBlockPairNativeImage](../../GSTBlockPairNativeImage.lean) | research/archive | — | 2 | 2 |
 | [GSTCMAllIndexedNonzeroForcing](../../GSTCMAllIndexedNonzeroForcing.lean) | research/archive | — | 1 | 0 |
 | [GSTCMDegreeDKrylovDischarge](../../GSTCMDegreeDKrylovDischarge.lean) | research/archive | — | 2 | 1 |
 | [GSTCMFiniteGeometricDegreeDescent](../../GSTCMFiniteGeometricDegreeDescent.lean) | research/archive | — | 3 | 1 |
@@ -52,7 +52,7 @@ Total modules: 1237; active cone: 228; diagnostic-only cone: 90.
 | [GSTCancellerAntisymmetry](../../GSTCancellerAntisymmetry.lean) | research/archive | — | 0 | 1 |
 | [GSTCanonicalCarryDynamics](../../GSTCanonicalCarryDynamics.lean) | active | finite line, original X, quadric | 1 | 4 |
 | [GSTCanonicalGenuineFamily](../../GSTCanonicalGenuineFamily.lean) | research/archive | — | 2 | 1 |
-| [GSTCanonicalOrbitLaws](../../GSTCanonicalOrbitLaws.lean) | research/archive | — | 5 | 1 |
+| [GSTCanonicalOrbitLaws](../../GSTCanonicalOrbitLaws.lean) | research/archive | — | 5 | 2 |
 | [GSTCanonicalPointGeometryStage2G](../../GSTCanonicalPointGeometryStage2G.lean) | research/archive | — | 3 | 0 |
 | [GSTCanonicalPolarizedHodgeGhost](../../GSTCanonicalPolarizedHodgeGhost.lean) | research/archive | — | 1 | 0 |
 | [GSTCanonicalSevenAxisBridge](../../GSTCanonicalSevenAxisBridge.lean) | active | finite line, original X, quadric | 1 | 4 |
@@ -480,7 +480,7 @@ Total modules: 1237; active cone: 228; diagnostic-only cone: 90.
 | [GSTClayOfficialV2](../../GSTClayOfficialV2.lean) | active | finite line, original X, quadric | 2 | 4 |
 | [GSTClimbInfiniteFamily](../../GSTClimbInfiniteFamily.lean) | active | finite line, original X, quadric | 6 | 4 |
 | [GSTClimbTruthValue](../../GSTClimbTruthValue.lean) | active | finite line, original X, quadric | 2 | 4 |
-| [GSTClosedImmersionResidueWeight](../../GSTClosedImmersionResidueWeight.lean) | research/archive | — | 1 | 1 |
+| [GSTClosedImmersionResidueWeight](../../GSTClosedImmersionResidueWeight.lean) | research/archive | — | 1 | 2 |
 | [GSTCodimensionOneReadoutShift](../../GSTCodimensionOneReadoutShift.lean) | diagnostic | — | 0 | 1 |
 | [GSTCoherentCosmology](../../GSTCoherentCosmology.lean) | active | finite line, original X, quadric | 6 | 4 |
 | [GSTCommonSupportPacket](../../GSTCommonSupportPacket.lean) | research/archive | — | 2 | 1 |
@@ -810,7 +810,7 @@ Total modules: 1237; active cone: 228; diagnostic-only cone: 90.
 | [GSTLefschetzCrown](../../GSTLefschetzCrown.lean) | active | finite line, original X, quadric | 2 | 4 |
 | [GSTLefschetzCrownV2](../../GSTLefschetzCrownV2.lean) | research/archive | — | 1 | 1 |
 | [GSTLefschetzPoincareReciprocity](../../GSTLefschetzPoincareReciprocity.lean) | active | finite line, original X, quadric | 1 | 4 |
-| [GSTLineBlockEmbedding](../../GSTLineBlockEmbedding.lean) | research/archive | — | 4 | 1 |
+| [GSTLineBlockEmbedding](../../GSTLineBlockEmbedding.lean) | research/archive | — | 4 | 2 |
 | [GSTLiveChartCollapse](../../GSTLiveChartCollapse.lean) | research/archive | — | 3 | 1 |
 | [GSTLiveTailGates](../../GSTLiveTailGates.lean) | research/archive | — | 3 | 1 |
 | [GSTMathboxCMGeometricComplexStructure](../../GSTMathboxCMGeometricComplexStructure.lean) | research/archive | — | 1 | 1 |
@@ -948,7 +948,7 @@ Total modules: 1237; active cone: 228; diagnostic-only cone: 90.
 | [GSTQuadricRulingAction](../../GSTQuadricRulingAction.lean) | research/archive | quadric | 3 | 1 |
 | [GSTQuadricRulingInvolution](../../GSTQuadricRulingInvolution.lean) | research/archive | quadric | 2 | 1 |
 | [GSTQuadricRulingLattice](../../GSTQuadricRulingLattice.lean) | research/archive | quadric | 5 | 1 |
-| [GSTQuadricRulingLetterSupply](../../GSTQuadricRulingLetterSupply.lean) | research/archive | — | 1 | 1 |
+| [GSTQuadricRulingLetterSupply](../../GSTQuadricRulingLetterSupply.lean) | research/archive | — | 1 | 2 |
 | [GSTQuadricRulingPointSwap](../../GSTQuadricRulingPointSwap.lean) | research/archive | quadric | 6 | 1 |
 | [GSTQuadricRulingWord](../../GSTQuadricRulingWord.lean) | research/archive | quadric | 10 | 1 |
 | [GSTQuadricRulingWordRouteC](../../GSTQuadricRulingWordRouteC.lean) | research/archive | quadric | 15 | 1 |
