@@ -52,6 +52,30 @@ at those worlds, into the terminal theorem:
   `GSTWeightZeroGateDischarge`; M1-grade).  All positive-weight off-world rows
   are closed here by the stash construction: dead fibers, free certificates.
 
+## CORRECTION STAMP (Wave-5 repair order R1 — audit W4-I §1.1)
+
+**R-OFF(0) IS REFUTED, NOT OPEN.**  The `hoff0` hypothesis of
+`modelWorld_GSTHypothesis` below is FALSE at every nonempty off-world: the
+off-world datum's weight-`0` cycle-class map is the ZERO map (`offWorldDatum`
+in §0 below — pre-stamp anchor `:162-167`; the datum is its own
+zero-cycle-class erasure), while `H⁰` of every nonempty honest
+analytification carries the NONZERO fundamental component class
+(`arbitraryFundamentalClass_ne_zero`, `GSTG0CArbitraryWorld.lean:219`).  A
+cyclic weight-`0` certificate would force
+that nonzero class into the zero map's range
+(`exists_cycle` + `mem_weight_zero_fiber`), and the orbit law itself falls to
+the corpus negative control `noOrbitLawForZeroCycleClass`
+(`GSTHodgeProofScope.lean:14-21`).  The refutation is RECORDED as theorems in
+`GSTCorpusCorrections.lean` (`hoff0_refuted`,
+`modelWorld_hoff0_refuted_of_nonempty_offWorld`,
+`modelWorldFamily_not_GSTHypothesis_of_nonempty_offWorld`) — four corpus
+receipts, zero new math.  The terminal theorem below is therefore VACUOUS at
+its entire off-world arm: its `hoff0` slot is satisfiable only if every
+off-world is empty.  The honest surviving debts are AUDIT-W4-I §3's three:
+re-land the off-world arm with a genuine weight-`0` class map (repair order
+R2), connectedness of the honest analytifications at arbitrary off-worlds, and
+the disconnected-carrier weight-`0` supply (M4-grade).
+
 ## The chain on display (§3 — per world, at the raw constructed datums)
 
 G0 datum → C-1 (finite basis or dead fiber) → C-2 (the derived
@@ -114,6 +138,7 @@ open GSTProjectiveOverC
 open GSTGeometricRealizationStage2D GSTGeometricRealizationStage2F
 open GSTGeometricRealizationStage2G
 open GSTSingularCohomologyMaps
+open GSTSphereUnionComponents
 open GSTNativeCodimensionCyclePresentation
 open GSTClassicalHodgeFiberedCosmology
 open GSTClassicalHodgeRankFreeArsenalIrreducibility

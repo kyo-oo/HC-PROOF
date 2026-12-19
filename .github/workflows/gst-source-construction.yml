@@ -49,6 +49,7 @@ on:
       - 'GSTG0IdentificationSeam.lean'
       - 'GSTBlockPairCorrespondenceAbstract.lean'
       - 'GSTBlockPairCorrespondence.lean'
+      - 'GSTCorpusCorrections.lean'
       - 'lakefile.toml'
       - '.github/workflows/gst-source-construction.yml'
   workflow_dispatch:

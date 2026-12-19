@@ -98,6 +98,27 @@ object and extracts its first unconditional dividend.
   (line 156), `red_surjective` (line 232), `readSpace_int_torsion` (line 256).
 
 No named open input is consumed by items 1–3; item 4 NAMES the remaining one.
+
+## CORRECTION STAMP (Wave-5 repair order R3 — audit W4-I §2.1(c))
+
+**`PositiveWeightChargeCondition` (item 4's definition below — pre-stamp
+anchor `:177-182`) IS VACUOUS AS STATED.**  The existential is satisfied by
+the ZERO charge: take the read
+space itself as the charge group and `delta := 0`
+(`positiveWeightChargeCondition_zero_satisfiable`, `GSTCorpusCorrections.lean`,
+through the universe-free witness `zero_charge_witness` — the torsion law is
+the wave-A receipt `readSpace_int_torsion`, the unchargedness law is `rfl`).
+A detection law consuming this condition without a nonvanishing conjunct
+detects NOTHING — it is the vanishing world (`deltaVanish_extract`, `:133-139`)
+in disguise.  The corrected reference shape — the SAME existential with the
+conjunct `delta ≠ 0` IN THE STATEMENT — is
+`GSTCorpusCorrections.PositiveWeightChargeConditionNonvanishing`; whether the
+corrected condition holds at ANY world is the open Bockstein frontier and
+nothing is claimed about it.  Consumers also owe the two standing walls:
+`antisymmetry_vs_invariance_tension` (`GSTCancellerAntisymmetry.lean:46-56` —
+antisymmetric ∧ invariant under one involution ⇒ `delta = 0`) and the carry
+law consumed by `satellite_charge_vanishes`
+(`GSTExoticSpaceConstruction.lean:26-35`).
 -/
 
 universe u
