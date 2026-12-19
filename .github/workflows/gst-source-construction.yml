@@ -56,6 +56,7 @@ on:
       - 'GSTCompositionDFoldGeneralization.lean'
       - 'GSTWeightZeroFoldSupply.lean'
       - 'GSTQuadricTruncationZ.lean'
+      - 'GSTGraphLetterLiaisonModelWorlds.lean'
       - 'lakefile.toml'
       - '.github/workflows/gst-source-construction.yml'
   workflow_dispatch:
