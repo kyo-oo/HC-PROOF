@@ -591,7 +591,7 @@ Total modules: 1237; active cone: 228; diagnostic-only cone: 90.
 | [GSTFourPowerThirdWave](../../GSTFourPowerThirdWave.lean) | research/archive | — | 2 | 1 |
 | [GSTFrobeniusOrbitAmplification](../../GSTFrobeniusOrbitAmplification.lean) | research/archive | — | 1 | 1 |
 | [GSTFullWaveCyclicSourceCommutant](../../GSTFullWaveCyclicSourceCommutant.lean) | research/archive | — | 0 | 0 |
-| [GSTG0DebtPn](../../GSTG0DebtPn.lean) | research/archive | — | 3 | 2 |
+| [GSTG0DebtPn](../../GSTG0DebtPn.lean) | research/archive | — | 3 | 1 |
 | [GSTG0GateDischargeGAGA](../../GSTG0GateDischargeGAGA.lean) | research/archive | — | 2 | 1 |
 | [GSTGeneralSpace](../../GSTGeneralSpace.lean) | diagnostic | original X | 0 | 1 |
 | [GSTGeneralSpaceCohomology](../../GSTGeneralSpaceCohomology.lean) | diagnostic | — | 1 | 1 |
