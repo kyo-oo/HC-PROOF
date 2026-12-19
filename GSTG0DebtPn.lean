@@ -97,6 +97,29 @@ anywhere; none of the spine laws says that all Hodge classes are algebraic.
    §5); the canonical-family identification rows (the W2-S5 packaging
    seam) are NOT attempted here.
 
+**THE DEBT'S TRUE NAME (AUDIT-W2I order R1, stamped at HEAD `56a171b`):**
+the last mile is NOT "C-1 + C-2" — it is "G0-B/C/D (the record) + C-1 +
+C-2", dependency-ordered as the M1-M5 map:
+
+* M1 — THE RECORD: G0-B/G0-C/G0-D at arbitrary `V` — exactly item 5's
+  A-indexed gates (the ℙⁿ layer above is this row's ambient instance).
+* M2 — C-1 at arbitrary `V`: classical Betti finiteness (the green F-1
+  reduction, `GSTBettiFinitenessGate` §5).  Zero Hodge content.
+* M3 — C-2's HODGE FACE (HC-grade, the campaign's core target): certified
+  the rational Hodge conjecture for the family by `hodge_of_closure_gates`
+  (`GSTUniversalClosureHodgeSubsumption.lean:266-271`); FORCED by the
+  gate's own live branch (the W2-E toll,
+  `GSTArbitraryWorldReturnLaw.algebraicHodgeSubspace_eq_top_of_returnLaw_capacity`).
+* M4 — C-2's SUPPLY FACE at rank ≥ 2 charts (operator-grade, S-2's fold
+  twin): the GL-1/GL-2 gates of `GSTCanonicalGraphLetterSupply` §3; landed
+  at the finite-line weight-1 chart (wave-23 chain).
+* M5 — THE ASSEMBLY AND BOTH LANDINGS: GREEN
+  (`universal_GSTHypothesis_of_inputs` + the per-chart constructor
+  `GSTPerChartCertificate.cyclic_certificate_of_prime_recurrent_capacity`).
+
+Dependency: M1 → {M2, M3, M4} → M5.  This module strikes the ℙⁿ instance
+of M1 only; M3 at arbitrary `V` is untouched by everything here.
+
 ZERO placeholder tokens, ZERO kernel-bridging tactics, ZERO new axioms.
 -/
 

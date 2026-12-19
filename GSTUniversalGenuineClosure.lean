@@ -365,9 +365,16 @@ conditional on the input record and the two chart-level hypotheses.**
 The G2 gate of the acceptance contract, at the G0 family:
 `GSTHodgeProofSpine.GSTHypothesis (canonicalGenuineFamilyOf inp)` — the
 single-fold orbit law at every weight of every world.  The proof is the
-battery assembly; every leg is green and every gap lives in a NAMED hypothesis
-(C-1 and C-2 here; G0-A/B/C/D in the input record; the four G0 gates and the
-five closure gates are ledgered in §7):
+battery assembly; every leg is green and every gap lives in a NAMED
+hypothesis.  THE LAST MILE'S TRUE NAME (AUDIT-W2I order R1): the debt is
+"G0-B/C/D (the record) + C-1 + C-2" — M1, the record, FIRST — never the
+two-gate arithmetic "C-1 + C-2"; and C-2 is no technical gate: it is the
+chart-level Hodge statement (HC-grade, certified by `hodge_of_closure_gates`,
+`GSTUniversalClosureHodgeSubsumption.lean:266-271`) ∧ the fold supply
+(operator-grade; the collapse `liveCapacityChart_iff`,
+`GSTLiveChartCollapse.lean:147-215`).  The full dependency-ordered M1-M5
+map is ledgered in the family module's header
+(`GSTCanonicalGenuineFamily.lean`); the gates are ledgered in §7:
 
 * dead chart → `exists_cyclic_certificate_of_subsingleton_fiber`
   (`GSTHypothesisBBHSAssembler.lean:89-98`, the dead branch of
@@ -486,7 +493,7 @@ Quot.sound]` occurs anywhere in either module.
 
 | Gate | Missing input | Grade | Declared as | Consumed by |
 |---|---|---|---|---|
-| G0-A | `AnalytificationOfSmoothProjectiveComplexScheme` (Serre GAGA analytification for arbitrary `V`) | classical-unimplemented | field `ClassicalG0Inputs.analytification` (family module §2) | `canonicalGenuineHodgeDataOf` / `canonicalGenuineFamilyOf`, hence every theorem of both modules |
+| G0-A | `AnalytificationOfSmoothProjectiveComplexScheme` (Serre GAGA analytification for arbitrary `V`) | **DISCHARGED** (wave 8; AUDIT-W2I R5) — `g0A_analytification_unconditional (V) : AnalytificationData V`, `GSTProjectivePointsGate.lean:1940`, re-certified `GSTUniversalClosureHodgeSubsumption.lean:57-59, :349` | field `ClassicalG0Inputs.analytification` (family module §2; instantiable — the interface field stays) | `canonicalGenuineHodgeDataOf` / `canonicalGenuineFamilyOf`, hence every theorem of both modules |
 | G0-B | `HodgeDecompositionOfSmoothProjectiveComplexScheme` (Hodge decomposition, `E_1`-degeneration) | classical-unimplemented | field `ClassicalG0Inputs.hodgeBigrading` (family module §2) | every assembly of both modules |
 | G0-C | `FundamentalClassOfCodimensionPCycle` (fundamental classes of codimension-`p` subvarieties) | classical-unimplemented | field `ClassicalG0Inputs.cycleClass` (family module §2) | every assembly of both modules |
 | G0-D | `AlgebraicCyclesHaveHodgeTypePP`, `CycleClassPushforwardNaturality`, `GradedLefschetzRealization`, `LefschetzPreservesHodgeSectors` (the four justification laws) | classical-unimplemented | field `ClassicalG0Inputs.spine` (family module §2) | `canonical_algebraic_is_hodge`, `canonical_pointClass_is_hodge`, `canonicalGraphLetter` (family module §4) |
@@ -495,6 +502,35 @@ Quot.sound]` occurs anywhere in either module.
 | C-2 | live-chart source birth: return law (i) + capacity count (ii) + successor-fold operator supply (iii) | HC-grade | `canonical_live_chart_discharge inp` (§3 above) | `canonical_chart_status`, `universal_GSTHypothesis_of_inputs` (parameter `hC2`) |
 | S-1 | the rational Hodge conjecture in Stage-2G normal form (BBHS) | HC-grade | `canonical_bigradedBettiHodge inp` (§6 above) | `universal_GSTHypothesis_via_assembler_of_inputs` (parameter `hS1`) |
 | S-2 | realized-letter operator supply (the live rank ≥ 2 source birth) | HC-grade | `CanonicalRealizedLetterSupply inp` (§6 above) | `universal_GSTHypothesis_via_assembler_of_inputs` (parameter `hS2`) |
+
+**LEDGER CORRECTION (AUDIT-W2I, applied at HEAD `56a171b`).**  Three rows
+of this table carried stale or misgraded content; the mathematics above is
+untouched, the ledger now tells the truth:
+
+* R5 — the G0-A row above was STALE ("classical-unimplemented" as a
+  missing input): wave 8 DISCHARGED it at arbitrary `V`
+  (`g0A_analytification_unconditional`, `GSTProjectivePointsGate.lean:1940`);
+  the row is corrected in place.
+* R1 — the last mile is NOT "C-1 + C-2": the assembly consumes SIX named
+  hypotheses, and the debt's true dependency-ordered name is
+  "G0-B/C/D (the record) + C-1 + C-2" — M1 the record first, then
+  M2 (C-1, classical finiteness), M3 (C-2's Hodge face), M4 (C-2's supply
+  face), M5 (this assembly + both landings, GREEN).  The full map:
+  `GSTCanonicalGenuineFamily.lean` header ledger.
+* R2 — the C-2 row is chart-Hodge (HC) ∧ fold supply (operator), never a
+  technical gate: `hodge_of_closure_gates`
+  (`GSTUniversalClosureHodgeSubsumption.lean:266-271`) certifies hC1 + hC2
+  ⇒ the rational Hodge conjecture for the record's family, and
+  `liveCapacityChart_iff` (`GSTLiveChartCollapse.lean:147-215`) strips the
+  worldtrace dress; the W2-E toll
+  (`GSTArbitraryWorldReturnLaw.algebraicHodgeSubspace_eq_top_of_returnLaw_capacity`)
+  proves the gate's live branch FORCES the chart Hodge statement at any
+  world system.
+* R3 — conjunct (ii) (the capacity count) is DISCHARGED generically
+  (`radix_constant_top_capacity_count`/`_lt`,
+  `GSTFiniteLineCapacityChart.lean:248-287`; the arbitrary-world instrument:
+  `GSTArbitraryWorldCapacityCount`): it is NOT per-world open debt.  The
+  open capacity-branch items are (i) and (iii) only.
 -/
 
 /-! ## Receipts (hypothesis form: no placeholder gap anywhere in this module) -/
@@ -549,4 +585,12 @@ receipt); if the push gate nevertheless forbids that reach, restate
 `originalX_cyclic_of_cardinal_capacity` locally over active-cone pieces
 exactly as the assembler restated its dead-branch lemma (fallback sketch
 prepared in RECEIPT.md appendix A — a commander-level decision).
+
+POST-WAVE UPDATE (AUDIT-W2I, applied at HEAD `56a171b`): the §7 ledger's
+G0-A row is corrected to DISCHARGED (wave 8,
+`g0A_analytification_unconditional`, `GSTProjectivePointsGate.lean:1940`)
+and carries the R1/R2/R3 correction block — the last mile's true name is
+"G0-B/C/D (the record) + C-1 + C-2" (M1-M5), and C-2 is the chart-level
+Hodge statement ∧ the fold supply.  The conditional theorems of this module
+are untouched; only the ledger told the truth late.
 -/

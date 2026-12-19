@@ -37,33 +37,98 @@ every `inp : ClassicalG0Inputs`, pending classical instantiation of the named
 fields.  No new geometric axiom is introduced anywhere; the module is honest
 assembly certified under explicit named hypothesis gates.
 
-Status ledger for the four inputs in the current branch (verified at HEAD
-`06bc960`; unchanged since the draft was written at `0135c834`):
+Status ledger for the four inputs (CORRECTED at HEAD `56a171b` (over `e3dcaca`) per
+AUDIT-W2I orders R5/R1 — the wave-6 draft's G0-A row below was STALE, dead
+since wave 8; the true dependency-ordered last mile is the M1-M5 map at the
+end of this ledger):
 
-* G0-A (analytification), grade classical-unimplemented: CONSTRUCTED only for
-  the fixed model worlds — `quadricAnalytificationUnconditional`
+* G0-A (analytification): **DISCHARGED AT ARBITRARY `V`** (wave 8; the
+  ledger debt is DEAD — do not re-strike this front).
+  `GSTProjectivePointsGate.g0A_analytification_unconditional (V) :
+  AnalytificationData V` (`GSTProjectivePointsGate.lean:1940`), the
+  unconditional constructor through the ambient projective points gate
+  (`g0A_analytification_of_projectivePointsGate`,
+  `GSTG0GateDischargeGAGA.lean:341-344`); re-certified in the subsumption
+  ledger (`GSTUniversalClosureHodgeSubsumption.lean:57-59, :349`).  The
+  per-world constructions remain as the historical route (each manufactured
+  through an explicit per-world points gate):
+  `quadricAnalytificationUnconditional`
   (`GSTQuadricPointsGateDischarge.lean:1237`), `finiteLineAnalytification`
   (`GSTFiniteLineAnalytification.lean:414`), `finitePointAnalytification`
   (`GSTFinitePointAnalytification.lean:497`), `twelvePointAnalytification`
-  (`GSTTwelvePointAnalytification.lean:449`) — each manufactured through an
-  explicit per-world points gate.  No construction for an arbitrary
-  `SmoothProjectiveComplexScheme` exists anywhere in the campaign
-  (`research/proof-assembly/wave4/CLOSURE.md`: "No total honest family (G0) is
-  constructed anywhere in the campaign").
-* G0-B (Hodge bigrading), grade classical-unimplemented: the per-world
-  assemblies (e.g. `quadricHodgeData`, `GSTQuadricHodgeData.lean:865-887`)
-  synthesize the bigrading from SUPPLIED seed functionals and ruling classes;
-  the genuine Hodge decomposition of a general smooth projective carrier is not
-  in the corpus.
-* G0-C (cycle-class map), grade classical-unimplemented: the corpus has the
-  geometry LAWS as an interface (`GeometricCycleClassSpine`,
-  `GSTClassicalHodgeGeometricCycleClassSpine.lean:60-92`) and the proof that
-  the zero map is NOT acceptable (`GSTDegenerateFamilyRefutation`, quarantined
-  wrong-target module — its zero-cycle-class countermodel is the reason G0-C
-  needs the genuine construction); the actual fundamental-class construction is
-  not in the corpus.
-* G0-D (spine), grade classical-unimplemented: the four justification laws are
-  standard classical formalism, not yet constructed for the canonical datum.
+  (`GSTTwelvePointAnalytification.lean:449`).  The structure field below
+  STAYS a field (it is the record interface every downstream theorem
+  consumes); its debt grade flips to DISCHARGED — the total honest family
+  is still not a term, but only because of G0-B/C/D, never again because of
+  G0-A.
+* G0-B (Hodge bigrading), grade classical-unimplemented: OPEN at arbitrary
+  `V` (route: singular↔de Rham + `E_1`-degeneration, packaged as
+  `HodgeBigrading` over the ACTUAL rational singular cohomology; the
+  A-indexed form is `ClassicalG0InputsAfterGAGA.hodgeBigrading`,
+  `GSTG0GateDischargeGAGA.lean:366-370`).  CLOSED AT ℙⁿ UNDER THE NAMED
+  GATE `AmbientProjectiveCohomologyData` (`GSTG0DebtPn.lean:141-149`:
+  finrank 1 for `p ≤ n`, vanishing above — classical-unimplemented).  At
+  the model worlds the per-world assemblies (e.g. `quadricHodgeData`,
+  `GSTQuadricHodgeData.lean:865-887`) synthesize the bigrading from
+  SUPPLIED seed functionals and ruling classes — not the true decomposition.
+* G0-C (cycle-class map), grade classical-unimplemented: OPEN at arbitrary
+  `V` (route: orientation class of the smooth analytic manifold / Chow's
+  lemma + Gysin in general, ℚ-linearly extended; the A-indexed form is
+  `ClassicalG0InputsAfterGAGA.cycleClass`,
+  `GSTG0GateDischargeGAGA.lean:372-378`).  CLOSED AT ℙⁿ UNDER THE NAMED
+  GATE `AmbientLinearSubspaceClassData` (`GSTG0DebtPn.lean` §2), its
+  weight-0 slot pinned to the PROVED wave-11 augmentation; further proved
+  fragments: the weight-0 augmentation row at the ambient worlds
+  (`GSTAmbientWeightZeroAugmentation`, consumed by
+  `GSTWeightZeroGateDischarge`) and the finite-point `zeroCycleClass`
+  (`GSTAssemblyIntegration.lean:157-158`).  The zero map is refuted as a
+  G0-C candidate (`GSTDegenerateFamilyRefutation`, quarantined
+  wrong-target module — its zero-cycle-class countermodel is the reason
+  G0-C needs the genuine construction).
+* G0-D (spine), grade classical-unimplemented: OPEN at arbitrary `V` (the
+  A-indexed field `ClassicalG0InputsAfterGAGA.spine`,
+  `GSTG0GateDischargeGAGA.lean:380-387`).  AT ℙⁿ: laws 1 and 5 are PROVED
+  (free at the pure `(p,p)` bigrading — `ambientGenuineDatum_cycleClass_is_hodge`
+  and `ambient_principalCut_hodge`, `GSTG0DebtPn.lean` §3); laws 2 and 3
+  are the named gates `AmbientGysinData` / `AmbientLefschetzData`
+  (`GSTG0DebtPn.lean:53-93`).
+
+**THE LAST MILE — the debt's true name and order (AUDIT-W2I §6, order R1):
+"G0-B/C/D (the record) + C-1 + C-2", M1 first.**  The universal assembly
+consumes six named hypotheses; a "C-1 + C-2" last-mile ledger is FALSE —
+it omits the record entirely and grades the target as a gate.
+
+* M1 — THE RECORD: G0-B, G0-C, G0-D at arbitrary `V` (the three open rows
+  above).  The canonical family does not exist as a term until they are
+  built; everything downstream is relative to this row.
+* M2 — C-1 at arbitrary `V`: per-world degree-`2p` rational cohomology
+  finite-dimensionality (classical; GAGA + coherence/cell decomposition).
+  The F-1 reduction `canonical_fiber_finiteness_of_per_world_finiteness`
+  is green (`GSTBettiFinitenessGate.lean` §5); the residual is exactly
+  `FiniteBettiNumbersOfSmoothProjectiveCarrier`.  Zero Hodge content.
+* M3 — C-2's HODGE FACE at every live chart (HC-grade — the campaign's core
+  target): the chart-level Hodge statement (or the monogenic disjunct) at
+  every finitely-based chart of the record's family.  CERTIFIED to be the
+  rational Hodge conjecture for this family by `hodge_of_closure_gates`
+  (`GSTUniversalClosureHodgeSubsumption.lean:266-271`); the collapse
+  `liveCapacityChart_iff` (`GSTLiveChartCollapse.lean:147-215`) strips the
+  worldtrace dress; the W2-E toll (`GSTArbitraryWorldReturnLaw.lean`)
+  proves the gate's live branch FORCES chart-HC.  No non-HC route exists.
+* M4 — C-2's SUPPLY FACE at every rank ≥ 2 live chart (operator-grade,
+  S-2's fold twin): Hodge-compatible realized letters whose operator span
+  contains `successorFold` at some basis.  The arbitrary-world gates are
+  GL-1 `CanonicalGraphLetterHodgeLiaison` + GL-2
+  `CanonicalShiftLetterSupply` (`GSTCanonicalGraphLetterSupply.lean` §3);
+  the instrument is LANDED at the finite-line weight-1 chart (the wave-23
+  letter/operator/fold chain).
+* M5 — THE ASSEMBLY AND BOTH LANDINGS: GREEN, zero debt
+  (`universal_GSTHypothesis_of_inputs`, `universal_Stage2G_of_inputs`,
+  `universal_hodgeConclusion_of_inputs` in `GSTUniversalGenuineClosure`;
+  the per-chart constructor + universal assembly shape in
+  `GSTPerChartCertificate`).
+
+Dependency: M1 → {M2, M3, M4} → M5.  M3 is the target; M4 is independent
+in content, jointly consumed.
 -/
 
 set_option maxHeartbeats 100000000
@@ -122,21 +187,27 @@ The field order matters: `hodgeBigrading` and `cycleClass` depend on
 analytification), and `spine` depends on all three through
 `canonicalGenuineHodgeDataOf` (§1) — the assembled datum, not any re-assembly. -/
 structure ClassicalG0Inputs where
-  /-- **G0-A. THE HONEST ANALYTIFICATION** (grade: classical-unimplemented).
+  /-- **G0-A. THE HONEST ANALYTIFICATION** (grade: DISCHARGED at arbitrary
+  `V`, wave 8 — see the status ledger above; the field itself remains the
+  record interface every downstream theorem consumes).
   The complex-analytic space of the actual complex points of `V`, with the
   classical analytic topology.
 
-  MISSING INPUT (HYPOTHESIS G0-A, classical-unimplemented):
+  DISCHARGE RECEIPT (was "MISSING INPUT (HYPOTHESIS G0-A,
+  classical-unimplemented)" before wave 8):
   `AnalytificationOfSmoothProjectiveComplexScheme` — Serre's GAGA construction
   of the analytification `V^an` for an ARBITRARY smooth projective complex
   scheme: a `TopCat` whose underlying set is `ComplexPoint V`, carrying the
-  classical analytic topology (e.g. pulled back from the
-  `ℂ^{n+1} \ {0} / ℂ^*` cone-quotient topology of the ambient projective space
-  along the closed projective embedding `V.projective.immersion`, the
-  discipline that `GSTQuadricAnalytification.lean:196-206` executes for the
-  quadric model worlds).  Generalizing the per-world points-gate discipline
-  (`QuadricPointsGate m := ComplexPoint (quadricWorld m) ≃ QuadricSpace m`)
-  from the fixed model worlds to arbitrary `V` is the missing bridge piece. -/
+  classical analytic topology — is now CONSTRUCTED by
+  `GSTProjectivePointsGate.g0A_analytification_unconditional (V)`
+  (`GSTProjectivePointsGate.lean:1940`) through the ambient projective
+  points gate (`g0A_analytification_of_projectivePointsGate`,
+  `GSTG0GateDischargeGAGA.lean:341-344`); re-certified at
+  `GSTUniversalClosureHodgeSubsumption.lean:57-59, :349`.  The
+  per-world points-gate discipline (`QuadricPointsGate m :=
+  ComplexPoint (quadricWorld m) ≃ QuadricSpace m`) that this docstring once
+  called "the missing bridge piece" was generalized to arbitrary `V` by the
+  ambient gate — the bridge is BUILT. -/
   analytification : ∀ (V : SmoothProjectiveComplexScheme), AnalytificationData V
 
   /-- **G0-B. THE GENUINE HODGE BIGRADING** (grade: classical-unimplemented).
@@ -283,13 +354,17 @@ noncomputable def canonicalGraphLetter (inp : ClassicalG0Inputs)
 
 | Input | Grade | Gate | Consumed by |
 |---|---|---|---|
-| G0-A `AnalytificationOfSmoothProjectiveComplexScheme` | classical-unimplemented | `ClassicalG0Inputs.analytification` | every assembly below (`canonicalGenuineHodgeDataOf`, `canonicalGenuineFamilyOf`) |
+| G0-A `AnalytificationOfSmoothProjectiveComplexScheme` | **DISCHARGED** (wave 8): `g0A_analytification_unconditional`, `GSTProjectivePointsGate.lean:1940` | `ClassicalG0Inputs.analytification` (instantiable; the interface field stays) | every assembly below (`canonicalGenuineHodgeDataOf`, `canonicalGenuineFamilyOf`) |
 | G0-B `HodgeDecompositionOfSmoothProjectiveComplexScheme` | classical-unimplemented | `ClassicalG0Inputs.hodgeBigrading` | every assembly below |
 | G0-C `FundamentalClassOfCodimensionPCycle` | classical-unimplemented | `ClassicalG0Inputs.cycleClass` | every assembly below |
 | G0-D `AlgebraicCyclesHaveHodgeTypePP` + the three functoriality/Lefschetz laws | classical-unimplemented | `ClassicalG0Inputs.spine` | `canonical_algebraic_is_hodge`, `canonical_pointClass_is_hodge`, `canonicalGraphLetter` |
 
 The five closure-side gates (C-0, C-1, C-2, S-1, S-2) are ledgered in
-`GSTUniversalGenuineClosure.lean`. -/
+`GSTUniversalGenuineClosure.lean`.  THE LAST MILE'S TRUE NAME (AUDIT-W2I R1):
+"G0-B/C/D (the record) + C-1 + C-2", dependency-ordered M1-M5 — see the
+status ledger at the top of this module.  C-2 itself is chart-Hodge (HC,
+certified by `hodge_of_closure_gates`) ∧ fold supply (operator) — never a
+mere technical gate. -/
 
 /-! ## Receipts (hypothesis form: no placeholder gap anywhere in this module) -/
 
@@ -323,4 +398,13 @@ closed-correspondence algebra — no `GSTTwelvePoint*`, no
 `GSTHypothesisSpanning*`, no `GSTDegenerateFamilyRefutation`, no
 `GSTUniversalClosure`.  A commander-level registration decision, not a
 mathematical one; nothing in this module blocks it.
+
+POST-WAVE UPDATE (AUDIT-W2I order R5, applied at HEAD `56a171b`): the G0-A
+row of this module's status ledger was STALE — wave 8's
+`GSTProjectivePointsGate.g0A_analytification_unconditional`
+(`GSTProjectivePointsGate.lean:1940`) constructs the analytification at
+ARBITRARY `V`; the row is corrected above and the field docstring carries
+the discharge receipt.  The outstanding record debt is G0-B/G0-C/G0-D (the
+M1 row of the dependency-ordered last mile).  Zero mathematical content of
+this module changed: every edit is inside docstrings/ledgers.
 -/

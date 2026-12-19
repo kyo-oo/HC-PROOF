@@ -45,6 +45,10 @@ Every leg is a composition of the four CI-green Wave-3 modules; zero
   the uncommitted empty-space cohomology step (`Subsingleton (RationalSingularCohomology A n)`).
 - Live charts of rank ≥ 2: the HC-grade core, untouched (by design and by theorem).
 - No total honest family (G0) is constructed anywhere in the campaign.
+  (STILL TRUE for the TOTAL family — but see the correction ledger below:
+  G0-A was DISCHARGED at arbitrary `V` by wave 8; the outstanding record
+  debt is G0-B/G0-C/G0-D only.  Do not cite this wave-4 row as evidence
+  that G0-A is open.)
 
 ## CI / registration (for the push agent)
 - Append `"GSTUniversalClosure"` to the `GSTHodgeProofSpineLib` roots
@@ -57,3 +61,124 @@ Summary: the forall-data question is answered NO (`not_forall_data_GSTHypothesis
 the law's content is exactly the Hodge conjecture modulo the operator supply
 (`universal_GSTHypothesis_iff_hodge_conjecture`); everything outside the live
 rank-≥-2 core is discharged for free (`chart_level_free_territory`).
+
+---
+
+## POST-WAVE CORRECTION LEDGER (appended by W3-H per AUDIT-W2I, at HEAD `56a171b`)
+
+This wave-4 record is the campaign's closure verdict; the rows above are
+preserved verbatim (every one of them is true as stated).  The corrections
+below supersede STALE READINGS of two rows and record the true last mile.
+
+### R5 — the G0-A row is DISCHARGED (dead front; do not re-strike)
+
+The family module's wave-6 ledger (`GSTCanonicalGenuineFamily.lean`) once
+declared: "No construction for an arbitrary `SmoothProjectiveComplexScheme`
+exists anywhere in the campaign", citing this file's "No total honest family
+(G0)" row.  That reading is DEAD since wave 8:
+`GSTProjectivePointsGate.g0A_analytification_unconditional (V) :
+AnalytificationData V` (`GSTProjectivePointsGate.lean:1940`) constructs the
+honest analytification at ARBITRARY `V` through the ambient projective
+points gate (`g0A_analytification_of_projectivePointsGate`,
+`GSTG0GateDischargeGAGA.lean:341-344`); re-certified in the subsumption
+ledger (`GSTUniversalClosureHodgeSubsumption.lean:57-59, :349`).  The
+outstanding record debt is G0-B/G0-C/G0-D — the M1 row below.  "No total
+honest family" remains true ONLY because of those three fields.
+
+### R1 — the last mile's true name: "G0-B/C/D + C-1 + C-2" (M1 first)
+
+The wave-2 arithmetic "discharging C-1 + C-2 yields the Universal GST
+Hypothesis" omits the record entirely: the assembly
+(`universal_GSTHypothesis_of_inputs`, `GSTUniversalGenuineClosure.lean:380`)
+consumes SIX named hypotheses.  The dependency-ordered map (AUDIT-W2I §6):
+
+1. **M1 — THE RECORD: G0-B, G0-C, G0-D at arbitrary `V`.**  Routes: de
+   Rham/`E_1` (B); orientation/Gysin (C); Gysin-compatibility + hard
+   Lefschetz (D laws 2-3).  ℙⁿ closed UNDER four named classical gates
+   (`GSTG0DebtPn`); model worlds synthesized.  The family is a term only
+   when M1 is built.
+2. **M2 — C-1 at arbitrary `V`:** classical Betti finiteness (the green F-1
+   reduction, `GSTBettiFinitenessGate` §5).  Zero Hodge content.
+3. **M3 — C-2's HODGE FACE at every live chart (HC-grade — the campaign's
+   core target):** CERTIFIED the rational Hodge conjecture for the family by
+   `hodge_of_closure_gates` (`GSTUniversalClosureHodgeSubsumption.lean:266-271`);
+   the collapse `liveCapacityChart_iff` (`GSTLiveChartCollapse.lean:147-215`)
+   strips the worldtrace dress; the W2-E toll proves the gate's live branch
+   FORCES the chart Hodge statement at any world system.
+4. **M4 — C-2's SUPPLY FACE at every rank ≥ 2 live chart (operator-grade,
+   S-2's fold twin):** letters + operator + fold supply at some basis; the
+   arbitrary-world gates GL-1 (`CanonicalGraphLetterHodgeLiaison`) + GL-2
+   (`CanonicalShiftLetterSupply`), `GSTCanonicalGraphLetterSupply` §3.
+5. **M5 — THE ASSEMBLY AND BOTH LANDINGS: GREEN**, zero debt — all the
+   wave-2 claim ever certified.
+
+Dependency: M1 → {M2, M3, M4} → M5.
+
+### The wave-23 strikes (appended to the record)
+
+* **THE LINE-CHART CHAIN — the named missing lemma DISCHARGED at the
+  chart.**  W1-C `GSTBlockPairLetter` (`blockPairLetter` +
+  `blockPairLetter_hodgeCompatible` at `(finiteLineWorld M, lineDatum M ω,
+  1)`) + W2-B `GSTBlockPairLetterOperator`
+  (`blockPairLetter_hodgeOperator_eq`: the letter's operator IS
+  `shiftLetter (lineOneBasis M ω hω) j` at the R4-pinned leg order) + W1-E
+  `GSTLineOneFoldSupply` (`lineOne_fold_supply`,
+  `GSTFiniteLineCapacityChart.lean:374-381`, DISCHARGED via the span
+  triangle: fold = letter sum → letters in span → M=1 base) + W1-F
+  `GSTWeaponPackaging` (`GSTHypothesis_of_lineChart_rows` feeding TGR:393)
+  + W1-H `GSTCanonicalOrbitLawsSiblings` (twelvePoint + quadric orbit-law
+  packaging).  The wave-22 frontier items 1-3 (GAP-B/GAP-E/the one exact)
+  are CLOSED at this chart; the GAP-B pair-correspondence geometry
+  (`GSTBlockPairCorrespondenceAbstract`, `GSTBlockPairCorrespondence`)
+  remains the named seam.
+* **THE PER-CHART CERTIFICATE + UNIVERSAL ASSEMBLY (W2-G,
+  `GSTPerChartCertificate`).**  The weapon split into (A) the per-chart
+  constructor `cyclic_certificate_of_prime_recurrent_capacity` (TGR:407-420
+  at ONE chart, every input per-chart, no hidden universal) and (B) the
+  universal assembly shape: `GSTHypothesis_of_chartDischarge` — the exact
+  discharge record per chart (dead ∨ monogenic ∨ prime row), fed
+  world-by-world by `chartDischarge_patch`; the canonical family's theorem
+  `universal_GSTHypothesis_of_prime_discharge` (C-1 + prime per-chart C-2 ⇒
+  `GSTHypothesis`).
+* **THE TOLL THEOREM (W2-E, `GSTArbitraryWorldReturnLaw`).**
+  `algebraicHodgeSubspace_eq_top_of_returnLaw_capacity`: conjuncts (i)+(ii)
+  at ANY world system FORCE `AlgebraicHodgeSubspace V H p = ⊤` — the fold
+  supply (iii) is never touched.  The free face
+  (`worldtraceReturnLaw_constant`: the isolated conjunct (i) costs
+  NOTHING), the sharp face (`worldtraceReturnLaw_full_iff`: at the landed
+  ROW-3 system the law IS the chart Hodge statement), and the gate analysis
+  `canonical_live_chart_discharge_forces_chartHodge` — the C-2 gate's live
+  branch FORCES chart-HC; the `hbig` demand (AUDIT-W1G §2.3) is a forced
+  consequence, not a packaging choice.
+* **W2-C's REFUTATION (`GSTIndependentKrylovRoute`).**  The independent
+  Krylov-certificate route (owner machinery: `forcedWave`, D-fold birth,
+  cardinal/radix engines, reaching `IsKrylovCyclic` WITHOUT the span gate)
+  is REFUTED at the operator step, in Lean: the radix-capacity gate is the
+  cyclicity gate in radix dress (IFF, TGR:317-326); the forced wave is a
+  change of basis of the strict orbit, never an amplifier; the word algebra
+  is a weighted SUM algebra — a certificate's operator is locked inside the
+  span of its letters, and the only free letters (identity/constant graphs)
+  are scalar, hence line-stable, hence dead off the monogenic line.  The
+  owner's source machinery produces CYCLES and consumes operators as
+  fields; no source→operator converter exists in the corpus.
+* **THE ARBITRARY-WORLD INSTRUMENTS (W2-F/W2-D).**
+  `GSTArbitraryWorldCapacityCount` (the C-2(ii) count at arbitrary charts —
+  receipt for R3: (ii) is generic, never per-world debt);
+  `GSTCanonicalGraphLetterSupply` (the C-2(iii) instrument at arbitrary
+  charts: `chartMatrixUnits_span_eq_top`, the diagonal refutation
+  `fold_not_mem_span_diagUnits`, the GL-1/GL-2 gate ledger).
+* **THE INTEGRATION COMMITS.**  `e3dcaca` (W2-H: `GSTBlockPairLetter` +
+  `GSTLineOneFoldSupply` + `GSTWeaponPackaging` + `GSTCanonicalOrbitLawsSiblings`
+  landed as `GSTHodgeProofSpineLib` ROOTS + `GSTSourceConstructionLib`,
+  inventory 1237 → 1241, cones frozen) and `56a171b` (W3-F: the six
+  wave-2 modules — `GSTBlockPairLetterOperator` (W2-B),
+  `GSTCanonicalGraphLetterSupply` (W2-D), `GSTArbitraryWorldReturnLaw`
+  (W2-E), `GSTArbitraryWorldCapacityCount` (W2-F),
+  `GSTPerChartCertificate` (W2-G), `GSTIndependentKrylovRoute` (W2-C) —
+  as spine ROOTS + the source-construction lane + trigger list, plus the
+  W2-G `[NeZero q]` repair on `GSTWeaponPackaging`;
+  `GSTBlockPairCorrespondenceAbstract`/`GSTG0IdentificationSeam` deferred
+  pending NOTES; inventory 1241 → 1247, cones frozen).
+
+*The ledger now tells the truth: the target is M3, the record is M1, and
+the assembly was never the debt.*

@@ -117,3 +117,51 @@ DELIVERED (the orbit laws), Q1 DELIVERED (the quadric ruling letter),
 G123 DELIVERED AUTONOMOUSLY TO THE REPO (the G0 debt + its CI repair).
 All drops: `/home/z/my-project/strike-drops/`. The recovery dossier:
 `/home/z/my-project/recovery/chat-f65f426f-dossier.md`.
+
+---
+
+## WAVE-23 UPDATE (appended by W3-H per AUDIT-W2I — the frontier rows re-read at HEAD `56a171b`)
+
+The frontier above is the exact state at `0bce330`; the wave-23 swarm
+struck it.  The rows, re-read:
+
+1. **GAP-B — the pair correspondence:** the abstract layer delivered
+   (`GSTBlockPairCorrespondenceAbstract`, verified clean, deferred at
+   regen time; `GSTBlockPairCorrespondence` in flight) — the named seam of
+   the line-chart chain, NOT yet landed.
+2. **GAP-E — the letter, the operator, the matrix receipt: DISCHARGED.**
+   W1-C `GSTBlockPairLetter` + W2-B `GSTBlockPairLetterOperator`
+   (`blockPairLetter_hodgeOperator_eq` — the operator identification) +
+   W1-E `GSTLineOneFoldSupply` (`lineOne_fold_supply`, the named missing
+   lemma, DISCHARGED at the chart via the span triangle).
+3. **THE ONE EXACT: FIRED at the chart (honestly scoped).**  W1-F
+   `GSTWeaponPackaging` + the W2-G correction
+   (`GSTPerChartCertificate.GSTHypothesis_of_lineChart_discharge`, `hdata`
+   explicit — the R2 seam named; one chart feeds one obligation, the
+   world-by-world combinator `chartDischarge_patch` feeds the rest).
+4. **The remaining packaging:** W1-H `GSTCanonicalOrbitLawsSiblings`
+   (twelvePoint + quadric rows) landed at `e3dcaca`.
+5. **The A-indexed G0 gates — THE DEBT'S TRUE NAME (AUDIT-W2I R1):** the
+   last mile is "G0-B/C/D (the record) + C-1 + C-2", dependency-ordered
+   M1-M5 (M1 the record first; M3 the chart Hodge face — the campaign's
+   core target, certified by `hodge_of_closure_gates`; M4 the fold supply —
+   the GL-1/GL-2 gates of `GSTCanonicalGraphLetterSupply`; M5 the assembly,
+   GREEN).  G0-A is DISCHARGED (wave 8,
+   `g0A_analytification_unconditional`).  Full map:
+   `GSTCanonicalGenuineFamily.lean` header ledger and the wave-4
+   CLOSURE.md correction ledger.
+
+New weapons the re-read consumes: the TOLL
+(`GSTArbitraryWorldReturnLaw.algebraicHodgeSubspace_eq_top_of_returnLaw_capacity`
+— (i)+(ii) force chart-HC at ANY world system, (iii) untouched), the
+per-chart constructor + universal assembly shape (`GSTPerChartCertificate`),
+the arbitrary-world (ii)/(iii) instruments
+(`GSTArbitraryWorldCapacityCount`, `GSTCanonicalGraphLetterSupply`), and
+W2-C's refutation (`GSTIndependentKrylovRoute` — no source→operator
+converter exists; the independent Krylov route is dead at rank ≥ 2).
+
+Integration state: `e3dcaca` (W2-H, the four line-chart modules) and
+`56a171b` (W3-F, the six wave-2 modules + the `[NeZero q]` repair;
+inventory 1241 → 1247, cones frozen) carry every module named above into
+the repo as spine ROOTS; `GSTBlockPairCorrespondenceAbstract` and
+`GSTG0IdentificationSeam` are deferred pending NOTES.

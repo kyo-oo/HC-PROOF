@@ -41,6 +41,10 @@ on:
       - 'GSTArbitraryWorldCapacityCount.lean'
       - 'GSTPerChartCertificate.lean'
       - 'GSTIndependentKrylovRoute.lean'
+      - 'GSTG0CArbitraryWorld.lean'
+      - 'GSTG0DArbitraryWorld.lean'
+      - 'GSTModelWorldClosure.lean'
+      - 'GSTConstructibleHCRegistry.lean'
       - 'lakefile.toml'
       - '.github/workflows/gst-source-construction.yml'
   workflow_dispatch:
