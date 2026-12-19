@@ -108,8 +108,8 @@ theorem owner_native_columns {A : Type u} {H : Type v} [AddCommGroup A]
     rw [T.hcarry j, map_add, map_zsmul, map_zsmul]
   have hP : T.P (T.b j) i =
       (ell : ℤ) ^ T.t j * T.P (T.x j) i + (ell : ℤ) ^ T.ν j * T.P (T.e j) i := by
-    rw [T.hcarry j, map_add, map_zsmul, map_zsmul, Pi.add_apply,
-      Pi.smul_apply, zsmul_eq_mul, zsmul_eq_mul]
+    rw [T.hcarry j, map_add, map_zsmul, map_zsmul]
+    rfl
   have hcast : ∀ (m n : ℤ), (m • (n : ℚ)) = ((m * n : ℤ) : ℚ) := by
     intro m n
     rw [zsmul_eq_mul, Int.cast_mul]

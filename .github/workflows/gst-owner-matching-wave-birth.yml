@@ -5,6 +5,8 @@ on:
       - integration/gst-hodge-proof-spine
     paths:
       - 'GSTOwnerMatchingWaveBirth.lean'
+      - 'GSTOwnerNativeSourceConstruction.lean'
+      - 'GSTNativeColumnConstruction.lean'
       - 'GSTOwnerAffineQuotientWave.lean'
       - 'GSTOwnerNonabelianReserve.lean'
       - 'GSTOwnerTaggedStrictReturn.lean'
