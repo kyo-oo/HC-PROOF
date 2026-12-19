@@ -485,7 +485,7 @@ Total modules: 1226; active cone: 228; diagnostic-only cone: 90.
 | [GSTCompleteSingleFoldOrbitLaw](../../GSTCompleteSingleFoldOrbitLaw.lean) | research/archive | finite line | 3 | 1 |
 | [GSTComplexTangentProjectionChainObstruction](../../GSTComplexTangentProjectionChainObstruction.lean) | research/archive | — | 1 | 1 |
 | [GSTComponentCohomologyZero](../../GSTComponentCohomologyZero.lean) | research/archive | finite line, quadric | 1 | 3 |
-| [GSTCompositionStrike](../../GSTCompositionStrike.lean) | research/archive | — | 1 | 0 |
+| [GSTCompositionStrike](../../GSTCompositionStrike.lean) | research/archive | — | 1 | 1 |
 | [GSTConcentrationBudget](../../GSTConcentrationBudget.lean) | diagnostic | — | 0 | 1 |
 | [GSTConnectedSpectralHodgeRigidity](../../GSTConnectedSpectralHodgeRigidity.lean) | research/archive | — | 0 | 1 |
 | [GSTConstructedCancellers](../../GSTConstructedCancellers.lean) | research/archive | — | 2 | 1 |
@@ -831,7 +831,7 @@ Total modules: 1226; active cone: 228; diagnostic-only cone: 90.
 | [GSTNativeCMMonodromyTwistedConstantFamily](../../GSTNativeCMMonodromyTwistedConstantFamily.lean) | research/archive | — | 0 | 0 |
 | [GSTNativeCalibrationCancellation](../../GSTNativeCalibrationCancellation.lean) | diagnostic | — | 0 | 1 |
 | [GSTNativeCodimensionCyclePresentation](../../GSTNativeCodimensionCyclePresentation.lean) | active | finite line, original X, quadric | 1 | 4 |
-| [GSTNativeColumnConstruction](../../GSTNativeColumnConstruction.lean) | research/archive | — | 1 | 1 |
+| [GSTNativeColumnConstruction](../../GSTNativeColumnConstruction.lean) | research/archive | — | 1 | 2 |
 | [GSTNativeCurvaturePath](../../GSTNativeCurvaturePath.lean) | active | — | 1 | 1 |
 | [GSTNativeEffectiveChowBudget](../../GSTNativeEffectiveChowBudget.lean) | diagnostic | — | 0 | 1 |
 | [GSTNativeLocalExcessBranch](../../GSTNativeLocalExcessBranch.lean) | diagnostic | — | 0 | 1 |
