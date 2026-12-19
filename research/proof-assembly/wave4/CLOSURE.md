@@ -182,3 +182,78 @@ Dependency: M1 → {M2, M3, M4} → M5.
 
 *The ledger now tells the truth: the target is M3, the record is M1, and
 the assembly was never the debt.*
+
+## WAVE-24 LEDGER SYNC (appended by W6-J — AUDIT-W4I §3 + the wave-5/6 deltas verified at HEAD `8bd54c9`; AUDIT-W6I absent from the drops dir)
+
+**The correction this ledger owes:** the wave-23 entry above says the
+model-world closure landed "with exactly two named residues".  AUDIT-W4I
+§1.1 killed the second one: **R-OFF(0) is REFUTED at the landed family, not
+open.**  The landed `offWorldDatum` (`GSTModelWorldClosure.lean:162-167`)
+carries `cycleClass := fun _ => 0`; H⁰ of every nonempty analytification
+carries the nonzero fundamental class
+(`arbitraryFundamentalClass_ne_zero`, `GSTG0CArbitraryWorld.lean:219-231`);
+a cyclic weight-0 certificate forces that class into the zero map's range.
+So `hoff0` is FALSE at every nonempty off-world and `modelWorld_GSTHypothesis`
+is VACUOUS on its entire off-world arm.  The refutation is a theorem in the
+corpus: `GSTCorpusCorrections.hoff0_refuted` (`:231`; commit `2410637`, four
+corpus receipts, zero new math); the stamps sit at
+`GSTModelWorldClosure.lean:55` and `GSTArbitraryChargeLayer.lean:102`.
+
+**The debt, exact and dependency-ordered (supersedes every earlier row):**
+
+- **M1 — THE RECORD.** G0-B (the true Hodge decomposition at arbitrary `V`;
+  W3-A landed the interface + the filtration gate + the gate-to-bigrading
+  engine — HB-CONJ / HB-FIL named open), G0-C (the weight-0 leaf CONSTRUCTED
+  at every `V` — `arbitraryCycleClassZero`; positive weights open), G0-D
+  (laws 2/3 frozen as exact gates).  G0-A CLOSED (wave 8).  Wave-23/24
+  subtracted ZERO from M1 at arbitrary `V`.
+- **M2 — C-1.** Betti finiteness of the fibers — classical-unimplemented.
+  Untouched this wave.  Not optional.
+- **M3 — CHART-HC AT EVERY LIVE CHART.** The rational Hodge conjecture for the
+  canonical family, certified irreducible (subsumption + collapse + toll).
+  Wave-23/24 subtracted ZERO: every chart-HC win of the wave sits at a
+  SYNTHESIZED datum (`lineDatum`, the stash-bigrading off-world datum,
+  `quadricHodgeData`/`quadricResidueDatum`) — the tautological stratum.
+- **M4 — THE FOLD SUPPLY.** (a) `hT0` at the line world, weight 0, `M ≥ 2` —
+  compatibility certified REAL (AUDIT-W4I §2.4); W5-C's drop claims the
+  spanning and is NOT landed (no NOTES, no kernel verdict) — OPEN; (b) the
+  disconnected-carrier weight-0 supply at every off-world — OPEN (the
+  augmented arm closes weight 0 at CONNECTED nonempty carriers only);
+  (c) `QuadricRulingLetterRealized` on the quadric SUPPLY route — OPEN.
+- **M5 — the assembly and both landings: GREEN.**
+
+Dependency: M1 → {M3, M4}; M2 independent; all four → M5.
+
+**The model-world residues, re-stated:**
+
+- **R-QUADRIC — OPEN, four named gates** (`GSTQuadricOrbitLawResidue`,
+  commit `8bd54c9`; the orbit law itself LANDED at the constructed datum and
+  `modelWorld_GSTHypothesis_of_quadricGates` instantiates the closure under
+  the gates): `QuadricLiveHomology m` (G3), `QuadricMiddleHomology m`, G5
+  `QuadricRulingLattice m`, and the truncation family `Z` + `hZne`.  AUDIT-W4I
+  named five (+ the supply-route gate); the landing constructs the seed-swap
+  row under G5 — the successor audit reconciles the count and stamps the
+  tautological stratum (zero M3 subtraction).
+- **R-OFF(0) — REFUTED at the landed family.**  The genuine debt it pointed
+  at is carried by the AUGMENTED arm (`GSTOffWorldWeightZero`, `8bd54c9`:
+  `offWorldDatumAugmented`, `modelWorldAugmented_GSTHypothesis`): (i) the
+  re-landing — done in shape, kernel verdict owed; (ii) `hconn` —
+  connectedness of every off-world analytification, classical-unimplemented,
+  the REDUCED residue; (iii) the disconnected-carrier supply = M4(b).  R8 (a
+  NAMED nonempty off-world) is OPEN.  The two arms are never identified.
+
+**The wave-24 deltas, verified:** the `[NeZero q]` repair (`56a171b`); the
+GAP-B instance `GSTBlockPairCorrespondence` (`a8350fb`); the
+`unitSphereType` chain repair — three `open GSTSphereUnionComponents` lines,
+name resolution only (`2410637`); the charge-vacuity stamp
+(`positiveWeightChargeCondition_zero_satisfiable`) with the corrected
+reference shape `PositiveWeightChargeConditionNonvanishing` (`2410637`); the
+ECS verdict at ALL DEPTHS (`fold_not_mem_wordSpan_of_isEcs`,
+`GSTCompositionDFoldGeneralization.lean:558`, `8bd54c9`); the target-space
+extension with input-independence restored and the carry kept free
+(`8bd54c9`).  Inventory 1237 → 1260; cones frozen at 228/90; T1 held at every
+pass.  **Zero kernel verdicts on any wave-23/24 module** — the push front is
+loaded in `wave23/ROUND.md` §6.
+
+*One residue open behind four gates, one refuted, the debt M1 + M2 + M3 + M4
+— and the kernel has not yet spoken on a line of it.*
