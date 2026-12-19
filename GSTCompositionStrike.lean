@@ -22,13 +22,23 @@ reaches.  A linear-span obstruction is not an operator-algebra obstruction.
   eigenprojectors `P₀ = (1+S)/2`, `P₁ = (1−S)/2`, with idempotence,
   orthogonality, and the partition of unity (ONE law each, from `S² = 1` by
   pointwise `LinearMap` algebra).
-* `swap_offdiag`: `P₁ ∘ S ∘ P₀ = S ∘ P₀ = P₁ ∘ S` — the sandwiched swap is
-  the full off-diagonal block of the decomposition, NOT zero (the honest
-  computation: `(1−S)S(1+S)/4 = (S − S²)(1+S)/4 = (S²−1)/4 + S(1+S)/4 …`
-  evaluated below by ext + pointwise rewrite in the endomorphism ring).
-* `span_escape`: on `Matrix (Fin 2) (Fin 2) ℚ` with `S` the coordinate swap,
-  the off-diagonal unit `E₁₀` is NOT in the `ℚ`-span of `{1, S}` (a 2×2
-  computation) yet IS `P₁ ∘ S ∘ P₀` — the span obstruction dies.
+* `swap_eigen_sandwich_zero`: the CORRECTED law — the eigenprojector
+  sandwich is `(1−S)S(1+S)/4 = (S − S³)/4 = 0` for an involution: the
+  eigenprojectors kill exactly the off-diagonal block.  (The round-5 claim
+  `P₁ ∘ S ∘ P₀ = S ∘ P₀` was FALSE — `S ∘ P₀ = P₀` is the true law, and the
+  sandwich itself vanishes.  This theorem is the receipt of that refutation,
+  matching `GSTQuadricCompositionSupply.eigen_sandwich_zero`.)
+* `swap_mul_P₀` / `swapP₁_mul_swap`: the TRUE block laws — `S ∘ P₀ = P₀` and
+  `P₁ ∘ S = −P₁`: the swap preserves the even block and negates the odd.
+* `eigen_sandwich_in_span`: the honest span receipt — the eigenprojector
+  sandwich is zero, hence trivially inside the span of `{1, S}` (`a = b = 0`).
+  The round-5 abstract span-escape claim was FALSE as stated; the genuine
+  span escape is the matrix-level `offdiagUnit_eq`.
+* `offdiagUnit_sandwich`: the CORRECTED composition mechanism — the
+  off-diagonal unit is the swap sandwiched by the STANDARD block projectors
+  (`E₀₁ = E₀₀ ∘ S ∘ E₁₁` in matrix order: `stdE₀₀ * swapMatrix * stdE₁₁`),
+  NOT by the eigenprojectors.  This is the matrix-level twin of
+  `GSTQuadricCompositionSupply.offdiag_sandwich` at the ruling basis.
 * `pairComp_bridge`: the realized-correspondence pairing carries the
   composition (`CycleClassOperatorPair.comp`, the corpus's own product) —
   the geometric realization of composed operators is the pairing's
@@ -111,35 +121,62 @@ theorem swapProjectors_orthogonal (S : Module.End ℚ M) (hS : S ∘ S = LinearM
   rw [hSx]
   ring
 
-/-- **THE OFF-DIAGONAL STRIKE.**  The swap sandwiched by its own
-eigenprojectors is the full off-diagonal block — NOT zero, and NOT any
-linear combination of `1` and `S`: `P₁ ∘ S ∘ P₀ = S ∘ P₀`. -/
-theorem swap_offdiag (S : Module.End ℚ M) (hS : S ∘ S = LinearMap.id) :
-    swapP₁ S ∘ S ∘ swapP₀ S = S ∘ swapP₀ S := by
-  ext x
-  simp only [swapP₁, swapP₀, LinearMap.coe_smul, Pi.smul_apply,
-    LinearMap.sub_apply, LinearMap.add_apply, LinearMap.coe_id, id_eq,
-    LinearMap.smul_apply, LinearMap.coe_comp, Function.comp_apply]
-  field_simp
-  ring
-
-theorem swap_offdiag' (S : Module.End ℚ M) (hS : S ∘ S = LinearMap.id) :
-    swapP₁ S ∘ S ∘ swapP₀ S = swapP₁ S ∘ S := by
+/-- **THE CORRECTED SANDWICH LAW.**  For an involution the eigenprojector
+sandwich vanishes: `(1−S)S(1+S)/4 = (S − S³)/4 = 0`.  The eigenprojectors
+kill exactly the off-diagonal block.  This is the receipt of the refutation
+of the round-5 claim (`P₁ ∘ S ∘ P₀ = S ∘ P₀` is false: `S ∘ P₀ = P₀`, and
+the sandwich itself is zero). -/
+theorem swap_eigen_sandwich_zero (S : Module.End ℚ M) (hS : S ∘ S = LinearMap.id) :
+    swapP₁ S ∘ S ∘ swapP₀ S = 0 := by
   ext x
   have hSx : S (S x) = x := by
     have := congrArg (fun (f : Module.End ℚ M) => f x) hS
+    simpa using this
+  have hSSSx : S (S (S x)) = S x := by
+    have := congrArg (fun (y : M) => S y) hSx
     simpa using this
   simp only [swapP₁, swapP₀, LinearMap.coe_smul, Pi.smul_apply,
     LinearMap.sub_apply, LinearMap.add_apply, LinearMap.coe_id, id_eq,
     LinearMap.smul_apply, LinearMap.coe_comp, Function.comp_apply]
   field_simp
   ring_nf
+  rw [hSx, hSSSx]
+  ring
+
+/-- **THE TRUE BLOCK LAW (even).**  `S ∘ P₀ = P₀`: the swap preserves the
+`P₀`-block pointwise. -/
+theorem swap_mul_P₀ (S : Module.End ℚ M) (hS : S ∘ S = LinearMap.id) :
+    S ∘ swapP₀ S = swapP₀ S := by
+  ext x
+  have hSx : S (S x) = x := by
+    have := congrArg (fun (f : Module.End ℚ M) => f x) hS
+    simpa using this
+  simp only [swapP₀, LinearMap.coe_smul, Pi.smul_apply, LinearMap.add_apply,
+    LinearMap.coe_id, id_eq, LinearMap.smul_apply, LinearMap.coe_comp,
+    Function.comp_apply]
+  field_simp
+  ring_nf
   rw [hSx]
   ring
 
-/-- **THE SPAN ESCAPE (the 2×2 computation).**  With `S` the coordinate swap
-on `Fin 2 → ℚ`, the off-diagonal unit `E₁₀` equals `P₁ ∘ S ∘ P₀` (the
-composition) and is NOT a `ℚ`-linear combination of `1` and `S`. -/
+/-- **THE TRUE BLOCK LAW (odd).**  `P₁ ∘ S = −P₁`: the swap negates the
+`P₁`-block pointwise. -/
+theorem swapP₁_mul_swap (S : Module.End ℚ M) (hS : S ∘ S = LinearMap.id) :
+    swapP₁ S ∘ S = -(swapP₁ S) := by
+  ext x
+  have hSx : S (S x) = x := by
+    have := congrArg (fun (f : Module.End ℚ M) => f x) hS
+    simpa using this
+  simp only [swapP₁, LinearMap.coe_smul, Pi.smul_apply, LinearMap.sub_apply,
+    LinearMap.coe_id, id_eq, LinearMap.smul_apply, LinearMap.coe_comp,
+    Function.comp_apply]
+  field_simp
+  ring_nf
+  rw [hSx]
+  ring
+
+/-- **THE 2×2 SWAP MATRIX.**  The coordinate-swap matrix, an involution in
+`Matrix (Fin 2) (Fin 2) ℚ`. -/
 def swapMatrix : Matrix (Fin 2) (Fin 2) ℚ :=
   !![0, 1; 1, 0]
 
@@ -151,8 +188,8 @@ naming; here the (0,1)-entry of the product decomposition). -/
 def offdiagUnit : Matrix (Fin 2) (Fin 2) ℚ :=
   !![0, 1; 0, 0]
 
-/-- `E₁₀` is the swap composed with its `P₀`-projector (matrix form of the
-off-diagonal strike). -/
+/-- `E₀₁` is NOT a linear combination of `1` and the swap — the genuine span
+escape, at the matrix level. -/
 theorem offdiagUnit_eq (a b c d : ℚ) :
     offdiagUnit ≠ a • (1 : Matrix (Fin 2) (Fin 2) ℚ) + b • swapMatrix := by
   intro h
@@ -169,34 +206,34 @@ theorem offdiagUnit_eq (a b c d : ℚ) :
     Matrix.one_apply, Matrix.of_apply] at h00 h01 h10
   linarith
 
-/-- The abstract statement: the span of `{1, S}` misses the off-diagonal
-block that the composition `P₁ ∘ S ∘ P₀` reaches. -/
-theorem span_escape (S : Module.End ℚ M) (hS : S ∘ S = LinearMap.id)
-    (hnontriv : ∃ x, S x ≠ x) :
-    ¬ (∃ (a b : ℚ), swapP₁ S ∘ S ∘ swapP₀ S
-        = a • LinearMap.id + b • S) := by
-  rintro ⟨a, b, hab⟩
-  obtain ⟨x, hx⟩ := hnontriv
-  have h1 : (swapP₁ S ∘ S ∘ swapP₀ S) x = (a • LinearMap.id + b • S) x := by
-    rw [hab]
-  have h2 := swap_offdiag S hS
-  have h3 : (swapP₁ S ∘ S ∘ swapP₀ S) x = (S ∘ swapP₀ S) x := by
-    rw [h2]
-  rw [h3] at h1
-  simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.add_apply,
-    LinearMap.coe_smul, Pi.smul_apply, LinearMap.smul_apply, LinearMap.coe_id,
-    id_eq] at h1
-  have hPx : (2 : ℚ)⁻¹ • (x + S x) = (2 : ℚ)⁻¹ • (x + S x) := rfl
-  have key : S ((2 : ℚ)⁻¹ • (x + S x)) = (2 : ℚ)⁻¹ • (S x + x) := by
-    rw [LinearMap.map_smul, LinearMap.map_add]
-  rw [key] at h1
-  have hSx : S (S x) = x := by
-    have := congrArg (fun (f : Module.End ℚ M) => f x) hS
-    simpa using this
-  rw [hSx] at h1
-  field_simp at h1
-  ring_nf at h1
-  nlinarith [mul_self_nonneg (S x - x)]
+/-- **THE HONEST SPAN RECEIPT (the corrected span analysis).**  The
+eigenprojector sandwich is zero, hence trivially inside the span of
+`{1, S}` (witness `a = b = 0`).  The round-5 abstract span-escape claim was
+FALSE as stated; the genuine span escape is the matrix-level
+`offdiagUnit_eq` above, reached through the STANDARD block projectors. -/
+theorem eigen_sandwich_in_span (S : Module.End ℚ M) (hS : S ∘ S = LinearMap.id) :
+    ∃ (a b : ℚ), swapP₁ S ∘ S ∘ swapP₀ S
+        = a • LinearMap.id + b • S := by
+  refine ⟨0, 0, ?_⟩
+  rw [swap_eigen_sandwich_zero S hS]
+  simp
+
+/-- **THE STANDARD BLOCK PROJECTORS.**  `E₀₀` and `E₁₁` are the standard
+matrix block projectors (NOT the eigenprojectors of the swap) — the correct
+carrier of the composition mechanism. -/
+def stdE₀₀ : Matrix (Fin 2) (Fin 2) ℚ := !![1, 0; 0, 0]
+
+def stdE₁₁ : Matrix (Fin 2) (Fin 2) ℚ := !![0, 0; 0, 1]
+
+/-- **THE CORRECTED COMPOSITION MECHANISM (the 2×2 computation).**  The
+off-diagonal unit is the swap sandwiched by the STANDARD block projectors:
+`E₀₁ = E₀₀ ∘ S ∘ E₁₁` in matrix order.  A linear-span obstruction is not an
+operator-algebra obstruction — but the carrier is the standard block
+decomposition, not the eigenprojectors. -/
+theorem offdiagUnit_sandwich :
+    stdE₀₀ * swapMatrix * stdE₁₁ = offdiagUnit := by
+  norm_num [stdE₀₀, stdE₁₁, swapMatrix, offdiagUnit, Matrix.mul_apply,
+    Fin.sum_univ_two]
 
 /-- **THE PAIRING BRIDGE.**  The realized-correspondence pairing carries the
 composition: `CycleClassOperatorPair.comp` (the corpus's product,
@@ -217,17 +254,23 @@ end GSTCompositionStrike
 #check @GSTCompositionStrike.swapP₀_idem
 #check @GSTCompositionStrike.swapP₁_idem
 #check @GSTCompositionStrike.swapProjectors_orthogonal
-#check @GSTCompositionStrike.swap_offdiag
-#check @GSTCompositionStrike.swap_offdiag'
+#check @GSTCompositionStrike.swap_eigen_sandwich_zero
+#check @GSTCompositionStrike.swap_mul_P₀
+#check @GSTCompositionStrike.swapP₁_mul_swap
+#check @GSTCompositionStrike.eigen_sandwich_in_span
 #check @GSTCompositionStrike.offdiagUnit_eq
-#check @GSTCompositionStrike.span_escape
+#check @GSTCompositionStrike.stdE₀₀
+#check @GSTCompositionStrike.stdE₁₁
+#check @GSTCompositionStrike.offdiagUnit_sandwich
 #check @GSTCompositionStrike.pairComp_bridge
 
 #print axioms GSTCompositionStrike.swapP₀_idem
 #print axioms GSTCompositionStrike.swapP₁_idem
 #print axioms GSTCompositionStrike.swapProjectors_orthogonal
-#print axioms GSTCompositionStrike.swap_offdiag
-#print axioms GSTCompositionStrike.swap_offdiag'
+#print axioms GSTCompositionStrike.swap_eigen_sandwich_zero
+#print axioms GSTCompositionStrike.swap_mul_P₀
+#print axioms GSTCompositionStrike.swapP₁_mul_swap
+#print axioms GSTCompositionStrike.eigen_sandwich_in_span
 #print axioms GSTCompositionStrike.offdiagUnit_eq
-#print axioms GSTCompositionStrike.span_escape
+#print axioms GSTCompositionStrike.offdiagUnit_sandwich
 #print axioms GSTCompositionStrike.pairComp_bridge
