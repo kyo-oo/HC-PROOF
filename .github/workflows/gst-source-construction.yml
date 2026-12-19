@@ -50,6 +50,10 @@ on:
       - 'GSTBlockPairCorrespondenceAbstract.lean'
       - 'GSTBlockPairCorrespondence.lean'
       - 'GSTCorpusCorrections.lean'
+      - 'GSTQuadricOrbitLawResidue.lean'
+      - 'GSTOffWorldWeightZero.lean'
+      - 'GSTGeometricTargetSpaceExtension.lean'
+      - 'GSTCompositionDFoldGeneralization.lean'
       - 'lakefile.toml'
       - '.github/workflows/gst-source-construction.yml'
   workflow_dispatch:
