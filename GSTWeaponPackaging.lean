@@ -229,7 +229,7 @@ hypothesis of `GSTHypothesis_of_prime_recurrent_capacity`
 per-world discharge ledger reads chart-by-chart: a finite fiber basis, a
 per-world submodule family, the non-negligible-return descent law, the strict
 prime-recurrent radix capacity, and the successor-fold operator supply. -/
-def PrimeRecurrentCapacityRow {S : Type*} (J : NegligibleWorlds S) (q : ℕ)
+def PrimeRecurrentCapacityRow {S : Type*} (J : NegligibleWorlds S) (q : ℕ) [NeZero q]
     (V : SmoothProjectiveComplexScheme) (H : HodgeBigradedBettiData V)
     (p : ℕ) : Prop :=
   ∃ (n : ℕ) (b : Module.Basis (Fin (n + 1)) ℚ (ClassicalHodgeFiber V H p))

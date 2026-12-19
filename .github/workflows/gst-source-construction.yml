@@ -35,6 +35,12 @@ on:
       - 'GSTLineOneFoldSupply.lean'
       - 'GSTWeaponPackaging.lean'
       - 'GSTCanonicalOrbitLawsSiblings.lean'
+      - 'GSTBlockPairLetterOperator.lean'
+      - 'GSTCanonicalGraphLetterSupply.lean'
+      - 'GSTArbitraryWorldReturnLaw.lean'
+      - 'GSTArbitraryWorldCapacityCount.lean'
+      - 'GSTPerChartCertificate.lean'
+      - 'GSTIndependentKrylovRoute.lean'
       - 'lakefile.toml'
       - '.github/workflows/gst-source-construction.yml'
   workflow_dispatch:
