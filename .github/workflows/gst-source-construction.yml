@@ -25,6 +25,12 @@ on:
       - 'GSTLiveTailGates.lean'
       - 'GSTSurfaceAlgebraicProjectors.lean'
       - 'GSTQuadricCarrierGrowth.lean'
+      - 'GSTLineBlockEmbedding.lean'
+      - 'GSTClosedImmersionResidueWeight.lean'
+      - 'GSTBlockPairNativeImage.lean'
+      - 'GSTCanonicalOrbitLaws.lean'
+      - 'GSTG0DebtPn.lean'
+      - 'GSTQuadricRulingLetterSupply.lean'
       - 'lakefile.toml'
       - '.github/workflows/gst-source-construction.yml'
   workflow_dispatch:
