@@ -927,7 +927,7 @@ Total modules: 1228; active cone: 228; diagnostic-only cone: 90.
 | [GSTQuadricChartSections](../../GSTQuadricChartSections.lean) | research/archive | quadric | 6 | 1 |
 | [GSTQuadricClassScaffold](../../GSTQuadricClassScaffold.lean) | research/archive | quadric | 3 | 1 |
 | [GSTQuadricClosedImmersion](../../GSTQuadricClosedImmersion.lean) | research/archive | quadric | 3 | 1 |
-| [GSTQuadricCompositionSupply](../../GSTQuadricCompositionSupply.lean) | research/archive | — | 2 | 0 |
+| [GSTQuadricCompositionSupply](../../GSTQuadricCompositionSupply.lean) | research/archive | — | 2 | 1 |
 | [GSTQuadricFinalAssembly](../../GSTQuadricFinalAssembly.lean) | research/archive | quadric | 17 | 1 |
 | [GSTQuadricHodgeData](../../GSTQuadricHodgeData.lean) | research/archive | quadric | 7 | 1 |
 | [GSTQuadricMiddlePair](../../GSTQuadricMiddlePair.lean) | research/archive | — | 8 | 1 |
@@ -974,7 +974,7 @@ Total modules: 1228; active cone: 228; diagnostic-only cone: 90.
 | [GSTResidualZeroLogicalCountermodel](../../GSTResidualZeroLogicalCountermodel.lean) | research/archive | — | 1 | 0 |
 | [GSTSaturatedSeparation](../../GSTSaturatedSeparation.lean) | research/archive | — | 1 | 1 |
 | [GSTSeedOneShift](../../GSTSeedOneShift.lean) | research/archive | — | 1 | 1 |
-| [GSTSevenAxisExoticComposition](../../GSTSevenAxisExoticComposition.lean) | research/archive | — | 3 | 0 |
+| [GSTSevenAxisExoticComposition](../../GSTSevenAxisExoticComposition.lean) | research/archive | — | 3 | 1 |
 | [GSTShiftedBlockWave](../../GSTShiftedBlockWave.lean) | research/archive | — | 1 | 1 |
 | [GSTSingularBranchExtraction](../../GSTSingularBranchExtraction.lean) | research/archive | — | 0 | 1 |
 | [GSTSingularCohomologyMaps](../../GSTSingularCohomologyMaps.lean) | research/archive | finite line, quadric | 2 | 1 |

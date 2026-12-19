@@ -371,7 +371,7 @@ theorem exoticDefect_iterate_apply {V : SmoothProjectiveComplexScheme}
         Module.End.one_apply]
   | succ n ih =>
       intro S
-      rw [Function.iterate_succ_apply', ih (exoticDefect S),
+      rw [Function.iterate_succ_apply, ih (exoticDefect S),
         exoticDefect_depth, exoticDefect_exotic, pow_succ,
         Module.End.mul_apply]
 
