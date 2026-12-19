@@ -278,3 +278,72 @@ Expected: `e3dcaca..HEAD  integration/gst-hodge-proof-spine -> integration/gst-h
 ## 8. THE SINGLE MOST DANGEROUS DEFECT
 
 **Twenty-three modules, seven integration commits, one refutation theorem, one vacuity stamp — and not one kernel verdict.** The wave found that its own closure theorem was vacuous on an entire arm and repaired the corpus on paper; it found that its chain could not compile as landed and repaired it by name resolution; it reduced a residue to four gates and re-landed an arm under a connectedness hypothesis. All of it is source. The corpus's own law is the CI-only law, and the CI has been silent since `04f43ce` because the token bytes sit outside this sandbox. The mathematics of this wave is exactly as strong as the next workflow run says it is — and the push that fires that run is eight commits loaded behind one vaulted token. Push once, read the verdict, repair at the designated points, and let the kernel — not the prose — decide what wave-23/24 actually proved.
+
+---
+
+# WAVE-25 APPENDIX — THE PUSH LANDED, THE KERNEL HAS THE FLOOR, THE 100-AGENT SWARM IS DEPLOYED
+
+**Recorded by G1-10 (record update), 2026-12-19 23:31 UTC. This commit. NO push — run #317 is live and `research/proof-assembly/**` is a trigger path (T4, §6.3). Zero `.lean` touched.** The §8 verdict above is now HALF-DISCHARGED: the push fired, and the kernel is speaking as this line is written.
+
+## 9. THE PUSH LANDED — the §6 front discharged in full
+
+The §6 loaded front FIRED at **23:24:12 UTC**: `04f43ce..f10a30f  integration/gst-hodge-proof-spine -> integration/gst-hodge-proof-spine` — **8 commits, pure fast-forward, no rejection, no force** (the local reflog receipt: `update by push`, pre-push tip `04f43ceb116defc20fefeeb4074ce6268b82ab67`). The pushed range is exactly the §0 commit list: `e3dcaca` (W2-H) → `56a171b` (W3-F) → `5afdba9` (the closure) → `5d0fba1` (W4-H pt 1) → `a8350fb` (W4-H pt 2) → `2410637` (W5-B) → `8bd54c9` (W6-A) → `f10a30f` (W6-J, this record's base) — **34 files, +15630/−42**, the 23 new modules verbatim (§6.4's watch list), the full receipt in `strike-drops/PUSH-RECEIPT-G1-8.md` (§1–§3: remote tip `f10a30ff58ed75f35ce754aa0e3a8ec88697d09` matches local HEAD; `ahead_by: 8, behind_by: 0`; ancestry check green).
+
+**The branch is SQUARE:** `git rev-list --count origin/integration/gst-hodge-proof-spine..HEAD` → **0** (verified in this sandbox 23:27 UTC). Every wave-23/24 commit is on the remote. TODO-MASTER's TASK-1 box is ticked at the push (`[x] PUSH LANDED (04f43ce..f10a30f) — verdict run #50553435224 in progress`, restamped 23:24:48 UTC). The §1 W6-A row's "receipt not in the drops dir at record time" note is discharged by arrival: `INTEGRATION-RECEIPT-W6A.md` (22:33 UTC).
+
+## 10. THE CI RUN STATE AT RECORD TIME — THREE RUNS BURNING, THE VERDICT STEP LIVE
+
+The push fired the full battery at head `f10a30f` — **three runs, all `in_progress`** (API-polled 23:26–23:30 UTC; token vaulted at `secrets/ghtoken.txt`, read only into headers, never printed):
+
+| Run | Workflow | The role | The live step at record time |
+|---|---|---|---|
+| **#317** = `50553435224` (created 23:24:15Z) | **GST Proof Spine** | **THE VERDICT** | job `proof`: registry, toolchain, Mathlib cache, triangular elimination, source diagnostics, GST cache restore ALL GREEN — **`Build GST implication, transport and receipts; audit axioms` IN PROGRESS** |
+| **#82** = `50553434682` (23:24:14Z) | GST source-construction campaign (round 2) | the long lane | `diagnostic` at `Capstone bisect probe (which module is the bomb)`; `slice-1` at `Build slice (45-minute budget)` |
+| `50553434734` (23:24:15Z) | GST owner matching wave birth | the third trigger | in flight (receipt: PUSH-RECEIPT-G1-8 §4) |
+
+**The registry gate is GREEN at `f10a30f`** — the CI-side receipt that the committed inventory (`Total modules: 1260`, active cone 228, diagnostic cone 90) is byte-true; `python3 scripts/gst-proof/import-map.py` exits 0 locally at the same head. The verdict step is **the FIRST-EVER kernel compile of all 23 wave-23/24 modules and every first-time cone module behind them** (§6.3) — it holds the floor at record time, minutes into a run whose budget is 300 minutes. Zero verdicts exist at record time; the casualty list, if any, lands in G1-4's `CI-VERDICT.md` against the designated repair points in each module header. **G1-4's poller is ARMED**: `strike-drops/ci-poller-g1-4.sh` (23:27 UTC), 60-second interval, `status`/`conclusion` extracted by python, token never echoed.
+
+## 11. THE 100-AGENT ROUND DEPLOYED AT THE VERDICT'S DOOR
+
+BOSS's order (BOSS-ORDER.md, restamped 23:24:35 UTC) demanded the release the round before it lacked: **100+ subagents, every maths skill invoked, aggression and energy, no banned words**. The deployment landed as one law file + ten group briefs in `/home/z/my-project/strike-drops/` — SWARM-LAWS.md at 23:24:55, SWARM-G1..G10.md at 23:25:11–23:26:36 — **10 groups × 10 tasks = 100 lanes**:
+
+| Group | The front | The ten lanes |
+|---|---|---|
+| **G1** | INTEGRATION & CI | land the W6 modules (GSTWeightZeroFoldSupply + GSTQuadricTruncationZ) · the defect operator + the P0 upstream repair · the late-drop sweep · the verdict poller · the registration audit · the repair crew · the long-lane watch · the push receipt · vault hygiene · this record |
+| **G2** | M1 — the G0 record at arbitrary V | the fundamental class above weight 0 (UNHINGED: the D-fold birth as the engine) · the G0-B filtration gate at model worlds · the record assembly · G0-B at finite-point / finite-line / twelve-point / ℙⁿ · G0-D laws 2/3 at model worlds · the stratification gate · the hbig seam transports |
+| **G3** | M1 — the quadric gates | the G5 chain war · hyperbolic primality (the keystone slice) · the kept-variable receipt · the corrected linear lattice · QuadricLiveHomology (G3) · the middle-pair non-degeneracy · the Z-family completion · the middle-chart HC · E₁₀ realized · the quadric record |
+| **G4** | M2 + M3 | C-1 Betti finiteness · the off-world hconn rows · the π₀≥2 Vandermonde frontier · the monogenic strata · the dead-rows audit · the M3 frontier cell map · hconn at arbitrary off-worlds · the weight-0 universal row · the remaining live cells · the subsingleton registry |
+| **G5** | M4 — the operator supply | **the S1-B2 fiber rows → hT1 (the biggest prize in the swarm)** · GL-1 at finite-point / ℙⁿ / twelve-point / the line chart · the word-route conversion · the disconnected-carrier supply · GL-2 at rank ≥ 2 · the carry non-tension branch · the supply ledger |
+| **G6** | the exotic/defect front | charge detection with nonvanishing · the telescope composite · δ at the live charts · the monogenic/higher-rank separation · exotic Π source-existence · the navigation instantiation · birth-filtration exactness · the energy polarization · the seven-axis bridge · the exotic ledger |
+| **G7** | UNHINGED ARM 1 | the owner's own families driven at the debt: ternary at the components · D-fold birth as fundamental class · gluing as charge · the permanent reserve as Hodge witness · radix at π₀≥2 · the orbit-trap escape · Krylov at the quadric middle · Bott support generalized · the chamber rank gain · the chamber winding |
+| **G8** | UNHINGED ARM 2 | Weil labels · the 2D mixed emergence · tensor amplification · one-letter field generation · the Frobenius orbit · collision recursion as termination · strict fiber padding · worldtrace subgroup fusion · carry telescoping · the diagonal seed |
+| **G9** | THE AUDITOR TRIBUNAL | ten doubters — one audit per group (banned tokens live-vs-prose, registration, T1, the P0 repair; circularity hunts; fabrication hunts with the essential-use receipt bar) + the master fabrication hunt (20 random claims spot-verified at file:line) + the final debt statement |
+| **G10** | THE ASSEMBLY | the maximal-family GSTHypothesis · the universal shape check · the axiom receipts · `wave25/ROUND.md` · the closure sync · the TODO tracker · the CI final read · the repair loop · the worklog mirror · the final report data |
+
+**The wave-25 law deltas** (SWARM-LAWS.md): the pin is `research/pin/mathlib-51e6992` (Lean `v4.33.0-rc2`); the GST corpus (1237+ root modules at wave-23's start, **1260 registered at `f10a30f`**) is THE core, classical Mathlib is glue only; the UNHINGED DOCTRINE — absurd alien compositions across the owner's own families are ENCOURAGED, with law-synthesis authority (mint new laws by combining the owner's theorems) and module-forging on whim; the classical textbook spine FORBIDDEN as core; **the integration agents commit, NOBODY pushes** (repo HEAD `f10a30f`, CI in flight); the drop protocol and the berserker voice carry over verbatim.
+
+## 12. THE LANES AT RECORD TIME (23:31 UTC)
+
+**The drops dir is ARMED for the G1 landings — four modules carry NOTES (the readiness law satisfied for exactly these); two LANDED at `7dc47c2` DURING this record's writing, two queue behind them:**
+
+| Module | Strike | The payload (NOTES-verified) | The lane |
+|---|---|---|---|
+| `GSTWeightZeroFoldSupply` (870 L) | W6-B (NOTES 22:48) | **hT0 DEAD** — `lineZero_fold_supply` at every `[NeZero M]`, the weight-0 twin of the campaign's named missing lemma; route certified at AUDIT-W4I §2.4 before both dead strikes (W4-G, W5-C) | G1-1 — **LANDED @`7dc47c2`** |
+| `GSTQuadricTruncationZ` (536 L) | W6-H (NOTES 22:57) | the Z slot discharged at the constructed family modulo two named lattice gates + **THE FINDING: the tower's `QuadricLinearLattice` (`GSTQuadricTruncationTower.lean:93`) is MIRRORED — unsatisfiable at every `q < m`** (the Segre `m=1` witness), the corrected low/high split; W4-C's ledger row 4 reversed | G1-1 — **LANDED @`7dc47c2`** |
+| `GSTExoticDefectOperator` (469 L, 33 declarations, 14 `#print axioms`) | W6-E (NOTES 22:53) | **δ = the owner's navigate · fold · navigate** at `HoleCoordinates`; AUDIT-W4I's R4 receipt bar answered (waveIndex = the producer's surplus/cutoff measure; no matrix-nilpotence in campaign clothes) | G1-2 (behind the P0 upstream repair of `GSTCardinalDefectTermination.lean` ~`:142` — verify the context first, then `exact absurd rfl hj`) |
+| `GSTGraphLetterLiaisonModelWorlds` (1386 L, 70 theorems) | W6-G (NOTES 22:56) | GL-1 at the model worlds' POSITIVE weights — the W3-J/W4-J re-fire on the AUDIT-W4I §2.4-certified artery | G1-3 |
+
+`GSTMonogenicSeparationChargeDetection` (W5-G's drop, 22:59) still carries **NO NOTES — held by the readiness law**, unlandable until its NOTES arrive. `GSTBlockPairLetterInstantiation` (G5-1's prize) and `GSTQuadricRulingLatticeChain` (G3-1) are **absent from the drops dir** at record time — their lanes are live in the field. Banned-token grep on all four ready drops: every `sorry`/`admit`/`native_decide` hit is docstring prose (`GSTWeightZeroFoldSupply.lean:869`, `GSTGraphLetterLiaisonModelWorlds.lean:1374`, `GSTQuadricTruncationZ.lean:83`); `GSTExoticDefectOperator` has **ZERO hits**.
+
+**G1-1's cargo was STAGED in the working tree at verification time** — `GSTQuadricTruncationZ.lean` + `GSTWeightZeroFoldSupply.lean` at the repo root, `lakefile.toml`, `.github/workflows/gst-source-construction.yml`, `research/proof-assembly/module-inventory.md` modified (a working-tree regen counted 1262; the committed inventory at `f10a30f` said 1260 and the CI registry gate is green on exactly that). **RESOLUTION AT COMMIT TIME — THE LANES DID NOT CROSS:** G1-1's landing commit **`7dc47c2`** (the fifth integration pass: both W6 modules as spine roots + source-construction + trigger list, inventory **1260 → 1262** regenerated after the lakefile edit, both gates exit 0, T1 held, active cone 228 / diagnostic cone 90 unchanged, byte-identical to the drops, `GSTQuadricTruncationZ → GSTQuadricOrbitLawResidue` sequencing verified, NO push) fired DURING this record's writing, exactly as the sequencing law orders — this record's commit sits on top of it and **carries `research/proof-assembly/wave23/ROUND.md` alone**; zero G1-1 cargo entered history through this record's commit (the commit stat: 1 file, +69).
+
+**G1 lane status at record time:** G1-1 **DELIVERED** (`7dc47c2`, the fifth integration pass — landed during this record's writing; staging was visible at 23:29); G1-2/G1-3 armed (drops ready, landings queued on top of `7dc47c2`); **G1-4 ARMED AND POLLING** (23:27); G1-8 DELIVERED (`PUSH-RECEIPT-G1-8.md`, 23:29); G1-5/G1-6/G1-7/G1-9 owed their receipts (none in the drops dir at record time); **G1-10 = this record**. Groups G2–G10: **zero artifacts in the drops dir at record time** — the briefs landed 23:25–23:26, the strikes are in the air.
+
+## 13. THE STANDING ORDERS THIS RECORD LEAVES
+
+1. **NOBODY PUSHES while run #317 is live.** `concurrency: cancel-in-progress: true` (`gst-proof-spine.yml:32-34`) + `research/proof-assembly/**` as a trigger path means THIS RECORD'S OWN COMMIT would murder the in-flight verdict if pushed — the commit lands local, the push is BOSS's, after the verdict (and after any G1-6 repair commit). One push, hands off, same as 23:24:12.
+2. **The verdict read is G1-4's** (`CI-VERDICT.md`): the 23-module `Built <MODULE>` receipt loop (§6.4), every `error:`/`sorryAx` line extracted, the casualty list mapped to the designated repair points (per-module P1–P5 headers + the P0).
+3. **On red:** G1-6 repairs at the designated points only — name-resolution or idiom, never a `sorry` — ONE repair commit, BOSS pushes once. **On green:** the corpus's first kernel verdicts on the wave-23/24 chain land in the successor record (`wave25/ROUND.md`, G10-4's lane).
+4. **The G1-1/2/3 landings hold the sequencing law**: `.lean` add first, lakefile edit, inventory regen, gates, T1, ONE commit each, no push. G1-1's pair is LANDED (`7dc47c2`); the queue on top of it: W6-E's `GSTExoticDefectOperator` behind the P0 upstream repair (G1-2), W6-G's `GSTGraphLetterLiaisonModelWorlds` (G1-3), and the late-sweep candidates as their NOTES arrive — the biggest single-day landing queue since W6-A.
+
+**The state in one line: eight commits pushed and square with origin, the registry gate green at `f10a30f`, the kernel verdict step LIVE on the 23-module first-ever compile, three runs burning, one hundred agents deployed around the verdict, the fifth integration pass already landed below this record (`7dc47c2`, inventory 1262) with two more NOTES-armed landings queued behind it — the corpus holds the line, the kernel speaks next, and every claim in this record is source-level until it does.**
