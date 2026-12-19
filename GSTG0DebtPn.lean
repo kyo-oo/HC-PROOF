@@ -157,8 +157,13 @@ theorem ambient_multiple_of_finrank_one
     (kappa : RationalSingularCohomology (projectiveWorldAnalytification n) (2 * p))
     (hkappa : kappa ≠ 0)
     (x : RationalSingularCohomology (projectiveWorldAnalytification n) (2 * p)) :
-    ∃ q : ℚ, x = q • kappa :=
+    ∃ q : ℚ, q • kappa = x :=
   (finrank_eq_one_iff_of_nonzero' kappa hkappa).mp (B.finrank_two_p n p hp) x
+
+-- CI ROUND-1 SCAR (run on the `27fabe2` push): the pinned vintage's
+-- `finrank_eq_one_iff_of_nonzero'` hands out the generator multiple in the
+-- orientation `∃ c, c • v = w` (NOT `w = c • v`); every consumer below
+-- keeps the lemma's native orientation.
 
 /-! ## §2 G0-C at ℙⁿ: the linear-subspace fundamental-class gate and the honest ambient datum -/
 
@@ -261,7 +266,7 @@ theorem ambientSubspaceClass_generates
     (D : AmbientLinearSubspaceClassData) (n p : Nat) (hp : p ≤ n)
     (x : RationalSingularCohomology (projectiveWorldAnalytification n) (2 * p)) :
     ∃ q : ℚ,
-      x = q • (ambientGenuineDatum n D).cycleClass p (ambientSubspaceCycle n p hp) := by
+      q • (ambientGenuineDatum n D).cycleClass p (ambientSubspaceCycle n p hp) = x := by
   have hne : (ambientGenuineDatum n D).cycleClass p (ambientSubspaceCycle n p hp) ≠ 0 :=
     D.subspace_ne_zero n p hp
   exact (finrank_eq_one_iff_of_nonzero'
@@ -346,7 +351,7 @@ theorem g0C_ambient_subspace_row
     (ambientGenuineDatum n D).cycleClass p (ambientSubspaceCycle n p hp) ≠ 0 ∧
       ∀ x : RationalSingularCohomology (projectiveWorldAnalytification n) (2 * p),
         ∃ q : ℚ,
-          x = q • (ambientGenuineDatum n D).cycleClass p (ambientSubspaceCycle n p hp) :=
+          q • (ambientGenuineDatum n D).cycleClass p (ambientSubspaceCycle n p hp) = x :=
   ⟨D.subspace_ne_zero n p hp, fun x => ambientSubspaceClass_generates B D n p hp x⟩
 
 /-! ## §3 G0-D at ℙⁿ: the two functoriality gates and the four spine laws -/
@@ -374,8 +379,10 @@ structure AmbientGysinData (D : AmbientLinearSubspaceClassData) where
 
 /-- **G0-D LAW 2 AT ℙⁿ (`CycleClassPushforwardNaturality`).**  The gate
 supplies the primitive functoriality square for the honest datum at every
-weight and every actual scheme self-map. -/
-theorem ambient_pushforward_naturality (n : Nat)
+weight and every actual scheme self-map.  (A `def`, not a theorem: the
+primitive square is a structure carrying the cohomological operator as
+DATA — CI round-1 scar: `theorem` demands a `Prop`.) -/
+noncomputable def ambient_pushforward_naturality (n : Nat)
     (D : AmbientLinearSubspaceClassData)
     (G : AmbientGysinData D) (p : Nat)
     (f : (projectiveWorld n).X ⟶ (projectiveWorld n).X) :
@@ -402,8 +409,9 @@ structure AmbientLefschetzData (D : AmbientLinearSubspaceClassData) where
 
 /-- **G0-D LAW 3 AT ℙⁿ (`GradedLefschetzRealization`).**  The gate's cup
 operator and the geometry-built principal-cut successor form an exact
-graded cycle-class operator pair at every weight. -/
-theorem ambient_principalCutPair (n : Nat)
+graded cycle-class operator pair at every weight.  (A `def`: the pair
+carries operators as data — CI round-1 scar.) -/
+noncomputable def ambient_principalCutPair (n : Nat)
     (D : AmbientLinearSubspaceClassData)
     (L : AmbientLefschetzData D) (p : Nat) :
     GradedCycleClassOperatorPair (projectiveWorld n) (ambientGenuineDatum n D) p (p + 1) :=
