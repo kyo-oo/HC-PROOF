@@ -45,6 +45,9 @@ on:
       - 'GSTG0DArbitraryWorld.lean'
       - 'GSTModelWorldClosure.lean'
       - 'GSTConstructibleHCRegistry.lean'
+      - 'GSTG0BArbitraryWorld.lean'
+      - 'GSTG0IdentificationSeam.lean'
+      - 'GSTBlockPairCorrespondenceAbstract.lean'
       - 'lakefile.toml'
       - '.github/workflows/gst-source-construction.yml'
   workflow_dispatch:
