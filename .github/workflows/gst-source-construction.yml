@@ -31,6 +31,10 @@ on:
       - 'GSTCanonicalOrbitLaws.lean'
       - 'GSTG0DebtPn.lean'
       - 'GSTQuadricRulingLetterSupply.lean'
+      - 'GSTBlockPairLetter.lean'
+      - 'GSTLineOneFoldSupply.lean'
+      - 'GSTWeaponPackaging.lean'
+      - 'GSTCanonicalOrbitLawsSiblings.lean'
       - 'lakefile.toml'
       - '.github/workflows/gst-source-construction.yml'
   workflow_dispatch:
