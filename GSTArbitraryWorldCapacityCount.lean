@@ -226,10 +226,10 @@ theorem negligible_empty_of_negligibleWorlds {S : Type*}
     ext x
     constructor
     · intro hx
-      rcases hx with ⟨i, hi⟩
+      obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hx
       exact Empty.elim i
     · intro hx
-      exact absurd hx (Set.not_mem_empty x)
+      exact absurd hx (Set.notMem_empty x)
   rw [heq] at h
   exact h
 

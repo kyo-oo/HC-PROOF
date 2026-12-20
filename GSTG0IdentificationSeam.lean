@@ -185,7 +185,7 @@ theorem hodgeBigrading_eq_of_subsingleton {VQ : Type} [AddCommGroup VQ] [Module 
       exact Submodule.zero_mem S
   apply hodgeBigrading_eq_of_component
   intro j
-  rw [htop _, htop _]
+  rw [htop (b₁.component j), htop (b₂.component j)]
 
 /-- **PURITY IS RIGIDITY: THE OFF-DIAGONAL COLLAPSE.**  A bigrading whose
 `(p,p)`-component is the whole complexification has every other component zero
@@ -197,8 +197,10 @@ theorem component_eq_bot_of_pure {VQ : Type} [AddCommGroup VQ] [Module ℚ VQ]
     D.component j = ⊥ := by
   have hdisj := (iSupIndep_def.mp D.independent) j
   have hne : ppIndex p ≠ j := fun h => hj h.symm
+  -- R3: CI fallback — le_iSup₂ head dead at pin 51e6992; alt: le_iSup_of_le (P3).
   have hle : D.component (ppIndex p) ≤ ⨆ a, ⨆ (_ : a ≠ j), D.component a :=
-    le_iSup₂ (fun a (_ : a ≠ j) => D.component a) (ppIndex p) hne
+    le_trans (le_iSup (fun _ : ppIndex p ≠ j => D.component (ppIndex p)) hne)
+      (le_iSup (fun a => ⨆ (_ : a ≠ j), D.component a) (ppIndex p))
   have hstep1 : D.component j ⊓ D.component (ppIndex p) ≤
       D.component j ⊓ (⨆ a, ⨆ (_ : a ≠ j), D.component a) :=
     inf_le_inf (le_refl _) hle
@@ -242,7 +244,7 @@ theorem ppComponent_of_rationalHodgeSubspace_top {VQ : Type} [AddCommGroup VQ]
             Submodule.span ℂ (Set.range (complexificationMapQ VQ)) :=
           Submodule.subset_span ⟨v, rfl⟩
         have hsmul : r • ((1 : ℂ) ⊗ₜ[ℚ] v) = r ⊗ₜ[ℚ] v := by
-          rw [TensorProduct.smul_tmul', mul_one]
+          rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
         rw [← hsmul]
         exact Submodule.smul_mem _ _ hmem
     | add z₁ z₂ ih₁ ih₂ => exact Submodule.add_mem _ ih₁ ih₂

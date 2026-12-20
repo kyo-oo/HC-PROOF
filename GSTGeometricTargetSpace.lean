@@ -109,11 +109,11 @@ structure GeometricTargetCore (V : SmoothProjectiveComplexScheme) (p ell : ℕ) 
   (`GSTCanonicalSevenAxisBridge.vertex_carry_lt_four`). -/
   hcarry : ∀ c : CodimensionPoint V.X p, carry c < 4
 
+set_option linter.unusedVariables false in
 /-- **THE TASK-SIGNATURE TARGET.**  `GeometricTarget inp V p ell` — the
 geometric target of the canonical family `canonicalGenuineFamilyOf inp` at
 the world `V`; the G0 input record is carried for interface uniformity and
 PROVABLY does not enter the space. -/
-set_option linter.unusedVariables false in
 abbrev GeometricTarget (inp : ClassicalG0Inputs)
     (V : SmoothProjectiveComplexScheme) (p ell : ℕ) :=
   GeometricTargetCore V p ell

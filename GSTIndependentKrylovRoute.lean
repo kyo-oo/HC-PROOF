@@ -419,9 +419,19 @@ theorem realizedWordPair_cohomology_eq_smul_id_of_scalar_letters
     obtain ⟨d, hd⟩ := hscalar _ (Or.inl rfl)
     obtain ⟨c, hc⟩ := ih (fun e he => hscalar e (Or.inr he))
     refine ⟨q * d + c, ?_⟩
-    simp only [realizedWordPair, CycleClassOperatorPair.add, CycleClassOperatorPair.smul,
-      RealizedFiniteClosedCorrespondence.operatorPair_cohomology, hd, hc]
-    rw [smul_smul, add_smul]
+    -- W27-R9 residue: `hd`, obtained from `hscalar _ (Or.inl rfl)`, keeps the
+    -- letter operator in the `(q, R).2.cohomologyOperator` pair-projection
+    -- spelling, so a `simp only [hd, …]` consumption never fires (the f10a30f CI
+    -- round flagged `hd` as an unused simp argument) and the `rw` tail dies on
+    -- the unreduced `R.cohomologyOperator`.  Canonicalize the letter operator by
+    -- iota, pin the cons fold of `realizedWordPair` with the corpus's `rfl`-`have`
+    -- idiom (GSTWeightZeroVandermondeDischarge.lean:86-89; the fold is
+    -- definitionally transparent through `CycleClassOperatorPair.add`/`.smul` and
+    -- the `rfl`-proven `operatorPair_cohomology`), then consume literally.
+    have hR : R.cohomologyOperator = d • LinearMap.id := hd
+    have hword : (realizedWordPair ((q, R) :: W)).cohomologyOperator
+        = q • R.cohomologyOperator + (realizedWordPair W).cohomologyOperator := rfl
+    rw [hword, hc, hR, smul_smul, add_smul]
 
 /-- SCALAR LETTERS GIVE LINE-STABLE CERTIFICATES. -/
 theorem certificate_hodgeOperator_eq_smul_id_of_scalar_letters

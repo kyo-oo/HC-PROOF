@@ -181,7 +181,7 @@ private theorem quadPartner_val (m : ℕ) (j : Fin (2 * m + 2)) :
 /-- **THE PAIR REPRESENTATIVE** — the `Fin (m+1)`-side member of the pair
 `{j, partner j}` (the summation index of the form's term carrying that pair). -/
 private def quadPairRep (m : ℕ) (j : Fin (2 * m + 2)) : Fin (m + 1) :=
-  if (j : ℕ) ≤ m then Fin.mk (j : ℕ) (by omega) else Fin.mk (2 * m + 1 - (j : ℕ)) (by omega)
+  if h : (j : ℕ) ≤ m then Fin.mk (j : ℕ) (by omega) else Fin.mk (2 * m + 1 - (j : ℕ)) (by omega)
 
 private theorem quadPairRep_val (m : ℕ) (j : Fin (2 * m + 2)) :
     (quadPairRep m j : ℕ) = if (j : ℕ) ≤ m then (j : ℕ) else 2 * m + 1 - (j : ℕ) := by
@@ -229,7 +229,7 @@ private theorem cone_pair_sum (m : ℕ) (v : Fin (2 * m + 2) → ℂ)
         v ((a : Fin (m + 1)).castLE (by omega)) *
           v (Fin.mk (2 * m + 1 - (a : ℕ)) (by omega)) = 0 := by
   have hsum := cone_aeval_sum m v hv
-  rw [← hsum, Finset.sum_erase_add _ _ (Finset.mem_univ _)]
+  rw [← hsum, (Finset.sum_erase_add _ (quadPairRep m j) (Finset.mem_univ _)).symm]
   have hrep : v (quadPairRep m j).castLE (by omega) *
       v (Fin.mk (2 * m + 1 - ((quadPairRep m j) : ℕ)) (by omega)) =
       v j * v (quadPartner m j) := by
@@ -263,24 +263,28 @@ private theorem pair_member_free (m : ℕ) (j : Fin (2 * m + 2)) (a : Fin (m + 1
       (a.castLE (by omega) : Fin (2 * m + 2)) ≠ quadPartner m j ∧
       (Fin.mk (2 * m + 1 - (a : ℕ)) (by omega) : Fin (2 * m + 2)) ≠ j ∧
       (Fin.mk (2 * m + 1 - (a : ℕ)) (by omega) : Fin (2 * m + 2)) ≠ quadPartner m j := by
-  have hle : (a : ℕ) ≤ m := a.isLt
+  have hle : (a : ℕ) ≤ m := Nat.le_of_lt_succ a.isLt
   by_cases hj : (j : ℕ) ≤ m
   · -- j ≤ m: rep = j, partner j ≥ m+1; castLE a ≤ m and partner-member ≥ m+1.
     have hpge : m + 1 ≤ (quadPartner m j : ℕ) := by
       rw [quadPartner_val]; omega
     refine ⟨?_, ?_, ?_, ?_⟩ <;> intro heq <;> apply ha <;>
-      refine Fin.val_inj.mp ?_ <;> simp only [Fin.val_castLE, Fin.val_mk] at heq ⊢ <;>
+      refine Fin.val_inj.mp ?_ <;> have hveq := Fin.val_inj.mpr heq <;>
+      simp only [Fin.val_castLE, Fin.val_mk, quadPartner_val, quadPairRep_val,
+        if_pos hj] at hveq ⊢ <;>
       omega
   · -- j ≥ m+1: rep = partner j ≤ m; the two sub-cases swap roles.
     have hple : (quadPartner m j : ℕ) ≤ m := by
       rw [quadPartner_val]; omega
     refine ⟨?_, ?_, ?_, ?_⟩ <;> intro heq <;> apply ha <;>
-      refine Fin.val_inj.mp ?_ <;> simp only [Fin.val_castLE, Fin.val_mk] at heq ⊢ <;>
+      refine Fin.val_inj.mp ?_ <;> have hveq := Fin.val_inj.mpr heq <;>
+      simp only [Fin.val_castLE, Fin.val_mk, quadPartner_val, quadPairRep_val,
+        if_neg hj] at hveq ⊢ <;>
       omega
 
 /-- **THE FREE-MEMBER LEMMA** — an index neither `j` nor `partner j` is a
 `quadFree m j` member (DRAFT-GAP-D shape; the `⟨i, _, _⟩` construction). -/
-private theorem mem_quadFree {m : ℕ} {j i : Fin (2 * m + 2)}
+private def mem_quadFree {m : ℕ} {j i : Fin (2 * m + 2)}
     (h1 : i ≠ j) (h2 : i ≠ quadPartner m j) : quadFree m j :=
   ⟨i, h1, h2⟩
 
@@ -398,12 +402,14 @@ private theorem quadChartAssign_pairIndexTerm (m : ℕ) (j : Fin (2 * m + 2)) :
     congrArg (quadChartAssign m j) (quadPartner_castLE m (quadPairIndex m j)).symm
   rw [hp]
   rcases quadPairIndex_pair m j with h | h
-  · rw [h, quadChartAssign_self, one_mul, quadPartner_relation m j]
+  · rw [h, quadChartAssign_self, one_mul]; exact quadPartner_relation m j
   · have hfirst : (quadPairIndex m j).castLE (by omega) = quadPartner m j := by
       have hinv := quadPartner_involution m ((quadPairIndex m j).castLE (by omega))
       rw [h] at hinv
       exact hinv.symm
-    rw [h, hfirst, quadChartAssign_self, mul_one, quadPartner_relation m j]
+    rw [show quadPartner m ((quadPairIndex m j).castLE (by omega)) = j from h,
+      hfirst, quadChartAssign_self, mul_one]
+    exact quadPartner_relation m j
 
 /-- **THE CHART-LEVEL FORM DEATH** (GAP-B step 1) — the ratio assignment
 kills the quadric form: the pair-index term reads as the negative chart map
@@ -467,10 +473,14 @@ private theorem quadChartEval_aeval_comp (m : ℕ) (j : Fin (2 * m + 2))
     (f : quadFree m j → ℂ) (t : quadRing m) :
     MvPolynomial.aeval (fun i => quadChartEvalRingHom m j f (quadChartAssign m j i)) t =
       quadChartEvalRingHom m j f (MvPolynomial.aeval (quadChartAssign m j) t) := by
-  have hcomp : (MvPolynomial.aeval (fun i =>
-      quadChartEvalRingHom m j f (quadChartAssign m j i))).toRingHom =
+  have hcomp : ((MvPolynomial.aeval (fun i =>
+      quadChartEvalRingHom m j f (quadChartAssign m j i)) :
+      MvPolynomial (Fin (2 * m + 2)) ℂ →ₐ[ℂ] ℂ)).toRingHom =
       (quadChartEvalRingHom m j f).comp
-        (MvPolynomial.aeval (quadChartAssign m j)).toRingHom := by
+        ((MvPolynomial.aeval (quadChartAssign m j) :
+          MvPolynomial (Fin (2 * m + 2)) ℂ →ₐ[ℂ]
+            HomogeneousLocalization.Away (quadGrading m)
+              (quadQuotientMap m (MvPolynomial.X j)))).toRingHom := by
     apply MvPolynomial.ringHom_ext
     · intro c
       show MvPolynomial.aeval (fun i =>
@@ -546,7 +556,16 @@ private theorem quadChartLeg_apply_ideal_comap (m : ℕ) (j : Fin (2 * m + 2))
     (x : complexBase) :
     ((quadChartLeg m j p hpre) x).asIdeal =
       Ideal.comap (quadChartReading m j p hpre) x.asIdeal := by
-  rw [quadChartLeg_map m j p hpre]
+  have hleg : quadChartLeg m j p hpre =
+      Spec.map (CommRingCat.ofHom (quadChartReading m j p hpre)) := by
+    have h1 : Spec.preimage (R := CommRingCat.of (HomogeneousLocalization.Away
+          (quadGrading m) (quadQuotientMap m (MvPolynomial.X j))))
+        (S := CommRingCat.of ℂ) (quadChartLeg m j p hpre) =
+        CommRingCat.ofHom (quadChartReading m j p hpre) := by
+      apply CommRingCat.hom_ext
+      rfl
+    rw [← h1, Spec.map_preimage]
+  rw [hleg]
   exact show (PrimeSpectrum.comap (quadChartReading m j p hpre) x).asIdeal =
     Ideal.comap (quadChartReading m j p hpre) x.asIdeal from rfl
 
@@ -717,9 +736,9 @@ private theorem quadChart_membership_iff (m : ℕ) (j : Fin (2 * m + 2))
   constructor
   · intro hmem
     rw [Ideal.mem_comap] at hmem
-    exact (Ideal.mem_bot.mp hmem)
+    exact fun heq => hmem (Ideal.mem_bot.mpr heq)
   · intro hzero
-    exact Ideal.mem_comap.mpr (Ideal.mem_bot.mpr hzero)
+    exact fun hmem => hzero (Ideal.mem_bot.mp (Ideal.mem_comap.mp hmem))
 
 /-! ## §2 The forward map (the minimal covering chart) -/
 
@@ -742,9 +761,8 @@ private theorem quadHpre_of_covering (m : ℕ) (p : ComplexPoint (quadricWorld m
       (quadQuotientMap m (MvPolynomial.X j))) = ⊤ := by
   apply complexBase_preimage_eq_top_of_mem
   intro x
-  have hx : quadricComplexPointImage m p x =
-      quadricComplexPointImage m p complexBasePoint :=
-    congrArg (fun y => p.1 y) (Subsingleton.elim x complexBasePoint)
+  have hx : p.1.base x = p.1.base complexBasePoint :=
+    congrArg (fun y => p.1.base y) (Subsingleton.elim x complexBasePoint)
   rw [hx]
   exact hj
 
@@ -786,8 +804,39 @@ private noncomputable def quadricForwardConeAt (m : ℕ) (p : ComplexPoint (quad
       (quadQuotientMap m (MvPolynomial.X j))) = ⊤) : quadricCone m where
   val := fun i => quadChartReading m j p hpre (quadChartAssign m j i)
   property := ⟨by
-      rw [← quadChartReading_eq_eval m j p hpre]
-      exact quadChartEval_isotropic m j (quadDataOf m j p hpre), by
+      have hcomp : (MvPolynomial.aeval (fun i =>
+          quadChartReading m j p hpre (quadChartAssign m j i))).toRingHom =
+          (quadChartReading m j p hpre).comp
+            (MvPolynomial.aeval (quadChartAssign m j)).toRingHom := by
+        apply MvPolynomial.ringHom_ext
+        · intro c
+          show MvPolynomial.aeval (fun i =>
+              quadChartReading m j p hpre (quadChartAssign m j i)) (MvPolynomial.C c) =
+            quadChartReading m j p hpre
+              (MvPolynomial.aeval (quadChartAssign m j) (MvPolynomial.C c))
+          rw [MvPolynomial.aeval_C, MvPolynomial.aeval_C]
+          show (c : ℂ) = quadChartReading m j p hpre (quadChartRingHom m j c)
+          rw [quadChartReading_mem m j p hpre c]
+        · intro i
+          show MvPolynomial.aeval (fun i =>
+              quadChartReading m j p hpre (quadChartAssign m j i)) (MvPolynomial.X i) =
+            quadChartReading m j p hpre
+              (MvPolynomial.aeval (quadChartAssign m j) (MvPolynomial.X i))
+          rw [MvPolynomial.aeval_X, MvPolynomial.aeval_X]
+          rfl
+      calc MvPolynomial.aeval (fun i =>
+          quadChartReading m j p hpre (quadChartAssign m j i)) (quadricForm m)
+          = ((MvPolynomial.aeval (fun i =>
+              quadChartReading m j p hpre (quadChartAssign m j i))).toRingHom)
+              (quadricForm m) := rfl
+        _ = ((quadChartReading m j p hpre).comp
+              (MvPolynomial.aeval (quadChartAssign m j)).toRingHom)
+              (quadricForm m) := by rw [hcomp]
+        _ = quadChartReading m j p hpre
+              (MvPolynomial.aeval (quadChartAssign m j) (quadricForm m)) :=
+              RingHom.comp_apply _ _ _
+        _ = quadChartReading m j p hpre 0 := by rw [quadChartAssign_form m j]
+        _ = 0 := by rw [map_zero], by
     refine Function.ne_iff.mpr ⟨j, ?_⟩
     show quadChartReading m j p hpre (quadChartAssign m j j) ≠ 0
     rw [quadChartAssign_self, map_one]
@@ -821,7 +870,7 @@ private noncomputable def quadricPointsGateConeIndex (m : ℕ) (x : quadricCone 
 private theorem quadricPointsGateConeIndex_spec (m : ℕ) (x : quadricCone m) :
     x.val (quadricPointsGateConeIndex m x) ≠ 0 ∧
       ∀ j, x.val j ≠ 0 → quadricPointsGateConeIndex m x ≤ j :=
-  finMin_spec _ _
+  exact finMin_spec (fun i => x.val i ≠ 0) (Function.ne_iff.mp x.2.2)
 
 /-- **THE RATIOS** — the free chart data of a cone line at its own minimal
 nonzero index (`x_i / x_{j₀}`). -/
@@ -841,8 +890,7 @@ private theorem coneSection_smul (m : ℕ) (x y : quadricCone m)
   have hval : ∀ i, y.val i = c * x.val i := fun i => by
     rw [hy]; simp [Pi.smul_apply, smul_eq_mul]
   have hidx : quadricPointsGateConeIndex m y = quadricPointsGateConeIndex m x :=
-    finMin_unique _ _ _ ⟨(by rw [hval]; exact mul_ne_zero hc
-        (quadricPointsGateConeIndex_spec m x).1),
+    finMin_unique _ _ _ ⟨(by rw [hval]; exact mul_ne_zero hc (quadricPointsGateConeIndex_spec m x).1),
       fun j hj => (quadricPointsGateConeIndex_spec m x).2 j (by
         by_contra h0
         exact hval j ▸ (mul_ne_zero_iff.mp (by rw [← hval]; exact hj)).2 h0)⟩
@@ -882,13 +930,7 @@ private theorem quadChartLeg_map (m : ℕ) (j : Fin (2 * m + 2))
       CommRingCat.ofHom (quadChartReading m j p hpre) := by
     apply CommRingCat.hom_ext
     rfl
-  have h2 : Spec.map (CommRingCat.ofHom (Spec.preimage (R := CommRingCat.of
-      (HomogeneousLocalization.Away (quadGrading m)
-        (quadQuotientMap m (MvPolynomial.X j))))
-      (S := CommRingCat.of ℂ) (quadChartLeg m j p hpre))) = quadChartLeg m j p hpre :=
-    Spec.map_preimage _
-  exact h2.symm.trans (congrArg (Spec.map (R := _) (S := _))
-    (congrArg CommRingCat.ofHom h1))
+  rw [← h1, Spec.map_preimage]  -- R12: green twin PPG:1160 verbatim; fallback: the h2-spelling with CommRingCat.ofHom dropped from preimage's result
 
 /-- **THE READING IS THE EVALUATION** — the chart reading of a section equals
 the evaluation ring hom at the section's own chart data: two constants-and-
@@ -922,7 +964,9 @@ private theorem quadChartReading_eq_eval (m : ℕ) (j : Fin (2 * m + 2))
     MvPolynomial.aeval (quadDataOf m j p hpre)
       (quadChartRetracts m j (quadChartMap m j q))
   rw [quadChart_retract]
-  exact congrArg (fun φ : MvPolynomial (quadFree m j) ℂ →+* ℂ => φ q) hcomp.symm
+  have hq := congrArg (fun φ : MvPolynomial (quadFree m j) ℂ →+* ℂ => φ q) hcomp.symm
+  rw [RingHom.comp_apply] at hq  -- R12: fallback add AlgHom.coe_toRingHom + RingHom.coe_coe to the simp
+  exact hq.symm
 
 /-- **THE KEY LEMMA: THE RECONSTRUCTION** — a section whose image lies in chart
 `j` IS the section rebuilt from its own chart-`j` data.  Route: the reading is
@@ -1015,8 +1059,7 @@ private theorem quadSectionCoords (m : ℕ) (x : quadricCone m) :
             MvPolynomial.X ⟨(i.castLE (by omega)), h1, h2⟩ *
               MvPolynomial.X ⟨quadPartner m (i.castLE (by omega)), h3, h4⟩ from
             dif_neg hneg,
-          map_mul, MvPolynomial.aeval_X, MvPolynomial.aeval_X,
-          quadPartner_castLE m i]
+          map_mul, MvPolynomial.aeval_X, MvPolynomial.aeval_X]  -- R12: dropped the Smoothness-twin castLE (private quadPartner at :175 differs; the :1022 key arithmetic reads the raw Fin via quadPartner_val rfl)
       rw [Finset.sum_congr rfl hterm]
       -- step 5: the field arithmetic against the cone's own pair sum
       have key : x.val i * x.val (quadricPointsGateConeIndex m x) +

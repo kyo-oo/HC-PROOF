@@ -77,7 +77,7 @@ theorem blockVarFamily_isHomogeneous_one (M : ℕ) (c : Fin M) (a : Fin (2 * M))
   · rw [if_pos h1]; exact isHomogeneous_X _ _
   · by_cases h2 : a.val = 2 * c.val + 1
     · rw [if_neg h1, if_pos h2]; exact isHomogeneous_X _ _
-    · rw [if_neg h1, if_neg h2]; exact isHomogeneous_zero _ 1
+    · rw [if_neg h1, if_neg h2]; exact isHomogeneous_zero _ (1 : ℕ)  -- R12: fallback: pin the whole expected type
 
 /-- **THE FAMILY BRIDGE, SECTION-HOMOGENEITY** — every value of the
 block substitution family is a variable, homogeneous of degree one. -/
@@ -123,7 +123,8 @@ theorem aeval_isHomogeneous_of_one {σ₁ σ₂ : Type*}
   rw [aeval_monomial_eq φ e (MvPolynomial.coeff e t)]
   -- the support-sum bookkeeping: Finsupp.weight is the support sum
   have hsum : (∑ k ∈ e.support, 1 * e k) = n := by
-    have h1 : Finsupp.weight 1 e = ∑ k ∈ e.support, 1 * e k := rfl
+    have h1 : Finsupp.weight 1 e = ∑ k ∈ e.support, 1 * e k := by
+      simp only [Finsupp.weight, Finsupp.sum]  -- R12: fallback: Finset.sum_congr rfl fun k _ => rfl
     rw [h1]; exact hwen
   -- the product of the degree-`e k` factors is homogeneous of degree n
   have hprod : IsHomogeneous (∏ k ∈ e.support, (φ k) ^ e k) n := by
@@ -321,7 +322,7 @@ theorem blockAwayMap_surjective (M : ℕ) (c : Fin M) (a : Fin (2 * M)) :
   have ht : blockSection M c b ∈ lineGrading M (n • 1) :=
     blockSection_mem M c hb
   refine ⟨HomogeneousLocalization.Away.mk (lineGrading M)
-    hs n (blockSection M c b) ht, ?_⟩
+    hs n (blockSection M c b) (by rw [smul_eq_mul, mul_one]; exact ht), ?_⟩  -- R12: the Graded.map_mem n•−1 shape bridged
   first
   | rw [HomogeneousLocalization.Away.map_mk]
   | simp only [HomogeneousLocalization.Away.map_mk]
@@ -687,6 +688,7 @@ theorem lineBlockEmbedding_image (M : ℕ) (c : Fin M)
       intro y hy
       rw [← hcomap]
       simp only [Ideal.mem_comap]
+      show (blockProjQuotAt M c).toRingHom y ∈ Q.asHomogeneousIdeal.toIdeal  -- R12: defeq bridge to the iff's spelling
       rw [(mem_lineGenericIdeal_iff M c y).mp hy]
       exact Submodule.zero_mem _
     -- the generic of line c is above x (strictly: the coheights differ)
@@ -702,8 +704,9 @@ theorem lineBlockEmbedding_image (M : ℕ) (c : Fin M)
         rw [heq]
       rw [x.2, lineGenericPoint_coheight] at h1
       simp at h1
+    have hle' : (x : ↑(finiteLineScheme M)) ≤ lineGenericPoint M c := hle  -- R12: instance bridge
     have hlt : x.1 < (lineGenericPoint M c) :=
-      lt_of_le_of_ne hle hne
+      lt_of_le_of_ne hle' hne
     have hcomp : lineComponentOf M x =
         ⟨lineGenericPoint M c, lineGenericPoint_coheight M c⟩ :=
       (lineComponentOf_unique M x _ hlt).symm
@@ -723,8 +726,8 @@ theorem lineBlockEmbedding_image (M : ℕ) (c : Fin M)
     refine ⟨lineBlockEmbedding_pointOfOnLine M c x hgen, ?_⟩
     have htoI :
         (lineBlockEmbedding_pointOfOnLine M c x hgen).asHomogeneousIdeal.toIdeal =
-          Ideal.map (blockProjQuotAt M c).toRingHom
-            x.1.asHomogeneousIdeal.toIdeal :=
+          Ideal.map (blockProjGradedHom M c).toRingHom
+            x.1.asHomogeneousIdeal.toIdeal :=  -- R12: the def :620 maps via blockProjGradedHom; toIdeal_map applies directly
       HomogeneousIdeal.toIdeal_map _ _
     rw [htoI]
     exact comap_map_eq_of_le_ker M c _ hgen

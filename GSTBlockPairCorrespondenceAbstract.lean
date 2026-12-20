@@ -95,12 +95,12 @@ open GSTClassicalHodgeFiniteClosedCorrespondence
 
 namespace GSTBlockPairCorrespondenceAbstract
 
-/-- The homogeneous grading of the standard coordinate ring — the corpus's own
-`MvPolynomial.gradedAlgebra` local instance (GSTProjectiveOverC.lean:34,
-GSTClassicalHodgeProjectiveSelfCorrespondences.lean:39; pin
-`MvPolynomial_Homogeneous.lean:613-620` prescribes exactly this attribute:
-Mathlib refuses it as a global instance by design).  §4's separatedness export
-synthesizes `GradedRing (ProjectiveGrading n)` for `Proj.toSpecZero` through it. -/
+-- The homogeneous grading of the standard coordinate ring — the corpus's own
+-- `MvPolynomial.gradedAlgebra` local instance (GSTProjectiveOverC.lean:34,
+-- GSTClassicalHodgeProjectiveSelfCorrespondences.lean:39; pin
+-- `MvPolynomial_Homogeneous.lean:613-620` prescribes exactly this attribute:
+-- Mathlib refuses it as a global instance by design).  §4's separatedness export
+-- synthesizes `GradedRing (ProjectiveGrading n)` for `Proj.toSpecZero` through it.
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 variable {B T A X : Scheme}
@@ -396,7 +396,7 @@ theorem pairMap_leftFiber_finite (σA : A ⟶ B) (σX : X ⟶ B) (f g : A ⟶ X)
     ext z
     simp only [Set.mem_setOf_eq, hp z]
   rw [hset]
-  rcases eq_empty_or_nonempty {z : A | f z = x} with h | ⟨z, hz⟩
+  rcases Set.eq_empty_or_nonempty {z : A | f z = x} with h | ⟨z, hz⟩
   · rw [h]
     exact Set.finite_empty
   · refine Set.Finite.subset (Set.finite_singleton z) ?_

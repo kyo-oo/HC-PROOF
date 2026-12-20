@@ -332,10 +332,40 @@ theorem blockPairShiftOperator_pointClass (M : ℕ) [NeZero M]
           (finiteLineAnalytificationUnconditional M)
           (finiteLineAnalytificationUnconditional_space M) ω c'
       else 0 := by
-  rw [blockPairShiftOperator_apply, blockPairReadFunctional_apply]
+  -- W27-R7b: the carrier seam — the point-class family is
+  -- `singularCohomologyOf`-typed while the operator's carrier is the
+  -- `RationalSingularCohomology` abbrev of the datum's analytification
+  -- (an `rfl` bridge at default transparency only), so the goal is not
+  -- type-correct at implicit transparency and `rw`'s kabstract check
+  -- rolls the rewrite back (the wave-9-I/9-J class).  House repair: full
+  -- term mode, the SWEEP-F1 §1.2 kill idiom.
   by_cases h : k = c
-  · rw [if_pos h, if_pos h, one_smul]
-  · rw [if_neg h, if_neg h, zero_smul]
+  · refine Eq.trans (blockPairShiftOperator_apply M ω hω c c'
+        (finiteLinePointClass M (finiteLineWorld M)
+          (finiteLineAnalytificationUnconditional M)
+          (finiteLineAnalytificationUnconditional_space M) ω k)) ?_
+    refine Eq.trans (congrArg (fun r : ℚ =>
+        r • finiteLinePointClass M (finiteLineWorld M)
+          (finiteLineAnalytificationUnconditional M)
+          (finiteLineAnalytificationUnconditional_space M) ω c')
+      (Eq.trans (blockPairReadFunctional_apply M ω hω c k) (if_pos h))) ?_
+    exact Eq.trans (one_smul ℚ (finiteLinePointClass M (finiteLineWorld M)
+          (finiteLineAnalytificationUnconditional M)
+          (finiteLineAnalytificationUnconditional_space M) ω c'))
+      (if_pos h).symm
+  · refine Eq.trans (blockPairShiftOperator_apply M ω hω c c'
+        (finiteLinePointClass M (finiteLineWorld M)
+          (finiteLineAnalytificationUnconditional M)
+          (finiteLineAnalytificationUnconditional_space M) ω k)) ?_
+    refine Eq.trans (congrArg (fun r : ℚ =>
+        r • finiteLinePointClass M (finiteLineWorld M)
+          (finiteLineAnalytificationUnconditional M)
+          (finiteLineAnalytificationUnconditional_space M) ω c')
+      (Eq.trans (blockPairReadFunctional_apply M ω hω c k) (if_neg h))) ?_
+    exact Eq.trans (zero_smul ℚ (finiteLinePointClass M (finiteLineWorld M)
+          (finiteLineAnalytificationUnconditional M)
+          (finiteLineAnalytificationUnconditional_space M) ω c'))
+      (if_neg h).symm
 
 /-- **OPERATOR SPAN STABILITY** — the shift operator lands the whole
 degree-two cohomology inside the point-class span (it only ever writes the
@@ -349,7 +379,18 @@ theorem blockPairShiftOperator_mem_span (M : ℕ) [NeZero M]
       Submodule.span ℚ (Set.range (finiteLinePointClass M (finiteLineWorld M)
         (finiteLineAnalytificationUnconditional M)
         (finiteLineAnalytificationUnconditional_space M) ω)) := by
-  rw [blockPairShiftOperator_apply]
+  -- W27-R7b: the same carrier seam — the membership goal elaborates at the
+  -- operator's `RationalSingularCohomology` spelling, and the
+  -- `smul_mem`/`subset_span` instance synthesis at the mixed spelling
+  -- stalls.  Re-spell the goal once at the point-class spelling (defeq at
+  -- default transparency, the `:= rfl` of `blockPairShiftOperator_apply`),
+  -- then the green-twin receipt (GSTQuadricRulingLetterSupply.lean:167-169).
+  show blockPairReadFunctional M ω hω c v • finiteLinePointClass M (finiteLineWorld M)
+      (finiteLineAnalytificationUnconditional M)
+      (finiteLineAnalytificationUnconditional_space M) ω c' ∈
+    Submodule.span ℚ (Set.range (finiteLinePointClass M (finiteLineWorld M)
+      (finiteLineAnalytificationUnconditional M)
+      (finiteLineAnalytificationUnconditional_space M) ω))
   exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨c', rfl⟩)
 
 /-! ## §4 THE LETTER -/

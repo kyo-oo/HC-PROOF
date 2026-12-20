@@ -421,7 +421,7 @@ private theorem gateDescent {VQ : Type} [AddCommGroup VQ] [Module ℚ VQ]
       have hvu : v = x - u := by rw [← huv]; abel
       have hvF : v ∈ G.F k := by
         rw [hvu]
-        exact Submodule.sub_mem hx huF
+        exact Submodule.sub_mem _ hx huF
       have hvcomp : v ∈ gateComponents G ⟨k, by omega⟩ :=
         Submodule.mem_inf.mpr ⟨hvF, hv⟩
       have huSup : u ∈ (⨆ a, gateComponents G a) := ih (k + 1) (by omega) u hu
@@ -483,7 +483,7 @@ theorem gateComponents_indep {VQ : Type} [AddCommGroup VQ] [Module ℚ VQ]
     have hvu : u = z - v := by rw [← huv]; abel
     have huG : u ∈ conjugateSpan G.κ (G.F (n - i.val)) := by
       rw [hvu]
-      exact Submodule.sub_mem hzG hvmono
+      exact Submodule.sub_mem _ hzG hvmono
     have hdisj1 : (G.F (i.val + 1)) ⊓ (conjugateSpan G.κ (G.F (n - i.val))) = ⊥ := by
       have h := G.disj (i.val + 1)
       have hidx : n + 1 - (i.val + 1) = n - i.val := by omega

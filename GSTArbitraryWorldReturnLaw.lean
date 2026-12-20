@@ -306,6 +306,7 @@ theorem worldtraceReturnLaw_full_iff_of_universe
     have hset : {s : S | x ∈ (fun _ : S =>
         (⊤ : Submodule ℚ (ClassicalHodgeFiber V H p))) s} = (Set.univ : Set S) := by
       ext s
+      simp only [Set.mem_setOf_eq]
       exact ⟨fun _ => Set.mem_univ s, fun _ => Submodule.mem_top⟩
     rwa [hset] at hneg
   · intro htop x _

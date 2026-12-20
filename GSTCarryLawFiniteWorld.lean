@@ -63,14 +63,14 @@ theorem trivial_defect_carry_iff_charge_zero (delta : B →+ T) :
 
 /-- **THE GENERAL CARRY FORM.**  For any defect `E`, the carry law says exactly
 that the defect displacements `E b - b` are uncharged (`map_sub`, `sub_self`;
-conversely `← sub_eq_zero` and `map_sub`). -/
+conversely `← sub_eq_zero` and `← map_sub` at the goal root, `Mathlib.RingTheory/Henselian.lean:140`-idiom). -/
 theorem carry_iff_charge_preserve (delta : B →+ T) (E : Module.End ℚ B) :
     (∀ b, delta (E b) = delta b) ↔ ∀ b, delta (E b - b) = 0 := by
   constructor
   · intro h b
     rw [map_sub, h b, sub_self]
   · intro h b
-    rw [← sub_eq_zero, map_sub]
+    rw [← sub_eq_zero, ← map_sub]
     exact h b
 
 /-- **THE CORRECTED-READ CONSEQUENCE.**  Under `hcarry` the telescope's source
@@ -81,10 +81,10 @@ theorem corrected_read_charge (delta : B →+ T) (E : Module.End ℚ B)
   rw [map_sub, hcarry b, sub_self]
 
 /-- The same law for the satellite read written as `LinearMap.id - E`
-(`GSTExoticSpaceConstruction.satelliteRead`). -/
+(`GSTExoticSpaceConstruction.satelliteRead`); the leaf ascription is CI-load-bearing. -/
 theorem corrected_read_charge_id_sub (delta : B →+ T) (E : Module.End ℚ B)
     (hcarry : ∀ b, delta (E b) = delta b) (b : B) :
-    delta ((LinearMap.id - E) b) = 0 := by
+    delta (((LinearMap.id : Module.End ℚ B) - E) b) = 0 := by -- R6: CI fallback delta ((LinearMap.id - E : Module.End ℚ B) b) = 0
   rw [LinearMap.sub_apply, LinearMap.id_apply]
   exact corrected_read_charge delta E hcarry b
 
