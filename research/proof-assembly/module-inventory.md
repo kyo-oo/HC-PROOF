@@ -43,7 +43,7 @@ Total modules: 1354; active cone: 228; diagnostic-only cone: 90.
 | [GSTBlockPairCorrespondence](../../GSTBlockPairCorrespondence.lean) | research/archive | — | 4 | 2 |
 | [GSTBlockPairCorrespondenceAbstract](../../GSTBlockPairCorrespondenceAbstract.lean) | research/archive | — | 2 | 2 |
 | [GSTBlockPairLetter](../../GSTBlockPairLetter.lean) | research/archive | — | 3 | 2 |
-| [GSTBlockPairLetterFiberRows](../../GSTBlockPairLetterFiberRows.lean) | research/archive | — | 2 | 0 |
+| [GSTBlockPairLetterFiberRows](../../GSTBlockPairLetterFiberRows.lean) | research/archive | — | 2 | 2 |
 | [GSTBlockPairLetterOperator](../../GSTBlockPairLetterOperator.lean) | research/archive | — | 3 | 2 |
 | [GSTBlockPairNativeImage](../../GSTBlockPairNativeImage.lean) | research/archive | — | 2 | 2 |
 | [GSTC1Finiteness](../../GSTC1Finiteness.lean) | research/archive | — | 12 | 2 |
@@ -646,7 +646,7 @@ Total modules: 1354; active cone: 228; diagnostic-only cone: 90.
 | [GSTGL1Projective](../../GSTGL1Projective.lean) | research/archive | — | 8 | 2 |
 | [GSTGL1TwelvePoint](../../GSTGL1TwelvePoint.lean) | research/archive | — | 12 | 2 |
 | [GSTGL2Instances](../../GSTGL2Instances.lean) | research/archive | — | 23 | 2 |
-| [GSTGL2RankTwo](../../GSTGL2RankTwo.lean) | research/archive | — | 15 | 0 |
+| [GSTGL2RankTwo](../../GSTGL2RankTwo.lean) | research/archive | — | 15 | 2 |
 | [GSTGeneralSpace](../../GSTGeneralSpace.lean) | diagnostic | original X | 0 | 1 |
 | [GSTGeneralSpaceCohomology](../../GSTGeneralSpaceCohomology.lean) | diagnostic | — | 1 | 1 |
 | [GSTGeneralSpaceDuality](../../GSTGeneralSpaceDuality.lean) | diagnostic | — | 1 | 1 |
@@ -900,7 +900,7 @@ Total modules: 1354; active cone: 228; diagnostic-only cone: 90.
 | [GSTModerateLatticeGate](../../GSTModerateLatticeGate.lean) | research/archive | — | 3 | 1 |
 | [GSTMonogenicHigherRankSeparation](../../GSTMonogenicHigherRankSeparation.lean) | research/archive | — | 1 | 2 |
 | [GSTMonogenicSeparation](../../GSTMonogenicSeparation.lean) | research/archive | — | 5 | 2 |
-| [GSTMonogenicSeparationChargeDetection](../../GSTMonogenicSeparationChargeDetection.lean) | research/archive | — | 7 | 0 |
+| [GSTMonogenicSeparationChargeDetection](../../GSTMonogenicSeparationChargeDetection.lean) | research/archive | — | 7 | 2 |
 | [GSTMonogenicStrata](../../GSTMonogenicStrata.lean) | research/archive | — | 6 | 2 |
 | [GSTMorphismCompositionCascade](../../GSTMorphismCompositionCascade.lean) | research/archive | — | 1 | 0 |
 | [GSTMultiChannelHodgeCosmology](../../GSTMultiChannelHodgeCosmology.lean) | research/archive | finite line, original X, quadric | 2 | 3 |
@@ -1055,7 +1055,7 @@ Total modules: 1354; active cone: 228; diagnostic-only cone: 90.
 | [GSTRadixWorldDynamics](../../GSTRadixWorldDynamics.lean) | active | finite line, original X, quadric | 2 | 4 |
 | [GSTReadInvisibleCanceller](../../GSTReadInvisibleCanceller.lean) | research/archive | — | 2 | 1 |
 | [GSTRealizationWeld](../../GSTRealizationWeld.lean) | research/archive | quadric | 1 | 1 |
-| [GSTRecordAtModelWorlds](../../GSTRecordAtModelWorlds.lean) | research/archive | — | 31 | 0 |
+| [GSTRecordAtModelWorlds](../../GSTRecordAtModelWorlds.lean) | research/archive | — | 31 | 2 |
 | [GSTRecordAtModelWorldsAssembly](../../GSTRecordAtModelWorldsAssembly.lean) | research/archive | — | 19 | 0 |
 | [GSTRecursiveDFoldSource](../../GSTRecursiveDFoldSource.lean) | research/archive | — | 1 | 1 |
 | [GSTRecycledCycleBirth](../../GSTRecycledCycleBirth.lean) | research/archive | — | 1 | 1 |
@@ -1104,7 +1104,7 @@ Total modules: 1354; active cone: 228; diagnostic-only cone: 90.
 | [GSTSplitBoundaryProjection](../../GSTSplitBoundaryProjection.lean) | research/archive | — | 0 | 1 |
 | [GSTSquarePureHodgeDuality](../../GSTSquarePureHodgeDuality.lean) | active | finite line, original X, quadric | 2 | 4 |
 | [GSTStratificationGate](../../GSTStratificationGate.lean) | research/archive | — | 3 | 1 |
-| [GSTStratificationModelWorlds](../../GSTStratificationModelWorlds.lean) | research/archive | — | 15 | 0 |
+| [GSTStratificationModelWorlds](../../GSTStratificationModelWorlds.lean) | research/archive | — | 15 | 2 |
 | [GSTStrictCollisionRecursion](../../GSTStrictCollisionRecursion.lean) | diagnostic | — | 0 | 1 |
 | [GSTStrictFiberPadding](../../GSTStrictFiberPadding.lean) | diagnostic | — | 0 | 1 |
 | [GSTSubsingletonRegistry](../../GSTSubsingletonRegistry.lean) | research/archive | — | 24 | 2 |

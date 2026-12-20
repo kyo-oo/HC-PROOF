@@ -125,6 +125,11 @@ on:
       - 'GSTBirthFiltrationExact.lean'
       - 'lakefile.toml'
       - '.github/workflows/gst-source-construction.yml'
+      - 'GSTBlockPairLetterFiberRows.lean'
+      - 'GSTGL2RankTwo.lean'
+      - 'GSTRecordAtModelWorlds.lean'
+      - 'GSTStratificationModelWorlds.lean'
+      - 'GSTMonogenicSeparationChargeDetection.lean'
   workflow_dispatch:
 permissions:
   contents: read
