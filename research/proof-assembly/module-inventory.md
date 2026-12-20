@@ -635,7 +635,7 @@ Total modules: 1354; active cone: 228; diagnostic-only cone: 90.
 | [GSTG0BTwelvePointGate](../../GSTG0BTwelvePointGate.lean) | research/archive | — | 11 | 2 |
 | [GSTG0CArbitraryWorld](../../GSTG0CArbitraryWorld.lean) | research/archive | — | 4 | 2 |
 | [GSTG0DArbitraryWorld](../../GSTG0DArbitraryWorld.lean) | research/archive | — | 3 | 2 |
-| [GSTG0DLawsAtModelWorlds](../../GSTG0DLawsAtModelWorlds.lean) | research/archive | — | 9 | 0 |
+| [GSTG0DLawsAtModelWorlds](../../GSTG0DLawsAtModelWorlds.lean) | research/archive | — | 9 | 2 |
 | [GSTG0DebtPn](../../GSTG0DebtPn.lean) | research/archive | — | 3 | 1 |
 | [GSTG0GateDischargeGAGA](../../GSTG0GateDischargeGAGA.lean) | research/archive | — | 2 | 1 |
 | [GSTG0IdentificationSeam](../../GSTG0IdentificationSeam.lean) | research/archive | — | 2 | 2 |
@@ -1196,7 +1196,7 @@ Total modules: 1354; active cone: 228; diagnostic-only cone: 90.
 | [GSTWorldRecoordinationGroupoid](../../GSTWorldRecoordinationGroupoid.lean) | active | finite line, original X, quadric | 2 | 4 |
 | [GSTWorldtraceArithmetic](../../GSTWorldtraceArithmetic.lean) | active | finite line, original X, quadric | 3 | 4 |
 | [GSTWorldtraceMahlerRelativePrecision](../../GSTWorldtraceMahlerRelativePrecision.lean) | research/archive | — | 4 | 1 |
-| [GSTZFamilyCompletion](../../GSTZFamilyCompletion.lean) | research/archive | — | 11 | 0 |
+| [GSTZFamilyCompletion](../../GSTZFamilyCompletion.lean) | research/archive | — | 11 | 2 |
 | [HCProof](../../HCProof.lean) | research/archive | — | 83 | 0 |
 | [HCProofHodgeChannels](../../HCProofHodgeChannels.lean) | research/archive | — | 9 | 1 |
 | [HamSandwich.H2SphereAudit](../../HamSandwich/H2SphereAudit.lean) | research/archive | — | 1 | 0 |

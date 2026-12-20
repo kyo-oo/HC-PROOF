@@ -141,6 +141,8 @@ on:
       - 'GSTRecordAtModelWorldsAssembly.lean'
       - 'GSTVandermondeDisconnectedSupply.lean'
       - 'GSTChargeDetectionNonvanishing.lean'
+      - 'GSTG0DLawsAtModelWorlds.lean'
+      - 'GSTZFamilyCompletion.lean'
   workflow_dispatch:
 permissions:
   contents: read
