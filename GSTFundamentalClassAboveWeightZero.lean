@@ -201,7 +201,7 @@ end Engine
 point of the honest prime lattice with its coheight-zero receipt (the
 block-quotient point algebra's own component indexing,
 `GSTFiniteLinePointAlgebra.lean:737-758,937-942`). -/
-noncomputable def lineComponentPoint (M : ℕ) (i : Fin M) :
+noncomputable def lineComponentPoint (M : ℕ) [NeZero M] (i : Fin M) :
     CodimensionPoint (finiteLineWorld M).X 0 :=
   ⟨lineGenericPoint M i, lineGenericPoint_coheight M i⟩
 
@@ -210,7 +210,7 @@ coheight-`0` point) names its line through the honest prime lattice
 (`lineIndexOfGeneric`, `GSTFiniteLinePointAlgebra.lean:1317-1328`); the
 letter born at `η` is the unit weight-`1` point cycle at that line's closed
 point (`lineClosedPointAt`, `:759-783`, coheight one at `:1209-1210`). -/
-noncomputable def lineClosedPointOnComponent (M : ℕ)
+noncomputable def lineClosedPointOnComponent (M : ℕ) [NeZero M]
     (η : CodimensionPoint (finiteLineWorld M).X 0) :
     CodimensionPoint (finiteLineWorld M).X 1 :=
   ⟨lineClosedPointAt M (lineIndexOfGeneric M η),
@@ -219,7 +219,7 @@ noncomputable def lineClosedPointOnComponent (M : ℕ)
 /-- **THE COMPONENT'S GENERIC INDEX IS ITS OWN INDEX** (the
 `lineIndexOfGeneric_lineGenericPoint` law, `GSTFiniteLinePointAlgebra.lean:
 1326-1328`, through the component-point spelling). -/
-theorem lineIndexOfGeneric_lineComponentPoint (M : ℕ) (i : Fin M) :
+theorem lineIndexOfGeneric_lineComponentPoint (M : ℕ) [NeZero M] (i : Fin M) :
     lineIndexOfGeneric M (lineComponentPoint M i) = i :=
   lineIndexOfGeneric_lineGenericPoint M i
 
@@ -227,7 +227,7 @@ theorem lineIndexOfGeneric_lineComponentPoint (M : ℕ) (i : Fin M) :
 point of a component's line is the component's own generic point (the
 owner's component law `lineClosedPointAt_component`,
 `GSTFiniteLinePointAlgebra.lean:1392-1395`). -/
-theorem lineClosedPointOnComponent_component (M : ℕ)
+theorem lineClosedPointOnComponent_component (M : ℕ) [NeZero M]
     (η : CodimensionPoint (finiteLineWorld M).X 0) :
     lineComponentOf M (lineClosedPointOnComponent M η) =
       ⟨lineGenericPoint M (lineIndexOfGeneric M η),
@@ -237,7 +237,7 @@ theorem lineClosedPointOnComponent_component (M : ℕ)
 /-- **THE COMPONENT INDEX OF THE BORN LETTER.**  The point class born at the
 component `η` is indexed by `η`'s own line — the birth lands ON ITS SOURCE
 COMPONENT, the schedule's own address law. -/
-theorem lineIndexOfGeneric_lineClosedPointOnComponent (M : ℕ)
+theorem lineIndexOfGeneric_lineClosedPointOnComponent (M : ℕ) [NeZero M]
     (η : CodimensionPoint (finiteLineWorld M).X 0) :
     lineIndexOfGeneric M (lineComponentOf M (lineClosedPointOnComponent M η)) =
       lineIndexOfGeneric M η := by
@@ -381,7 +381,7 @@ theorem componentBirth_response_one (M : ℕ) [NeZero M]
     (hspace : A.space = TopCat.of (sphereUnionSpace M))
     (ω : singularCohomologyOf (TopCat.of unitSphereType) 2)
     (η : CodimensionPoint (finiteLineWorld M).X 0) :
-    (componentBirthProgram M V A hspace ω).response (fun _ => ()) 1 |>.2
+    ((componentBirthProgram M V A hspace ω).response (fun _ => ()) 1).2
         (Finsupp.single η (1 : ℚ)) =
       codimensionPointCycle (finiteLineWorld M).X 1
         (lineClosedPointOnComponent M η) := by
@@ -395,7 +395,7 @@ theorem componentBirth_response_ne_zero (M : ℕ) [NeZero M]
     (hspace : A.space = TopCat.of (sphereUnionSpace M))
     (ω : singularCohomologyOf (TopCat.of unitSphereType) 2)
     (η : CodimensionPoint (finiteLineWorld M).X 0) :
-    (componentBirthProgram M V A hspace ω).response (fun _ => ()) 1 |>.2
+    ((componentBirthProgram M V A hspace ω).response (fun _ => ()) 1).2
         (Finsupp.single η (1 : ℚ)) ≠ 0 := by
   rw [componentBirth_response_one]
   exact codimensionPointCycle_ne_zero _
@@ -410,8 +410,8 @@ theorem componentBirth_responseClass_one (M : ℕ) [NeZero M]
     (ω : singularCohomologyOf (TopCat.of unitSphereType) 2)
     (η : CodimensionPoint (finiteLineWorld M).X 0) :
     honestCycleClassOne M V A hspace ω
-        ((componentBirthProgram M V A hspace ω).response (fun _ => ()) 1).2
-          (Finsupp.single η (1 : ℚ)) =
+        (((componentBirthProgram M V A hspace ω).response (fun _ => ()) 1).2
+          (Finsupp.single η (1 : ℚ))) =
       finiteLinePointClass M V A hspace ω (lineIndexOfGeneric M η) := by
   rw [response_one_birth]
   exact componentBirthClass M V A hspace ω η
@@ -428,8 +428,8 @@ theorem componentBirth_responseClass_apply (M : ℕ) [NeZero M]
     (componentBirthProgram M V A hspace ω).responseClass (fun _ => ()) 1
         (Finsupp.single η (1 : ℚ)) =
       honestCycleClassOne M V A hspace ω
-        ((componentBirthProgram M V A hspace ω).response (fun _ => ()) 1).2
-          (Finsupp.single η (1 : ℚ)) :=
+        (((componentBirthProgram M V A hspace ω).response (fun _ => ()) 1).2
+          (Finsupp.single η (1 : ℚ))) :=
   rfl
 
 /-! ## §2 The born classes: nonvanishing and independence -/
@@ -454,7 +454,7 @@ theorem componentBirthClass_ne_zero (M : ℕ) [NeZero M]
 generic-index law of the honest prime lattice, read on the codimension-`0`
 lattice (`lineIndexOfGeneric_spec` + `lineGenericPoint_injective`,
 `GSTFiniteLinePointAlgebra.lean:1267-1324`). -/
-theorem lineIndexOfGeneric_injective (M : ℕ) :
+theorem lineIndexOfGeneric_injective (M : ℕ) [NeZero M] :
     Function.Injective
       (fun η : CodimensionPoint (finiteLineWorld M).X 0 =>
         lineIndexOfGeneric M η) := by
@@ -547,7 +547,7 @@ are exactly `⟨0⟩` and `⟨X⟩`; `⟨X⟩` lifts to the `i`-th generic ideal
 case dies by the elementary descent already proved
 (`no_intermediate_pointAt`, `:979`).  Both halves are the block-quotient
 point algebra's own machine — the gate is the last inch of the lattice. -/
-def LineWorldPointBound (M : ℕ) : Prop :=
+def LineWorldPointBound (M : ℕ) [NeZero M] : Prop :=
   ∀ x : (finiteLineWorld M).X, Order.coheight x ≤ ((1 : ℕ) : ℕ∞)
 
 /-- **THE LINE-WORLD FUNDAMENTAL-CLASS RECORD.**  The gate's fields at the
@@ -804,10 +804,16 @@ noncomputable def fundamentalClassTransport
   toFun Z := cohomologySpaceCastLinear h (cl Z)
   map_add' := by
     intro Z W
-    simpa [map_add] using (cohomologySpaceCastLinear h).map_add (cl Z) (cl W)
+    show cohomologySpaceCastLinear h (cl (Z + W)) =
+      cohomologySpaceCastLinear h (cl Z) + cohomologySpaceCastLinear h (cl W)
+    rw [LinearMap.map_add cl Z W]
+    exact (cohomologySpaceCastLinear h).map_add (cl Z) (cl W)
   map_smul' := by
     intro q Z
-    simpa [map_smul] using (cohomologySpaceCastLinear h).map_smul q (cl Z)
+    show cohomologySpaceCastLinear h (cl (q • Z)) =
+      q • cohomologySpaceCastLinear h (cl Z)
+    rw [LinearMap.map_smul cl q Z]
+    exact (cohomologySpaceCastLinear h).map_smul q (cl Z)
 
 /-- **THE TRANSPORT PRESERVES THE SEED NONVANISHING.**  The gate's
 `point_ne_zero` field survives the seam: a transported nonzero point class
@@ -1010,7 +1016,6 @@ theorem lineWorldInterface_weight_one_born
         (codimensionPointCycle (finiteLineWorld M).X 1
           (lineClosedPointOnComponent M η)) = _
   rw [h1]
-  rfl
 
 /-! ## Receipts (the kernel verdict is the arbiter) -/
 

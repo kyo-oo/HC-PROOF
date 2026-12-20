@@ -1,0 +1,22 @@
+RUN 323 @ 0e53bfd (GST Proof Spine) — FAILURE
+236 kernel errors across 19 modules
+
+GSTQuadricLiveHomology: 101
+GSTFundamentalClassAboveWeightZero: 26
+GSTQuadricPointsGateDischarge: 22
+GSTG0BTwelvePoint: 13
+GSTG0BProjective: 10
+GSTChartHCPointTwelve: 10
+GSTLineBlockEmbedding: 8
+GSTQuadricAntisymmetryDischarge: 8
+GSTDisconnectedSupply: 8
+GSTSevenAxisExoticComposition: 7
+GSTG0BFiniteLine: 6
+GSTNavigationDivisionReadTransport: 5
+GSTSevenAxisReadSpace: 4
+GSTResidualProducerLaws: 3
+GSTG0BFinitePoint: 1
+GSTHconnArbitrary: 1
+GSTExoticSourceExistence: 1
+GSTExoticDefectOperator: 1
+GSTPermanentReserveReservoir: 1

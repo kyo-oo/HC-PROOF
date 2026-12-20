@@ -105,25 +105,27 @@ namespace GSTQuadricPointsGateDischarge
 /-! ## §0 The infrastructure (the private bridges, all green-derivable) -/
 
 /-- **THE ONE-POINT RECEIPT** — `complexBase = Spec (CommRingCat.of ℂ)` is a
-single point: every prime of the field `ℂ` is `⊥` (a proper ideal of a field
-contains no unit; a nonzero element is a unit).  The template's bridge-1
-pattern (the finite-line discharge's own `complexBase_subsingleton`). -/
+single point: every ideal of the field `ℂ` is `⊥` or `⊤` (the division-ring
+receipt `Ideal.eq_bot_or_top`, pin `research/pin/mathlib-51e6992/
+RingTheory_Ideal_Lattice.lean:107`), and a prime ideal is never `⊤`
+(`Ideal.IsPrime.ne_top`), so every prime is `⊥`.  The green twin
+`complexBaseSubsingleton` (`GSTProjectivePointsGate.lean:1241-1248`), the
+template's bridge-1 pattern. -/
 private theorem complexBase_subsingleton : Subsingleton complexBase := by
   refine ⟨fun x y => ?_⟩
   have hbot : ∀ z : complexBase, z.asIdeal = ⊥ := by
     intro z
-    refine Ideal.eq_bot_iff.mpr fun r hr => ?_
-    by_contra hr0
-    have h1 : (1 : ℂ) ∈ z.asIdeal := by
-      have h2 : r⁻¹ * r ∈ z.asIdeal := z.asIdeal.mul_mem_left _ _ hr
-      rwa [inv_mul_cancel₀ hr0] at h2
-    exact z.isPrime.ne_top ((Ideal.eq_top_iff_one z.asIdeal).mpr h1)
+    rcases Ideal.eq_bot_or_top z.asIdeal with h | h
+    · exact h
+    · exact absurd h z.isPrime.ne_top
   exact PrimeSpectrum.ext (by rw [hbot x, hbot y])
 
 /-- **THE BASE POINT** — the unique point of the one-point base (the zero
-prime of the field).  RISK-SITE: the exact `Nonempty` spelling. -/
+prime of the field), the direct constructor `⟨⊥, Ideal.bot_prime⟩` (the pin's
+`Ideal.bot_prime`, `research/pin/mathlib-51e6992/RingTheory_Ideal_Prime.lean:96`;
+the green twin `complexBasePoint`, `GSTProjectivePointsGate.lean:1254-1255`). -/
 private noncomputable def complexBasePoint : complexBase :=
-  (PrimeSpectrum.nonempty (R := CommRingCat.of ℂ)).some
+  (⟨⊥, Ideal.bot_prime⟩ : PrimeSpectrum (CommRingCat.of ℂ))
 
 /-- The re-derived preimage law (private in `GSTQuadricChartSections.lean:232`,
 re-derived verbatim — the sanctioned pattern). -/
@@ -140,21 +142,23 @@ private theorem complexBase_preimage_eq_top_of_mem {Y : Scheme}
     | simp only [TopologicalSpace.Opens.map_coe, Set.mem_preimage, SetLike.mem_coe]
       exact h x
 
+open Classical in
 /-- **THE DETERMINISTIC MINIMAL INDEX** — existence of a `Fin`-minimal witness
 (the `Nat.find` spine; the `open Classical in` discipline of the template for
-the decidability instance, never `split`). -/
-open Classical in
+the decidability instance, never `split`; the green twin `exists_fin_min`,
+`GSTProjectivePointsGate.lean:1257-1269`). -/
 private theorem exists_fin_min {n : ℕ} (p : Fin n → Prop) (h : ∃ i, p i) :
     ∃ i₀ : Fin n, p i₀ ∧ ∀ j, p j → i₀ ≤ j := by
   have hP : ∃ k : ℕ, ∃ hk : k < n, p ⟨k, hk⟩ := by
     obtain ⟨i, hi⟩ := h
     exact ⟨i.val, i.isLt, hi⟩
-  have hk₀ := Nat.find hP
   obtain ⟨hk₀', hp₀⟩ := Nat.find_spec hP
-  refine ⟨⟨hk₀, hk₀'⟩, hp₀, fun j hj => ?_⟩
-  have hnot : ¬ (j : ℕ) < hk₀ := fun hlt =>
+  refine ⟨⟨Nat.find hP, hk₀'⟩, hp₀, fun j hj => ?_⟩
+  have hnot : ¬ (j : ℕ) < Nat.find hP := fun hlt =>
     Nat.find_min hP hlt ⟨j.isLt, hj⟩
-  exact Fin.le_def.mpr (by omega)
+  have hco : (⟨Nat.find hP, hk₀'⟩ : Fin n).val = Nat.find hP := rfl
+  rw [Fin.le_def, hco]
+  omega
 
 open Classical in
 /-- The choice of the minimal witness (a plain function: no well-definedness

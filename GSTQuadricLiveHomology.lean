@@ -71,6 +71,7 @@ open GSTSingularCohomologyMaps
 open GSTNonzeroCohomologyOfHomology
 open SphereOddDegree
 open MvPolynomial
+open unitInterval
 
 namespace GSTQuadricLiveHomology
 
@@ -107,6 +108,15 @@ instance quadProjectiveConeSetoid (m : ℕ) : Setoid (QuadricProjectiveCone m) w
 complex projective m-space in the corpus's cone-quotient discipline). -/
 def QuadricProjectiveSpace (m : ℕ) : Type :=
   Quotient (quadProjectiveConeSetoid m)
+
+/-- **THE PROJECTIVE CONE'S TOPOLOGY** — the subspace topology from the
+ambient product `Fin (m+1) → ℂ` over the finite coordinate cube (the
+`quadricCone_topologicalSpace` twin, `GSTQuadricAnalytification.lean:153-155`;
+the `projectiveCone_topologicalSpace` sibling receipt,
+`GSTG0GateDischargeGAGA.lean:193-195`). -/
+instance quadProjectiveCone_topologicalSpace (m : ℕ) :
+    TopologicalSpace (QuadricProjectiveCone m) :=
+  instTopologicalSpaceSubtype
 
 /-- **THE LAYER'S CLASSICAL TOPOLOGY** — the quotient topology (coinduced
 along the class map, the `quadricSpace_topologicalSpace` twin,
@@ -166,7 +176,7 @@ def QuadricProjectiveLayerHomology (m : ℕ) : Prop :=
 /-- **THE HEAD PADDING** — a head-coordinate function placed on the head
 coordinates of the ambient cube (the zero pad on the tail). -/
 def quadHeadPad (m : ℕ) (u : Fin (m + 1) → ℂ) : Fin (2 * m + 2) → ℂ :=
-  fun j => if (j : ℕ) ≤ m then u ⟨(j : ℕ), by omega⟩ else 0
+  fun j => if h : (j : ℕ) ≤ m then u ⟨(j : ℕ), by omega⟩ else 0
 
 /-- **THE TAIL PADDING** — the mirror: a tail-coordinate function placed on
 the tail coordinates. -/
@@ -177,8 +187,8 @@ def quadTailPad (m : ℕ) (u : Fin (m + 1) → ℂ) : Fin (2 * m + 2) → ℂ :=
 theorem quadHeadPad_supported (m : ℕ) (u : Fin (m + 1) → ℂ) :
     QuadHeadSupported m (quadHeadPad m u) := by
   intro j hj
-  show (if (j : ℕ) ≤ m then u ⟨(j : ℕ), by omega⟩ else 0) = 0
-  rw [if_neg (by omega)]
+  show (if h : (j : ℕ) ≤ m then u ⟨(j : ℕ), by omega⟩ else 0) = 0
+  rw [dif_neg (by omega)]
 
 /-- The tail padding is tail-supported. -/
 theorem quadTailPad_supported (m : ℕ) (u : Fin (m + 1) → ℂ) :
@@ -209,8 +219,8 @@ theorem quadIsHead (m : ℕ) {u : Fin (2 * m + 2) → ℂ}
 reads the function's value. -/
 theorem quadHeadPad_head (m : ℕ) (u : Fin (m + 1) → ℂ) (i : Fin (m + 1)) :
     quadHeadPad m u (quadHead m i) = u i := by
-  show (if ((quadHead m i : ℕ)) ≤ m then u ⟨((quadHead m i : ℕ)), by omega⟩ else 0) = u i
-  rw [quadHead_val m i, if_pos i.isLt.elim (le_of_lt i.isLt)]
+  show (if h : ((quadHead m i : ℕ)) ≤ m then u ⟨((quadHead m i : ℕ)), by omega⟩ else 0) = u i
+  rw [dif_pos (quadHead_le m i), quadHead_val m i]
   exact congrArg u (Fin.ext rfl)
 
 /-- The head padding is nonzero for a nonzero function. -/
@@ -221,9 +231,7 @@ theorem quadHeadPad_ne_zero (m : ℕ) {u : Fin (m + 1) → ℂ} (hu : u ≠ 0) :
   have hread : quadHeadPad m u (quadHead m i) = (0 : ℂ) := by
     rw [show quadHeadPad m u = (0 : Fin (2 * m + 2) → ℂ) from hzero]; rfl
   rw [quadHeadPad_head m u i] at hread
-  exact hi (congrFun (show (fun _ => (0 : ℂ)) = u from
-    funext fun j => hread ▸ rfl) i).symm ▸ rfl |>.elim
-  exact hi hread.symm
+  exact hi hread
 
 /-- The tail padding reads back at the tail index. -/
 theorem quadTailPad_index (m : ℕ) (u : Fin (m + 1) → ℂ) (i : Fin (m + 1)) :
@@ -231,7 +239,9 @@ theorem quadTailPad_index (m : ℕ) (u : Fin (m + 1) → ℂ) (i : Fin (m + 1)) 
   show (if m < ((m + 1) + (i : ℕ)) then
       u ⟨((m + 1) + (i : ℕ)) - (m + 1), by omega⟩ else 0) = u i
   rw [if_pos (by omega)]
-  exact congrArg u (Fin.ext (by omega))
+  refine congrArg u (Fin.val_inj.mp ?_)
+  show ((m + 1) + (i : ℕ)) - (m + 1) = (i : ℕ)
+  omega
 
 /-- The tail padding is nonzero for a nonzero function. -/
 theorem quadTailPad_ne_zero (m : ℕ) {u : Fin (m + 1) → ℂ} (hu : u ≠ 0) :
@@ -241,22 +251,21 @@ theorem quadTailPad_ne_zero (m : ℕ) {u : Fin (m + 1) → ℂ} (hu : u ≠ 0) :
   have hread : quadTailPad m u (Fin.mk ((m + 1) + (i : ℕ)) (by omega)) = (0 : ℂ) := by
     rw [show quadTailPad m u = (0 : Fin (2 * m + 2) → ℂ) from hzero]; rfl
   rw [quadTailPad_index m u i] at hread
-  exact hi hread.symm
+  exact hi hread
 
 /-- **THE PADDINGS COMMUTE WITH SCALING** — the ℂ*-action passes through. -/
 theorem quadHeadPad_smul (m : ℕ) (c : ℂ) (u : Fin (m + 1) → ℂ) :
     quadHeadPad m (c • u) = c • quadHeadPad m u := by
   funext j
   by_cases hj : (j : ℕ) ≤ m
-  · show (if (j : ℕ) ≤ m then (c • u) ⟨(j : ℕ), by omega⟩ else 0)
-        = c • (if (j : ℕ) ≤ m then u ⟨(j : ℕ), by omega⟩ else 0)
-    rw [if_pos hj, if_pos hj]
+  · show (if h : (j : ℕ) ≤ m then (c • u) ⟨(j : ℕ), by omega⟩ else 0)
+        = c • (if h : (j : ℕ) ≤ m then u ⟨(j : ℕ), by omega⟩ else 0)
+    rw [dif_pos hj, dif_pos hj]
     show c * u ⟨(j : ℕ), by omega⟩ = c * u ⟨(j : ℕ), by omega⟩
     rfl
-  · show (if (j : ℕ) ≤ m then (c • u) ⟨(j : ℕ), by omega⟩ else 0)
-        = c • (if (j : ℕ) ≤ m then u ⟨(j : ℕ), by omega⟩ else 0)
-    rw [if_neg hj, if_neg hj]
-    rfl
+  · show (if h : (j : ℕ) ≤ m then (c • u) ⟨(j : ℕ), by omega⟩ else 0)
+        = c • (if h : (j : ℕ) ≤ m then u ⟨(j : ℕ), by omega⟩ else 0)
+    rw [dif_neg hj, dif_neg hj, smul_zero]
 
 /-- The tail padding commutes with scaling. -/
 theorem quadTailPad_smul (m : ℕ) (c : ℂ) (u : Fin (m + 1) → ℂ) :
@@ -271,8 +280,7 @@ theorem quadTailPad_smul (m : ℕ) (c : ℂ) (u : Fin (m + 1) → ℂ) :
     rfl
   · show (if m < (j : ℕ) then (c • u) ⟨(j : ℕ) - (m + 1), by omega⟩ else 0)
         = c • (if m < (j : ℕ) then u ⟨(j : ℕ) - (m + 1), by omega⟩ else 0)
-    rw [if_neg hj, if_neg hj]
-    rfl
+    rw [if_neg hj, if_neg hj, smul_zero]
 
 /-- **THE A-RULING SECTION POINT** — the head padding of a projective cone
 point is a genuine quadric cone point (pure heads are isotropic). -/
@@ -314,9 +322,13 @@ theorem quadRulingASectionPt_continuous (m : ℕ) :
   have hpad : Continuous (fun u : QuadricProjectiveCone m => quadHeadPad m u.val) := by
     refine continuous_pi fun j => ?_
     by_cases hj : (j : ℕ) ≤ m
-    · show Continuous (fun u : QuadricProjectiveCone m => u.val ⟨(j : ℕ), by omega⟩)
+    · show Continuous (fun u : QuadricProjectiveCone m =>
+        (if h : (j : ℕ) ≤ m then u.val ⟨(j : ℕ), by omega⟩ else 0))
+      rw [dif_pos hj]
       exact continuous_subtype_val.comp (continuous_apply _)
-    · show Continuous (fun u : QuadricProjectiveCone m => (0 : ℂ))
+    · show Continuous (fun u : QuadricProjectiveCone m =>
+        (if h : (j : ℕ) ≤ m then u.val ⟨(j : ℕ), by omega⟩ else 0))
+      rw [dif_neg hj]
       exact continuous_const
   exact Continuous.subtype_mk hpad
     (fun u => ⟨quadIsHead m (quadHeadPad_supported m u.val),
@@ -328,9 +340,13 @@ theorem quadRulingBSectionPt_continuous (m : ℕ) :
   have hpad : Continuous (fun u : QuadricProjectiveCone m => quadTailPad m u.val) := by
     refine continuous_pi fun j => ?_
     by_cases hj : m < (j : ℕ)
-    · show Continuous (fun u : QuadricProjectiveCone m => u.val ⟨(j : ℕ) - (m + 1), by omega⟩)
+    · show Continuous (fun u : QuadricProjectiveCone m =>
+        (if m < (j : ℕ) then u.val ⟨(j : ℕ) - (m + 1), by omega⟩ else 0))
+      rw [if_pos hj]
       exact continuous_subtype_val.comp (continuous_apply _)
-    · show Continuous (fun u : QuadricProjectiveCone m => (0 : ℂ))
+    · show Continuous (fun u : QuadricProjectiveCone m =>
+        (if m < (j : ℕ) then u.val ⟨(j : ℕ) - (m + 1), by omega⟩ else 0))
+      rw [if_neg hj]
       exact continuous_const
   exact Continuous.subtype_mk hpad
     (fun u => ⟨quadIsTail m (quadTailPad_supported m u.val),
@@ -353,13 +369,15 @@ noncomputable def quadRulingBSection (m : ℕ) :
 theorem quadRulingASection_mk (m : ℕ) (u : QuadricProjectiveCone m) :
     quadRulingASection m (Quotient.mk (quadProjectiveConeSetoid m) u) =
       Quotient.mk (quadricConeSetoid m) (quadRulingASectionPt m u) :=
-  Quotient.lift_mk _ _ u
+  Quotient.lift_mk (fun w => Quotient.mk (quadricConeSetoid m) (quadRulingASectionPt m w))
+    (fun x y hxy => Quotient.sound (quadRulingASectionPt_respect m x y hxy)) u
 
 /-- The B-section computes at the chosen representative. -/
 theorem quadRulingBSection_mk (m : ℕ) (u : QuadricProjectiveCone m) :
     quadRulingBSection m (Quotient.mk (quadProjectiveConeSetoid m) u) =
       Quotient.mk (quadricConeSetoid m) (quadRulingBSectionPt m u) :=
-  Quotient.lift_mk _ _ u
+  Quotient.lift_mk (fun w => Quotient.mk (quadricConeSetoid m) (quadRulingBSectionPt m w))
+    (fun x y hxy => Quotient.sound (quadRulingBSectionPt_respect m x y hxy)) u
 
 /-- **THE A-SECTION IS CONTINUOUS** — the corpus's green descent lemma
 (`Continuous.quotient_lift`, the `GSTProjectiveLineSphereBridge.lean:542-552`
@@ -367,14 +385,14 @@ pattern) at the composite class map. -/
 theorem quadRulingASection_continuous (m : ℕ) :
     Continuous (quadRulingASection m) :=
   Continuous.quotient_lift
-    (quadMk_continuous m.comp quadRulingASectionPt_continuous m)
+    ((quadMk_continuous m).comp (quadRulingASectionPt_continuous m))
     (fun x y hxy => Quotient.sound (quadRulingASectionPt_respect m x y hxy))
 
 /-- **THE B-SECTION IS CONTINUOUS** — the mirror. -/
 theorem quadRulingBSection_continuous (m : ℕ) :
     Continuous (quadRulingBSection m) :=
   Continuous.quotient_lift
-    (quadMk_continuous m.comp quadRulingBSectionPt_continuous m)
+    ((quadMk_continuous m).comp (quadRulingBSectionPt_continuous m))
     (fun x y hxy => Quotient.sound (quadRulingBSectionPt_respect m x y hxy))
 
 /-- **THE A-RULING INCLUSION** — the section as a `TopCat` morphism of the
@@ -404,18 +422,15 @@ theorem quadRulingASection_ne_quadRulingBSection (m : ℕ)
   -- read the scaling equation at the head coordinate of the witness
   have hreadL : quadTailPad m v.val (quadHead m i) = (0 : ℂ) := by
     show (if m < ((quadHead m i : ℕ)) then v.val ⟨((quadHead m i : ℕ)) - (m + 1), by omega⟩ else 0) = 0
-    rw [if_neg (quadHead_le m i)]
-  have hreadR : (c • quadHeadPad m u.val) (quadHead m i) = c * u i := by
-    show c * quadHeadPad m u.val (quadHead m i) = c * u i
+    rw [if_neg (by have := quadHead_le m i; omega)]
+  have hreadR : (c • quadHeadPad m u.val) (quadHead m i) = c * u.val i := by
+    show c * quadHeadPad m u.val (quadHead m i) = c * u.val i
     rw [quadHeadPad_head m u.val i]
-  have heqread : (quadRulingBSectionPt m v).val (quadHead m i)
-      = (c • (quadRulingASectionPt m u).val) (quadHead m i) :=
-    congrFun hval (quadHead m i)
-  have hzero : (0 : ℂ) = c * u i := by
-    have hL : (quadRulingBSectionPt m v).val (quadHead m i) = (0 : ℂ) := hreadL
-    rw [hL, hreadR] at heqread
-    exact heqread
-  have hcu : c * u i ≠ 0 := mul_ne_zero hc hi
+  have heqread : quadTailPad m v.val (quadHead m i)
+      = (c • quadHeadPad m u.val) (quadHead m i) := congrFun hval (quadHead m i)
+  have hzero : (0 : ℂ) = c * u.val i :=
+    (hreadL.symm.trans heqread).trans hreadR
+  have hcu : c * u.val i ≠ 0 := mul_ne_zero hc hi
   exact hcu hzero.symm
 
 /-! ## §3 The two-open cover (the mass-ratio opens) -/
@@ -432,16 +447,16 @@ theorem quadCoordMass_nonneg (z : ℂ) : 0 ≤ quadCoordMass z :=
 theorem quadCoordMass_eq_zero (z : ℂ) : quadCoordMass z = 0 ↔ z = 0 := by
   constructor
   · intro h
-    have hre : z.re * z.re = 0 :=
-      sq_eq_zero_iff.mp (le_antisymm (le_of_eq (by
-        have := add_nonneg (z.re * z.re) (z.im * z.im)
-        linarith [this, h]) ▸ le_refl 0) (mul_self_nonneg z.re))
-    have him : z.im * z.im = 0 := by
-      have := add_nonneg (z.re * z.re) (z.im * z.im)
-      have h1 : z.re * z.re + z.im * z.im = 0 := h
-      have h2 : 0 ≤ z.re * z.re := mul_self_nonneg z.re
-      have h3 : 0 ≤ z.im * z.im := mul_self_nonneg z.im
+    have h2 : z.re * z.re + z.im * z.im = 0 := h
+    have hre : z.re * z.re = 0 := by
+      have hnneg1 : 0 ≤ z.re * z.re := mul_self_nonneg z.re
+      have hnneg2 : 0 ≤ z.im * z.im := mul_self_nonneg z.im
       linarith
+    have him : z.im * z.im = 0 := by
+      have hnneg1 : 0 ≤ z.re * z.re := mul_self_nonneg z.re
+      have hnneg2 : 0 ≤ z.im * z.im := mul_self_nonneg z.im
+      linarith
+    rw [← sq] at hre him
     exact Complex.ext (sq_eq_zero_iff.mp hre) (sq_eq_zero_iff.mp him)
   · intro h
     rw [h]
@@ -481,15 +496,14 @@ nonzero coordinate, hence a positive coordinate mass. -/
 theorem quadTotalMass_pos (m : ℕ) {w : Fin (2 * m + 2) → ℂ} (hw : w ≠ 0) :
     0 < quadTotalMass m w := by
   by_contra hle
-  have h0 : quadTotalMass m w = 0 := by
-    have := quadTotalMass_nonneg m w
-    omega
+  have h0 : quadTotalMass m w = 0 :=
+    le_antisymm (not_lt.mp hle) (quadTotalMass_nonneg m w)
   have hall : ∀ j ∈ Finset.univ, quadCoordMass (w j) = 0 :=
     (Finset.sum_eq_zero_iff_of_nonneg
       (fun j _ => quadCoordMass_nonneg (w j))).mp h0
   have hwzero : w = 0 := by
     funext j
-    exact quadCoordMass_eq_zero _ (hall j (Finset.mem_univ j))
+    exact (quadCoordMass_eq_zero _).mp (hall j (Finset.mem_univ j))
   exact hw hwzero
 
 /-- **THE MASSES SCALE BY THE SQUARED MODULUS** — the ℂ*-action multiplies
@@ -556,8 +570,9 @@ theorem quadTailRatio_respect (m : ℕ) (x y : quadricCone m)
 continuous in the cone point. -/
 theorem quadCoordMass_read_continuous (m : ℕ) (j : Fin (2 * m + 2)) :
     Continuous (fun x : quadricCone m => quadCoordMass (x.val j)) := by
+  have happl : Continuous (fun w : Fin (2 * m + 2) → ℂ => w j) := continuous_apply j
   have hread : Continuous (fun x : quadricCone m => x.val j) :=
-    continuous_subtype_val.comp (continuous_apply j)
+    happl.comp continuous_subtype_val
   have hre : Continuous (fun x : quadricCone m => (x.val j).re) :=
     Complex.continuous_re.comp hread
   have him : Continuous (fun x : quadricCone m => (x.val j).im) :=
@@ -568,21 +583,22 @@ theorem quadCoordMass_read_continuous (m : ℕ) (j : Fin (2 * m + 2)) :
 coordinate masses with positive denominator. -/
 theorem quadHeadRatio_continuous (m : ℕ) : Continuous (quadHeadRatio m) := by
   have hnum : Continuous (fun x : quadricCone m => quadHeadMass m x.val) :=
-    continuous_finset_sum fun i _ => quadCoordMass_read_continuous m (quadHead m i)
+    continuous_finset_sum Finset.univ fun i _ =>
+      quadCoordMass_read_continuous m (quadHead m i)
   have hden : Continuous (fun x : quadricCone m => quadTotalMass m x.val) :=
-    continuous_finset_sum fun j _ => quadCoordMass_read_continuous m j
+    continuous_finset_sum Finset.univ fun j _ => quadCoordMass_read_continuous m j
   exact Continuous.div hnum hden
-    (fun x => (quadTotalMass_pos m x.property).ne')
+    (fun x => (quadTotalMass_pos m x.property.2).ne')
 
 /-- **THE TAIL RATIO IS CONTINUOUS** — the mirror. -/
 theorem quadTailRatio_continuous (m : ℕ) : Continuous (quadTailRatio m) := by
   have hnum : Continuous (fun x : quadricCone m => quadTailMass m x.val) :=
-    continuous_finset_sum fun i _ =>
+    continuous_finset_sum Finset.univ fun i _ =>
       quadCoordMass_read_continuous m (Fin.mk ((m + 1) + (i : ℕ)) (by omega))
   have hden : Continuous (fun x : quadricCone m => quadTotalMass m x.val) :=
-    continuous_finset_sum fun j _ => quadCoordMass_read_continuous m j
+    continuous_finset_sum Finset.univ fun j _ => quadCoordMass_read_continuous m j
   exact Continuous.div hnum hden
-    (fun x => (quadTotalMass_pos m x.property).ne')
+    (fun x => (quadTotalMass_pos m x.property.2).ne')
 
 /-- **THE DESCENDED HEAD RATIO** — the ℂ*-line invariant on the quadric
 space. -/
@@ -597,13 +613,13 @@ noncomputable def quadTailRatioQuot (m : ℕ) : QuadricSpace m → ℝ :=
 theorem quadHeadRatioQuot_mk (m : ℕ) (x : quadricCone m) :
     quadHeadRatioQuot m (Quotient.mk (quadricConeSetoid m) x)
       = quadHeadRatio m x :=
-  Quotient.lift_mk _ _ x
+  Quotient.lift_mk (quadHeadRatio m) (quadHeadRatio_respect m) x
 
 /-- The descended tail ratio computes at the chosen representative. -/
 theorem quadTailRatioQuot_mk (m : ℕ) (x : quadricCone m) :
     quadTailRatioQuot m (Quotient.mk (quadricConeSetoid m) x)
       = quadTailRatio m x :=
-  Quotient.lift_mk _ _ x
+  Quotient.lift_mk (quadTailRatio m) (quadTailRatio_respect m) x
 
 /-- **THE DESCENDED HEAD RATIO IS CONTINUOUS** — the green descent lemma at
 the cone-level ratio. -/
@@ -627,46 +643,43 @@ theorem quadHeadRatio_pos_iff (m : ℕ) (x : quadricCone m) :
       refine (Finset.sum_eq_zero_iff_of_nonneg
         (fun i _ => quadCoordMass_nonneg _)).mpr fun i _ => ?_
       have hread : x.val (quadHead m i) = 0 := by
-        have := congrFun hzero (quadHead m i)
-        show x.val (quadHead m i) = 0
-        rw [quadHeadPart m x.val] at this
-        simpa using this
+        have hif : (quadHeadPart m x.val) (quadHead m i) = x.val (quadHead m i) := by
+          show (if (quadHead m i : ℕ) ≤ m then x.val (quadHead m i) else 0)
+              = x.val (quadHead m i)
+          rw [if_pos (quadHead_le m i)]
+        have h := congrFun hzero (quadHead m i)
+        rw [hif] at h
+        simpa using h
       rw [hread, quadCoordMass_eq_zero]
-    have hdiv : quadHeadMass m x.val / quadTotalMass m x.val ≤ 0 := by
+    have hratio : quadHeadRatio m x = 0 := by
+      show quadHeadMass m x.val / quadTotalMass m x.val = 0
       rw [hmass, zero_div]
-      exact le_refl 0
-    omega
+    linarith
   · intro hne
-    have hpos : 0 < quadTotalMass m x.val := quadTotalMass_pos m x.property
+    have hpos : 0 < quadTotalMass m x.val := quadTotalMass_pos m x.property.2
     have hnneg : 0 ≤ quadHeadMass m x.val := quadHeadMass_nonneg m x.val
     by_contra hle
     have h0 : quadHeadMass m x.val = 0 := by
-      have hdiv : quadHeadMass m x.val ≤ 0 := le_of_eq (by
-        show quadHeadMass m x.val / quadTotalMass m x.val = quadHeadMass m x.val / quadTotalMass m x.val
-        have hrw : quadHeadMass m x.val / quadTotalMass m x.val ≤ 0 := hle
-        have := div_nonpos hnneg (le_of_eq (by linarith))
-        linarith [hrw, (div_le_zero_iff hpos).mpr (Or.inl hrw)])
-      linarith
+      have hdiv : quadHeadMass m x.val / quadTotalMass m x.val ≤ 0 :=
+        not_lt.mp hle
+      exact le_antisymm ((div_le_zero_iff hpos).mp hdiv) hnneg
     -- the head part vanishes
     apply hne
-    funext j
     have hall : ∀ i ∈ Finset.univ, quadCoordMass (x.val (quadHead m i)) = 0 :=
       (Finset.sum_eq_zero_iff_of_nonneg
         (fun i _ => quadCoordMass_nonneg _)).mp (by
           show (∑ i : Fin (m + 1), quadCoordMass (x.val (quadHead m i))) = 0
-          rw [quadHeadMass m x.val]
           exact h0)
     have hzero : quadHeadPart m x.val = 0 := by
       funext j
       show (if (j : ℕ) ≤ m then x.val j else 0) = 0
       by_cases hj : (j : ℕ) ≤ m
       · rw [if_pos hj]
-        have hmass0 : quadCoordMass (x.val (quadHead m ⟨(j : ℕ), by omega⟩)) = 0 :=
-          hall _ (Finset.mem_univ _)
-        have hjj : (quadHead m ⟨(j : ℕ), by omega⟩ : Fin (2 * m + 2)) = j :=
-          Fin.ext (quadHead_val m _)
-        rw [← hjj] at hmass0
-        exact (quadCoordMass_eq_zero _).mp hmass0
+        have i : Fin (m + 1) := ⟨(j : ℕ), by omega⟩
+        have hjj : (quadHead m i : Fin (2 * m + 2)) = j :=
+          Fin.ext (quadHead_val m i)
+        rw [← hjj]
+        exact (quadCoordMass_eq_zero _).mp (hall i (Finset.mem_univ i))
       · rw [if_neg hj]
     exact hzero
 
@@ -679,53 +692,49 @@ theorem quadTailRatio_pos_iff (m : ℕ) (x : quadricCone m) :
       unfold quadTailMass
       refine (Finset.sum_eq_zero_iff_of_nonneg
         (fun i _ => quadCoordMass_nonneg _)).mpr fun i _ => ?_
-      have hread : x.val (Fin.mk ((m + 1) + (i : ℕ)) (by omega)) = 0 := by
-        have := congrFun hzero (Fin.mk ((m + 1) + (i : ℕ)) (by omega))
-        show x.val (Fin.mk ((m + 1) + (i : ℕ)) (by omega)) = 0
-        rw [quadTailPart m x.val] at this
-        simpa using this
+      have kidx : Fin (2 * m + 2) := Fin.mk ((m + 1) + (i : ℕ)) (by omega)
+      have hif : (quadTailPart m x.val) kidx = x.val kidx := by
+        show (if m < ((m + 1) + (i : ℕ)) then x.val kidx else 0) = x.val kidx
+        rw [if_pos (by omega)]
+      have hread : x.val kidx = 0 := by
+        have h := congrFun hzero kidx
+        rw [hif] at h
+        simpa using h
+      show quadCoordMass (x.val kidx) = 0
       rw [hread, quadCoordMass_eq_zero]
-    have hdiv : quadTailMass m x.val / quadTotalMass m x.val ≤ 0 := by
+    have hratio : quadTailRatio m x = 0 := by
+      show quadTailMass m x.val / quadTotalMass m x.val = 0
       rw [hmass, zero_div]
-      exact le_refl 0
-    omega
+    linarith
   · intro hne
-    have hpos : 0 < quadTotalMass m x.val := quadTotalMass_pos m x.property
+    have hpos : 0 < quadTotalMass m x.val := quadTotalMass_pos m x.property.2
     have hnneg : 0 ≤ quadTailMass m x.val := quadTailMass_nonneg m x.val
     by_contra hle
     have h0 : quadTailMass m x.val = 0 := by
-      have hrw : quadTailMass m x.val / quadTotalMass m x.val ≤ 0 := hle
-      have hdivnonpos : quadTailMass m x.val / quadTotalMass m x.val ≤ 0 :=
-        div_nonpos hnneg (by
-          have : 0 ≤ quadTotalMass m x.val := quadTotalMass_nonneg m x.val
-          omega)
-      have := (div_eq_zero_iff hpos).mp (by
-        have : quadTailMass m x.val / quadTotalMass m x.val ≤ 0 := hrw
-        have hgeo : 0 ≤ quadTailMass m x.val / quadTotalMass m x.val :=
-          div_nonneg hnneg (le_trans (Nat.zero_le _) (by
-            have := quadTotalMass_nonneg m x.val
-            omega))
-        omega)
-      omega
+      have hdiv : quadTailMass m x.val / quadTotalMass m x.val ≤ 0 :=
+        not_lt.mp hle
+      exact le_antisymm ((div_le_zero_iff hpos).mp hdiv) hnneg
     apply hne
-    funext j
-    have hall : ∀ i ∈ Finset.univ, quadCoordMass (x.val (Fin.mk ((m + 1) + (i : ℕ)) (by omega))) = 0 :=
-      (Finset.sum_eq_zero_iff_of_nonneg
-        (fun i _ => quadCoordMass_nonneg _)).mp (by
-          show (∑ i : Fin (m + 1), quadCoordMass (x.val (Fin.mk ((m + 1) + (i : ℕ)) (by omega)))) = 0
-          rw [quadTailMass m x.val]
-          exact h0)
+    have hall : ∀ i : Fin (m + 1),
+        quadCoordMass (x.val (Fin.mk ((m + 1) + (i : ℕ)) (by omega))) = 0 := by
+      intro i
+      have hsum : (∑ i : Fin (m + 1),
+          quadCoordMass (x.val (Fin.mk ((m + 1) + (i : ℕ)) (by omega)))) = 0 := h0
+      exact (Finset.sum_eq_zero_iff_of_nonneg
+        (fun i _ => quadCoordMass_nonneg _)).mp hsum i (Finset.mem_univ i)
     have hzero : quadTailPart m x.val = 0 := by
       funext j
       show (if m < (j : ℕ) then x.val j else 0) = 0
       by_cases hj : m < (j : ℕ)
       · rw [if_pos hj]
-        have hmass0 : quadCoordMass (x.val (Fin.mk ((m + 1) + ((j : ℕ) - (m + 1)) (by omega))) ) = 0 := by
-          have hcast : Fin.mk ((m + 1) + ((j : ℕ) - (m + 1)) (by omega)) (by omega)
-              = j := Fin.ext (by omega)
-          rw [hcast]
-          exact hall _ (Finset.mem_univ _)
-        exact (quadCoordMass_eq_zero _).mp hmass0
+        have k : Fin (2 * m + 2) :=
+          Fin.mk ((m + 1) + ((j : ℕ) - (m + 1))) (by omega)
+        have i : Fin (m + 1) := ⟨(j : ℕ) - (m + 1), by omega⟩
+        have hjj : k = j := Fin.ext (by
+          show ((m + 1) + ((j : ℕ) - (m + 1))) = (j : ℕ)
+          omega)
+        rw [← hjj]
+        exact (quadCoordMass_eq_zero _).mp (hall i (Finset.mem_univ i))
       · rw [if_neg hj]
     exact hzero
 
@@ -757,11 +766,11 @@ theorem quadTailCarrier_mk (m : ℕ) (x : quadricCone m) :
 /-- **THE HEAD CARRIER IS OPEN** — the preimage of the positive-ray open
 under the continuous descended ratio. -/
 theorem isOpen_quadHeadCarrier (m : ℕ) : IsOpen (quadHeadCarrier m) :=
-  quadHeadRatioQuot_continuous m.isOpen_preimage _ isOpen_Ioi
+  (quadHeadRatioQuot_continuous m).isOpen_preimage _ isOpen_Ioi
 
 /-- **THE TAIL CARRIER IS OPEN** — the mirror. -/
 theorem isOpen_quadTailCarrier (m : ℕ) : IsOpen (quadTailCarrier m) :=
-  quadTailRatioQuot_continuous m.isOpen_preimage _ isOpen_Ioi
+  (quadTailRatioQuot_continuous m).isOpen_preimage _ isOpen_Ioi
 
 /-- **THE HEAD OPEN PIECE** — the head-nonzero open of the quadric space. -/
 def quadHeadOpen (m : ℕ) : TopologicalSpace.Opens (quadricSpace m) :=
@@ -788,7 +797,7 @@ theorem quadHeadTail_carriers (m : ℕ) :
       have hsplit : quadHeadPart m x.val + quadTailPart m x.val = x.val :=
         quadHead_add_tail m x.val
       rw [hboth] at hsplit
-      exact x.property.2 hsplit
+      exact x.property.2 hsplit.symm
     exact (quadTailCarrier_mk m x).mpr htail
   · left
     exact (quadHeadCarrier_mk m x).mpr hh
@@ -799,8 +808,10 @@ theorem quadHeadTail_carriers (m : ℕ) :
 theorem quadHeadOpen_sup (m : ℕ) :
     quadHeadOpen m ⊔ quadTailOpen m = ⊤ := by
   apply TopologicalSpace.Opens.ext
-  simpa [quadHeadOpen, quadTailOpen, quadHeadCarrier, quadTailCarrier]
-    using quadHeadTail_carriers m
+  have hset : ((quadHeadCarrier m : Set ↥(quadricSpace m))
+      ∪ (quadTailCarrier m : Set ↥(quadricSpace m))) = Set.univ :=
+    quadHeadTail_carriers m
+  simpa [quadHeadOpen, quadTailOpen, quadHeadCarrier, quadTailCarrier] using hset
 
 /-- **THE MV-READINESS RECEIPTS** — the vendored Mayer–Vietoris engine
 consumes the cover exactly: the small-chain short exact sequence of the
@@ -816,13 +827,13 @@ theorem quadCover_twoSetCover_memU (m : ℕ) :
     ((quadHeadOpen m : Set (quadricSpace m)) ∈
       (twoSetCover (quadHeadOpen m) (quadTailOpen m)
         (quadHeadOpen_sup m)).sets) :=
-  twoSetCover_memU ℚ (quadHeadOpen m) (quadTailOpen m) (quadHeadOpen_sup m)
+  twoSetCover_memU (quadHeadOpen m) (quadTailOpen m) (quadHeadOpen_sup m)
 
 theorem quadCover_twoSetCover_memV (m : ℕ) :
     ((quadTailOpen m : Set (quadricSpace m)) ∈
       (twoSetCover (quadHeadOpen m) (quadTailOpen m)
         (quadHeadOpen_sup m)).sets) :=
-  twoSetCover_memV ℚ (quadHeadOpen m) (quadTailOpen m) (quadHeadOpen_sup m)
+  twoSetCover_memV (quadHeadOpen m) (quadTailOpen m) (quadHeadOpen_sup m)
 
 /-! ## §4 The slides (the per-point deformation data) -/
 
@@ -899,7 +910,7 @@ theorem quadSlideSeg_eq (m : ℕ) (x : quadricCone m) (t : I) :
       + Complex.ofReal (t : ℝ) * x.val j
     = quadHeadPart m x.val j + Complex.ofReal (t : ℝ) * quadTailPart m x.val j
   have hsplit : x.val j = quadHeadPart m x.val j + quadTailPart m x.val j :=
-    (quadHead_add_tail m x.val).symm ▸ congrFun (quadHead_add_tail m x.val) j
+    congrFun (quadHead_add_tail m x.val).symm j
   rw [hsplit]
   linear_combination (quadHeadPart m x.val j) * quadSlide_abof m t
 
@@ -918,7 +929,7 @@ theorem quadSlide_isotropic (m : ℕ) (x : quadricCone m) (t : I) :
       = Complex.ofReal (t : ℝ) * quadPair m (quadHeadPart m x.val)
         (quadTailPart m x.val) := quadPair_smul m _ _ _
   rw [quadSlideSeg_eq m x t, quadPolarizedHead m hu hwt, hpair,
-    quadPair_head_tail_cone m x, mul_zero]
+    quadPair_head_tail_cone m x, mul_zero, mul_zero]
 
 /-- **THE SLIDE NEVER HITS ZERO** — the head coordinates persist along the
 segment (at the head witness coordinate the segment reads the head part's
@@ -938,14 +949,14 @@ theorem quadSlide_ne_zero (m : ℕ) (x : quadricCone m)
         + Complex.ofReal (t : ℝ) * x.val j
       = quadHeadPart m x.val j
     have hsplit : x.val j = quadHeadPart m x.val j + quadTailPart m x.val j :=
-      (quadHead_add_tail m x.val).symm ▸ congrFun (quadHead_add_tail m x.val) j
-    rw [hsplit, htailzero, mul_zero, add_zero]
+      congrFun (quadHead_add_tail m x.val).symm j
+    rw [hsplit, htailzero, add_zero]
     linear_combination (quadHeadPart m x.val j) * quadSlide_abof m t
   intro hzero
   have hzero' : quadSlideSeg m x t j = (0 : ℂ) := by
     rw [show quadSlideSeg m x t = (0 : Fin (2 * m + 2) → ℂ) from hzero]; rfl
   rw [hread] at hzero'
-  exact hj hzero'.symm
+  exact hj hzero'
 
 /-- **THE SLIDE'S HEAD ENDPOINT** — at `t = 0` the segment is the head part
 (the `quadSeg_zero` receipt). -/
@@ -970,18 +981,18 @@ theorem quadHeadPad_restrict (m : ℕ) (x : quadricCone m) :
     quadHeadPad m (quadHeadRestrict m (quadHeadPart m x.val))
       = quadHeadPart m x.val := by
   funext j
-  show (if (j : ℕ) ≤ m then quadHeadPart m x.val (quadHead m ⟨(j : ℕ), by omega⟩) else 0)
+  show (if h : (j : ℕ) ≤ m then quadHeadPart m x.val (quadHead m ⟨(j : ℕ), by omega⟩) else 0)
     = quadHeadPart m x.val j
   by_cases hj : (j : ℕ) ≤ m
-  · rw [if_pos hj]
-    have hcast : (quadHead m ⟨(j : ℕ), by omega⟩ : Fin (2 * m + 2)) = j :=
-      Fin.ext (quadHead_val m _)
+  · rw [dif_pos hj]
+    have i : Fin (m + 1) := ⟨(j : ℕ), by omega⟩
+    have hcast : (quadHead m i : Fin (2 * m + 2)) = j :=
+      Fin.ext (quadHead_val m i)
+    show quadHeadPart m x.val (quadHead m i) = quadHeadPart m x.val j
     rw [hcast]
-  · rw [if_neg hj]
-    show (0 : ℂ) = quadHeadPart m x.val j
-    rw [quadHeadPart m x.val]
-    simp only [if_neg hj]
-    rfl
+  · rw [dif_neg hj]
+    show (0 : ℂ) = (if (j : ℕ) ≤ m then x.val j else 0)
+    rw [if_neg hj]
 
 /-- **THE RESTRICT IS NONZERO ON NONZERO HEAD PARTS.** -/
 theorem quadHeadRestrict_ne_zero (m : ℕ) {w : Fin (2 * m + 2) → ℂ}
@@ -992,12 +1003,14 @@ theorem quadHeadRestrict_ne_zero (m : ℕ) {w : Fin (2 * m + 2) → ℂ}
     by_contra hcon
     exact hj (hws j (by omega))
   intro hzero
-  have hread : quadHeadRestrict m w ⟨(j : ℕ), by omega⟩ = (0 : ℂ) := by
+  have i : Fin (m + 1) := ⟨(j : ℕ), by omega⟩
+  have hread : quadHeadRestrict m w i = (0 : ℂ) := by
     rw [show quadHeadRestrict m w = (0 : Fin (m + 1) → ℂ) from hzero]; rfl
-  have hcast : (quadHead m ⟨(j : ℕ), by omega⟩ : Fin (2 * m + 2)) = j :=
-    Fin.ext (quadHead_val m _)
-  rw [hcast, quadHeadRestrict m w ⟨(j : ℕ), by omega⟩] at hread
-  exact hj hread.symm
+  have hread' : w (quadHead m i) = (0 : ℂ) := hread
+  have hcast : (quadHead m i : Fin (2 * m + 2)) = j :=
+    Fin.ext (quadHead_val m i)
+  rw [hcast] at hread'
+  exact hj hread'
 
 /-- **THE HEAD-DEFORMATION CONE PATH** — the slide as a cone path from the
 head-supported point to the cone point (the G2 `quadConeSegPath` recipe at
@@ -1031,17 +1044,23 @@ theorem quadSlidePath_source_eq (m : ℕ) (x : quadricCone m)
       = quadRulingASection m (Quotient.mk (quadProjectiveConeSetoid m)
         ⟨quadHeadRestrict m (quadHeadPart m x.val),
           quadHeadRestrict_ne_zero m (quadHeadPart_supported m x.val) hx⟩) := by
-  rw [quadRulingASection_mk m _]
-  refine congrArg (Quotient.mk (quadricConeSetoid m)) ?_
-  have hpad : quadHeadPad m (quadHeadRestrict m (quadHeadPart m x.val))
-      = quadHeadPart m x.val := quadHeadPad_restrict m x
-  have h1 : (quadRulingASectionPt m
-      ⟨quadHeadRestrict m (quadHeadPart m x.val), _⟩).val
-      = quadHeadPart m x.val := hpad
-  have h2 : (⟨quadHeadPart m x.val,
-      quadIsHead m (quadHeadPart_supported m x.val), hx⟩ : quadricCone m).val
-      = quadHeadPart m x.val := rfl
-  rw [h1, h2]
+  have hpt : quadRulingASectionPt m
+      ⟨quadHeadRestrict m (quadHeadPart m x.val),
+        quadHeadRestrict_ne_zero m (quadHeadPart_supported m x.val) hx⟩
+      = ⟨quadHeadPart m x.val,
+        quadIsHead m (quadHeadPart_supported m x.val), hx⟩ :=
+    Subtype.ext (quadHeadPad_restrict m x)
+  calc Quotient.mk (quadricConeSetoid m)
+      ⟨quadHeadPart m x.val, quadIsHead m (quadHeadPart_supported m x.val), hx⟩
+      = Quotient.mk (quadricConeSetoid m)
+        (quadRulingASectionPt m ⟨quadHeadRestrict m (quadHeadPart m x.val),
+          quadHeadRestrict_ne_zero m (quadHeadPart_supported m x.val) hx⟩) :=
+        congrArg (Quotient.mk (quadricConeSetoid m)) hpt.symm
+    _ = quadRulingASection m (Quotient.mk (quadProjectiveConeSetoid m)
+        ⟨quadHeadRestrict m (quadHeadPart m x.val),
+          quadHeadRestrict_ne_zero m (quadHeadPart_supported m x.val) hx⟩) :=
+        (quadRulingASection_mk m ⟨quadHeadRestrict m (quadHeadPart m x.val),
+          quadHeadRestrict_ne_zero m (quadHeadPart_supported m x.val) hx⟩).symm
 
 /-! ## §5 The gates + the reduction (the weight trichotomy) -/
 
@@ -1049,7 +1068,7 @@ theorem quadSlidePath_source_eq (m : ℕ) (x : quadricCone m)
 quadric space (the homology-relevant leg). -/
 noncomputable def quadHeadIncl (m : ℕ) :
     TopCat.of ↥(quadHeadOpen m) ⟶ quadricSpace m :=
-  TopCat.ofHom ⟨fun u => (u : QuadricSpace m), continuous_subtype_val⟩
+  TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
 
 /-- **THE NEIGHBORHOOD-ISO GATE** — the slide's homotopy upgrade: the head
 open piece's rational singular homology is isomorphic to the layer's at
@@ -1147,7 +1166,7 @@ theorem quadricRulingCandidate_of_layer (m : ℕ)
     nontrivial_of_iso e hlayer
   obtain ⟨a₁, a₂, hne⟩ := hopen
   by_cases h1 : a₁ = 0
-  · exact ⟨a₂, fun h0' => hne (by rw [h0', h1] at *; exact rfl) ▸ rfl⟩
+  · exact ⟨a₂, fun h0' => hne (h1.trans h0'.symm)⟩
   · exact ⟨a₁, h1⟩
 
 /-- **THE GATE LEDGER THEOREM** — the frozen gate assembled from the weight
