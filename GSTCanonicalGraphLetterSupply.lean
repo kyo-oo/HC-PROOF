@@ -709,8 +709,8 @@ symmetrically; the diagonal units are upper∘lower — the next receipt). -/
 theorem lowerUnits_two_step {n : ℕ} {B : Type*} [AddCommGroup B] [Module ℚ B]
     (b : Module.Basis (Fin (n + 1)) ℚ B) (j : Fin n) (hj : j.val + 1 < n) :
     (chartMatrixUnit b (⟨j.val + 2, by omega⟩ : Fin (n + 1))
-        (⟨j.val + 1, hj⟩ : Fin (n + 1))).comp
-      (chartMatrixUnit b (⟨j.val + 1, hj⟩ : Fin (n + 1))
+        (⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩ : Fin (n + 1))).comp
+      (chartMatrixUnit b (⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩ : Fin (n + 1))
         (⟨j.val, Nat.lt_succ_of_lt j.isLt⟩ : Fin (n + 1))) =
       chartMatrixUnit b (⟨j.val + 2, by omega⟩ : Fin (n + 1))
         (⟨j.val, Nat.lt_succ_of_lt j.isLt⟩ : Fin (n + 1)) := by

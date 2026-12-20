@@ -407,7 +407,7 @@ theorem defect_residual_rank_eq_extinguished
       Module.finrank ℚ ↥(LinearMap.ker (navigationRead s κ)) := by
   have h1 := Submodule.finrank_quotient_add_finrank (navigationReserve s κ)
   have h2 := LinearMap.finrank_range_add_finrank_ker (navigationRead s κ)
-  unfold navigationReserve at h1
+  unfold navigationReserve at h1 ⊢
   omega
 
 /-- The owner's exact rank law reads the reserve's dimension: the number of

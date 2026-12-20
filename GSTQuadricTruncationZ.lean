@@ -265,13 +265,13 @@ coheight bound (the finite-line templates `Order.coheight_eq_of_strictMono`,
 `lineGenericPoint_coheight`). -/
 def QuadricLinearLatticeCorrected (m : ℕ) : Prop :=
   ∀ q : ℕ, ∀ (hq : q ≤ m),
-    Order.coheight (quadricLinearPoint m q hq) = 2 * m - q
+    Order.coheight (quadLinearPoint m q hq) = 2 * m - q
 
 /-- **THE WEIGHT-`p` COHEIGHT AT THE HIGH POINT** — the reindex `q = 2m - p`
 of the corrected gate: at `p ≤ 2m` with `2m - p ≤ m`, the linear point
 keeping the first `2m+1-p` variables has coheight `p` (the kept count is the
 truncation kept set at weight `p`, §1). -/
-theorem quadricLinearPoint_coheight_weight (m : ℕ)
+theorem quadLinearPoint_coheight_weight (m : ℕ)
     (QH : QuadricLinearLatticeCorrected m)
     {p : ℕ} (hp2m : p ≤ 2 * m) (hq : 2 * m - p ≤ m) :
     Order.coheight (quadLinearPoint m (2 * m - p) hq) = p := by
@@ -287,7 +287,7 @@ noncomputable def quadricZHigh (m : ℕ) (QH : QuadricLinearLatticeCorrected m)
     codimensionCycles (quadricWorld m).X p :=
   codimensionPointCycle (quadricWorld m).X p
     ⟨quadLinearPoint m (2 * m - p) hq,
-      quadricLinearPoint_coheight_weight m QH hp2m hq⟩
+      quadLinearPoint_coheight_weight m QH hp2m hq⟩
 
 /-- **THE HIGH-WEIGHT CYCLES DO NOT VANISH.** -/
 theorem quadricZHigh_ne_zero (m : ℕ) (QH : QuadricLinearLatticeCorrected m)
@@ -295,7 +295,7 @@ theorem quadricZHigh_ne_zero (m : ℕ) (QH : QuadricLinearLatticeCorrected m)
     quadricZHigh m QH hp2m hq ≠ 0 :=
   GSTFiniteLinePointAlgebra.codimensionPointCycle_ne_zero
     (⟨quadLinearPoint m (2 * m - p) hq,
-      quadricLinearPoint_coheight_weight m QH hp2m hq⟩ :
+      quadLinearPoint_coheight_weight m QH hp2m hq⟩ :
       CodimensionPoint (quadricWorld m).X p)
 
 /-- **THE TOWER'S FAMILY IS THE RULING AT ITS TOP** (definitional): the linear
@@ -303,7 +303,7 @@ point at `q = m` is the ruling point A (`quadLinearKept_top`,
 `GSTQuadricTruncationTower.lean:65`, is `rfl`; the remaining arguments of
 `quadSidePoint` are proofs or the kept-variable index `0`). -/
 theorem quadLinearPoint_top (m : ℕ) :
-    quadricLinearPoint m m (Nat.le_refl m) = quadricRulingPointA m := rfl
+    quadLinearPoint m m (Nat.le_refl m) = quadricRulingPointA m := rfl
 
 /-- **THE CORRECTED GATE ANCHORS G5's RULING-A COHEIGHT** — the `q = m`
 instance of the corrected linear lattice is the first conjunct of
@@ -503,7 +503,7 @@ PORT NOTES (the designated repair points, in strike order):
 #check quadricZLow
 #check quadricZLow_ne_zero
 #check QuadricLinearLatticeCorrected
-#check quadricLinearPoint_coheight_weight
+#check quadLinearPoint_coheight_weight
 #check quadricZHigh
 #check quadricZHigh_ne_zero
 #check quadLinearPoint_top
@@ -519,7 +519,7 @@ PORT NOTES (the designated repair points, in strike order):
 #check quadricResidueDatum_truncationZ_orbitLaw_of_middleHomology
 #check quadricResidueDatum_truncationZ_everyHodge
 #check quadSideIdeal
-#check quadricLinearPoint
+#check quadLinearPoint
 #check quadricResidueDatum
 #check quadricResidueDatum_orbitLaw
 #check quadricMiddlePair_gate
