@@ -73,7 +73,7 @@ Total modules: 1365; active cone: 228; diagnostic-only cone: 90.
 | [GSTCanonicalTailStateIso](../../GSTCanonicalTailStateIso.lean) | active | finite line, original X, quadric | 0 | 4 |
 | [GSTCardinalAlephOneChowDescent](../../GSTCardinalAlephOneChowDescent.lean) | research/archive | — | 1 | 0 |
 | [GSTCardinalConnectedNavigation](../../GSTCardinalConnectedNavigation.lean) | diagnostic | — | 1 | 1 |
-| [GSTCardinalDefectTermination](../../GSTCardinalDefectTermination.lean) | research/archive | — | 3 | 0 |
+| [GSTCardinalDefectTermination](../../GSTCardinalDefectTermination.lean) | research/archive | — | 3 | 2 |
 | [GSTCardinalGradedIncidenceBirth](../../GSTCardinalGradedIncidenceBirth.lean) | diagnostic | — | 1 | 1 |
 | [GSTCardinalHilbertComponentSource](../../GSTCardinalHilbertComponentSource.lean) | diagnostic | — | 1 | 1 |
 | [GSTCardinalIndexedNativeHodge](../../GSTCardinalIndexedNativeHodge.lean) | diagnostic | — | 1 | 1 |

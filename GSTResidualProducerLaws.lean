@@ -94,7 +94,7 @@ theorem weightZero_monogenicRow_iff (inp : ClassicalG0Inputs) (V : SmoothProject
 /-! ## §3 The construction: the all-ones cycle, its realization, its read -/
 
 /-- The codimension-`0` carrier index is finite at EVERY world (`finite_coheight_zero`). -/
-theorem codimensionZeroPoint_fintype (V : SmoothProjectiveComplexScheme) :
+instance codimensionZeroPoint_fintype (V : SmoothProjectiveComplexScheme) :
     Fintype (CodimensionPoint V.X 0) := by
   haveI : Finite (CodimensionPoint V.X 0) :=
     Set.finite_coe_iff.mp (finite_coheight_zero V)
@@ -166,13 +166,13 @@ theorem weight_zero_monogenic_of_read_surjective (inp : ClassicalG0Inputs)
     rw [Finsupp.single_apply, if_pos (Subsingleton.elim c d), Subsingleton.elim d c]
   have hreal : GSTIntegralCycleGroup.realize V 0 a =
       (a c : ℚ) • codimensionPointCycle V.X 0 c := by
-    rw [ha_single, GSTIntegralCycleGroup.realize_single]
+    rw [a_single, GSTIntegralCycleGroup.realize_single, Finsupp.single_apply, if_pos rfl]
   apply (weightZero_monogenicRow_iff inp V).mpr
   refine ⟨GSTIntegralCycleGroup.realize V 0 a, fun x => ?_⟩
   obtain ⟨w, hw⟩ := hspan x
   have hw' : x = w c • inp.cycleClass V 0 (codimensionPointCycle V.X 0 c) := by
-    rw [hw, Finset.sum_subsingleton
-      (fun d => w d • inp.cycleClass V 0 (codimensionPointCycle V.X 0 d)) c]
+    rw [hw, Finset.sum_eq_single c
+      (fun d _ hd => absurd (Subsingleton.elim d c) hd) (Finset.mem_univ c)]
   have hcl : inp.cycleClass V 0 (GSTIntegralCycleGroup.realize V 0 a) =
       (a c : ℚ) • inp.cycleClass V 0 (codimensionPointCycle V.X 0 c) := by
     rw [hreal, LinearMap.map_smul]

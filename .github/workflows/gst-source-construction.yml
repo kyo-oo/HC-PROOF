@@ -144,6 +144,18 @@ on:
       - 'GSTG0DLawsAtModelWorlds.lean'
       - 'GSTZFamilyCompletion.lean'
       - 'GSTFinalAssemblyLineChart.lean'
+      - 'GSTSegreBattleReceipt.lean'
+      - 'GSTSegrePrimeTransfer.lean'
+      - 'GSTQuadricTruncationPrimalityDischarge.lean'
+      - 'GSTQuadricMiddleGateRow.lean'
+      - 'GSTG5ComapChainLower.lean'
+      - 'GSTG5UpperTransportA.lean'
+      - 'GSTQuadricMiddleCellQLQH.lean'
+      - 'GSTProjectiveLinePrimePair.lean'
+      - 'GSTProjectiveLinePrimePairTransport.lean'
+      - 'GSTLineDoubleCoverRouteB.lean'
+      - 'GSTLinePairwiseCompositeM2.lean'
+      'GSTCardinalDefectTermination.lean'
   workflow_dispatch:
 permissions:
   contents: read

@@ -460,7 +460,7 @@ theorem reserve_birth_reads_depth_zero (V : SmoothProjectiveComplexScheme)
 #check @GSTPermanentReserveReservoir.reserveEmbed_back_read
 #check @GSTPermanentReserveReservoir.reserve_birth_reads_depth_zero
 
-/-- Consumed upstream (the permanent reserve, the integral cycle lattice, the
+/- Consumed upstream (the permanent reserve, the integral cycle lattice, the
 owner's prime residual calculus; citation receipts). -/
 #check @GSTPermanentGeometryReserve.birth
 #check @GSTPermanentGeometryReserve.source

@@ -615,6 +615,12 @@ theorem finitePoint_pureDatum_chartHodge (p : ℕ) :
   obtain ⟨M, rfl⟩ : ∃ M, N = M + 1 := ⟨N - 1, by
     have := Nat.pos_of_neZero N
     omega⟩
+  -- the analytification defeq-bridge (finitePointHodgeData_analytification_eq is rfl):
+  -- make the datum's field spelling self-consistent so the iff-pattern elaborates
+  show ChartHodgeStatement (finitePointWorld (M + 1))
+      (pureG0BDatum (finitePointWorld (M + 1))
+        (finitePointHodgeData (M + 1)).analytification
+        (finitePointHodgeData (M + 1)).cycleClass) p
   rw [pureG0BDatum_chartHodgeStatement_iff]
   intro x
   rcases p with _ | q

@@ -369,12 +369,13 @@ frontier (connected, nonempty, non-ambient-full, no constructed paths) is
 named in the module header: GAGA-grade, not claimed. -/
 theorem hconn_of_empty_or_pathJoined (V : SmoothProjectiveComplexScheme)
     (h : IsEmpty (ComplexPoint V) ∨
-      ∀ x y : ↥(g0A_analytification_unconditional V).space, Path x y) :
+      ∀ x y : ↥(g0A_analytification_unconditional V).space, Nonempty (Path x y)) :
     Subsingleton (ZerothHomotopy
       ↥(g0A_analytification_unconditional V).space) := by
   rcases h with hempty | hpath
   · exact hconn_unconditional_of_isEmpty_carrier V hempty
-  · exact subsingleton_zerothHomotopy_of_pathJoined hpath
+  · exact subsingleton_zerothHomotopy_of_pathJoined
+      (fun x y => Classical.choice (hpath x y))
 
 /-! ## Receipts (the kernel verdict is the arbiter) -/
 

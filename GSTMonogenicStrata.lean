@@ -328,9 +328,9 @@ theorem weight_zero_spanning_collapse (inp : ClassicalG0Inputs)
   intro x _
   obtain ⟨w, hw⟩ := hspan x
   refine ⟨w c, ?_⟩
-  rw [hw, Finset.sum_subsingleton
-    (fun d => w d • inp.cycleClass V 0 (codimensionPointCycle V.X 0 d)) c,
-    canonicalGenuineFamilyOf_cycleClass]
+  haveI : Subsingleton (CodimensionPoint V.X 0) := hsingle
+  rw [hw, Finset.sum_eq_single c
+    (fun d _ hd => absurd (Subsingleton.elim d c) hd) (Finset.mem_univ c),
 
 /-- **THE GREEN WEIGHT-`0` SINGLE-CARRIER ROW IS THE `p = 0` INSTANCE OF THE
 STRATUM PRODUCER.** From the corpus's own weight-`0` spanning hypothesis
