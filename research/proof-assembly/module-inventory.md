@@ -47,7 +47,7 @@ Total modules: 1354; active cone: 228; diagnostic-only cone: 90.
 | [GSTBlockPairLetterOperator](../../GSTBlockPairLetterOperator.lean) | research/archive | — | 3 | 2 |
 | [GSTBlockPairNativeImage](../../GSTBlockPairNativeImage.lean) | research/archive | — | 2 | 2 |
 | [GSTC1Finiteness](../../GSTC1Finiteness.lean) | research/archive | — | 12 | 2 |
-| [GSTC1FinitenessOwnerRoute](../../GSTC1FinitenessOwnerRoute.lean) | research/archive | — | 3 | 0 |
+| [GSTC1FinitenessOwnerRoute](../../GSTC1FinitenessOwnerRoute.lean) | research/archive | — | 3 | 2 |
 | [GSTCMAllIndexedNonzeroForcing](../../GSTCMAllIndexedNonzeroForcing.lean) | research/archive | — | 1 | 0 |
 | [GSTCMDegreeDKrylovDischarge](../../GSTCMDegreeDKrylovDischarge.lean) | research/archive | — | 2 | 1 |
 | [GSTCMFiniteGeometricDegreeDescent](../../GSTCMFiniteGeometricDegreeDescent.lean) | research/archive | — | 3 | 1 |
@@ -96,7 +96,7 @@ Total modules: 1354; active cone: 228; diagnostic-only cone: 90.
 | [GSTChamberIdentification](../../GSTChamberIdentification.lean) | research/archive | — | 3 | 1 |
 | [GSTChamberRankInequality](../../GSTChamberRankInequality.lean) | research/archive | — | 1 | 1 |
 | [GSTChargeDetection](../../GSTChargeDetection.lean) | research/archive | — | 7 | 2 |
-| [GSTChargeDetectionNonvanishing](../../GSTChargeDetectionNonvanishing.lean) | research/archive | — | 7 | 0 |
+| [GSTChargeDetectionNonvanishing](../../GSTChargeDetectionNonvanishing.lean) | research/archive | — | 7 | 2 |
 | [GSTChartExactnessFiniteWorld](../../GSTChartExactnessFiniteWorld.lean) | research/archive | — | 3 | 1 |
 | [GSTChartHCArbitraryLive](../../GSTChartHCArbitraryLive.lean) | research/archive | — | 6 | 2 |
 | [GSTChartHCPointTwelve](../../GSTChartHCPointTwelve.lean) | research/archive | — | 3 | 2 |
@@ -525,7 +525,7 @@ Total modules: 1354; active cone: 228; diagnostic-only cone: 90.
 | [GSTDFoldSupportExistence](../../GSTDFoldSupportExistence.lean) | research/archive | — | 1 | 1 |
 | [GSTDeadRowsRegistry](../../GSTDeadRowsRegistry.lean) | research/archive | — | 23 | 2 |
 | [GSTDefectAtLiveCharts](../../GSTDefectAtLiveCharts.lean) | research/archive | — | 5 | 2 |
-| [GSTDefectLiveChartWiring](../../GSTDefectLiveChartWiring.lean) | research/archive | — | 8 | 0 |
+| [GSTDefectLiveChartWiring](../../GSTDefectLiveChartWiring.lean) | research/archive | — | 8 | 2 |
 | [GSTDegenerateFamilyRefutation](../../GSTDegenerateFamilyRefutation.lean) | research/archive | — | 5 | 1 |
 | [GSTDiagonalRead](../../GSTDiagonalRead.lean) | active | finite line, original X, quadric | 3 | 4 |
 | [GSTDiagonalSeedUnit](../../GSTDiagonalSeedUnit.lean) | research/archive | — | 3 | 1 |
@@ -628,11 +628,11 @@ Total modules: 1354; active cone: 228; diagnostic-only cone: 90.
 | [GSTG0BArbitraryWorld](../../GSTG0BArbitraryWorld.lean) | research/archive | — | 4 | 2 |
 | [GSTG0BFiniteLine](../../GSTG0BFiniteLine.lean) | research/archive | — | 3 | 2 |
 | [GSTG0BFinitePoint](../../GSTG0BFinitePoint.lean) | research/archive | — | 12 | 2 |
-| [GSTG0BFinitePointGate](../../GSTG0BFinitePointGate.lean) | research/archive | — | 10 | 0 |
-| [GSTG0BLineGate](../../GSTG0BLineGate.lean) | research/archive | — | 15 | 0 |
+| [GSTG0BFinitePointGate](../../GSTG0BFinitePointGate.lean) | research/archive | — | 10 | 2 |
+| [GSTG0BLineGate](../../GSTG0BLineGate.lean) | research/archive | — | 15 | 2 |
 | [GSTG0BProjective](../../GSTG0BProjective.lean) | research/archive | — | 12 | 2 |
 | [GSTG0BTwelvePoint](../../GSTG0BTwelvePoint.lean) | research/archive | — | 13 | 2 |
-| [GSTG0BTwelvePointGate](../../GSTG0BTwelvePointGate.lean) | research/archive | — | 11 | 0 |
+| [GSTG0BTwelvePointGate](../../GSTG0BTwelvePointGate.lean) | research/archive | — | 11 | 2 |
 | [GSTG0CArbitraryWorld](../../GSTG0CArbitraryWorld.lean) | research/archive | — | 4 | 2 |
 | [GSTG0DArbitraryWorld](../../GSTG0DArbitraryWorld.lean) | research/archive | — | 3 | 2 |
 | [GSTG0DLawsAtModelWorlds](../../GSTG0DLawsAtModelWorlds.lean) | research/archive | — | 9 | 0 |
@@ -640,7 +640,7 @@ Total modules: 1354; active cone: 228; diagnostic-only cone: 90.
 | [GSTG0GateDischargeGAGA](../../GSTG0GateDischargeGAGA.lean) | research/archive | — | 2 | 1 |
 | [GSTG0IdentificationSeam](../../GSTG0IdentificationSeam.lean) | research/archive | — | 2 | 2 |
 | [GSTG5ComapChain](../../GSTG5ComapChain.lean) | research/archive | — | 5 | 2 |
-| [GSTG5UpperTransport](../../GSTG5UpperTransport.lean) | research/archive | — | 9 | 0 |
+| [GSTG5UpperTransport](../../GSTG5UpperTransport.lean) | research/archive | — | 9 | 2 |
 | [GSTGL1FinitePoint](../../GSTGL1FinitePoint.lean) | research/archive | — | 10 | 2 |
 | [GSTGL1Line](../../GSTGL1Line.lean) | research/archive | — | 9 | 2 |
 | [GSTGL1Projective](../../GSTGL1Projective.lean) | research/archive | — | 8 | 2 |
@@ -849,7 +849,7 @@ Total modules: 1354; active cone: 228; diagnostic-only cone: 90.
 | [GSTK3ScalarEndGhostExtinction](../../GSTK3ScalarEndGhostExtinction.lean) | research/archive | — | 2 | 0 |
 | [GSTK3TranscendentalHodgeCompleteness](../../GSTK3TranscendentalHodgeCompleteness.lean) | research/archive | — | 1 | 0 |
 | [GSTK3TranscendentalProjector](../../GSTK3TranscendentalProjector.lean) | research/archive | — | 0 | 0 |
-| [GSTKeptVariableCorrectedLattice](../../GSTKeptVariableCorrectedLattice.lean) | research/archive | — | 2 | 0 |
+| [GSTKeptVariableCorrectedLattice](../../GSTKeptVariableCorrectedLattice.lean) | research/archive | — | 2 | 2 |
 | [GSTL1AdelicWindow](../../GSTL1AdelicWindow.lean) | research/archive | — | 1 | 1 |
 | [GSTLawStackRound26](../../GSTLawStackRound26.lean) | research/archive | — | 0 | 0 |
 | [GSTLawStackRound29](../../GSTLawStackRound29.lean) | research/archive | — | 1 | 1 |
@@ -1027,7 +1027,7 @@ Total modules: 1354; active cone: 228; diagnostic-only cone: 90.
 | [GSTQuadricHodgeData](../../GSTQuadricHodgeData.lean) | research/archive | quadric | 7 | 1 |
 | [GSTQuadricKeptVariable](../../GSTQuadricKeptVariable.lean) | research/archive | — | 5 | 2 |
 | [GSTQuadricLiveHomology](../../GSTQuadricLiveHomology.lean) | research/archive | — | 6 | 2 |
-| [GSTQuadricLiveHomologyFinal](../../GSTQuadricLiveHomologyFinal.lean) | research/archive | — | 14 | 0 |
+| [GSTQuadricLiveHomologyFinal](../../GSTQuadricLiveHomologyFinal.lean) | research/archive | — | 14 | 2 |
 | [GSTQuadricMiddleChartHC](../../GSTQuadricMiddleChartHC.lean) | research/archive | — | 2 | 2 |
 | [GSTQuadricMiddlePair](../../GSTQuadricMiddlePair.lean) | research/archive | — | 8 | 1 |
 | [GSTQuadricMiddlePairPart2](../../GSTQuadricMiddlePairPart2.lean) | research/archive | — | 5 | 1 |
@@ -1056,7 +1056,7 @@ Total modules: 1354; active cone: 228; diagnostic-only cone: 90.
 | [GSTReadInvisibleCanceller](../../GSTReadInvisibleCanceller.lean) | research/archive | — | 2 | 1 |
 | [GSTRealizationWeld](../../GSTRealizationWeld.lean) | research/archive | quadric | 1 | 1 |
 | [GSTRecordAtModelWorlds](../../GSTRecordAtModelWorlds.lean) | research/archive | — | 31 | 2 |
-| [GSTRecordAtModelWorldsAssembly](../../GSTRecordAtModelWorldsAssembly.lean) | research/archive | — | 19 | 0 |
+| [GSTRecordAtModelWorldsAssembly](../../GSTRecordAtModelWorldsAssembly.lean) | research/archive | — | 19 | 2 |
 | [GSTRecursiveDFoldSource](../../GSTRecursiveDFoldSource.lean) | research/archive | — | 1 | 1 |
 | [GSTRecycledCycleBirth](../../GSTRecycledCycleBirth.lean) | research/archive | — | 1 | 1 |
 | [GSTRelativeGramTrace](../../GSTRelativeGramTrace.lean) | diagnostic | — | 0 | 1 |
@@ -1176,7 +1176,7 @@ Total modules: 1354; active cone: 228; diagnostic-only cone: 90.
 | [GSTUniversalSelfProductPrimitive](../../GSTUniversalSelfProductPrimitive.lean) | research/archive | — | 0 | 0 |
 | [GSTUniversalSurfaceGraphAugmentation](../../GSTUniversalSurfaceGraphAugmentation.lean) | research/archive | — | 1 | 0 |
 | [GSTV2InfiniteCore](../../GSTV2InfiniteCore.lean) | active | finite line, original X, quadric | 0 | 4 |
-| [GSTVandermondeDisconnectedSupply](../../GSTVandermondeDisconnectedSupply.lean) | research/archive | — | 1 | 0 |
+| [GSTVandermondeDisconnectedSupply](../../GSTVandermondeDisconnectedSupply.lean) | research/archive | — | 1 | 2 |
 | [GSTVandermondeKrylov](../../GSTVandermondeKrylov.lean) | diagnostic | — | 0 | 1 |
 | [GSTVariableFoldIntegrability](../../GSTVariableFoldIntegrability.lean) | research/archive | — | 0 | 1 |
 | [GSTWeaponPackaging](../../GSTWeaponPackaging.lean) | research/archive | — | 4 | 2 |

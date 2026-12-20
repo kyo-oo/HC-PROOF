@@ -130,6 +130,17 @@ on:
       - 'GSTRecordAtModelWorlds.lean'
       - 'GSTStratificationModelWorlds.lean'
       - 'GSTMonogenicSeparationChargeDetection.lean'
+      - 'GSTC1FinitenessOwnerRoute.lean'
+      - 'GSTDefectLiveChartWiring.lean'
+      - 'GSTG0BFinitePointGate.lean'
+      - 'GSTG0BLineGate.lean'
+      - 'GSTG0BTwelvePointGate.lean'
+      - 'GSTG5UpperTransport.lean'
+      - 'GSTKeptVariableCorrectedLattice.lean'
+      - 'GSTQuadricLiveHomologyFinal.lean'
+      - 'GSTRecordAtModelWorldsAssembly.lean'
+      - 'GSTVandermondeDisconnectedSupply.lean'
+      - 'GSTChargeDetectionNonvanishing.lean'
   workflow_dispatch:
 permissions:
   contents: read
