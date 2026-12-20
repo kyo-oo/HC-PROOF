@@ -143,6 +143,7 @@ on:
       - 'GSTChargeDetectionNonvanishing.lean'
       - 'GSTG0DLawsAtModelWorlds.lean'
       - 'GSTZFamilyCompletion.lean'
+      - 'GSTFinalAssemblyLineChart.lean'
   workflow_dispatch:
 permissions:
   contents: read

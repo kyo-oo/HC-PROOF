@@ -544,7 +544,7 @@ Total modules: 1354; active cone: 228; diagnostic-only cone: 90.
 | [GSTFermatCanonicalPointRankBridge](../../GSTFermatCanonicalPointRankBridge.lean) | research/archive | — | 2 | 0 |
 | [GSTFieldLetterStrong](../../GSTFieldLetterStrong.lean) | research/archive | — | 2 | 1 |
 | [GSTFilteredK0SourceConservation](../../GSTFilteredK0SourceConservation.lean) | research/archive | — | 0 | 1 |
-| [GSTFinalAssemblyLineChart](../../GSTFinalAssemblyLineChart.lean) | research/archive | — | 2 | 0 |
+| [GSTFinalAssemblyLineChart](../../GSTFinalAssemblyLineChart.lean) | research/archive | — | 2 | 2 |
 | [GSTFinalPrefixOneStep6Infinite](../../GSTFinalPrefixOneStep6Infinite.lean) | research/archive | — | 4 | 1 |
 | [GSTFinalPurePowerResidueTransplant](../../GSTFinalPurePowerResidueTransplant.lean) | active | finite line, original X, quadric | 2 | 4 |
 | [GSTFiniteDominantAllCodimensionDescent](../../GSTFiniteDominantAllCodimensionDescent.lean) | research/archive | — | 1 | 0 |
