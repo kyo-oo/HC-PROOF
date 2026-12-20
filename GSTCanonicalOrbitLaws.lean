@@ -327,9 +327,9 @@ theorem finiteLine_orbitLaw_of_fenceApex (M : ℕ) [NeZero M] :
       NativeGSTSingleFoldOrbitLaw (finiteLineWorld M)
         (finiteLineHodgeDataHonest M (finiteLineAnalytificationUnconditional M)
           (finiteLineAnalytificationUnconditional_space M) ω) := by
-  obtain ⟨ω, _, _, _, _, _, _, hlAW⟩ :=
+  obtain ⟨ω, _, _, _, _, _, _, _, hlAW⟩ :=
     the_unconditional_source_package_unconditional
-  exact ⟨ω, hlAW M ‹_››
+  exact ⟨ω, hlAW M ‹_›⟩
 
 /-! ## §6 The canonical finite-line rows (riding the wave-13 fence apex) -/
 

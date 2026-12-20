@@ -277,10 +277,10 @@ theorem worldtraceReturnLaw_of_profiles
 single world (twin of `lineOne_world_support_nonnegligible`,
 `GSTFiniteLineCapacityChart.lean:330-343`). -/
 theorem universe_nonnegligible_at_emptyWorlds_unit :
-    ¬ (emptyWorlds Unit).negligible (Set.univ Unit) := by
+    ¬ (emptyWorlds Unit).negligible (Set.univ : Set Unit) := by
   intro hneg
-  have hm : () ∈ (Set.univ Unit) := Set.mem_univ ()
-  change (Set.univ Unit) = ∅ at hneg
+  have hm : () ∈ (Set.univ : Set Unit) := Set.mem_univ ()
+  change (Set.univ : Set Unit) = ∅ at hneg
   rw [hneg] at hm
   exact absurd hm (by simp)
 
@@ -292,7 +292,7 @@ is algebraic. -/
 theorem worldtraceReturnLaw_full_iff_of_universe
     (V : SmoothProjectiveComplexScheme) (H : HodgeBigradedBettiData V) (p : Nat)
     (S : Type*) (J : NegligibleWorlds S)
-    (huniv : ¬ J.negligible (Set.univ S)) :
+    (huniv : ¬ J.negligible (Set.univ : Set S)) :
     WorldtraceReturnLaw V H p S J
         (fun _ : S => (⊤ : Submodule ℚ (ClassicalHodgeFiber V H p))) ↔
       AlgebraicHodgeSubspace V H p = ⊤ := by
@@ -304,7 +304,7 @@ theorem worldtraceReturnLaw_full_iff_of_universe
     intro hneg
     apply huniv
     have hset : {s : S | x ∈ (fun _ : S =>
-        (⊤ : Submodule ℚ (ClassicalHodgeFiber V H p))) s} = (Set.univ S) := by
+        (⊤ : Submodule ℚ (ClassicalHodgeFiber V H p))) s} = (Set.univ : Set S) := by
       ext s
       exact ⟨fun _ => Set.mem_univ s, fun _ => Submodule.mem_top⟩
     rwa [hset] at hneg

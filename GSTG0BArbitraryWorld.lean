@@ -247,7 +247,6 @@ theorem bigrading_weightZero_unique {VQ : Type} [AddCommGroup VQ] [Module ℚ VQ
       apply iSup_le
       intro a
       rw [Subsingleton.elim a 0]
-      exact le_rfl
   apply bigrading_eq_of_component
   intro j
   rw [Subsingleton.elim j 0, htop b₁, htop b₂]
@@ -280,7 +279,7 @@ theorem bigrading_eq_of_subsingleton {VQ : Type} [AddCommGroup VQ] [Module ℚ V
       exact Submodule.zero_mem _
   apply bigrading_eq_of_component
   intro j
-  rw [htop _, htop _]
+  rw [htop (b₁.component j), htop (b₂.component j)]
 
 /-- **THE WEIGHT-ZERO FACE OF THE G0-B FIELD IS FREE AT EVERY WORLD.**  Any two
 after-GAGA records agree at weight `0`, at every world, under every
@@ -317,7 +316,7 @@ structure HodgeConjugation (VQ : Type) [AddCommGroup VQ] [Module ℚ VQ] where
   /-- The conjugate-scalar law: scalar multiplication pushes through as
   conjugated scalar multiplication. -/
   push_smul : ∀ (c : ℂ) (x : Complexification VQ),
-    map (c • x) = (Complex.conj c) • map x
+    map (c • x) = (Complex.mk c.re (-c.im)) • map x
   /-- Every rational point is fixed. -/
   rational_fixed : ∀ v : VQ,
     map (complexificationMapQ VQ v) = complexificationMapQ VQ v
@@ -507,8 +506,10 @@ theorem gateComponents_indep {VQ : Type} [AddCommGroup VQ] [Module ℚ VQ]
     exact (Submodule.mem_bot ℂ).mp hzBot
   have hle : gateComponents G i ⊓ (⨆ (j) (_ : j ≠ i), gateComponents G j) ≤
       ((G.F (i.val + 1)) ⊔ (conjugateSpan G.κ (G.F (n + 1 - i.val)))) ⊓
-        gateComponents G i :=
-    inf_le_inf (le_refl _) hbound
+        gateComponents G i := by
+    intro z hz
+    obtain ⟨hzL, hzR⟩ := Submodule.mem_inf.mp hz
+    exact Submodule.mem_inf.mpr ⟨hbound hzR, hzL⟩
   rw [hB] at hle
   exact le_bot_iff.mp hle
 
@@ -557,7 +558,7 @@ theorem rationalHodgeSubspace_ofGate {VQ : Type} [AddCommGroup VQ] [Module ℚ V
 world, every analytification, every weight.  This is the named classical
 residue HB-FIL + HB-CONJ, packaged exactly as the ℙⁿ gate packages its residue
 (`AmbientProjectiveCohomologyData`, `GSTG0DebtPn.lean:141-149`). -/
-structure ArbitraryHodgeFiltrationData : where
+structure ArbitraryHodgeFiltrationData where
   /-- The per-chart filtration gates. -/
   gate : ∀ (V : SmoothProjectiveComplexScheme) (A : AnalytificationData V)
     (p : ℕ), HodgeFiltrationGate (RationalSingularCohomology A (2 * p)) (2 * p)
@@ -578,7 +579,7 @@ DISCHARGED AT THE GATE: the ambient points gate (G0-A's residue, itself
 constructed at `GSTProjectivePointsGate.lean:1916`), the filtration family
 (G0-B's residue), and the two surviving fields G0-C and G0-D — the latter at
 the datum assembled from the gate-derived bigrading. -/
-structure ClassicalG0InputsAfterG0B : where
+structure ClassicalG0InputsAfterG0B where
   /-- The ambient projective points gate (G0-A's named residual). -/
   gate : ProjectivePointsGateData
   /-- The arbitrary-world filtration data (G0-B's named residual). -/

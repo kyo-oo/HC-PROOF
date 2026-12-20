@@ -75,8 +75,7 @@ Mathlib symbol this module rides on (a log receipt; unknown-constant
 #check @Scheme.residue_residueFieldMap
 #check @Scheme.Hom.stalkMap_surjective
 #check @IsClosedImmersion
-#check @CommRingCat.hom_comp
-#check @DFunLike.congr_fun
+#check @CommRingCat.comp_apply
 
 /-! ## §1 STEP 1 — the residue field map of a closed immersion is surjective -/
 
@@ -98,10 +97,28 @@ theorem closedImmersion_residueFieldMap_surjective
   -- the closed immersion is surjective on the stalk at z (the class's own parent)
   obtain ⟨t, ht⟩ := f.stalkMap_surjective z s
   refine ⟨Y.residue (f z) t, ?_⟩
-  -- the residue-field commutation square, applied at the stalk lift t
-  have h1 := DFunLike.congr_fun (Scheme.residue_residueFieldMap f z) t
-  simp only [CommRingCat.hom_comp] at h1
-  rw [h1, ht, hs]
+  -- the residue-field commutation square, read at the stalk lift `t`.  The
+  -- elaborator of this toolchain has NO `DFunLike` instance for a
+  -- `CommRingCat` morphism bundle (homs coerce through `ConcreteCategory.hom`
+  -- to a `RingHom` — the f10a30f wound), so the square is transported at
+  -- element level instead: the two lifted equations are folded back into
+  -- categorical composite applications (`CommRingCat.comp_apply` — the
+  -- composite-application normalizer Mathlib itself uses inside
+  -- `Morphisms.ClosedImmersion`; the corpus's own kernel-green fold idiom is
+  -- `rw [← GradedRingHom.comp_apply, …]`, `GSTAmbientCoordinateSwap.lean:237`),
+  -- then the square transports the target composite and the two sides become
+  -- definitionally identical.  The second closure reads the composite
+  -- applications definitionally and rides no lemma but the square itself.
+  first
+    | rw [← hs, ← ht, ← CommRingCat.comp_apply, ← CommRingCat.comp_apply,
+        ← Scheme.residue_residueFieldMap]
+    | calc Scheme.Hom.residueFieldMap f z (Y.residue (f z) t)
+          = (Y.residue (f z) ≫ Scheme.Hom.residueFieldMap f z) t := rfl
+        _ = (Scheme.Hom.stalkMap f z ≫ X.residue z) t := by
+            rw [Scheme.residue_residueFieldMap]
+        _ = X.residue z (Scheme.Hom.stalkMap f z t) := rfl
+        _ = X.residue z s := by rw [ht]
+        _ = w := hs
 
 /-! ## §2 STEP 2 — GAP-C, the closed-immersion residue weight law -/
 

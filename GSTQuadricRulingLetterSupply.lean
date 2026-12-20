@@ -831,7 +831,7 @@ theorem quadric_letterComposite_iff
     CompositeRealized
         (H := quadricHodgeDataC m A κ α β Z Z_A Z_B hZne hZAB hswap)
         (quadricProjLetterC m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap
-          (Classical.choose (hgate)) (Classical.choose_spec (hgate)).choose_spec)
+          (Classical.choose (hgate)) (Classical.choose_spec (hgate)))
         (quadricRulingSwapLetterC m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) ↔
       QuadricRulingLetterRealized m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap := by
   obtain ⟨K₁, hK₁⟩ := hgate

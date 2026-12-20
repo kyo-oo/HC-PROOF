@@ -214,7 +214,7 @@ theorem blockPairLetter_hodgeOperator_eq (M : ℕ) [NeZero M]
     (hfiber : ∀ ξ : CodimensionPoint (finiteLineWorld M).X 1,
       K.leftFiberFinset ξ.1 =
         if lineIndexOfGeneric M (lineComponentOf M ξ) = c then
-          Finset.singleton (s ξ) else ∅)
+          {s ξ} else ∅)
     (hcoheight : ∀ ξ : CodimensionPoint (finiteLineWorld M).X 1,
       Order.coheight (K.right (s ξ)) = 1)
     (hweight : ∀ z : K.carrier, pointResidueWeight K.right z = 1)
@@ -276,7 +276,7 @@ theorem blockPairShiftLetterSupply (M : ℕ) [NeZero M]
     (hfiber : ∀ (j : Fin (M - 1)) (ξ : CodimensionPoint (finiteLineWorld M).X 1),
       (K j).leftFiberFinset ξ.1 =
         if lineIndexOfGeneric M (lineComponentOf M ξ) = lineShiftRead M j then
-          Finset.singleton (s j ξ) else ∅)
+          {s j ξ} else ∅)
     (hcoheight : ∀ (j : Fin (M - 1)) (ξ : CodimensionPoint (finiteLineWorld M).X 1),
       Order.coheight ((K j).right (s j ξ)) = 1)
     (hweight : ∀ (j : Fin (M - 1)) (z : (K j).carrier),
@@ -311,7 +311,7 @@ theorem blockPairLetter_fold_supply (M : ℕ) [NeZero M] (hM : 2 ≤ M)
     (hfiber : ∀ (j : Fin (M - 1)) (ξ : CodimensionPoint (finiteLineWorld M).X 1),
       (K j).leftFiberFinset ξ.1 =
         if lineIndexOfGeneric M (lineComponentOf M ξ) = lineShiftRead M j then
-          Finset.singleton (s j ξ) else ∅)
+          {s j ξ} else ∅)
     (hcoheight : ∀ (j : Fin (M - 1)) (ξ : CodimensionPoint (finiteLineWorld M).X 1),
       Order.coheight ((K j).right (s j ξ)) = 1)
     (hweight : ∀ (j : Fin (M - 1)) (z : (K j).carrier),
@@ -345,7 +345,7 @@ theorem blockPairLetter_liveCapacityChart (M : ℕ) [NeZero M] (hM : 2 ≤ M)
     (hfiber : ∀ (j : Fin (M - 1)) (ξ : CodimensionPoint (finiteLineWorld M).X 1),
       (K j).leftFiberFinset ξ.1 =
         if lineIndexOfGeneric M (lineComponentOf M ξ) = lineShiftRead M j then
-          Finset.singleton (s j ξ) else ∅)
+          {s j ξ} else ∅)
     (hcoheight : ∀ (j : Fin (M - 1)) (ξ : CodimensionPoint (finiteLineWorld M).X 1),
       Order.coheight ((K j).right (s j ξ)) = 1)
     (hweight : ∀ (j : Fin (M - 1)) (z : (K j).carrier),

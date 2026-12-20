@@ -392,7 +392,7 @@ theorem defect_residual_rank_le_extinguished
     Module.finrank ℚ (HoleCoordinates s ⧸ navigationReserve s κ) ≤
       Module.finrank ℚ ↥(LinearMap.ker (navigationRead s κ)) :=
   GSTOwnerExoticGluing.residual_rank_le_interface
-    (navigationReserve s κ) (activePart s κ) (defectOperator s κ)
+    (navigationReserve s κ) ((activePart s κ) - (defectOperator s κ)) (defectOperator s κ)
     ((LinearMap.ker (navigationRead s κ)).subtype)
     (LinearMap.codRestrict (LinearMap.ker (navigationRead s κ))
       (extinguish s κ) (extinguish_mem_ker s κ))

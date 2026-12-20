@@ -375,7 +375,7 @@ noncomputable def blockPairLetter (M : ℕ) [NeZero M]
     (hfiber : ∀ ξ : CodimensionPoint (finiteLineWorld M).X 1,
       K.leftFiberFinset ξ.1 =
         if lineIndexOfGeneric M (lineComponentOf M ξ) = c then
-          Finset.singleton (s ξ) else ∅)
+          {s ξ} else ∅)
     (hcoheight : ∀ ξ : CodimensionPoint (finiteLineWorld M).X 1,
       Order.coheight (K.right (s ξ)) = 1)
     (hweight : ∀ z : K.carrier, pointResidueWeight K.right z = 1)
@@ -414,7 +414,7 @@ theorem blockPairLetter_geometry (M : ℕ) [NeZero M]
     (hfiber : ∀ ξ : CodimensionPoint (finiteLineWorld M).X 1,
       K.leftFiberFinset ξ.1 =
         if lineIndexOfGeneric M (lineComponentOf M ξ) = c then
-          Finset.singleton (s ξ) else ∅)
+          {s ξ} else ∅)
     (hcoheight : ∀ ξ : CodimensionPoint (finiteLineWorld M).X 1,
       Order.coheight (K.right (s ξ)) = 1)
     (hweight : ∀ z : K.carrier, pointResidueWeight K.right z = 1)
@@ -433,7 +433,7 @@ theorem blockPairLetter_cohomologyOperator (M : ℕ) [NeZero M]
     (hfiber : ∀ ξ : CodimensionPoint (finiteLineWorld M).X 1,
       K.leftFiberFinset ξ.1 =
         if lineIndexOfGeneric M (lineComponentOf M ξ) = c then
-          Finset.singleton (s ξ) else ∅)
+          {s ξ} else ∅)
     (hcoheight : ∀ ξ : CodimensionPoint (finiteLineWorld M).X 1,
       Order.coheight (K.right (s ξ)) = 1)
     (hweight : ∀ z : K.carrier, pointResidueWeight K.right z = 1)
@@ -457,7 +457,7 @@ theorem blockPairLetter_hodgeCompatible (M : ℕ) [NeZero M]
     (hfiber : ∀ ξ : CodimensionPoint (finiteLineWorld M).X 1,
       K.leftFiberFinset ξ.1 =
         if lineIndexOfGeneric M (lineComponentOf M ξ) = c then
-          Finset.singleton (s ξ) else ∅)
+          {s ξ} else ∅)
     (hcoheight : ∀ ξ : CodimensionPoint (finiteLineWorld M).X 1,
       Order.coheight (K.right (s ξ)) = 1)
     (hweight : ∀ z : K.carrier, pointResidueWeight K.right z = 1)
@@ -486,7 +486,7 @@ theorem blockPairLetter_cohomologyOperator_pointClass (M : ℕ) [NeZero M]
     (hfiber : ∀ ξ : CodimensionPoint (finiteLineWorld M).X 1,
       K.leftFiberFinset ξ.1 =
         if lineIndexOfGeneric M (lineComponentOf M ξ) = c then
-          Finset.singleton (s ξ) else ∅)
+          {s ξ} else ∅)
     (hcoheight : ∀ ξ : CodimensionPoint (finiteLineWorld M).X 1,
       Order.coheight (K.right (s ξ)) = 1)
     (hweight : ∀ z : K.carrier, pointResidueWeight K.right z = 1)
@@ -522,7 +522,7 @@ theorem blockPairLetter_supply (M : ℕ) [NeZero M]
     (hfiber : ∀ ξ : CodimensionPoint (finiteLineWorld M).X 1,
       K.leftFiberFinset ξ.1 =
         if lineIndexOfGeneric M (lineComponentOf M ξ) = c then
-          Finset.singleton (s ξ) else ∅)
+          {s ξ} else ∅)
     (hcoheight : ∀ ξ : CodimensionPoint (finiteLineWorld M).X 1,
       Order.coheight (K.right (s ξ)) = 1)
     (hweight : ∀ z : K.carrier, pointResidueWeight K.right z = 1)

@@ -64,7 +64,13 @@ zero-cycle `a i := ZMod.cast (b i)` — the exactness, constructed
 * the producer: `finite_world_cycle_birth` — the end-to-end recycled-cycle
   birth at the finite world, at any genuine datum (`hA`, `hgenuine`), with
   the exactness CONSTRUCTED; the canonical-family row
-  `canonical_finiteWorld_cycle_birth`; the honest-datum row.
+  `canonical_finiteWorld_cycle_birth`; the honest-datum row.  The producer's
+class-weld conjunct carries the datum's class through `classAlong` — the
+  corpus's cases-defined identification transport (the `zeroCycleClassAlong`
+  discipline, applied to class values) — because the honest `H⁰` iso
+  `finitePointCohomologyIso (M+1)` reads classes of
+  `finitePointAnalytification (M+1)` while the datum's class lives in the
+  cohomology of the datum's own analytification.
 
 ## Honesty ledger (residuals)
 
@@ -113,8 +119,11 @@ theorem finitePointReadSpace_torsion (M ell : ℕ) (b : finitePointReadSpace M e
   funext i
   rw [Pi.smul_apply, Pi.zero_apply, zsmul_eq_mul]
   have h0 : ((ell : ℤ) : ZMod ell) = 0 := by
+    -- CI receipt (f10a30f, error at :117): the iff-rewrite closes the goal by
+    -- its own trailing `rfl` (the divisibility side is reflexively closed at
+    -- the elaborator's reducible transparency); the former `exact dvd_refl`
+    -- line ran on an empty goal and died as "No goals to be solved".
     rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
-    exact dvd_refl (ell : ℤ)
   rw [h0, zero_mul]
 
 /-! ## §2 The integral zero-cycle lattice and the coordinate read -/
@@ -255,8 +264,11 @@ theorem realizeIntegralCycle_class (M : ℕ) (a : finitePointIntegralCycles M) :
   have hfin : ∑ i : Fin (M+1), ((a i : ℤ) : ℚ) • Pi.single i (1 : ℚ) =
       (fun i => ((a i : ℤ) : ℚ)) := by
     funext k
+    -- CI receipt (f10a30f, linter warning at :259:25): `Finset.sum_ite_eq'`
+    -- was an unused simp argument (never fired); omitted per the linter's
+    -- own hint, so the simp result is unchanged.
     simp [Finset.sum_apply, Pi.single_apply, Pi.smul_apply, smul_eq_mul, mul_ite,
-      Finset.sum_ite_eq, Finset.sum_ite_eq']
+      Finset.sum_ite_eq]
   -- the corpus's two-step `map_sum` discipline (`coreChartHodge`): the first
   -- rewrite distributes the degree map (a `LinearMap`) over the point sum,
   -- the second distributes the honest `H⁰` iso (a `LinearEquiv`).
@@ -278,8 +290,20 @@ multiplicity vector. -/
 theorem realizeIntegralCycle_class' (M : ℕ) (a : finitePointIntegralCycles M) :
     zeroCycleClass (M+1) (realizeIntegralCycle M a) =
       (finitePointCohomologyIso (M+1)).symm (fun i => ((a i : ℤ) : ℚ)) := by
-  rw [← realizeIntegralCycle_class M a]
-  exact (finitePointCohomologyIso (M+1)).symm_apply_apply _
+  -- CI receipt (f10a30f, whnf timeout at :282): `exact (iso).symm_apply_apply _`
+  -- unified `iso.symm (iso ?x) = ?x` against the goal, a wrong-direction defeq
+  -- that whnf's `finitePointCohomologyIso`/`zeroCycleClass` until the heartbeat
+  -- wall.  Repair: the explicit `Eq.trans` chain with EVERY argument literal —
+  -- the deterministic twin of `GSTFinitePointCohomology.finitePointCohomology_
+  -- subsingleton` (:620-621), `(e.symm_apply_apply a).symm.trans
+  -- (congrArg e.symm key)` — zero metavariables, zero nontrivial defeq.
+  have key : (finitePointCohomologyIso (M+1))
+      (zeroCycleClass (M+1) (realizeIntegralCycle M a)) =
+      (fun i => ((a i : ℤ) : ℚ)) :=
+    realizeIntegralCycle_class M a
+  exact ((finitePointCohomologyIso (M+1)).symm_apply_apply
+      (zeroCycleClass (M+1) (realizeIntegralCycle M a))).symm.trans
+    (congrArg (finitePointCohomologyIso (M+1)).symm key)
 
 /-- Every realized integral cycle has a weight-`0` class at any datum of the
 finite world whose class map is the genuine degree map: the weight-`0` Hodge
@@ -318,7 +342,13 @@ theorem rational_source_read_vanishes {Lam B : Type*}
   have hbridge : (ell : ℚ) • ((ell : ℚ)⁻¹ • Z) = (ell : ℤ) • ((ell : ℚ)⁻¹ • Z) := by
     rw [hcast]
     exact Int.cast_smul_eq_zsmul ..
-  rw [hZ, hbridge, map_zsmul, hB ((ell : ℚ)⁻¹ • Z)]
+  -- CI receipt (f10a30f, type mismatch at :321:34): the former tail
+  -- `hB ((ell : ℚ)⁻¹ • Z)` fed the read-space annihilation hypothesis a
+  -- SOURCE-cycle, but after `map_zsmul` the goal's annihilated point is the
+  -- READ `red ((ell : ℚ)⁻¹ • Z)`.  Repair: the corpus twin's implicit form
+  -- `rw [map_zsmul, hB]` (`GSTIntegralCycleBirth.naive_separation_forces_
+  -- read_zero`, :59-60) — `rw` instantiates `hB`'s binder at the read.
+  rw [hZ, hbridge, map_zsmul, hB]
 
 /-- **EXACTNESS OVER THE RATIONAL CYCLE GROUP FORCES THE TRIVIAL MODULUS.**
 At the finite world, if a read from the native rational cycle group
@@ -350,11 +380,38 @@ theorem rational_zero_cycle_reads_vanish (M ell : ℕ) (hell : ell ≠ 0)
 
 /-! ## §7 The producer fired at the finite world (exactness constructed) -/
 
+/-- Transport of a weight-`0` class along an analytification identification —
+the corpus's cases-defined cast discipline (`zeroCycleClassAlong`,
+`GSTFinitePointCapacityAssembly.lean:125-131`; `ambientCycleClassZeroAlong`,
+`GSTAmbientWeightZeroAugmentation.lean:384-390`), applied to the CLASS VALUE
+instead of the class map: at a reflexive identification (`subst hA`,
+`hA := rfl`) it iota-melts to the class itself at default transparency (delta
+on this def + iota on the literal `rfl`), with no dependence on the
+elaborator's `▸`-residue (the round-1 CI receipt, run 48623841321 — the
+`Eq.symm`-major of a `▸`-transport stays opaque after the `subst`).  This is
+the type-correct carrier of the producer's class-weld conjunct: the honest
+`H⁰` iso `finitePointCohomologyIso (M+1)` reads classes of the constructed
+analytification `finitePointAnalytification (M+1)`, while the datum's class
+lives in the cohomology of the datum's OWN analytification `A`, so the class
+is carried along the supplied identification `hA` before the iso reads it.
+If `cases hA` errors on the implicit `A`, make `A` explicit or use
+`match hA with | rfl => c` (same elimination tree). -/
+noncomputable def classAlong (M : ℕ)
+    {A : AnalytificationData (finitePointWorld (M+1))}
+    (hA : A = finitePointAnalytification (M+1))
+    (c : RationalSingularCohomology A 0) :
+    RationalSingularCohomology (finitePointAnalytification (M+1)) 0 := by
+  cases hA
+  exact c
+
 /-- The destructured engine of the finite-world producer: the raw
 variable-equation `subst` melts the cases-defined transport (`hA := rfl`),
 after which the honest `H⁰` iso and the genuine degree map apply — the
 wave-11 kernel-reducible cast discipline of
-`GSTFinitePointCapacityAssembly.anyDatum_capacity_sources_engine`. -/
+`GSTFinitePointCapacityAssembly.anyDatum_capacity_sources_engine`.  The
+class-weld conjunct carries the datum's class through `classAlong` (the
+`zeroCycleClassAlong` cases-cast for class values) because the honest iso
+reads classes of `finitePointAnalytification (M+1)`. -/
 theorem finite_world_cycle_birth_engine (M ell : ℕ)
     (A : AnalytificationData (finitePointWorld (M+1)))
     (hbig : ∀ p : Nat, HodgeBigrading (RationalSingularCohomology A (2 * p)) (2 * p))
@@ -372,7 +429,8 @@ theorem finite_world_cycle_birth_engine (M ell : ℕ)
       r (finitePointRead M ell a) = x ∧
       (ell : ℤ) • x = 0 ∧
       Z = realizeIntegralCycle M a ∧
-      (finitePointCohomologyIso (M+1)) (hclF 0 Z) = (fun i => ((a i : ℤ) : ℚ)) ∧
+      (finitePointCohomologyIso (M+1)) (classAlong M hA (hclF 0 Z)) =
+        (fun i => ((a i : ℤ) : ℚ)) ∧
       hclF 0 Z ∈ rationalHodgeSubspace (hbig 0) := by
   subst hA
   have hcl0 : hclF 0 = zeroCycleClass (M+1) := hgenuine
@@ -403,8 +461,10 @@ born with
 * the born ACTUAL native cycle `Z = realizeIntegralCycle M a` of the
   codimension-`0` cycle group, whose class under ANY genuine datum of the
   finite world (`hA`, `hgenuine` — the corpus's two input-identification
-  premises) is the rationalization of the lifted multiplicity vector and
-  lands in the weight-`0` rational Hodge subspace. -/
+  premises) is the rationalization of the lifted multiplicity vector — carried
+  along the identification by `classAlong`, since the honest `H⁰` iso reads
+  classes of `finitePointAnalytification (M+1)` — and lands in the weight-`0`
+  rational Hodge subspace. -/
 theorem finite_world_cycle_birth (M ell : ℕ)
     (D : HodgeBigradedBettiData (finitePointWorld (M+1)))
     (hA : D.analytification = finitePointAnalytification (M+1))
@@ -419,7 +479,8 @@ theorem finite_world_cycle_birth (M ell : ℕ)
       r (finitePointRead M ell a) = x ∧
       (ell : ℤ) • x = 0 ∧
       Z = realizeIntegralCycle M a ∧
-      (finitePointCohomologyIso (M+1)) (D.cycleClass 0 Z) = (fun i => ((a i : ℤ) : ℚ)) ∧
+      (finitePointCohomologyIso (M+1)) (classAlong M hA (D.cycleClass 0 Z)) =
+        (fun i => ((a i : ℤ) : ℚ)) ∧
       D.cycleClass 0 Z ∈ rationalHodgeSubspace (D.hodgeBigrading 0) := by
   obtain ⟨A, hbig, hclF⟩ := D
   exact finite_world_cycle_birth_engine M ell A hbig hclF hA hgenuine r s hsection x
@@ -429,7 +490,7 @@ family `canonicalGenuineFamilyOf inp` at the finite world, under the corpus's
 two input-identification premises (the wave-11 instantiation pattern of
 `canonical_finitePoint_capacity_cyclic`): the born native cycle's class in
 the canonical family is the rationalization of the lifted multiplicity
-vector and is Hodge. -/
+vector — carried along the identification by `classAlong` — and is Hodge. -/
 theorem canonical_finiteWorld_cycle_birth (inp : ClassicalG0Inputs) (M ell : ℕ)
     (hA : inp.analytification (finitePointWorld (M+1))
         = finitePointAnalytification (M+1))
@@ -446,7 +507,8 @@ theorem canonical_finiteWorld_cycle_birth (inp : ClassicalG0Inputs) (M ell : ℕ
       (ell : ℤ) • x = 0 ∧
       Z = realizeIntegralCycle M a ∧
       (finitePointCohomologyIso (M+1))
-          ((canonicalGenuineFamilyOf inp (finitePointWorld (M+1))).cycleClass 0 Z) =
+          (classAlong M hA
+            ((canonicalGenuineFamilyOf inp (finitePointWorld (M+1))).cycleClass 0 Z)) =
         (fun i => ((a i : ℤ) : ℚ)) ∧
       (canonicalGenuineFamilyOf inp (finitePointWorld (M+1))).cycleClass 0 Z ∈
         rationalHodgeSubspace
@@ -494,6 +556,7 @@ theorem finite_world_cycle_birth_honestDatum (M ell : ℕ)
 #check @rational_source_read_vanishes
 #check @rational_cycle_group_exactness_forces_trivial_modulus
 #check @rational_zero_cycle_reads_vanish
+#check @classAlong
 #check @finite_world_cycle_birth_engine
 #check @finite_world_cycle_birth
 #check @canonical_finiteWorld_cycle_birth
@@ -511,6 +574,7 @@ theorem finite_world_cycle_birth_honestDatum (M ell : ℕ)
 #print axioms rational_source_read_vanishes
 #print axioms rational_cycle_group_exactness_forces_trivial_modulus
 #print axioms rational_zero_cycle_reads_vanish
+#print axioms classAlong
 #print axioms finite_world_cycle_birth_engine
 #print axioms finite_world_cycle_birth
 #print axioms canonical_finiteWorld_cycle_birth
@@ -541,9 +605,15 @@ What was PROVED (every step a theorem):
    vector (the corpus's point-class equation + indicator decomposition).
 5. `finite_world_cycle_birth`: the producer chain fired at the finite world
    with the exactness constructed; canonical-family and honest-datum rows.
+   The class-weld conjunct of the producer rows rides `classAlong` — the
+   corpus's cases-defined identification transport (the `zeroCycleClassAlong`
+   discipline for class values), iota-melted after `subst hA` — the kernel's
+   f10a30f verdict proved the bare `iso (hclF 0 Z)` conjunct ill-typed (the iso
+   reads classes of the constructed analytification, the datum's class lives in
+   the datum's own), and the transport is the content-preserving repair.
 6. `rational_source_read_vanishes` +
    `rational_cycle_group_exactness_forces_trivial_modulus`: the structural
-   finding — the native RATIONAL cycle group admits only the zero mod-`ell`
+   finding — the native RATIONAL cycle group carries only the zero mod-`ell`
    read, so the producer's integral-lifting lattice must be integral.
 
 HONEST RESIDUAL: chart exactness at positive-dimensional worlds (nontrivial

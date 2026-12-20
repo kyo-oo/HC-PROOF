@@ -95,6 +95,14 @@ open GSTClassicalHodgeFiniteClosedCorrespondence
 
 namespace GSTBlockPairCorrespondenceAbstract
 
+/-- The homogeneous grading of the standard coordinate ring — the corpus's own
+`MvPolynomial.gradedAlgebra` local instance (GSTProjectiveOverC.lean:34,
+GSTClassicalHodgeProjectiveSelfCorrespondences.lean:39; pin
+`MvPolynomial_Homogeneous.lean:613-620` prescribes exactly this attribute:
+Mathlib refuses it as a global instance by design).  §4's separatedness export
+synthesizes `GradedRing (ProjectiveGrading n)` for `Proj.toSpecZero` through it. -/
+attribute [local instance] MvPolynomial.gradedAlgebra
+
 variable {B T A X : Scheme}
 
 /-! ## §1 The right leg map (the second leg of a `B`-pullback moved along `g`) -/
@@ -104,7 +112,7 @@ variable {B T A X : Scheme}
 noncomputable def slotRight (τ : T ⟶ B) (σA : A ⟶ B) (σX : X ⟶ B) (g : A ⟶ X)
     (hg : g ≫ σX = σA) : pullback τ σA ⟶ pullback τ σX :=
   pullback.lift (pullback.fst τ σA) (pullback.snd τ σA ≫ g) (by
-    rw [hg, ← pullback.condition])
+    rw [Category.assoc, hg, pullback.condition])
 
 /-- The right leg map keeps the first projection. -/
 theorem slotRight_fst (τ : T ⟶ B) (σA : A ⟶ B) (σX : X ⟶ B) (g : A ⟶ X)
@@ -380,8 +388,9 @@ theorem pairMap_leftFiber_finite (σA : A ⟶ B) (σX : X ⟶ B) (f g : A ⟶ X)
     ({z : A | (pairMap σA σX f g hfB hgB ≫ pullback.fst σX σX) z = x} :
         Set A).Finite := by
   have hp : ∀ z : A,
-      (pairMap σA σX f g hfB hgB ≫ pullback.fst σX σX) z = f z := fun z =>
-    congrArg (fun h : A ⟶ pullback σX σX => h z) (pairMap_fst σA σX f g hfB hgB)
+      (pairMap σA σX f g hfB hgB ≫ pullback.fst σX σX) z = f z := by
+    intro z
+    rw [pairMap_fst σA σX f g hfB hgB]
   have hset : {z : A | (pairMap σA σX f g hfB hgB ≫ pullback.fst σX σX) z = x} =
       {z : A | f z = x} := by
     ext z

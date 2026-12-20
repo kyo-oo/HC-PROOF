@@ -385,8 +385,13 @@ theorem quadChartReading_mem (m : ℕ) (j : Fin (2 * m + 2))
             Proj.awayι (quadGrading m) (quadQuotientMap m (MvPolynomial.X j))
               (quadCoverHomogeneousOneQ m j) zero_lt_one) ≫
             quadricStructureMap m := by
+          -- THE BARE SEALING REWRITE: at the quadric world the ←-transposition
+          -- of `quadChartLeg_awayι` closes the step syntactically, so a trailing
+          -- `rfl` finds no goals (the f10a30f kernel receipt).  The corpus's own
+          -- bare-`rw`-seals twin idiom, kernel-green at f10a30f:
+          -- `GSTQuadricRing.lean:314`, `GSTQuadricSeeds.lean:427`,
+          -- `GSTQuadricSmoothness.lean:104`.
           rw [← quadChartLeg_awayι m j p hpre]
-          rfl
       _ = quadChartLeg m j p hpre ≫
             (Proj.awayι (quadGrading m) (quadQuotientMap m (MvPolynomial.X j))
               (quadCoverHomogeneousOneQ m j) zero_lt_one ≫

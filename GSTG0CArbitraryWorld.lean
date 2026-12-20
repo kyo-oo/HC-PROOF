@@ -313,7 +313,8 @@ theorem codimensionPointCycle_ne (V : SmoothProjectiveComplexScheme) (p : Nat)
   rw [presentationOfNativeCycleLinear_apply, presentationOfNativeCycle_point,
     presentationOfNativeCycleLinear_apply, presentationOfNativeCycle_point] at hP
   have hx := congrArg (fun φ : FiniteCodimensionPresentation V.X p => φ x) hP
-  rw [Finsupp.single_apply, Finsupp.single_apply, if_pos rfl, if_neg hxy] at hx
+  classical
+  rw [Finsupp.single_apply, Finsupp.single_apply, if_pos rfl, if_neg (Ne.symm hxy)] at hx
   exact absurd hx one_ne_zero
 
 /-- **THE DISCONNECTED-CARRIER RECEIPT.**  The constructed augmentation assigns

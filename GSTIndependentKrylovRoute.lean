@@ -103,7 +103,7 @@ theorem forcedWave_span_eq_span_singleton_of_stable (T : Module.End ℚ M) (z : 
   apply le_antisymm
   · apply Submodule.span_le.mpr
     rintro _ ⟨n, rfl⟩
-    exact forcedWave_mem_of_mem_stable T z _ (Submodule.subset_span rfl) hT n
+    exact forcedWave_mem_of_mem_stable T z _ (Submodule.subset_span (Set.mem_singleton z)) hT n
   · apply Submodule.span_le.mpr
     rintro x (rfl : x = z)
     exact Submodule.subset_span ⟨1, by simp [forcedWave]⟩
@@ -168,7 +168,7 @@ def zeroTailEquiv (q n : ℕ) : zeroTail q n ≃ ZMod q where
     show zeroTailEmbed q n c 0 = c
     simp [zeroTailEmbed]
 
-theorem card_zeroTail (q n : ℕ) : Nat.card (zeroTail q n) = q := by
+theorem card_zeroTail (q n : ℕ) [NeZero q] : Nat.card (zeroTail q n) = q := by
   rw [Nat.card_congr (zeroTailEquiv q n), Nat.card_eq_fintype_card, ZMod.card]
 
 /-- The corpus duality receipt (GSTCardinalTernaryGeometryReturn.lean:89-91), isolated. -/
@@ -196,7 +196,7 @@ theorem mem_span_singleton_basis_zero (b : Module.Basis (Fin (n+1)) ℚ M)
   have h0 : b.coord i (c • b 0) = (0 : ℚ) := by
     rw [map_smul, basis_coord_dual b, if_neg hi, smul_zero]
   have h1 : b.coord i (integerPacket b a) = (a i : ℚ) := basis_coord_packet b i a
-  rw [← hc] at h0
+  rw [hc] at h0
   rw [h1] at h0
   exact Int.cast_eq_zero.mp h0
 
@@ -219,7 +219,7 @@ theorem nativeRadixSpace_basis_zero (q : ℕ) [NeZero q]
           = ((v 0).val : ℚ) • b 0 := by
         simp only [integerPacket]
         rw [Finset.sum_eq_single (0 : Fin (n+1))]
-        · rw [if_pos rfl]
+        · rw [if_pos rfl]; simp
         · intro i _ hi
           rw [if_neg hi, Int.cast_zero, zero_smul]
         · simp
@@ -266,7 +266,7 @@ theorem not_cyclic_of_stable_seed_line (C : RealizedCorrespondenceKrylovCertific
       ≤ Submodule.span ℚ ({C.seed} : Set (ClassicalHodgeFiber V H p)) := by
     apply Submodule.span_le.mpr
     rintro _ ⟨k, rfl⟩
-    exact hodgeOrbit_mem_of_stable C _ (Submodule.subset_span rfl) hT k
+    exact hodgeOrbit_mem_of_stable C _ (Submodule.subset_span (Set.mem_singleton C.seed)) hT k
   have hline : Submodule.span ℚ ({C.seed} : Set (ClassicalHodgeFiber V H p))
       = Submodule.span ℚ ({b 0} : Set (ClassicalHodgeFiber V H p)) := by
     rw [hseed]
@@ -339,7 +339,7 @@ theorem isKrylovCyclic_iff_rank_one_of_stable_seed_line
         rw [hb i]
         exact Set.mem_singleton _
       · intro hx
-        exact ⟨0, rfl⟩
+        exact ⟨0, (Set.mem_singleton_iff.mp hx).symm⟩
     have htop : Submodule.span ℚ ({b 0} : Set (ClassicalHodgeFiber V H p)) = ⊤ := by
       rw [← hr]
       exact b.span_eq
@@ -347,8 +347,10 @@ theorem isKrylovCyclic_iff_rank_one_of_stable_seed_line
     apply top_unique
     rw [← htop, ← hseed]
     apply Submodule.span_le.mpr
-    rintro _ ⟨k, rfl⟩
-    exact hodgeOrbit_mem_of_stable C _ (Submodule.subset_span rfl) hT k
+    rintro x hx
+    have hxs : x = C.seed := Set.mem_singleton_iff.mp hx
+    subst hxs
+    exact Submodule.subset_span ⟨0, rfl⟩
 
 /-- The gate fires exactly on the monogenic line (`n = 0`): the line's `q`
 labels exceed `q ^ 0 = 1` for every prime. This is the capacity form of the
@@ -419,7 +421,7 @@ theorem realizedWordPair_cohomology_eq_smul_id_of_scalar_letters
     refine ⟨q * d + c, ?_⟩
     simp only [realizedWordPair, CycleClassOperatorPair.add, CycleClassOperatorPair.smul,
       RealizedFiniteClosedCorrespondence.operatorPair_cohomology, hd, hc]
-    module
+    rw [smul_smul, add_smul]
 
 /-- SCALAR LETTERS GIVE LINE-STABLE CERTIFICATES. -/
 theorem certificate_hodgeOperator_eq_smul_id_of_scalar_letters
@@ -478,5 +480,7 @@ end Certificate
 #print axioms realizedWordPair_cohomology_eq_smul_id_of_scalar_letters
 #print axioms certificate_hodgeOperator_eq_smul_id_of_scalar_letters
 #print axioms not_cyclic_of_scalar_letters
+
+end -- noncomputable section
 
 end GSTIndependentKrylovRoute

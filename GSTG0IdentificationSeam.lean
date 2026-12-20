@@ -108,6 +108,7 @@ open GSTFiniteLineOverBase
 open GSTFiniteLineAnalytification
 open GSTFiniteLineHonestHodgeData
 open GSTFiniteLinePointsGateDischarge
+open GSTFiniteLineGeneralMLaw
 open GSTSingularCohomologyMaps
 open GSTPositiveDimensionalLiveCoreKit
 open GSTCanonicalGenuineFamily

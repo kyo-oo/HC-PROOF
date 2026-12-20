@@ -3,6 +3,7 @@ import Mathlib.RingTheory.MvPolynomial.Homogeneous
 import GSTFiniteLineRing
 import GSTProjectiveOverC
 import GSTFiniteLineWorldCarrier
+import GSTNativeCodimensionCyclePresentation
 import GSTFiniteLinePointAlgebra
 
 /-
@@ -57,7 +58,7 @@ noncomputable section
 
 open AlgebraicGeometry CategoryTheory
 open GSTProjectiveOverC GSTFiniteLineRing GSTFiniteLineWorldCarrier
-  GSTFiniteLinePointAlgebra
+  GSTFiniteLinePointAlgebra GSTNativeCodimensionCyclePresentation
 open MvPolynomial DirectSum
 
 attribute [local instance] MvPolynomial.gradedAlgebra
@@ -76,7 +77,7 @@ theorem blockVarFamily_isHomogeneous_one (M : ℕ) (c : Fin M) (a : Fin (2 * M))
   · rw [if_pos h1]; exact isHomogeneous_X _ _
   · by_cases h2 : a.val = 2 * c.val + 1
     · rw [if_neg h1, if_pos h2]; exact isHomogeneous_X _ _
-    · rw [if_neg h1, if_neg h2]; exact isHomogeneous_zero 1
+    · rw [if_neg h1, if_neg h2]; exact isHomogeneous_zero _ 1
 
 /-- **THE FAMILY BRIDGE, SECTION-HOMOGENEITY** — every value of the
 block substitution family is a variable, homogeneous of degree one. -/
@@ -115,11 +116,11 @@ theorem aeval_isHomogeneous_of_one {σ₁ σ₂ : Type*}
   rw [MvPolynomial.as_sum t, map_sum]
   refine IsHomogeneous.sum _ _ _ fun e he => ?_
   -- the monomial is live: its coefficient is nonzero, so its weight is n
-  have hne : MvPolynomial.coeff t e ≠ 0 :=
+  have hne : MvPolynomial.coeff e t ≠ 0 :=
     (MvPolynomial.mem_support_iff).mp he
   have hwen : Finsupp.weight 1 e = n := ht hne
   -- the image of the monomial
-  rw [aeval_monomial_eq φ e (MvPolynomial.coeff t e)]
+  rw [aeval_monomial_eq φ e (MvPolynomial.coeff e t)]
   -- the support-sum bookkeeping: Finsupp.weight is the support sum
   have hsum : (∑ k ∈ e.support, 1 * e k) = n := by
     have h1 : Finsupp.weight 1 e = ∑ k ∈ e.support, 1 * e k := rfl
@@ -138,7 +139,7 @@ theorem aeval_isHomogeneous_of_one {σ₁ σ₂ : Type*}
 descended to the quotient: the σ of the design. -/
 def blockSection (M : ℕ) (c : Fin M) :
     MvPolynomial (Fin 2) ℂ →ₐ[ℂ] lineQuotient M :=
-  (lineQuotientMap M).comp (blockInclAt M c).toAlgHom
+  (lineQuotientMap M).comp (blockInclAt M c)
 
 theorem blockSection_apply (M : ℕ) (c : Fin M) (b : MvPolynomial (Fin 2) ℂ) :
     blockSection M c b = lineQuotientMap M (blockInclAt M c b) := rfl
@@ -234,6 +235,7 @@ theorem block_irrelevant_le (M : ℕ) (c : Fin M) :
   have hsec : (blockProjGradedHom M c).toRingHom (blockSection M c y) = y := by
     show blockProjQuotAt M c (blockSection M c y) = y
     exact blockSection_apply_eq M c y
+  rw [← hsec]
   refine Ideal.mem_map_of_mem _ ?_
   refine HomogeneousIdeal.mem_irrelevant_of_mem (lineGrading M) hi ?_
   exact blockSection_mem M c ((mem_homogeneousSubmodule _ _).mp hy)
@@ -263,7 +265,8 @@ theorem lineQuotCoverSpan (M : ℕ) :
       (Set.range fun a : Fin (2 * M) => lineQuotientMap M (X a)) = ⊤ := by
   set S := Algebra.adjoin ↥(lineGrading M 0)
       (Set.range fun a : Fin (2 * M) => lineQuotientMap M (X a))
-  refine top_unique fun y _ => ?_
+  refine top_unique fun y hy => ?_
+  clear hy
   obtain ⟨t, rfl⟩ := lineQuotientMap_surjective M y
   induction t using MvPolynomial.induction_on with
   | C a =>
@@ -322,10 +325,12 @@ theorem blockAwayMap_surjective (M : ℕ) (c : Fin M) (a : Fin (2 * M)) :
   first
   | rw [HomogeneousLocalization.Away.map_mk]
   | simp only [HomogeneousLocalization.Away.map_mk]
-  show HomogeneousLocalization.Away.mk (ProjectiveGrading 1) hImg n
-      (blockProjQuotAt M c (blockSection M c b)) =
-    HomogeneousLocalization.Away.mk (ProjectiveGrading 1) hImg n b
-  rw [blockSection_apply_eq M c b]
+  have hsec : (blockProjGradedHom M c) (blockSection M c b) = b :=
+    blockSection_apply_eq M c b
+  rewrite [hsec]
+  first
+  | rfl
+  | (apply HomogeneousLocalization.val_injective; rw [HomogeneousLocalization.Away.val_mk, HomogeneousLocalization.Away.val_mk])
 
 /-! ## §8 The per-chart cascade -/
 
@@ -463,7 +468,7 @@ difference to its block-c projection lies in the c-th generic ideal
 theorem sub_projector_mem_lineGenericIdeal (M : ℕ) (c : Fin M)
     (y : lineQuotient M) :
     y - blockSection M c (blockProjQuotAt M c y) ∈ lineGenericIdeal M c := by
-  rw [← mem_lineGenericIdeal_iff M c y]
+  rw [← ker_blockProjQuotAt M c, RingHom.mem_ker]
   show blockProjQuotAt M c
       (y - blockSection M c (blockProjQuotAt M c y)) = 0
   rw [map_sub, blockSection_apply_eq, sub_self]
@@ -476,7 +481,10 @@ theorem lineGenericIdeal_le_comap (M : ℕ) (c : Fin M)
       Ideal.comap (blockProjQuotAt M c).toRingHom J := by
   intro y hy
   simp only [Ideal.mem_comap]
-  exact (mem_lineGenericIdeal_iff M c y).mp hy |>.elim (fun h => h) fun h => h
+  have h0 : (blockProjQuotAt M c).toRingHom y = 0 :=
+    (mem_lineGenericIdeal_iff M c y).mp hy
+  rw [h0]
+  exact J.zero_mem
 
 /-- **THE IMAGE IDEAL IS PRIME** — the image of a prime world ideal
 under the surjective block retraction is prime (the kernel lies in the
@@ -504,13 +512,14 @@ theorem imageIdeal_isPrime (M : ℕ) (c : Fin M)
           rw [this, map_one, map_one]
         rw [← hsec1]
         exact blockSection_apply_eq M c 1
-      rw [map_sub, hf1, sub_self]
+      have hfp' : blockProjQuotAt M c p = 1 := hfp
+      rw [map_sub, hfp', hf1, sub_self]
     have hmem : (1 : lineQuotient M) ∈ P := by
       have h1' : p - 1 ∈ P := hker hsub
       have hE : (1 : lineQuotient M) = p - (p - 1) := by ring
       rw [hE]
       exact P.sub_mem hp h1'
-    exact hP.ne_top' (Ideal.eq_top_of_one_mem P hmem)
+    exact hP.ne_top' (P.eq_top_iff_one.mpr hmem)
   refine ⟨?_, ?_⟩
   · intro htop
     exact hone (by rw [htop]; trivial)
@@ -519,13 +528,16 @@ theorem imageIdeal_isPrime (M : ℕ) (c : Fin M)
     obtain ⟨b, rfl⟩ := hsurj y
     have hxy' : blockProjQuotAt M c (a * b) ∈
         Ideal.map (blockProjQuotAt M c).toRingHom P := by
-      rw [← map_mul]; exact hxy
+      rw [map_mul]; exact hxy
     obtain ⟨p, hp, hfp⟩ :=
       (Ideal.mem_map_iff_of_surjective _ hsurj).mp hxy'
     have hsub : a * b - p ∈ lineGenericIdeal M c := by
       rw [← ker_blockProjQuotAt M c, RingHom.mem_ker]
       show blockProjQuotAt M c (a * b - p) = 0
-      rw [map_sub, map_mul, hfp, sub_self]
+      have hfp' : blockProjQuotAt M c p =
+          blockProjQuotAt M c a * blockProjQuotAt M c b := by
+        rw [hfp, map_mul]
+      rw [map_sub, map_mul, hfp', sub_self]
     have hmem : a * b ∈ P := by
       have h2 : a * b - p ∈ P := hker hsub
       have hE : a * b = p + (a * b - p) := by ring
@@ -547,12 +559,15 @@ theorem comap_map_eq_of_le_ker (M : ℕ) (c : Fin M)
   apply le_antisymm
   · intro y hy
     obtain ⟨p, hp, hfp⟩ :=
-      (Ideal.mem_map_iff_of_surjective _ hsurj).mp (by
+      (Ideal.mem_map_iff_of_surjective _ hsurj).mp
+      (show (blockProjQuotAt M c).toRingHom y ∈
+        Ideal.map (blockProjQuotAt M c).toRingHom P by
         simpa only [Ideal.mem_comap] using hy)
     have hsub : y - p ∈ lineGenericIdeal M c := by
       rw [← ker_blockProjQuotAt M c, RingHom.mem_ker]
       show blockProjQuotAt M c (y - p) = 0
-      rw [map_sub, hfp, sub_self]
+      have hfp' : blockProjQuotAt M c p = blockProjQuotAt M c y := hfp
+      rw [map_sub, hfp', sub_self]
     have hE : y = p + (y - p) := by ring
     rw [hE]
     exact P.add_mem hp (hker hsub)
@@ -586,8 +601,7 @@ theorem section_var_mem {M : ℕ} {c : Fin M}
   rw [hfp] at hproj
   have hsec : blockSection M c (MvPolynomial.X a) =
       lineQuotientMap M (blockInclFamily M c a) := by
-    show lineQuotientMap M (blockInclAt M c (MvPolynomial.X a))
-    rw [blockInclAt_X]
+    rw [blockSection_apply, blockInclAt_X]
   rw [hsec] at hproj
   exact hproj
 
@@ -687,7 +701,7 @@ theorem lineBlockEmbedding_image (M : ℕ) (c : Fin M)
           Order.coheight (lineGenericPoint M c) := by
         rw [heq]
       rw [x.2, lineGenericPoint_coheight] at h1
-      exact absurd (ENat.natCast_injective h1) (by omega)
+      simp at h1
     have hlt : x.1 < (lineGenericPoint M c) :=
       lt_of_le_of_ne hle hne
     have hcomp : lineComponentOf M x =

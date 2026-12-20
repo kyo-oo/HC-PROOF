@@ -336,9 +336,18 @@ theorem lineOne_world_support_nonnegligible (M : ℕ) [NeZero M]
   intro hneg
   change {s : Unit | x ∈ (fun _ : Unit => (⊤ : Submodule ℚ
     (ClassicalHodgeFiber (finiteLineWorld M) (lineDatum M ω) 1))) s} = ∅ at hneg
-  have hm : () ∈ {s : Unit | x ∈ (fun _ : Unit => (⊤ : Submodule ℚ
-      (ClassicalHodgeFiber (finiteLineWorld M) (lineDatum M ω) 1))) s} :=
+  -- Twin idiom (GSTFiniteWorldCapacityChart.lean:128-142, BUILT-green at
+  -- f10a30f): pin the genuine Submodule-membership `x ∈ ⊤` with every type
+  -- argument concrete FIRST, then feed that term into the world-set
+  -- membership `have` through the setOf-beta defeq (`() ∈ {s | x ∈ U s}`
+  -- unfolds to `x ∈ U ()`).  Feeding `Submodule.mem_top` directly at the
+  -- Set-membership type unifies `M := Unit` from the element `()` and leaves
+  -- the `Module ?R Unit` instance search stuck — the f10a30f :341:4 verdict.
+  have htopx : x ∈ (⊤ : Submodule ℚ
+      (ClassicalHodgeFiber (finiteLineWorld M) (lineDatum M ω) 1)) :=
     Submodule.mem_top
+  have hm : () ∈ {s : Unit | x ∈ (fun _ : Unit => (⊤ : Submodule ℚ
+      (ClassicalHodgeFiber (finiteLineWorld M) (lineDatum M ω) 1))) s} := htopx
   rw [hneg] at hm
   exact absurd hm (by simp)
 

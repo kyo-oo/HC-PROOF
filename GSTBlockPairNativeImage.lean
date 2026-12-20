@@ -159,7 +159,7 @@ atom at `z` alone. -/
 theorem transition_of_singleton_fiber
     {V : SmoothProjectiveComplexScheme} (K : FiniteClosedCorrespondence V)
     {p : Nat} (x : CodimensionPoint V.X p) (z : K.carrier)
-    (hsingle : K.leftFiberFinset x.1 = Finset.singleton z) :
+    (hsingle : K.leftFiberFinset x.1 = {z}) :
     K.transition p x = K.targetAtomPresentation p z := by
   rw [FiniteClosedCorrespondence.transition_eq_fiber_sum, hsingle]
   refine Finset.sum_eq_single z ?_ ?_
@@ -177,7 +177,7 @@ unit cycle at that image point — the correspondence-layer twin of
 theorem nativePointImage_of_singleton_fiber
     {V : SmoothProjectiveComplexScheme} (K : FiniteClosedCorrespondence V)
     {p : Nat} (x : CodimensionPoint V.X p) (z : K.carrier)
-    (hsingle : K.leftFiberFinset x.1 = Finset.singleton z)
+    (hsingle : K.leftFiberFinset x.1 = {z})
     (hcoheight : Order.coheight (K.right z) = p) :
     K.nativePointImage p x =
       pointResidueWeight K.right z •
@@ -205,7 +205,7 @@ theorem blockPairCorrespondence_transition
     (hfiber : ∀ ξ : CodimensionPoint (finiteLineWorld M).X 1,
       K.leftFiberFinset ξ.1 =
         if lineIndexOfGeneric M (lineComponentOf M ξ) = c then
-          Finset.singleton (s ξ) else ∅)
+          {s ξ} else ∅)
     (hcoheight : ∀ ξ : CodimensionPoint (finiteLineWorld M).X 1,
       Order.coheight (K.right (s ξ)) = 1)
     (x : CodimensionPoint (finiteLineWorld M).X 1) :
@@ -215,7 +215,7 @@ theorem blockPairCorrespondence_transition
           (pointResidueWeight K.right (s x))
       else 0 := by
   by_cases hx : lineIndexOfGeneric M (lineComponentOf M x) = c
-  · have hsingle : K.leftFiberFinset x.1 = Finset.singleton (s x) := by
+  · have hsingle : K.leftFiberFinset x.1 = {s x} := by
       rw [hfiber x, if_pos hx]
     rw [if_pos hx, transition_of_singleton_fiber K x (s x) hsingle]
     exact FiniteClosedCorrespondence.targetAtomPresentation_eq_single
@@ -239,7 +239,7 @@ theorem blockPairCorrespondence_nativePointImage
     (hfiber : ∀ ξ : CodimensionPoint (finiteLineWorld M).X 1,
       K.leftFiberFinset ξ.1 =
         if lineIndexOfGeneric M (lineComponentOf M ξ) = c then
-          Finset.singleton (s ξ) else ∅)
+          {s ξ} else ∅)
     (hcoheight : ∀ ξ : CodimensionPoint (finiteLineWorld M).X 1,
       Order.coheight (K.right (s ξ)) = 1)
     (x : CodimensionPoint (finiteLineWorld M).X 1) :
@@ -250,7 +250,7 @@ theorem blockPairCorrespondence_nativePointImage
             ⟨K.right (s x), hcoheight x⟩
       else 0 := by
   by_cases hx : lineIndexOfGeneric M (lineComponentOf M x) = c
-  · have hsingle : K.leftFiberFinset x.1 = Finset.singleton (s x) := by
+  · have hsingle : K.leftFiberFinset x.1 = {s x} := by
       rw [hfiber x, if_pos hx]
     rw [if_pos hx]
     exact nativePointImage_of_singleton_fiber K x (s x) hsingle (hcoheight x)
@@ -272,7 +272,7 @@ theorem blockPairCorrespondence_nativePointImage_one
     (hfiber : ∀ ξ : CodimensionPoint (finiteLineWorld M).X 1,
       K.leftFiberFinset ξ.1 =
         if lineIndexOfGeneric M (lineComponentOf M ξ) = c then
-          Finset.singleton (s ξ) else ∅)
+          {s ξ} else ∅)
     (hcoheight : ∀ ξ : CodimensionPoint (finiteLineWorld M).X 1,
       Order.coheight (K.right (s ξ)) = 1)
     (hweight : ∀ z : K.carrier, pointResidueWeight K.right z = 1)
@@ -309,7 +309,7 @@ theorem blockPairCorrespondence_honestCycleClassOne
     (hfiber : ∀ ξ : CodimensionPoint (finiteLineWorld M).X 1,
       K.leftFiberFinset ξ.1 =
         if lineIndexOfGeneric M (lineComponentOf M ξ) = c then
-          Finset.singleton (s ξ) else ∅)
+          {s ξ} else ∅)
     (hcoheight : ∀ ξ : CodimensionPoint (finiteLineWorld M).X 1,
       Order.coheight (K.right (s ξ)) = 1)
     (hweight : ∀ z : K.carrier, pointResidueWeight K.right z = 1)

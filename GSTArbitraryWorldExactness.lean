@@ -139,8 +139,12 @@ abbrev ReadSpace (V : SmoothProjectiveComplexScheme) (p ell : Nat) :=
   CodimensionPoint V.X p →₀ ZMod ell
 
 /-- Layer-2 instance receipt: the read space is an additive group
-(`Finsupp.instAddCommGroup` over `AddCommGroup (ZMod ell)`). -/
-theorem readSpace_addCommGroup (V : SmoothProjectiveComplexScheme) (p ell : Nat) :
+(`Finsupp.instAddCommGroup` over `AddCommGroup (ZMod ell)`). A `def`, not a
+`theorem`: the type is structure DATA (`AddCommGroup` is not a `Prop`), and the
+corpus consumers (`GSTCorpusCorrections.zero_charge_witness`) pass it as the
+`instT` data of an existential; the twin idiom is the green
+`GSTIntegralCycleGroup.integralCycleGroupAddCommGroup` instance receipt. -/
+def readSpace_addCommGroup (V : SmoothProjectiveComplexScheme) (p ell : Nat) :
     AddCommGroup (CodimensionPoint V.X p →₀ ZMod ell) :=
   inferInstance
 
@@ -261,7 +265,6 @@ theorem readSpace_int_torsion (V : SmoothProjectiveComplexScheme) (p ell : Nat)
   rw [zsmul_eq_mul]
   have h0 : ((ell : ℤ) : ZMod ell) = 0 := by
     rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
-    exact dvd_refl (ell : ℤ)
   rw [h0, zero_mul]
 
 /-! ## §5 Producer shapes — the charge layer parameterized -/
@@ -275,7 +278,7 @@ at weights `p > 0`, where no zero-`delta` shortcut exists and the charge law
 is a separate obligation. -/
 theorem arbitrary_world_hexact_uncharged {T : Type*} [AddCommGroup T]
     (V : SmoothProjectiveComplexScheme) (p ell : Nat)
-    (delta : CodimensionPoint V.X p →₀ ZMod ell →+ T) :
+    (delta : (CodimensionPoint V.X p →₀ ZMod ell) →+ T) :
     ∀ b : CodimensionPoint V.X p →₀ ZMod ell,
       delta b = 0 →
         ∃ a : GSTIntegralCycleGroup.IntegralCycleGroup V p, red V p ell a = b :=
@@ -290,7 +293,7 @@ corpus's (`GSTIntegralChargeRecycling.ker_delta_eq_range_red`); the new
 content it consumes is the constructed exactness above. -/
 theorem arbitrary_world_ker_delta_eq_range {T : Type*} [AddCommGroup T]
     (V : SmoothProjectiveComplexScheme) (p ell : Nat)
-    (delta : CodimensionPoint V.X p →₀ ZMod ell →+ T)
+    (delta : (CodimensionPoint V.X p →₀ ZMod ell) →+ T)
     (hzero : ∀ a : GSTIntegralCycleGroup.IntegralCycleGroup V p,
       delta (red V p ell a) = 0) :
     delta.ker = AddMonoidHom.range (red V p ell) :=
