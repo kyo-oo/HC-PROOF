@@ -124,21 +124,17 @@ theorem aeval_isHomogeneous_of_one {σ₁ σ₂ : Type*}
   -- the support-sum bookkeeping: Finsupp.weight is the support sum
   have hsum : (∑ k ∈ e.support, 1 * e k) = n := by
     have h1 : Finsupp.weight 1 e = ∑ k ∈ e.support, 1 * e k := by
-      -- R9-R09: the vintage weight is the `(linearCombination ℕ w).toAddMonoidHom`
-      -- composition; the pin's own unfold chain kills it in one pass
-      -- (MvPolynomial_Homogeneous.lean:65-67).  R9-R11b (the two-CI-hang
-      -- kill): adding `Finsupp.sum`'s equation lemma to the weight/lsum
-      -- unfold chain PING-PONGS (run 50815404527 AND run 50826377469 both
-      -- froze silently at exactly this site — the module never printed a
-      -- single line).  The residue the certified chain leaves is the
-      -- 2-arg `e.sum fun i c => c` against the `1 * e k` RHS; it closes
-      -- by the DEFINITIONAL show (Finsupp.sum IS the support sum,
-      -- delta+beta) + a one_mul Finset-congruence term — zero simp.
-      simp only [Finsupp.weight, LinearMap.toAddMonoidHom_coe, Finsupp.linearCombination,
-        Pi.one_apply, Finsupp.coe_lsum, LinearMap.coe_smulRight, LinearMap.id_coe, id,
-        smul_eq_mul, mul_one]
-      show ∑ i ∈ e.support, e i = ∑ k ∈ e.support, 1 * e k
-      exact Finset.sum_congr rfl fun k _ => (one_mul (e k)).symm
+      -- W31-R4b (the hang kill, third strike): the pin's OWN certified
+      -- unfold (MvPolynomial_Homogeneous.lean:361-363, the finSuccEquiv
+      -- twin's own chain) — `Finsupp.weight_apply` + the scalar melt,
+      -- TWO lemmas: no weight/lsum/sum equation-chain (the corpse's
+      -- chain + Finsupp.sum hung CI runs 50815404527 and 50826377469
+      -- by equation-lemma ping-pong), no definitional show (the R4
+      -- defuse's show-defeq hung run 50831098046 — a divergence in the
+      -- Finsupp.sum delta-unification).  The pin twin consumes the same
+      -- `weight_apply` + `Pi.one_apply` + `smul_eq_mul` + `mul_one`
+      -- family and is kernel-green at this exact pin.
+      simp only [Finsupp.weight_apply, smul_eq_mul]
     rw [← h1]; exact hwen
   -- the product of the degree-`e k` factors is homogeneous of degree n
   have hprod : IsHomogeneous (∏ k ∈ e.support, (φ k) ^ e k) n := by
