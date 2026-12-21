@@ -126,16 +126,19 @@ theorem aeval_isHomogeneous_of_one {σ₁ σ₂ : Type*}
     have h1 : Finsupp.weight 1 e = ∑ k ∈ e.support, 1 * e k := by
       -- R9-R09: the vintage weight is the `(linearCombination ℕ w).toAddMonoidHom`
       -- composition; the pin's own unfold chain kills it in one pass
-      -- (MvPolynomial_Homogeneous.lean:65-67).  R9-R11a (run 323 :126 kill):
-      -- the residue the pin chain leaves here is the folded
-      -- `Finsupp.sum e fun _ c => c` against the `1 * e k` RHS — the
-      -- `2 * e k`-free arithmetic the pin never faced (its twin compares two
-      -- suprema): the unfold `Finsupp.sum` (∑ over the support) and `one_mul`
-      -- melt both sides to `∑ k ∈ e.support, e k`, a real consequence (the
-      -- weight at `w = 1` IS the support sum of the exponents).
+      -- (MvPolynomial_Homogeneous.lean:65-67).  R9-R11b (the two-CI-hang
+      -- kill): adding `Finsupp.sum`'s equation lemma to the weight/lsum
+      -- unfold chain PING-PONGS (run 50815404527 AND run 50826377469 both
+      -- froze silently at exactly this site — the module never printed a
+      -- single line).  The residue the certified chain leaves is the
+      -- 2-arg `e.sum fun i c => c` against the `1 * e k` RHS; it closes
+      -- by the DEFINITIONAL show (Finsupp.sum IS the support sum,
+      -- delta+beta) + a one_mul Finset-congruence term — zero simp.
       simp only [Finsupp.weight, LinearMap.toAddMonoidHom_coe, Finsupp.linearCombination,
         Pi.one_apply, Finsupp.coe_lsum, LinearMap.coe_smulRight, LinearMap.id_coe, id,
-        smul_eq_mul, mul_one, one_mul, Finsupp.sum]
+        smul_eq_mul, mul_one]
+      show ∑ i ∈ e.support, e i = ∑ k ∈ e.support, 1 * e k
+      exact Finset.sum_congr rfl fun k _ => (one_mul (e k)).symm
     rw [← h1]; exact hwen
   -- the product of the degree-`e k` factors is homogeneous of degree n
   have hprod : IsHomogeneous (∏ k ∈ e.support, (φ k) ^ e k) n := by
