@@ -2,6 +2,7 @@ import Mathlib
 import GSTQuadricRing
 import GSTQuadricSeeds
 import GSTQuadricTruncationZ
+import GSTSegrePrimeTransfer
 
 /-
 Copyright (c) 2026. The HC-PROOF campaign. All rights reserved.
@@ -65,12 +66,16 @@ THE ASSEMBLY (K2's staged route, every link a constructor, zero wrappers):
 Honesty ledger: every statement below is proved unconditionally from Mathlib
 and the corpus greens — zero unproven proof tokens, zero assumed-away
 primitives, zero kernel-bypass tactics; the unproven-input sites (the P1
-family, the UFD transfer,
-the Prime projections) are explicit named hypotheses/adapters at the module
-boundary, each flagged inline with its CI fallback.  The module is a fresh
+family, the UFD transfer) are explicit named hypotheses/adapters at the module
+boundary, each flagged inline with its CI fallback — the Prime-projections
+adapter is RETIRED by the W30-K07 repair (its four flagged P4-micro-API
+sites :164/:168/:169-172/:173-176 die by the one-line patch its own docstring
+named: `GSTSegrePrimeTransfer.quadIdeal_isPrime_of_prime`, the K05
+fully-pinned §1.5 transfer).  The module is a fresh
 spine-lib ROOT (K2 §3's `GSTQuadricTruncationPrimalityDischarge`), importing
-ONLY corpus modules (Mathlib, GSTQuadricRing, GSTQuadricSeeds,
-GSTQuadricTruncationZ — the W27-K5 probe module's own import cone); it is
+the corpus cone (Mathlib, GSTQuadricRing, GSTQuadricSeeds,
+GSTQuadricTruncationZ — the W27-K5 probe module's own import cone) plus
+GSTSegrePrimeTransfer (the K05 transfer root, the W30-K07 patch source); it is
 never imported by a lane entry; it does not import C14 (GSTZFamilyCompletion).
 POSTURE: DRAFT-NOT-COMPILED (corpus convention) — CI owns the kernel verdict.
 -/
@@ -145,35 +150,18 @@ theorem quadSideIdeal_truncZero_eq_bot (m : ℕ) :
 
 /-- **THE ADAPTER: ELEMENT-PRIME TO SPAN-PRIME** — `Prime (quadricForm m)`
 gives the primality of the quadric ideal (its span, the corpus's own
-`quadIdeal m` = `span {quadricForm m}`, GSTQuadricRing.lean:122,136).  This
-is the SINGLE site where the `Prime` projections enter; it is flagged:
-P4-micro-API — `Prime.not_isUnit` / `Prime.dvd_or_dvd` are not in the pinned
-snapshot (research/pin has no element-`Prime` projection sites).  CI fallback:
-respell to the rc2 field-projections (`Prime.not_unit` / `hp.not_unit` if the
-class-era spelling is the live one), else route every `…_of_prime` consumer
-through `…_of_quadIdeal_isPrime` (ready, fully pinned) and patch this
-adapter from K05's minted transfer. -/
+`quadIdeal m` = `span {quadricForm m}`, GSTQuadricRing.lean:122,136).
+W30-K07 REPAIR APPLIED — the four flagged P4-micro-API sites of the retired
+hand-roll (:164 `Prime.not_isUnit` — an rc2 DEAD name per the R8-BRIEF law-3
+list — / :168 `Prime.dvd_or_dvd` / :169-172 + :173-176 the two hand-rolled
+`Ideal.mem_span_singleton` constructions) are DEAD: the body is the one-line
+patch this docstring itself named — K05's minted transfer
+`GSTSegrePrimeTransfer.quadIdeal_isPrime_of_prime` (§1.5, the fully-pinned
+`Ideal.span_singleton_prime hp.ne_zero hp` route, zero Prime-projections).
+Statement unchanged; every `…_of_prime` consumer below is unchanged. -/
 theorem quadIdeal_isPrime_of_prime (m : ℕ)
     (hp : Prime (quadricForm m)) : (quadIdeal m).IsPrime := by
-  refine ⟨?_, ?_⟩
-  · intro htop
-    have h1 : (1 : quadRing m) ∈ quadIdeal m := by rw [htop]; trivial
-    obtain ⟨c, hc⟩ := Ideal.mem_span_singleton.mp
-      (show (1 : quadRing m) ∈ Ideal.span ({quadricForm m} : Set (quadRing m)) from h1)
-    exact hp.not_isUnit
-      (isUnit_iff_exists_inv.mpr ⟨c, (mul_comm _ _).trans hc.symm⟩)
-  · intro a b hab
-    obtain ⟨c, hc⟩ := Ideal.mem_span_singleton.mp
-      (show (a * b) ∈ Ideal.span ({quadricForm m} : Set (quadRing m)) from hab)
-    rcases hp.dvd_or_dvd ⟨c, by rw [hc, mul_comm]⟩ with hd | hd
-    · obtain ⟨d, hd⟩ := hd
-      exact Or.inl (Ideal.mem_span_singleton.mpr
-        (show a ∈ Ideal.span ({quadricForm m} : Set (quadRing m)) from
-          ⟨d, by rw [hd, mul_comm]⟩))
-    · obtain ⟨d, hd⟩ := hd
-      exact Or.inr (Ideal.mem_span_singleton.mpr
-        (show b ∈ Ideal.span ({quadricForm m} : Set (quadRing m)) from
-          ⟨d, by rw [hd, mul_comm]⟩))
+  exact GSTSegrePrimeTransfer.quadIdeal_isPrime_of_prime m hp
 
 /-- **P2: THE UFD TRANSFER** — `Irreducible (quadricForm m)` gives
 `Prime (quadricForm m)` in the polynomial UFD.  THE FLAGGED SITE (P2): the

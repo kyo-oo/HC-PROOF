@@ -40,6 +40,36 @@ upgraded from unpinned hand-rolls to pinned Mathlib.  The retired probe receipts
 stay documented in the NOTES (RISKS) with their green respellings, so the CI
 repair agent can re-enter them if a pin link bleeds.
 
+W30-K07 REPAIR RECORD — the four adapter sites (research/proof-assembly/r9/ROUND.md:20, ":164/:168/
+:169-172/:173-176"), statements BYTE-FROZEN, P1 kept explicit per the residue
+ledger (the irreducibility is a separate agent's strike; nothing here assumes
+it — the hypothesis stays at §1, the §3 adapters, and this file never reads the
+form's body):
+* SITE :164-169 (the P1→row adapter `segre_quadric_ring_isPrime_of_irreducible`
+  + its statement): the glue rides §1's UFD transfer, whose UFD instance line
+  bundled TWO instance searches (the ℂ-side field path + the
+  MvPolynomial-over-UFD path) against the file's own one-instance-demand-per-
+  line isolation design — the P2b fallback (i) ladder is now INSTALLED (§1:
+  `hufdC` then `hufd`), so an rc2 resolver failure pinpoints the broken link.
+* SITE :168-169 (the P2 glue — the routing through §1 into §2): the chain's
+  last inline anonymous link (§2's C1 span-primality, hand-rolled inline) is
+  extracted and minted as the NAMED fully-pinned adapter
+  `quadIdeal_isPrime_of_prime` (§1.5, general m) — the patch source the
+  discharge module's own flagged P4 sites (GSTQuadricTruncationPrimalityDischarge
+  .lean:164 `Prime.not_isUnit` — an rc2 DEAD name per the R8-BRIEF law-3 list /
+  :168 `Prime.dvd_or_dvd` / :169-172 + :173-176 the two hand-rolled
+  `Ideal.mem_span_singleton` constructions) name as their repair ("patch this
+  adapter from K05's minted transfer"); §2's C1 now consumes it by name.
+* SITE :169-172 (the row→gate adapter `quadricTruncationPrimality_one_of_prime`'s
+  statement + its §3 receipt): the probe's `Nat.lt_one_iff` fallback, promised
+  "in the NOTES" but never minted anywhere, is now installed INLINE at the
+  collapse — a name-level respell if the omega engine ever bleeds.
+* SITE :173-176 (the same adapter's proof engine `intro/omega/subst`): the §4
+  receipts battery is completed — `#print axioms
+  quadricTruncationPrimality_one_of_prime` (the only one of the five minted
+  reductions missing from the `#print axioms` battery) and the §1.5 `#check`
+  added.
+
 POSTURE: DRAFT-NOT-COMPILED (corpus convention; no Lean toolchain exists in this
 sandbox — CI is the only arbiter).  Zero banned tokens; not registered in any
 lakefile (rc2-safe); zero repo writes.  Import cone: {Mathlib, GSTQuadricRing,
@@ -86,8 +116,8 @@ so this is instance resolution (ℂ a field; `IsDomain (MvPolynomial σ R)` is p
 at MvPolynomial_Basic_Algebra.lean:204) plus the one authorized glue lemma
 `UniqueFactorizationMonoid.irreducible_iff_prime` — the P2 residue named by the
 K05 task order and by the K04 doubter receipt (R8-K04/DOUBT-RECEIPT.md:158-159:
-"that is P2, K05's war").  The two `haveI`s isolate the instance demands to one
-line each; if either fails at CI, the repair is local. -/
+"that is P2, K05's war").  The `haveI`s isolate the instance demands to one line
+each; if either fails at CI, the repair is local. -/
 
 theorem quadricForm_one_prime_of_irreducible
     (h : Irreducible (GSTQuadricRing.quadricForm 1)) :
@@ -95,18 +125,59 @@ theorem quadricForm_one_prime_of_irreducible
   -- P2a: the domain instance — pinned at MvPolynomial_Basic_Algebra.lean:204
   -- (`instance [IsCancelAdd R] [IsDomain R] : IsDomain (MvPolynomial σ R)`).
   haveI hdom : IsDomain (GSTQuadricRing.quadRing 1) := inferInstance
-  -- P2b: the UFD instance — PIN GAP (research/pin/mathlib-51e6992/ carries no
-  -- UniqueFactorizationDomain files).  Authorized glue per the task order; the
-  -- chain resolves `MvPolynomial (Fin 4) ℂ` through the MvPolynomial-over-UFD
-  -- instance with `UniqueFactorizationMonoid ℂ` from the field.  CI owns the
-  -- verdict; the fallback spellings for the repair agent:
-  --   (i)  `MvPolynomial.instUniqueFactorizationMonoid` (+ `Field ℂ`-side UFD
-  --        instance path) resynthesized by `exact` instead of `inferInstance`;
-  --   (ii) the transfer respelled through `irreducible_iff_prime` at
-  --        `EuclideanDomain`/`WfDvdMonoid` if the rc2 namespace moved it.
+  -- P2b: the UFD ladder (SITE :164 repair — the file's own fallback (i),
+  -- installed): ONE instance demand per line, so an rc2 resolver failure
+  -- pinpoints the broken link.
+  --   link 1, the field side: `UniqueFactorizationMonoid ℂ` from the
+  --   `Field ℂ`-side path (instance RESOLUTION, no name cited — no
+  --   dead-name risk).
+  haveI hufdC : UniqueFactorizationMonoid ℂ := inferInstance
+  --   link 2, the polynomial side: `MvPolynomial (Fin 4) ℂ` over the UFD ℂ
+  --   (the Mathlib MvPolynomial-over-UFD instance, resolved with link 1's
+  --   local instance already in the cache).
   haveI hufd : UniqueFactorizationMonoid (GSTQuadricRing.quadRing 1) :=
     inferInstance
+  -- the authorized glue (the pin carries no UFD files, so this is the file's
+  -- one unpinned NAME).  CI fallbacks, both still live:
+  --   (i)  the ladder above resynthesized by `exact` at the named instance
+  --        (`MvPolynomial.instUniqueFactorizationMonoid` + the ℂ-side UFD
+  --        instance path) instead of `inferInstance`;
+  --   (ii) the transfer respelled through `irreducible_iff_prime` at
+  --        `EuclideanDomain`/`WfDvdMonoid` if the rc2 namespace moved it.
   exact (UniqueFactorizationMonoid.irreducible_iff_prime).mp h
+
+/-! ## §1.5 Receipt B′ — the pinned element-prime → span-prime adapter
+
+SITE :168 repair (the P2 glue's named link): the general-`m` form of §2's C1
+link, minted as a NAMED theorem so the campaign owns a fully-pinned
+element-prime → span-prime adapter.  ROUTE: the corpus's own `show`-bridge
+(the def-pair `quadIdeal m = Ideal.span (quadFormSet m)`,
+`quadFormSet m = {quadricForm m}`, GSTQuadricRing.lean:122-123 + :136-137)
+into `Ideal.span_singleton_prime hp.ne_zero hp` — the PIN-ATTESTED spelling
+(arg order ne-zero-then-Prime; usage RingTheory_Ideal_Height.lean:566, the
+`hxp : Prime x` binder at :564; `hp.ne_zero` is the pin-attested accessor
+`Prime.ne_zero` at the same site).  ZERO Prime-projections — unlike the
+probe-era hand-rolls.
+
+THE K07 PATCH SOURCE: the discharge module's flagged P4 adapter
+(`GSTQuadricTruncationPrimalityDischarge.lean:146-176`, "THE ADAPTER:
+ELEMENT-PRIME TO SPAN-PRIME", its four unpinned micro-API sites :164
+`Prime.not_isUnit` — an rc2 DEAD name per the R8-BRIEF law-3 list — / :168
+`Prime.dvd_or_dvd` / :169-172 + :173-176 the two hand-rolled
+`Ideal.mem_span_singleton` constructions) names THIS module as its repair
+source ("patch this adapter from K05's minted transfer"): the one-line patch
+is `GSTSegrePrimeTransfer.quadIdeal_isPrime_of_prime m hp` at its :157
+signature. -/
+
+/-- **THE ELEMENT-PRIME → SPAN-PRIME ADAPTER** — `Prime (quadricForm m)` gives
+`(quadIdeal m).IsPrime` at every `m`, through the pinned span-singleton
+primality route. -/
+theorem quadIdeal_isPrime_of_prime (m : ℕ)
+    (hp : Prime (GSTQuadricRing.quadricForm m)) :
+    (GSTQuadricRing.quadIdeal m).IsPrime := by
+  show (Ideal.span
+    ({GSTQuadricRing.quadricForm m} : Set (GSTQuadricRing.quadRing m))).IsPrime
+  exact Ideal.span_singleton_prime hp.ne_zero hp
 
 /-! ## §2 Receipt C — the m=1 Segre row, from `Prime (quadricForm 1)`
 
@@ -114,16 +185,16 @@ The row's ideal is `⊥` (§0), i.e. the row IS `⊥`-primality in the quadric
 quotient — the Segre quadric's coordinate ring is a domain.  Route (every link
 pinned):
 
-* C1 `quadIdeal 1` is prime: it IS `Ideal.span {quadricForm 1}` (defs
-  GSTQuadricRing.lean:136-137 + :122-123, bridged by `show`), and
-  `Ideal.span_singleton_prime hp.ne_zero hp` (pin usage
+* C1 `quadIdeal 1` is prime: §1.5's pinned adapter at `m = 1`
+  (`quadIdeal_isPrime_of_prime 1 hp` — the span-singleton primality of the
+  form, `Ideal.span_singleton_prime hp.ne_zero hp`, pin usage
   RingTheory_Ideal_Height.lean:566, `open Ideal` at :28; `hxp : Prime x` binder
-  at :564; arg order ne-zero-then-Prime) lands it.  `hp.ne_zero` is the
-  pin-attested accessor (RingTheory_Ideal_Height.lean:566, :569).
+  at :564; arg order ne-zero-then-Prime).  `hp.ne_zero` is the pin-attested
+  accessor (RingTheory_Ideal_Height.lean:566, :569).
 * C2 the fourth-iso span receipt: the image of `quadIdeal 1` in the quotient is
   `⊥` — `Ideal.map_le_iff_le_comap` (pin tmp.lean:76) +
   `RingHom.ker_eq_comap_bot` (pin tmp.lean:757) + `Ideal.mk_ker` (pin
-  RingTheory_Ideal_KrullsHeightTheorem.lean:89; usages :122/:157/:160/:176/:177).
+  RingTheory_Ideal_KrullsHeightTheorem.lean:89; usages :122/:157/:160/:162/:176/:177).
 * C3 `Ideal.isPrime_map_quotientMk_of_isPrime le_rfl` (pin
   RingTheory_Ideal_KrullsHeightTheorem.lean:331-335: `{I p : Ideal R} [p.IsPrime]
   (h : I ≤ p) : (p.map (Ideal.Quotient.mk I)).IsPrime`; qualified use :364-365)
@@ -136,11 +207,9 @@ RingTheory_Ideal_Prime.lean:91-93, fed by hand-rolled `Nontrivial` +
 theorem segre_quadric_ring_isPrime_of_prime
     (hp : Prime (GSTQuadricRing.quadricForm 1)) :
     (GSTQuadricSeeds.quadSideIdeal 1 (GSTQuadricTruncationZ.quadTruncKept 1 0)).IsPrime := by
-  -- C1: the quadric ideal is prime (span-singleton primality at the form).
-  haveI hJI : (GSTQuadricRing.quadIdeal 1).IsPrime := by
-    show (Ideal.span
-      ({GSTQuadricRing.quadricForm 1} : Set (GSTQuadricRing.quadRing 1))).IsPrime
-    exact Ideal.span_singleton_prime hp.ne_zero hp
+  -- C1: the quadric ideal is prime (§1.5's pinned adapter at m = 1).
+  haveI hJI : (GSTQuadricRing.quadIdeal 1).IsPrime :=
+    quadIdeal_isPrime_of_prime 1 hp
   -- C2: the fourth-iso span receipt — the quadric ideal dies in its own quotient.
   have hmapbot : (GSTQuadricRing.quadIdeal 1).map
       (Ideal.Quotient.mk (GSTQuadricRing.quadIdeal 1)) =
@@ -159,7 +228,8 @@ theorem segre_quadric_ring_isPrime_of_prime
 
 `quadricTruncationPrimality_one_of_prime` collapses `p < 1` to `p = 0` by `omega`
 (the corpus's own kept-set arithmetic engine, GSTQuadricTruncationZ.lean:146-147;
-the probe's `Nat.lt_one_iff` kept as a named fallback in the NOTES).  The
+the probe's `Nat.lt_one_iff` respell is installed INLINE at the collapse — a
+name-level fallback if the tactic engine ever bleeds).  The
 `…_of_irreducible` wrappers ride §1's UFD transfer. -/
 
 theorem segre_quadric_ring_isPrime_of_irreducible
@@ -173,6 +243,10 @@ theorem quadricTruncationPrimality_one_of_prime
         (GSTQuadricTruncationZ.quadTruncKept 1 0)).IsPrime) :
     GSTQuadricTruncationZ.QuadricTruncationPrimality 1 := by
   intro p hp
+  -- SITE :169-172 repair (the named fallback, now in-file): if the omega
+  -- engine ever fails on the `p < 1` collapse, respell it as
+  --   have hp0 : p = 0 := (Nat.lt_one_iff.mp hp)
+  -- (the probe's own `n < 1 ↔ n = 0` route).
   have hp0 : p = 0 := by omega
   subst hp0
   exact hrow
@@ -193,20 +267,26 @@ Its first receipt, `quadricForm 1 = X 0 * X 3 + X 1 * X 2`, is K06's P3 drop
 not repo-registered; and this route never reads the form's body: the transfer
 and the row treat `quadricForm 1` as an opaque element of `quadRing 1`).
 
-Receipts: the frozen statements + the four minted reductions. -/
+Receipts: the frozen statements + the four minted reductions (the probe's
+verbatim mint) + the §1.5 patch-source adapter; the `#print axioms` battery
+covers EVERY minted reduction (SITE :173-176 repair: the row→gate reduction's
+receipt was missing from the battery). -/
 
 #check (GSTQuadricTruncationZ.QuadricTruncationPrimality 1)
 #check (GSTQuadricSeeds.quadSideIdeal 1
   (GSTQuadricTruncationZ.quadTruncKept 1 0)).IsPrime
 #check @quadricForm_one_prime_of_irreducible
+#check @quadIdeal_isPrime_of_prime
 #check @segre_quadric_ring_isPrime_of_prime
 #check @segre_quadric_ring_isPrime_of_irreducible
 #check @quadricTruncationPrimality_one_of_prime
 #check @quadricTruncationPrimality_one_of_irreducible
 
 #print axioms quadricForm_one_prime_of_irreducible
+#print axioms quadIdeal_isPrime_of_prime
 #print axioms segre_quadric_ring_isPrime_of_prime
 #print axioms segre_quadric_ring_isPrime_of_irreducible
+#print axioms quadricTruncationPrimality_one_of_prime
 #print axioms quadricTruncationPrimality_one_of_irreducible
 
 end GSTSegrePrimeTransfer

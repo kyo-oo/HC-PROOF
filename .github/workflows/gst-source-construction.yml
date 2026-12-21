@@ -175,7 +175,8 @@ on:
       - 'GSTRemainingCellsComplete.lean'
       - 'GSTFLVanishArbitrary.lean'
       - 'GSTDisconnectedVandermondeColumn.lean'
-      'GSTCardinalDefectTermination.lean'
+      - 'GSTCardinalDefectTermination.lean'
+      - 'GSTProjectiveLineShearFamily.lean'
   workflow_dispatch:
 permissions:
   contents: read

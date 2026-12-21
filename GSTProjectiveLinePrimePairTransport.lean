@@ -317,11 +317,11 @@ verbatim. -/
 theorem projectiveLinePrimePair_of_classified_of_shears
     (Q : ProjectiveSpectrum (ProjectiveGrading 1))
     (hclass : GSTProjectiveLinePrimePair.ProjectiveLinePointClassified Q)
-    (hshears : ∀ a b : ℂ, ProjectiveLineLinearTransport a b) :
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) → ProjectiveLineLinearTransport a b) :
     GSTBlockPairLetterFiberRows.ProjectiveLinePrimePair Q := by
-  rcases hclass with hbot | ⟨a, b, _, hspan⟩
+  rcases hclass with hbot | ⟨a, b, hab, hspan⟩
   · exact GSTProjectiveLinePrimePair.projectiveLinePrimePair_of_bot Q hbot
-  · exact projectiveLinePrimePair_of_span_linear Q a b (hshears a b) hspan
+  · exact projectiveLinePrimePair_of_span_linear Q a b (hshears a b hab) hspan
 
 end GSTProjectiveLinePrimePairTransport
 

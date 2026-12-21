@@ -170,7 +170,7 @@ theorem blockPairSection_primePair_of_classified_of_shears (M : ℕ) [NeZero M]
     (ξ : CodimensionPoint (finiteLineWorld M).X 1)
     (hclass : GSTProjectiveLinePrimePair.ProjectiveLinePointClassified
       (blockPairSection M c c' ξ))
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b) :
     GSTBlockPairLetterFiberRows.ProjectiveLinePrimePair
       (blockPairSection M c c' ξ) :=
@@ -188,7 +188,7 @@ theorem blockPairSection_primePair_family_of_classified_of_shears (M : ℕ) [NeZ
     (hclass : ∀ (j : Fin (M - 1)) (ξ : CodimensionPoint (finiteLineWorld M).X 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified
         (blockPairSection M (lineShiftRead M j) (lineShiftWrite M j) ξ))
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b) :
     ∀ (j : Fin (M - 1)) (ξ : CodimensionPoint (finiteLineWorld M).X 1),
       GSTBlockPairLetterFiberRows.ProjectiveLinePrimePair
@@ -214,7 +214,7 @@ theorem lineOne_fold_supply_of_classified_of_shears (M : ℕ) [NeZero M] (hM : 2
     (hclass : ∀ (j : Fin (M - 1)) (ξ : CodimensionPoint (finiteLineWorld M).X 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified
         (blockPairSection M (lineShiftRead M j) (lineShiftWrite M j) ξ))
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b) :
     successorFold (M - 1) (lineOneBasis M ω hω) (lineOneBasis M ω hω).coord ∈
       Submodule.span ℚ (Set.range (fun r :
@@ -239,7 +239,7 @@ theorem lineOne_fold_supply_of_universal_classified_of_shears (M : ℕ) [NeZero 
     (ω : singularCohomologyOf (TopCat.of unitSphereType) 2) (hω : ω ≠ 0)
     (hclass : ∀ Q : ProjectiveSpectrum (ProjectiveGrading 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified Q)
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b) :
     successorFold (M - 1) (lineOneBasis M ω hω) (lineOneBasis M ω hω).coord ∈
       Submodule.span ℚ (Set.range (fun r :
@@ -263,7 +263,7 @@ theorem blockPairLetter_liveCapacityChart_of_classified_of_shears (M : ℕ) [NeZ
     (hclass : ∀ (j : Fin (M - 1)) (ξ : CodimensionPoint (finiteLineWorld M).X 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified
         (blockPairSection M (lineShiftRead M j) (lineShiftWrite M j) ξ))
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b) :
     LiveCapacityChart (finiteLineWorld M) (lineDatum M ω) 1 :=
   GSTBlockPairLetterFiberRows.blockPairLetter_liveCapacityChart_of_primePair M hM ω hω
@@ -281,7 +281,7 @@ theorem lineOne_liveCapacityChart_of_classified_of_shears (M : ℕ) [NeZero M]
     (hclass : ∀ (j : Fin (M - 1)) (ξ : CodimensionPoint (finiteLineWorld M).X 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified
         (blockPairSection M (lineShiftRead M j) (lineShiftWrite M j) ξ))
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b) :
     LiveCapacityChart (finiteLineWorld M) (lineDatum M ω) 1 :=
   GSTFiniteLineCapacityChart.lineOne_liveCapacityChart_of_supply M ω hω
@@ -305,7 +305,7 @@ theorem finiteLine_one_live_capacity_row_of_classified_of_shears (M : ℕ) [NeZe
     (hclass : ∀ (j : Fin (M - 1)) (ξ : CodimensionPoint (finiteLineWorld M).X 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified
         (blockPairSection M (lineShiftRead M j) (lineShiftWrite M j) ξ))
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b) :
     ∃ (n : ℕ) (b : Module.Basis (Fin (n + 1)) ℚ
         (ClassicalHodgeFiber (finiteLineWorld M) (lineDatum M ω) 1))

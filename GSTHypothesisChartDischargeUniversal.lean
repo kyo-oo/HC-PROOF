@@ -231,7 +231,7 @@ theorem blockPairSection_primePair_of_classified_of_shears (M : ℕ) [NeZero M]
     (ξ : CodimensionPoint (finiteLineWorld M).X 1)
     (hclass : GSTProjectiveLinePrimePair.ProjectiveLinePointClassified
       (blockPairSection M c c' ξ))
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b) :
     GSTBlockPairLetterFiberRows.ProjectiveLinePrimePair
       (blockPairSection M c c' ξ) :=
@@ -247,7 +247,7 @@ theorem blockPairSection_primePair_family_of_classified_of_shears (M : ℕ) [NeZ
     (hclass : ∀ (j : Fin (M - 1)) (ξ : CodimensionPoint (finiteLineWorld M).X 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified
         (blockPairSection M (lineShiftRead M j) (lineShiftWrite M j) ξ))
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b) :
     ∀ (j : Fin (M - 1)) (ξ : CodimensionPoint (finiteLineWorld M).X 1),
       GSTBlockPairLetterFiberRows.ProjectiveLinePrimePair
@@ -264,7 +264,7 @@ theorem lineOne_fold_supply_of_classified_of_shears (M : ℕ) [NeZero M] (hM : 2
     (hclass : ∀ (j : Fin (M - 1)) (ξ : CodimensionPoint (finiteLineWorld M).X 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified
         (blockPairSection M (lineShiftRead M j) (lineShiftWrite M j) ξ))
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b) :
     successorFold (M - 1) (lineOneBasis M ω hω) (lineOneBasis M ω hω).coord ∈
       Submodule.span ℚ (Set.range (fun r :
@@ -285,7 +285,7 @@ theorem lineOne_fold_supply_of_universal_classified_of_shears (M : ℕ) [NeZero 
     (ω : singularCohomologyOf (TopCat.of unitSphereType) 2) (hω : ω ≠ 0)
     (hclass : ∀ Q : ProjectiveSpectrum (ProjectiveGrading 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified Q)
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b) :
     successorFold (M - 1) (lineOneBasis M ω hω) (lineOneBasis M ω hω).coord ∈
       Submodule.span ℚ (Set.range (fun r :
@@ -306,7 +306,7 @@ theorem blockPairSection_primePair_diagFamily_of_classified_of_shears
     (M : ℕ) [NeZero M]
     (hclass : ∀ Q : ProjectiveSpectrum (ProjectiveGrading 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified Q)
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b) :
     ∀ (c : Fin M) (ξ : CodimensionPoint (finiteLineWorld M).X 1),
       GSTBlockPairLetterFiberRows.ProjectiveLinePrimePair
@@ -327,7 +327,7 @@ theorem lineOne_fold_supply_of_absorbing (M : ℕ) [NeZero M] (hM : 2 ≤ M)
     (ω : singularCohomologyOf (TopCat.of unitSphereType) 2) (hω : ω ≠ 0)
     (hclass : ∀ Q : ProjectiveSpectrum (ProjectiveGrading 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified Q)
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b)
     (hpair : PairwiseCompositeRealized (finiteLineWorld M) (lineDatum M ω) 1) :
     successorFold (M - 1) (lineOneBasis M ω hω) (lineOneBasis M ω hω).coord ∈
@@ -362,7 +362,7 @@ theorem lineOne_fold_supply_allM_of_classified_of_shears (M : ℕ) [NeZero M]
     (hclass : ∀ (j : Fin (M - 1)) (ξ : CodimensionPoint (finiteLineWorld M).X 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified
         (blockPairSection M (lineShiftRead M j) (lineShiftWrite M j) ξ))
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b) :
     successorFold (M - 1) (lineOneBasis M ω hω) (lineOneBasis M ω hω).coord ∈
       Submodule.span ℚ (Set.range (fun r :
@@ -386,7 +386,7 @@ theorem lineOne_fold_supply_allM_of_universal_classified_of_shears
     (ω : singularCohomologyOf (TopCat.of unitSphereType) 2) (hω : ω ≠ 0)
     (hclass : ∀ Q : ProjectiveSpectrum (ProjectiveGrading 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified Q)
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b) :
     successorFold (M - 1) (lineOneBasis M ω hω) (lineOneBasis M ω hω).coord ∈
       Submodule.span ℚ (Set.range (fun r :
@@ -411,7 +411,7 @@ theorem lineOne_fold_supply_allM_of_absorbing (M : ℕ) [NeZero M]
     (ω : singularCohomologyOf (TopCat.of unitSphereType) 2) (hω : ω ≠ 0)
     (hclass : ∀ Q : ProjectiveSpectrum (ProjectiveGrading 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified Q)
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b)
     (hpair : PairwiseCompositeRealized (finiteLineWorld M) (lineDatum M ω) 1) :
     successorFold (M - 1) (lineOneBasis M ω hω) (lineOneBasis M ω hω).coord ∈
@@ -448,7 +448,7 @@ theorem lineOne_primeChartRow_of_classified_of_shears (M : ℕ) [NeZero M]
     (hclass : ∀ (j : Fin (M - 1)) (ξ : CodimensionPoint (finiteLineWorld M).X 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified
         (blockPairSection M (lineShiftRead M j) (lineShiftWrite M j) ξ))
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b) :
     GSTPerChartCertificate.PrimeChartRow q (finiteLineWorld M) (lineDatum M ω) 1 :=
   GSTPerChartCertificate.lineOne_primeChartRow_of_supply M ω hω q
@@ -461,7 +461,7 @@ theorem lineOne_primeChartRow_of_absorbing (M : ℕ) [NeZero M]
     (q : ℕ) [Fact (Nat.Prime q)]
     (hclass : ∀ Q : ProjectiveSpectrum (ProjectiveGrading 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified Q)
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b)
     (hpair : PairwiseCompositeRealized (finiteLineWorld M) (lineDatum M ω) 1) :
     GSTPerChartCertificate.PrimeChartRow q (finiteLineWorld M) (lineDatum M ω) 1 :=
@@ -488,7 +488,7 @@ theorem lineChart_discharge_of_classified_of_shears (M : ℕ) [NeZero M]
     (hclass : ∀ (j : Fin (M - 1)) (ξ : CodimensionPoint (finiteLineWorld M).X 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified
         (blockPairSection M (lineShiftRead M j) (lineShiftWrite M j) ξ))
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b)
     (p : ℕ) :
     GSTPerChartCertificate.ChartDischarge q (finiteLineWorld M) (lineDatum M ω) p :=
@@ -503,7 +503,7 @@ theorem lineChart_discharge_of_absorbing (M : ℕ) [NeZero M]
     (q : ℕ) [Fact (Nat.Prime q)]
     (hclass : ∀ Q : ProjectiveSpectrum (ProjectiveGrading 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified Q)
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b)
     (hpair : PairwiseCompositeRealized (finiteLineWorld M) (lineDatum M ω) 1)
     (p : ℕ) :
@@ -542,7 +542,7 @@ theorem finalAssembly_chartDischarge_map_of_classified_of_shears
     (hclass : ∀ (j : Fin (M - 1)) (ξ : CodimensionPoint (finiteLineWorld M).X 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified
         (blockPairSection M (lineShiftRead M j) (lineShiftWrite M j) ξ))
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b)
     (hoffChart : ∀ V : SmoothProjectiveComplexScheme, V ≠ finiteLineWorld M →
       ∀ p : ℕ, GSTPerChartCertificate.ChartDischarge q V
@@ -566,7 +566,7 @@ theorem finalAssembly_chartDischarge_map_of_absorbing
     (ω : singularCohomologyOf (TopCat.of unitSphereType) 2) (hω : ω ≠ 0)
     (hclass : ∀ Q : ProjectiveSpectrum (ProjectiveGrading 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified Q)
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b)
     (hpair : PairwiseCompositeRealized (finiteLineWorld M) (lineDatum M ω) 1)
     (hoffChart : ∀ V : SmoothProjectiveComplexScheme, V ≠ finiteLineWorld M →
@@ -599,7 +599,7 @@ theorem universal_GSTHypothesis_of_chartDischarge_of_classified_of_shears
     (hclass : ∀ (j : Fin (M - 1)) (ξ : CodimensionPoint (finiteLineWorld M).X 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified
         (blockPairSection M (lineShiftRead M j) (lineShiftWrite M j) ξ))
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b)
     (hoffChart : ∀ V : SmoothProjectiveComplexScheme, V ≠ finiteLineWorld M →
       ∀ p : ℕ, GSTPerChartCertificate.ChartDischarge q V
@@ -624,7 +624,7 @@ theorem universal_GSTHypothesis_of_chartDischarge_of_universal_classified_of_she
     (ω : singularCohomologyOf (TopCat.of unitSphereType) 2) (hω : ω ≠ 0)
     (hclass : ∀ Q : ProjectiveSpectrum (ProjectiveGrading 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified Q)
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b)
     (hoffChart : ∀ V : SmoothProjectiveComplexScheme, V ≠ finiteLineWorld M →
       ∀ p : ℕ, GSTPerChartCertificate.ChartDischarge q V
@@ -649,7 +649,7 @@ theorem universal_GSTHypothesis_of_chartDischarge_of_absorbing
     (ω : singularCohomologyOf (TopCat.of unitSphereType) 2) (hω : ω ≠ 0)
     (hclass : ∀ Q : ProjectiveSpectrum (ProjectiveGrading 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified Q)
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b)
     (hpair : PairwiseCompositeRealized (finiteLineWorld M) (lineDatum M ω) 1)
     (hoffChart : ∀ V : SmoothProjectiveComplexScheme, V ≠ finiteLineWorld M →
@@ -676,7 +676,7 @@ theorem finalAssembly_GSTHypothesis_of_lineChart_discharge_of_classified_of_shea
     (hclass : ∀ (j : Fin (M - 1)) (ξ : CodimensionPoint (finiteLineWorld M).X 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified
         (blockPairSection M (lineShiftRead M j) (lineShiftWrite M j) ξ))
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b)
     (hoffChart : ∀ V : SmoothProjectiveComplexScheme, V ≠ finiteLineWorld M →
       ∀ p : ℕ, GSTPerChartCertificate.ChartDischarge q V
@@ -709,7 +709,7 @@ theorem finalAssembly_TGR393_weapon_firing_of_classified_of_shears
     (hclass : ∀ (j : Fin (M - 1)) (ξ : CodimensionPoint (finiteLineWorld M).X 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified
         (blockPairSection M (lineShiftRead M j) (lineShiftWrite M j) ξ))
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b)
     (hoff : ∀ (V : SmoothProjectiveComplexScheme) (p : ℕ), V ≠ finiteLineWorld M →
       Subsingleton (ClassicalHodgeFiber V
@@ -790,7 +790,7 @@ theorem finalAssembly_HodgeConclusion_of_chartDischarge_of_classified_of_shears
     (hclass : ∀ (j : Fin (M - 1)) (ξ : CodimensionPoint (finiteLineWorld M).X 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified
         (blockPairSection M (lineShiftRead M j) (lineShiftWrite M j) ξ))
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b)
     (hoffChart : ∀ V : SmoothProjectiveComplexScheme, V ≠ finiteLineWorld M →
       ∀ p : ℕ, GSTPerChartCertificate.ChartDischarge q V
@@ -811,7 +811,7 @@ theorem finalAssembly_HodgeConclusion_of_chartDischarge_of_absorbing
     (ω : singularCohomologyOf (TopCat.of unitSphereType) 2) (hω : ω ≠ 0)
     (hclass : ∀ Q : ProjectiveSpectrum (ProjectiveGrading 1),
       GSTProjectiveLinePrimePair.ProjectiveLinePointClassified Q)
-    (hshears : ∀ a b : ℂ,
+    (hshears : ∀ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) →
       GSTProjectiveLinePrimePairTransport.ProjectiveLineLinearTransport a b)
     (hpair : PairwiseCompositeRealized (finiteLineWorld M) (lineDatum M ω) 1)
     (hoffChart : ∀ V : SmoothProjectiveComplexScheme, V ≠ finiteLineWorld M →
