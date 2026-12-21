@@ -90,3 +90,47 @@ GSTHodgeProofSpineLib lane, plus the sorryAx tolerance gate
 - The remaining gates: THE ONE EXACT (lineOne_liveCapacityChart_of_supply
   consumer chain), the arbitrary-V inputs, the live-chart discharge at
   unconstructed charts.
+
+## THE HANG INVESTIGATION (runs 50815404527 → 50839973845) — STATUS AT HANDOFF
+
+Six spine runs after the repair pushes all went silent mid-build (30-50 min
+of zero output at the [9150-9258]/9434 rebuild wave). The findings:
+
+1. LineBlockEmbedding EXONERATED (three completely different :126 proofs —
+   the corpse's weight/lsum/sum equation-chain, the show-defeq, the pin's
+   own weight_apply+smul_eq_mul — the freeze position never moved; the
+   module was never even compiled: its only importer is
+   BlockPairCorrespondence).
+2. G0BFiniteLine EXONERATED (round-1 revert 8904e97: the hang persisted).
+3. MonogenicStrata SUSPECT (round-2 revert d7bbd67 MOVED the freeze
+   forward from the PrimitiveXSourceFamilies cluster to [9258]
+   SurfaceAlgebraicProjectors — either a partial unblock or scheduling
+   noise; MonogenicStrata imports BOTH GSTResidualProducerLaws (my R4
+   :175 sum_eq_single_of_mem repair) AND GSTCanonicalGenuineFamily —
+   its rebuild eligibility is exactly at the original freeze point).
+4. The silence is consistent with EITHER a defeq/unification divergence
+   (uncounted by heartbeats — the elaborator loops forever) OR a
+   bomb-class slow module (the 6319s-class of the earlier waves — a
+   105-minute compile would look identical for the first hour). The
+   parallel workers produce no output when the critical path is one
+   blocking module.
+5. The final run 50839973845 was left RUNNING (do not cancel — the 6h
+   job deadline adjudicates a true hang vs a slow bomb).
+
+THE NEXT SESSION'S PROTOCOL:
+- Read run 50839973845's verdict first (it carries the current tree: the
+  24-module repair shield minus the two bisection reverts + LineBlock-
+  Embedding's pin-certified :126 fix at 5a248c2).
+- If it completed with errors only (no hang): re-land the G0BFiniteLine
+  (the R10 corpse repair — :343's local-have stash seam, :562/:563's
+  Stage-2F instance-diamond haveIs bridge — all mechanisms recorded in
+  this round's commits) + the MonogenicStrata T12 repair (sum_eq_single_
+  of_mem + the truncated-rw completion), then bisect the remaining
+  freeze if it returns.
+- If it still hangs: the bomb is in the [9258+]-successor set — the
+  modules rebuilding against GSTSurfaceAlgebraicProjectors' cone; the
+  bisection continues from there (the SurfaceAlgebraicProjectors
+  importers are the next suspect class).
+- The 165-error casualty set of run 50736109707 is DEAD: all 18 modules
+  repaired and verified in-commit; the sorryAx leaks were all
+  error-recovery artifacts (zero real sorries in the cone).
