@@ -110,7 +110,13 @@ open GSTFiniteLineOverBase
 open GSTFiniteLineGeneralMLaw
 open GSTFiniteLineHonestHodgeData
 open GSTFiniteLinePointsGateDischarge
-open GSTFiniteLinePrimitiveXSourceFamilies
+-- (open fix, run 323 :113 kill) the split-piece module
+-- `GSTFiniteLinePrimitiveXSourceFamilies.lean` declares the NAMESPACE
+-- `GSTFiniteLinePrimitiveXSource` (its §1, line 117) — there is no
+-- `GSTFiniteLinePrimitiveXSourceFamilies` namespace; the family names
+-- (`finiteLineSourceOne`, `finiteLineSourceOne_class`) live in the namespace
+-- opened on the next line, and the module is in the import cone transitively
+-- (`GSTFiniteLinePrimitiveXSource.lean:7`).
 open GSTFiniteLinePrimitiveXSource
 open GSTStratificationGate
 open GSTG0GateDischargeGAGA
@@ -251,9 +257,17 @@ theorem finiteLine_pointClass_mem_range_one (M : ℕ) [NeZero M]
     (hspace : A.space = TopCat.of (sphereUnionSpace M))
     (ω : singularCohomologyOf (TopCat.of unitSphereType) 2) (j : Fin M) :
     finiteLinePointClass M (finiteLineWorld M) A hspace ω j ∈
-      LinearMap.range ((finiteLineHodgeDataHonest M A hspace ω).cycleClass 1) :=
-  LinearMap.mem_range.mpr ⟨finiteLineSourceOne M j,
-    finiteLineSourceOne_class M A hspace ω j⟩
+      LinearMap.range ((finiteLineHodgeDataHonest M A hspace ω).cycleClass 1) := by
+  -- (run 323 :255 kill) the range membership is the ∃-form at the honest
+  -- datum's OWN single spelling (the §4.5 seam-safe discipline,
+  -- `GSTFiniteLinePrimitiveXSource.lean:119-126`): the anonymous
+  -- `Exists.intro` carries NO Module-class binders, so no instance synthesis
+  -- and no `kabstract` ever sees the A-vs-analytification seam — the
+  -- membership is unfolded at the `show`'s default-transparency defeq check.
+  show ∃ w : codimensionCycles (finiteLineWorld M).X 1,
+    (finiteLineHodgeDataHonest M A hspace ω).cycleClass 1 w =
+      finiteLinePointClass M (finiteLineWorld M) A hspace ω j
+  exact ⟨finiteLineSourceOne M j, finiteLineSourceOne_class M A hspace ω j⟩
 
 /-- **THE WEIGHT-`1` ALGEBRAIC-SIDE ROW.**  Every rational combination of the
 owner's point classes is the class of a genuine codimension-`1` cycle of the
@@ -316,7 +330,16 @@ theorem finiteLine_chartHodge_above (M : ℕ) [NeZero M]
     ChartHodgeStatement (finiteLineWorld M) (finiteLineHodgeDataHonest M A hspace ω) p := by
   show rationalHodgeSubspace ((finiteLineHodgeDataHonest M A hspace ω).hodgeBigrading p) ≤
     LinearMap.range ((finiteLineHodgeDataHonest M A hspace ω).cycleClass p)
-  rw [finiteLineHodgeDataHonest_hstash M A hspace ω p hp,
+  -- (run 323 :320 kill) the defeq-bridge show (the landed :618 twin,
+  -- `GSTG0BFinitePoint.lean:618-623`): the stash equation is re-spelled at
+  -- THIS file's own route BEFORE the rewrite, so the substituted
+  -- `stashBigrading` term is spelling-consistent with the goal's outer
+  -- `rationalHodgeSubspace` application and the second `rw` pattern
+  -- elaborates syntactically — the seam is crossed once, at the `from`
+  -- application, at default transparency, never by `kabstract`.
+  rw [show (finiteLineHodgeDataHonest M A hspace ω).hodgeBigrading p =
+      stashBigrading (RationalSingularCohomology A (2 * p)) (2 * p) from
+    finiteLineHodgeDataHonest_hstash M A hspace ω p hp,
     rationalHodgeSubspace_stash_eq_bot p (by omega)]
   exact bot_le
 
@@ -499,7 +522,10 @@ theorem finiteLine_pureDatum_chartHodge_zero (M : ℕ) [NeZero M]
   refine (pureG0BDatum_chartHodgeStatement_iff (finiteLineWorld M) A 0
     (finiteLineHodgeDataHonest M A hspace ω).cycleClass).mpr ?_
   intro x
-  exact LinearMap.mem_range.mpr ⟨finiteLineSourceCompilerZero M A hspace x,
+  -- (run 323 :502 kill) the goal is the iff's OWN ∃-form; the anonymous
+  -- `Exists.intro` carries no Module-class binders (the same §4.5
+  -- seam-safe discipline as the :255 fix).
+  exact ⟨finiteLineSourceCompilerZero M A hspace x,
     finiteLineSourceCompilerZero_correct M A hspace ω x⟩
 
 /-- **THE PURE DATUM'S CHART STATEMENT AT WEIGHT `1`, UNDER FL-H2.**  If the
@@ -523,11 +549,18 @@ theorem finiteLine_pureDatum_chartHodge_one_of_spanTop (M : ℕ) [NeZero M]
   refine (pureG0BDatum_chartHodgeStatement_iff (finiteLineWorld M) A 1
     (finiteLineHodgeDataHonest M A hspace ω).cycleClass).mpr ?_
   intro x
-  obtain ⟨q, hq⟩ := (Submodule.mem_span_range_iff_exists_fun ℚ).mp
-    (show x ∈ Submodule.span ℚ
-        (Set.range (finiteLinePointClass M (finiteLineWorld M) A hspace ω)) by
-      rw [hspan]
-      exact Submodule.mem_top)
+  -- (run 323 :526/:530 kill) the named-ascension discipline (the green twin
+  -- `exists_decomp_of_fiber_eq`'s architecture,
+  -- `GSTFiniteLinePrimitiveXSource.lean:143-156, :217-221`): the span
+  -- membership is elaborated ONCE, as its own `have`, at the set side's own
+  -- spelling — so the iff-pattern's postponed Module-class binders are
+  -- ASSIGNED from the named hypothesis' frozen type instead of synthesized
+  -- at the arg position against the chart-carrier spelling.
+  have hmem : x ∈ Submodule.span ℚ
+      (Set.range (finiteLinePointClass M (finiteLineWorld M) A hspace ω)) := by
+    rw [hspan]
+    exact Submodule.mem_top
+  obtain ⟨q, hq⟩ := (Submodule.mem_span_range_iff_exists_fun ℚ).mp hmem
   refine ⟨∑ i, q i • finiteLineSourceOne M i, ?_⟩
   show (finiteLineHodgeDataHonest M A hspace ω).cycleClass 1
       (∑ i, q i • finiteLineSourceOne M i) = x

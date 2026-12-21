@@ -179,7 +179,10 @@ def compositeEnrich (V : SmoothProjectiveComplexScheme) (p ell : ℕ)
   amplitude := b
   hnav := fun c h => absurd h one_ne_zero_rat
   hdiv := fun c => rfl
-  hcarry := fun c => zero_lt_four
+  -- R9-R11a (run 323 :182): the bare `zero_lt_four` is AMBIGUOUS in this
+  -- file (`open GSTGeometricTargetSpace` puts the corpus law next to
+  -- Mathlib's root-level numeral law); the owner's own range law is named.
+  hcarry := fun c => GSTGeometricTargetSpace.zero_lt_four
 
 /-- **THE COMPATIBILITY SQUARE** (the integral lattice leg): for every
 integral cycle `a`, the lattice read `red a` is the shadow of a composite's
@@ -193,14 +196,40 @@ theorem red_lands_in_composite_image (V : SmoothProjectiveComplexScheme)
         = GSTArbitraryWorldExactness.red V p ell a :=
   ⟨compositeEnrich V p ell (GSTArbitraryWorldExactness.red V p ell a), rfl⟩
 
+/-- **THE CANONICAL TARGET LIFT**: every round-5 target vector lifts to a
+composite at depth zero — the composite analogue of the target's own
+`enrichWithCarry` (GSTGeometricTargetSpace.lean:138-147): keep the
+navigation field (:98), the digit (:100) and carry (:102) coordinates
+with their three laws (hnav :104, hdiv :107, hcarry :110), and add the
+trivial exotic fiber at depth zero (§1: `ExoticPi 0` has no live levels).
+R9-R11a (run 323 :201): this `where`-builder replaces the inline
+multi-line anonymous structure instance, whose continuation fields lay
+left of the opening brace's column (the `expected '}'` parse failure) —
+the target's enrichment twin is a `where`-builder for the same reason. -/
+def compositeLift {V : SmoothProjectiveComplexScheme} {p ell : ℕ}
+    (g : GeometricTargetCore V p ell) : SevenAxisExotic V p ell where
+  depth := 0
+  exotic := fun _ => 0
+  nav := g.nav
+  digit := g.digit
+  carry := g.carry
+  amplitude := g.amplitude
+  hnav := g.hnav
+  hdiv := g.hdiv
+  hcarry := g.hcarry
+
+/-- The lift is a section of the exotic read: forgetting the exotic fiber
+returns the target vector exactly. -/
+theorem exoticRead_compositeLift {V : SmoothProjectiveComplexScheme}
+    {p ell : ℕ} (g : GeometricTargetCore V p ell) :
+    exoticRead (compositeLift g) = g :=
+  rfl
+
 /-- Every round-5 target is the exotic read of a composite: the read is
 surjective — the composite is at least as rich as the target. -/
 theorem exoticRead_surjective (V : SmoothProjectiveComplexScheme) (p ell : ℕ) :
-    Function.Surjective (exoticRead (V := V) (p := p) (ell := ell)) := by
-  intro g
-  exact ⟨{ depth := 0, exotic := fun _ => 0, nav := g.nav, digit := g.digit,
-    carry := g.carry, amplitude := g.amplitude, hnav := g.hnav,
-    hdiv := g.hdiv, hcarry := g.hcarry }, rfl⟩
+    Function.Surjective (exoticRead (V := V) (p := p) (ell := ell)) :=
+  fun g => ⟨compositeLift g, exoticRead_compositeLift g⟩
 
 /-- **THE HONEST NON-DIRECTION**: the exotic read is NOT injective — the
 composite is strictly richer than round 5's target, carrying the exotic
@@ -281,9 +310,22 @@ theorem digitShiftDefect_pow_apply (d n : ℕ) (f : ExoticPi d → ℚ) :
         if h : (i : ℕ) + n < d then f ⟨(i : ℕ) + n, h⟩ else 0 := by
   induction n with
   | zero =>
+      -- R9-R11a (run 323 :283): the `dif_pos` proof-term was typed against
+      -- the pre-`Nat.add_zero` condition `(i : ℕ) + 0 < d` while the dite's
+      -- condition had already been rewritten to `(i : ℕ) < d` — the linter
+      -- flagged the argument as unused and the dite survived.  The zero
+      -- case now mirrors the CI-green successor case below: `by_cases`, a
+      -- `dif_pos`/`dif_neg` pair against the UNSIMPLIFIED condition, and
+      -- the `Fin.ext`/`omega` closure (no `+ 0` rewrite involved).
       intro i
-      simp only [pow_zero, Module.End.one_apply, Nat.add_zero,
-        dif_pos (show (i : ℕ) + 0 < d by have := i.isLt; omega)]
+      rw [pow_zero, Module.End.one_apply]
+      by_cases hi : (i : ℕ) + 0 < d
+      · rw [dif_pos hi]
+        congr 1
+        apply Fin.ext
+        change (i : ℕ) = (i : ℕ) + 0
+        omega
+      · exact absurd (show (i : ℕ) + 0 < d by have := i.isLt; omega) hi
   | succ n ih =>
       intro i
       rw [pow_succ', Module.End.mul_apply]
@@ -359,21 +401,52 @@ theorem exoticDefect_exotic {V : SmoothProjectiveComplexScheme} {p ell : ℕ}
     (exoticDefect S).exotic = digitShiftDefect S.depth S.exotic := rfl
 
 /-- The defect's iterates on the composite: the n-fold action shifts the
-exotic fiber n depth levels, exactly the operator's n-th power. -/
+exotic fiber n depth levels, exactly the operator's n-th power; the depth
+and the dimensionless seven-axis layers are untouched (§2).
+
+REPAIR NOTE (R9-R11a, run 323 :366): the previous fiber-only equation
+`(exoticDefect^[n] S).exotic = ((digitShiftDefect S.depth) ^ n) S.exotic`
+is ill-typed at a variable iterate — the left fiber's type
+`ExoticPi (exoticDefect^[n] S).depth → ℚ` is not definitionally
+`ExoticPi S.depth → ℚ` while `n` is a variable, so the equation can never
+elaborate.  The SAME content is carried by the typeable full-structure
+equality below: its exotic field IS the operator's n-th power on the
+original fiber, the depth field of both sides is `S.depth`
+(`exoticDefect_depth` :396 — the fiber equation's missing type law, a
+`rfl`), and the untouched-ness of the seven-axis layers is exactly the
+dimensionlessness §2 and `exoticDefect`'s own doc-comment claim. -/
 theorem exoticDefect_iterate_apply {V : SmoothProjectiveComplexScheme}
     {p ell : ℕ} : ∀ (S : SevenAxisExotic V p ell) (n : ℕ),
-      (exoticDefect^[n] S).exotic
-        = ((digitShiftDefect S.depth) ^ n) S.exotic := by
+      exoticDefect^[n] S =
+        { depth := S.depth,
+          exotic := ((digitShiftDefect S.depth) ^ n) S.exotic,
+          nav := S.nav,
+          digit := S.digit,
+          carry := S.carry,
+          amplitude := S.amplitude,
+          hnav := S.hnav,
+          hdiv := S.hdiv,
+          hcarry := S.hcarry } := by
   intro S n
   induction n generalizing S with
   | zero =>
-      simp only [Function.iterate_zero_apply, pow_zero,
-        Module.End.one_apply]
+      intro S
+      rfl
   | succ n ih =>
       intro S
-      rw [Function.iterate_succ_apply, ih (exoticDefect S),
-        exoticDefect_depth, exoticDefect_exotic, pow_succ,
-        Module.End.mul_apply]
+      -- The successor peel is the OUTSIDE form `f^[n+1] a = f (f^[n] a)`
+      -- (`Function.iterate_succ_apply'` — the corpus's iterate idiom,
+      -- GSTFiniteLineWorldCarrier.lean:137, GSTCyclicOrbitSpan.lean:55):
+      -- the defect acts once, then `ih` rewrites the inner iterate; the
+      -- outer application then unfolds by `exoticDefect`'s own definition
+      -- to the right-hand instance (definitional: structure eta, the
+      -- projection laws `exoticDefect_depth` :396 / `exoticDefect_exotic`
+      -- :399, and the operator power's successor law `pow_succ'`-shape,
+      -- Module.End.mul).  No `exoticDefect_depth`/`exoticDefect_exotic`
+      -- rewrites are needed — the projections reduce on their own.
+      exact (Function.iterate_succ_apply'
+          (exoticDefect (V := V) (p := p) (ell := ell)) n S).trans
+        (congrArg (exoticDefect (V := V) (p := p) (ell := ell)) (ih S))
 
 /-- **THE COMPOSITE'S BUDGET EXHAUSTION**: the defect's budget-bounded
 iterate on the composite annihilates the exotic fiber — once the carry
@@ -382,8 +455,15 @@ remain. -/
 theorem exotic_defect_budget_exhausts {V : SmoothProjectiveComplexScheme}
     {p ell : ℕ} (S : SevenAxisExotic V p ell) :
     (exoticDefect^[4 ^ S.depth] S).exotic = 0 := by
-  rw [exoticDefect_iterate_apply S (4 ^ S.depth),
-    defect_digit_shift_nilpotent]
+  -- R9-R11a: rewired to the repaired (typeable) iterate law — the
+  -- structure equality rewrites the iterate through a motive, the
+  -- projection reduces to the operator's power, and the nilpotence law
+  -- transports along `congrArg` into the zero application (all
+  -- definitional at the endpoints; no `rw`-`rfl` ambiguity remains).
+  rw [exoticDefect_iterate_apply S (4 ^ S.depth)]
+  show ((digitShiftDefect S.depth) ^ (4 ^ S.depth)) S.exotic = 0
+  exact (congrArg (fun E : Module.End ℚ (ExoticPi S.depth → ℚ) => E S.exotic)
+      (defect_digit_shift_nilpotent S.depth)).trans rfl
 
 /-! ## Receipts -/
 

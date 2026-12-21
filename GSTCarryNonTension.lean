@@ -550,9 +550,9 @@ charge at the quadric — the weight-zero layer, `delta = 0`
 antisymmetric AND invariant.  The zero horn of AUDIT-W4I's Wall-3 trichotomy;
 the non-tension branch is exactly what the antisymmetrizer opens above. -/
 theorem quadric_weightZero_in_tension_branch (m ell : ℕ) :
-    ChargeAntisymmetry (quadricLatticeSwap m 0)
+    ChargeAntisymmetry (Finsupp.mapDomain.addMonoidHom (quadricCarrierSwap m 0))
         (weightZeroChargeLayer (quadricWorld m) ell).delta ∧
-      ChargeInvariance (quadricLatticeSwap m 0)
+      ChargeInvariance (Finsupp.mapDomain.addMonoidHom (quadricCarrierSwap m 0))
         (weightZeroChargeLayer (quadricWorld m) ell).delta :=
   ⟨quadricChargeAntisymmetry_weightZero m ell, fun x => rfl⟩
 

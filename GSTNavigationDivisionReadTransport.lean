@@ -160,9 +160,9 @@ theorem division_match_of_channel_chart (φ : Fin s.holes ≃ Fin t.holes)
     (hchan : ∀ i : Fin s.holes, t.channel (φ i) = s.channel i)
     (hgate : ∀ i : Fin s.holes, μ (φ i) = κ i) :
     ∃ D : DivisionChannelChart s κ t μ, D.ship = φ := by
-  refine ⟨{ ship := φ, hnav := hgate,
-    hdigit := fun i p => congrArg (fun R => digit3 R p) (hchan i),
-    hcarry := fun i p => congrArg (fun R => carry4 R p) (hchan i) }, rfl⟩
+  refine ⟨⟨φ, hgate,
+    fun i p => congrArg (fun R => digit3 R p) (hchan i),
+    fun i p => congrArg (fun R => carry4 R p) (hchan i)⟩, rfl⟩
 
 /-- **EVERY TRANSPORT INVERTS.**  The flipped channel ship carries the
 same navigation constants and the same division profiles backwards —
@@ -444,7 +444,13 @@ theorem navigationDivisionReadTransport_exact
     (∀ (i : Fin s.holes) (p : ℕ),
       digit3 (t.channel (D.ship i)) p = digit3 (s.channel i) p ∧
       carry4 (t.channel (D.ship i)) p = carry4 (s.channel i) p) :=
-  ⟨readShip_mem_readSpace s κ t μ D, readShip_onto_readSpace s κ t μ D,
+  -- (run 323 :447 kill) the transport-law rows carry their chart argument
+  -- as an EXPLICIT `∀ x ∈ …` binder; the helper rows carry it IMPLICIT
+  -- (`{x} … (hx : …)`). The strict-binder mismatch is bridged by the explicit
+  -- η-expansion — `fun x hx => …` — the shipped hypothesis fed to the
+  -- helper at the explicit binder, no binder-annotation unification left.
+  ⟨fun x hx => readShip_mem_readSpace s κ t μ D hx,
+    fun y hy => readShip_onto_readSpace s κ t μ D hy,
     read_rank_transport s κ t μ D,
     fun i p => ⟨D.hdigit i p, D.hcarry i p⟩⟩
 

@@ -291,22 +291,32 @@ theorem twelvePoint_zeroCycleClass_surjective :
       ∃ Z : codimensionCycles twelvePointWorld.X 0,
         zeroCycleClass Z = x := by
   intro x
+  -- WAVE 28 (run-323 :295/:298/:302/:305/:309/:320 — name-level): this
+  -- file opens BOTH `GSTTwelvePointHodgeData` (`def twelvePointPt`, :227)
+  -- and `GSTTwelvePointLawLanding` (`abbrev twelvePointPt`, :117), so the
+  -- bare name was ambiguous at every witness/calc site.  Pinned to the
+  -- HodgeData `def` spelling: `zeroCycleClass_point` (HodgeData.lean:243-247)
+  -- is stated there, so the calc's `rw [zeroCycleClass_point]` meets the
+  -- goal SYNTACTICALLY (the abbrev twin would be kabstract-dead at
+  -- instances transparency), and the record-side consumers resolve the
+  -- same one (`GSTRecordAtModelWorldsAssembly.lean:826-833` — only the
+  -- HodgeData namespace is opened there).
   refine ⟨∑ i, (twelvePointCohomologyIso x i) •
-      codimensionPointCycle twelvePointWorld.X 0 (twelvePointPt i), ?_⟩
+      codimensionPointCycle twelvePointWorld.X 0 (GSTTwelvePointHodgeData.twelvePointPt i), ?_⟩
   have key : twelvePointCohomologyIso
       (zeroCycleClass (∑ i, (twelvePointCohomologyIso x i) •
-        codimensionPointCycle twelvePointWorld.X 0 (twelvePointPt i))) =
+        codimensionPointCycle twelvePointWorld.X 0 (GSTTwelvePointHodgeData.twelvePointPt i))) =
       twelvePointCohomologyIso x := by
     calc twelvePointCohomologyIso
           (zeroCycleClass (∑ i, (twelvePointCohomologyIso x i) •
-            codimensionPointCycle twelvePointWorld.X 0 (twelvePointPt i)))
+            codimensionPointCycle twelvePointWorld.X 0 (GSTTwelvePointHodgeData.twelvePointPt i)))
         = ∑ i, twelvePointCohomologyIso
             (zeroCycleClass ((twelvePointCohomologyIso x i) •
-              codimensionPointCycle twelvePointWorld.X 0 (twelvePointPt i))) := by
+              codimensionPointCycle twelvePointWorld.X 0 (GSTTwelvePointHodgeData.twelvePointPt i))) := by
             rw [map_sum, map_sum]
       _ = ∑ i, (twelvePointCohomologyIso x i) • twelvePointCohomologyIso
             (zeroCycleClass
-              (codimensionPointCycle twelvePointWorld.X 0 (twelvePointPt i))) := by
+              (codimensionPointCycle twelvePointWorld.X 0 (GSTTwelvePointHodgeData.twelvePointPt i))) := by
             refine Finset.sum_congr rfl fun i _ => ?_
             rw [map_smul, map_smul]
       _ = ∑ i, (twelvePointCohomologyIso x i) •
@@ -317,7 +327,7 @@ theorem twelvePoint_zeroCycleClass_surjective :
             rw [← twelvePoint_single_span (twelvePointCohomologyIso x)]
   exact (twelvePointCohomologyIso.symm_apply_apply
       (zeroCycleClass (∑ i, (twelvePointCohomologyIso x i) •
-        codimensionPointCycle twelvePointWorld.X 0 (twelvePointPt i)))).symm.trans
+        codimensionPointCycle twelvePointWorld.X 0 (GSTTwelvePointHodgeData.twelvePointPt i)))).symm.trans
     ((congrArg twelvePointCohomologyIso.symm key).trans
       (twelvePointCohomologyIso.symm_apply_apply x))
 
@@ -341,7 +351,17 @@ theorem twelvePoint_chartHodgeStatement_zero :
   have htop : rationalHodgeSubspace (twelvePointHodgeData.hodgeBigrading 0) = ⊤ := by
     rw [twelvePointHodgeData_bigrading_zero]
     exact zeroFiber_eq_top
-  refine (chartHodgeStatement_of_fiberTop_iff htop).mp ?_
+  -- WAVE 28 (run-323 :344 — rw-orientation flip): the inflation certificate
+  -- `chartHodgeStatement_of_fiberTop_iff` (GSTG0BArbitraryWorld.lean:165-170)
+  -- is `ChartHodgeStatement V H p ↔ ∀ x, ∃ Z, H.cycleClass p Z = x`, so the
+  -- GOAL is the `.mpr` face; `.mp` mapped the wrong way and the whole refine
+  -- reported the ∀-surjectivity type against the goal.  The `exact` tail
+  -- needs no P2 respell: the datum's `cycleClass 0`/`analytification`
+  -- projections reduce to `zeroCycleClass`/`twelvePointAnalytification` at
+  -- default transparency (the two `rfl` receipts
+  -- `twelvePointHodgeData_cycleClass_zero` / `..._analytification_eq`,
+  -- HodgeData.lean:418-422).
+  refine (chartHodgeStatement_of_fiberTop_iff htop).mpr ?_
   intro x
   exact twelvePoint_zeroCycleClass_surjective x
 
@@ -350,14 +370,28 @@ fibers are `⊥` (the subsingleton lattice collapse), and `⊥` lies inside any
 range. -/
 theorem twelvePoint_chartHodgeStatement_pos (p : Nat) (hp : 0 < p) :
     ChartHodgeStatement twelvePointWorld twelvePointHodgeData p := by
+  -- WAVE 28 (run-323 :360 — instance-spelling seam): the old `hfiber` spelled
+  -- `deadBigrading p hp` at the `twelvePointAnalytification` instances while
+  -- the first rw deposits the datum-projection instances
+  -- (`twelvePointHodgeData.analytification`) — the follow-up `rw [hfiber]`
+  -- pattern was kabstract-dead at instances transparency (the run-323 full
+  -- error shows both instance spellings).  ROUTE (the green LawLanding twin
+  -- `twelvePointSeed_hodge` :142-145 — the hoist idiom): both facts hoisted
+  -- at the goal's own spellings — the Subsingleton receipt through the `rfl`
+  -- bridge `twelvePointHodgeData_analytification_eq` (HodgeData.lean:421-422,
+  -- the `rw [hA]` idiom of `twelvePoint_hbig_pos` :396), the fiber collapse
+  -- at the projection spelling — every subsequent rewrite SYNTACTIC, the
+  -- final `bot_le` unchanged.
   haveI hsub : Subsingleton
-      (RationalSingularCohomology twelvePointAnalytification (2 * p)) :=
-    twelvePointCohomology_subsingleton (2 * p) (by omega)
-  have hfiber : rationalHodgeSubspace (deadBigrading p hp) = ⊥ :=
-    subsingleton_submodules_eq _ _
+      (RationalSingularCohomology twelvePointHodgeData.analytification (2 * p)) := by
+    rw [twelvePointHodgeData_analytification_eq]
+    exact twelvePointCohomology_subsingleton (2 * p) (by omega)
   show rationalHodgeSubspace (twelvePointHodgeData.hodgeBigrading p) ≤
     LinearMap.range (twelvePointHodgeData.cycleClass p)
-  rw [twelvePointHodgeData_bigrading_pos p hp, hfiber]
+  have hfiber : rationalHodgeSubspace (twelvePointHodgeData.hodgeBigrading p) = ⊥ := by
+    rw [twelvePointHodgeData_bigrading_pos p hp]
+    exact subsingleton_submodules_eq _ _
+  rw [hfiber]
   exact bot_le
 
 /-- **THE CHART HODGE STATEMENT AT EVERY WEIGHT** — the twelve-point world's
@@ -425,10 +459,10 @@ theorem twelvePoint_hcl_of_pointPins (inp : ClassicalG0Inputs)
     (hA : inp.analytification twelvePointWorld = twelvePointAnalytification)
     (hpins : ∀ i : Fin 12,
       inp.cycleClass twelvePointWorld 0
-          (codimensionPointCycle twelvePointWorld.X 0 (twelvePointPt i)) =
+          (codimensionPointCycle twelvePointWorld.X 0 (GSTTwelvePointHodgeData.twelvePointPt i)) =
         cycleClassAlong twelvePointHodgeData
           (hA.trans twelvePointHodgeData_analytification_eq.symm) 0
-          (codimensionPointCycle twelvePointWorld.X 0 (twelvePointPt i))) :
+          (codimensionPointCycle twelvePointWorld.X 0 (GSTTwelvePointHodgeData.twelvePointPt i))) :
     ∀ p : Nat, inp.cycleClass twelvePointWorld p =
       cycleClassAlong twelvePointHodgeData
         (hA.trans twelvePointHodgeData_analytification_eq.symm) p := by
@@ -438,7 +472,10 @@ theorem twelvePoint_hcl_of_pointPins (inp : ClassicalG0Inputs)
     intro x
     obtain ⟨i, hi⟩ := twelvePointEquiv.surjective ⟨x.1, x.2⟩
     have h1 : (twelvePointEquiv i).1 = x.1 := congrArg Subtype.val hi
-    have hxt : twelvePointPt i = x := Subtype.ext h1
+    -- WAVE 28 (run-323 :441 — name-level): the same HodgeData-pinned
+    -- spelling as the `hpins` binder — the transport `rw [← hxt]` deposits
+    -- it, and `exact hpins i` matches syntactically.
+    have hxt : GSTTwelvePointHodgeData.twelvePointPt i = x := Subtype.ext h1
     rw [← hxt]
     exact hpins i
   · haveI hvan : Subsingleton
@@ -464,10 +501,10 @@ theorem canonical_twelvePoint_orbitLaw_of_g0B (inp : ClassicalG0Inputs)
     (hA : inp.analytification twelvePointWorld = twelvePointAnalytification)
     (hpins : ∀ i : Fin 12,
       inp.cycleClass twelvePointWorld 0
-          (codimensionPointCycle twelvePointWorld.X 0 (twelvePointPt i)) =
+          (codimensionPointCycle twelvePointWorld.X 0 (GSTTwelvePointHodgeData.twelvePointPt i)) =
         cycleClassAlong twelvePointHodgeData
           (hA.trans twelvePointHodgeData_analytification_eq.symm) 0
-          (codimensionPointCycle twelvePointWorld.X 0 (twelvePointPt i))) :
+          (codimensionPointCycle twelvePointWorld.X 0 (GSTTwelvePointHodgeData.twelvePointPt i))) :
     NativeGSTSingleFoldOrbitLaw twelvePointWorld
       (canonicalGenuineFamilyOf inp twelvePointWorld) :=
   canonical_twelvePoint_orbitLaw_at_honestAnalytification inp twelvePointHodgeData

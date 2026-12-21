@@ -864,29 +864,33 @@ theorem carry_nonTension_escape {Λ T : Type} [AddCommGroup Λ] [AddCommGroup T]
 corpus's only constructed charge at the quadric is the vanishing
 weight-`0` Bockstein; both sides are zero
 (`GSTQuadricAntisymmetryDischarge.quadricChargeAntisymmetry_weightZero`,
-:165-168).  The instance is tension-FREE (the charge vanishes); the GENUINE
+:197-200 — σ the ruling swap ON THE READ SPACE, the charge's own carrier).
+The instance is tension-FREE (the charge vanishes); the GENUINE
 positive-weight charge is the frontier. -/
 theorem quadricChargeAntisymmetry_weightZero (m ell : ℕ) :
-    ChargeAntisymmetry (GSTQuadricAntisymmetryDischarge.quadricLatticeSwap m 0)
+    ChargeAntisymmetry
+      (Finsupp.mapDomain.addMonoidHom (GSTQuadricAntisymmetryDischarge.quadricCarrierSwap m 0))
       (weightZeroChargeLayer (quadricWorld m) ell).delta :=
   GSTQuadricAntisymmetryDischarge.quadricChargeAntisymmetry_weightZero m ell
 
-/-- **S-15 instance — the canceller pair at the quadric's weight-`0` lattice
-is uncharged** (`GSTQuadricAntisymmetryDischarge.quadric_canceller_pair_uncharged`,
-:173-175). -/
+/-- **S-15 instance — the canceller pair at the quadric's weight-`0` read
+space is uncharged** (`GSTQuadricAntisymmetryDischarge.quadric_canceller_pair_uncharged`,
+:207-211 — `x` on the charge's own carrier, σ the read-space ruling swap). -/
 theorem quadric_canceller_pair_uncharged (m ell : ℕ)
-    (x : GSTQuadricAntisymmetryDischarge.QuadricLattice m 0) :
+    (x : CodimensionPoint (quadricWorld m).X 0 →₀ ZMod ell) :
     (weightZeroChargeLayer (quadricWorld m) ell).delta
-      (x + GSTQuadricAntisymmetryDischarge.quadricLatticeSwap m 0 x) = 0 :=
+      (x + Finsupp.mapDomain.addMonoidHom
+        (GSTQuadricAntisymmetryDischarge.quadricCarrierSwap m 0) x) = 0 :=
   GSTQuadricAntisymmetryDischarge.quadric_canceller_pair_uncharged m ell x
 
 /-- **S-15 upgrade — THE CARRIER-SWAP LAW ALONE IS THE FULL ANTISYMMETRY**
 on the read space (`Finsupp.induction_linear`: zero, add, single)
 (`GSTQuadricAntisymmetryDischarge.chargeAntisymmetry_of_carrierSwapLaw`,
-:194-205).  THE single missing input for a genuine charge: the point-level
+:230-241 — the paren idiom `(A →₀ ZMod ell) →+ T`, the `→₀ … →+` parse
+never elaborates).  THE single missing input for a genuine charge: the point-level
 law `delta (single (σ c) n) = - delta (single c n)`. -/
 theorem chargeAntisymmetry_of_carrierSwapLaw (m p ell : ℕ) {T : Type} [AddCommGroup T]
-    (delta : CodimensionPoint (quadricWorld m).X p →₀ ZMod ell →+ T)
+    (delta : (CodimensionPoint (quadricWorld m).X p →₀ ZMod ell) →+ T)
     (h : GSTQuadricAntisymmetryDischarge.QuadricCarrierSwapChargeLaw m p ell delta) :
     ChargeAntisymmetry
       (Finsupp.mapDomain.addMonoidHom (GSTQuadricAntisymmetryDischarge.quadricCarrierSwap m p))

@@ -330,30 +330,47 @@ theorem sevenAxisComponents_eq_purePP (p : ℕ) (j : Fin (2 * p + 1)) :
 
 /-- **THE SAME GRADED PIECES AS EVERY CORPUS ROW**: at every ambient
 dimension `n`, every weight `p`, every slot `j` — the seven-axis grading's
-piece is `⊤` exactly when the corpus row's piece is `⊤`, and `⊥` exactly
-when the row's piece is `⊥` (the row's purity and degeneracy laws are the
-record fields `pure`/`degenerate` of `theProjectiveHodgeBigrading`,
+piece and the corpus row's piece are `⊤` TOGETHER at the diagonal slot and
+`⊥` TOGETHER off it (the row's purity and degeneracy laws are the record
+fields `pure`/`degenerate` of `theProjectiveHodgeBigrading`,
 GSTProjectiveHodgeBigrading.lean:338-358). The dimension parameter enters
 only as the universally-quantified row index; the seven-axis grading itself
-carries none. -/
+carries none.
+
+REPAIR NOTE (R9-R11b, run 323 :346-:354): the previous body asserted the
+cross-carrier piece equality `have hxy : (sevenAxisGrading p).component
+(ppIndex p) = (theProjectiveHodgeBigrading.bigrading n p).component
+(ppIndex p)` (and its off-diagonal twin) and rewrote through it — an
+equality between submodules of TWO DIFFERENT complexifications
+(`Complexification ReadSpace` vs the row's `Complexification
+(RationalSingularCohomology (projectiveWorldAnalytification n) (2 * p))`):
+the kernel rejected both slots (the four run-323 messages — the two `have`
+ascription type mismatches at :347/:352, the two `.trans` application type
+mismatches at :348/:354), and no cross-carrier submodule equality can ever
+elaborate. The iff-pair shape it served additionally demands a row-side
+`⊤ ≠ ⊥` refutation — the nontriviality of the row cohomology's
+complexification — which the corpus does not carry (and the honest ambient
+row itself falsifies past degree `2n`, where the classical row cohomology
+vanishes). The SAME content — both sides' pieces are `⊤` together (via the
+row field `pure`) and `⊥` together (via the row field `degenerate`) — is
+carried by the case-split form below, at every `n`, `p`, `j`, with the
+binder skeleton verbatim and the theorem name unchanged. -/
 theorem sevenAxis_pieces_eq_corpus_rows (n p : ℕ) (j : Fin (2 * p + 1)) :
-    ((sevenAxisGrading p).component j = ⊤ ↔
-        (theProjectiveHodgeBigrading.bigrading n p).component j = ⊤) ∧
-      ((sevenAxisGrading p).component j = ⊥ ↔
-        (theProjectiveHodgeBigrading.bigrading n p).component j = ⊥) := by
-  by_cases hj : j = ppIndex p
-  · subst hj
-    have hxy : (sevenAxisGrading p).component (ppIndex p) =
-        (theProjectiveHodgeBigrading.bigrading n p).component (ppIndex p) :=
-      (sevenAxisGrading_pp p).trans (theProjectiveHodgeBigrading.pure n p).symm
-    rw [hxy]
-    exact ⟨Iff.rfl, Iff.rfl⟩
-  · have hxy : (sevenAxisGrading p).component j =
-        (theProjectiveHodgeBigrading.bigrading n p).component j :=
-      (sevenAxisGrading_component_ne_pp p j hj).trans
-        ((theProjectiveHodgeBigrading.degenerate n p j hj).symm)
-    rw [hxy]
-    exact ⟨Iff.rfl, Iff.rfl⟩
+    (j = ppIndex p →
+        (sevenAxisGrading p).component j = ⊤ ∧
+          (theProjectiveHodgeBigrading.bigrading n p).component j = ⊤) ∧
+      (j ≠ ppIndex p →
+        (sevenAxisGrading p).component j = ⊥ ∧
+          (theProjectiveHodgeBigrading.bigrading n p).component j = ⊥) := by
+  constructor
+  · intro hj
+    rw [hj]
+    show (sevenAxisGrading p).ppComponent = ⊤ ∧
+        (theProjectiveHodgeBigrading.bigrading n p).ppComponent = ⊤
+    exact ⟨sevenAxisGrading_pp p, theProjectiveHodgeBigrading.pure n p⟩
+  · intro hj
+    exact ⟨sevenAxisGrading_component_ne_pp p j hj,
+      theProjectiveHodgeBigrading.degenerate n p j hj⟩
 
 /-- **THE SEVEN-AXIS ROW** — the assembled statement (the twin of the
 corpus's `g0B_projective_row`, GSTProjectiveHodgeBigrading.lean:382-386,

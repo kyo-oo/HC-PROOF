@@ -246,7 +246,7 @@ application per weight
 (`GSTBettiFinitenessGate.fiber_finiteness_at_finite_point_world`,
 `GSTBettiFinitenessGate.lean:186-195`). -/
 theorem finitePoint_chart_fiber_finiteness (N : ℕ) [NeZero N] :
-    chart_fiber_finiteness finitePointWorld
+    chart_fiber_finiteness (finitePointWorld N)
       (GSTFinitePointHodgeData.finitePointHodgeData N) :=
   fun p => GSTBettiFinitenessGate.fiber_finiteness_at_finite_point_world N p
 
@@ -258,7 +258,7 @@ packet hypothesis is refuted by the cohomology vanishing
 (`GSTFinitePointHodgeData.deadFiber_subsingleton`,
 `GSTFinitePointHodgeData.lean:426-430`). -/
 theorem finitePoint_chart_live_discharge (N : ℕ) [NeZero N] :
-    chart_live_discharge finitePointWorld
+    chart_live_discharge (finitePointWorld N)
       (GSTFinitePointHodgeData.finitePointHodgeData N) := by
   obtain ⟨M, hM⟩ : ∃ M : ℕ, N = M + 1 :=
     ⟨N - 1, by have h0 : 0 < N := Nat.pos_of_neZero N; omega⟩
@@ -272,7 +272,7 @@ theorem finitePoint_chart_live_discharge (N : ℕ) [NeZero N] :
 
 /-- **THE ORBIT LAW AT THE FINITE-POINT CHART, CERTIFIED BY THE GATES.** -/
 theorem finitePoint_orbitLaw_of_gates (N : ℕ) [NeZero N] :
-    NativeGSTSingleFoldOrbitLaw finitePointWorld
+    NativeGSTSingleFoldOrbitLaw (finitePointWorld N)
       (GSTFinitePointHodgeData.finitePointHodgeData N) :=
   chart_orbitLaw_of_closure_gates
     (finitePoint_chart_fiber_finiteness N)
@@ -290,7 +290,7 @@ theorem finitePoint_everyHodgeClass_of_gates (N : ℕ) [NeZero N] :
 /-- **THE BIGRADED BETTI-HODGE STATEMENT AT THE FINITE-POINT CHART,
 CERTIFIED BY THE GATES.** -/
 theorem finitePoint_bigradedBettiHodge_of_gates (N : ℕ) [NeZero N] :
-    BigradedBettiHodgeStatement finitePointWorld
+    BigradedBettiHodgeStatement (finitePointWorld N)
       (GSTFinitePointHodgeData.finitePointHodgeData N) :=
   chart_bigradedBettiHodge_of_closure_gates
     (finitePoint_chart_fiber_finiteness N)
@@ -299,7 +299,7 @@ theorem finitePoint_bigradedBettiHodge_of_gates (N : ℕ) [NeZero N] :
 /-- **THE CHART-LEVEL HODGE STATEMENT AT EVERY WEIGHT OF THE FINITE-POINT
 CHART, CERTIFIED BY THE GATES.** -/
 theorem finitePoint_chartHodge_of_gates (N : ℕ) [NeZero N] (p : Nat) :
-    ChartHodgeStatement finitePointWorld
+    ChartHodgeStatement (finitePointWorld N)
       (GSTFinitePointHodgeData.finitePointHodgeData N) p :=
   chartHodge_of_closure_gates
     (finitePoint_chart_fiber_finiteness N)
@@ -310,14 +310,14 @@ general finite-point chart: the single-fold orbit law, the elementwise
 rational Hodge statement, the bigraded Betti-Hodge statement, and every
 per-slice chart-level Hodge statement — all through the two gates. -/
 theorem finitePoint_chartHC_package (N : ℕ) [NeZero N] :
-    NativeGSTSingleFoldOrbitLaw finitePointWorld
+    NativeGSTSingleFoldOrbitLaw (finitePointWorld N)
       (GSTFinitePointHodgeData.finitePointHodgeData N) ∧
     EveryHodgeClassIsRationalAlgebraic
       (GSTFinitePointHodgeData.finitePointHodgeData N) ∧
-    BigradedBettiHodgeStatement finitePointWorld
+    BigradedBettiHodgeStatement (finitePointWorld N)
       (GSTFinitePointHodgeData.finitePointHodgeData N) ∧
     ∀ p : Nat,
-      ChartHodgeStatement finitePointWorld
+      ChartHodgeStatement (finitePointWorld N)
         (GSTFinitePointHodgeData.finitePointHodgeData N) p :=
   ⟨finitePoint_orbitLaw_of_gates N,
     finitePoint_everyHodgeClass_of_gates N,
@@ -559,6 +559,14 @@ theorem twelvePointSuccessorFold_eq_letterSum :
       = zeroCycleClass (codimensionPointCycle twelvePointWorld.X 0
           (twelvePointPt j)) := by
     rw [twelvePointPointClassBasis_apply j]
+    -- WAVE 29 (run-323 :560:32, unsolved goals): the basis-vector pin leaves
+    -- the channel read `↑(twelvePointPointClass j)`; the channel's own first
+    -- field IS the class by delta+iota (`twelvePointPointClass`, :343-352),
+    -- so the residual equation closes at default transparency — where rw's
+    -- trailing reducible-rfl could not (the run-323 leftover goal, verbatim
+    -- `↑(twelvePointPointClass j) = zeroCycleClass (codimensionPointCycle
+    -- twelvePointWorld.X 0 (twelvePointPt j))`).
+    rfl
   have hval : ∀ i : Fin 11,
       (((GSTTwelvePointFoldWord.pointPairLetter
           ⟨i.val + 1, by omega⟩ ⟨i.val, by omega⟩).hodgeOperator
@@ -698,7 +706,27 @@ theorem twelvePointChartHodge_zero :
   show twelvePointHodgeData.cycleClass 0 (∑ i,
       twelvePointCohomologyIso x i •
       codimensionPointCycle twelvePointWorld.X 0 (twelvePointPt i)) = x
-  rw [twelvePointHodgeData_cycleClass_zero, map_sum]
+  -- WAVE 29 (run-323 :701:44, the twelve-point instance-spelling seam —
+  -- R05's Family C): the transport `twelvePointHodgeData_cycleClass_zero`
+  -- deposits `zeroCycleClass` into a coe whose functor args still spell the
+  -- datum field `RationalSingularCohomology twelvePointHodgeData.analytification
+  -- (2 * 0)` while `zeroCycleClass` lives at `twelvePointAnalytification 0` —
+  -- the run-323 full error prints both instance spellings and the bare
+  -- `map_sum` pattern is kabstract-dead at instances transparency.  The green
+  -- twin's hoist cure (GSTTwelvePointLawLanding.lean:179-188, the WAVE-19
+  -- idiom; the same-class fix as GSTG0BTwelvePoint.lean:385-395): hoist the
+  -- sum law as a ground have at the goal's own spelling — the `rw [hsum]` is
+  -- purely syntactic, and the have's own `rw [map_sum]` faces the consistent
+  -- datum-functor (the clean case, twin `rw [hcl0, map_sum]`,
+  -- GSTFinitePointCapacityAssembly.lean:587), the per-point closing rfl
+  -- crossing the projection at default transparency.
+  have hsum : ∀ g : Fin 12 → codimensionCycles twelvePointWorld.X 0,
+      twelvePointHodgeData.cycleClass 0 (∑ i, g i)
+        = ∑ i, zeroCycleClass (g i) := by
+    intro g
+    rw [map_sum]
+    exact Finset.sum_congr rfl fun i _ => rfl
+  rw [hsum]
   apply twelvePointCohomologyIso.injective
   rw [map_sum]
   have hfin : ∑ i : Fin 12,

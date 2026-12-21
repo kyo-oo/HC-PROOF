@@ -575,13 +575,22 @@ theorem projectorLettersDownTo_op_ptClass (N : ℕ) [NeZero N] (q : Fin N → �
           (finitePointComponentClass N i) = finitePointComponentClass N i := by
         have hop : (pointPairLetter N ⟨0, hk⟩ ⟨0, hk⟩).cohomologyOperator =
             matrixUnitOp N ⟨0, hk⟩ ⟨0, hk⟩ := rfl
-        rw [hop]
-        exact matrixUnitOp_ptClass_eq N ⟨0, hk⟩ ⟨0, hk⟩ i hci
+        -- rc2 repair (:579): the lemma's `h : c = i` puts its RHS at the
+        -- column literal, the goal at `i`; align the goal to the literal
+        -- (the `componentProjectorLetter_op_self` twin's `rfl`-call at the
+        -- literal spelling), never the reverse.
+        rw [hop, ← hci]
+        exact matrixUnitOp_ptClass_eq N ⟨0, hk⟩ ⟨0, hk⟩ ⟨0, hk⟩ rfl
       have hnil : (realizedWordPair
           ([] : RealizedCorrespondenceWord (finitePointWorld N)
             (finitePointHodgeData N) 0)).cohomologyOperator
           (finitePointComponentClass N i) = 0 := rfl
       rw [hword, wordOp_cons_apply, hhead, hnil, add_zero, hci]
+      -- rc2 repair (:568): the folded/unfolded `finitePointAnalytification`
+      -- module flavors behind the two `•`s are defeq only at default
+      -- transparency (rw's auto-rfl runs reducible) — the
+      -- `projectorLettersDownTo_op_ptClass_not` twin's explicit `rfl`.
+      rfl
   | succ k ih =>
       intro hk i hik
       have hword : lettersOf N (projectorLettersDownTo N q (k + 1) hk)
@@ -606,13 +615,16 @@ theorem projectorLettersDownTo_op_ptClass (N : ℕ) [NeZero N] (q : Fin N → �
             (finitePointComponentClass N i) = finitePointComponentClass N i := by
           have hop : (pointPairLetter N ⟨k + 1, hk⟩ ⟨k + 1, hk⟩).cohomologyOperator =
               matrixUnitOp N ⟨k + 1, hk⟩ ⟨k + 1, hk⟩ := rfl
-          rw [hop]
-          exact matrixUnitOp_ptClass_eq N ⟨k + 1, hk⟩ ⟨k + 1, hk⟩ i hci
+          -- rc2 repair (:610): same literal-alignment as the zero case.
+          rw [hop, ← hci]
+          exact matrixUnitOp_ptClass_eq N ⟨k + 1, hk⟩ ⟨k + 1, hk⟩ ⟨k + 1, hk⟩ rfl
         have htail : (realizedWordPair
             (lettersOf N (projectorLettersDownTo N q k (Nat.lt_of_succ_lt hk)))).cohomologyOperator
             (finitePointComponentClass N i) = 0 :=
           projectorLettersDownTo_op_ptClass_not N q k (Nat.lt_of_succ_lt hk) i (by omega)
         rw [hword, wordOp_cons_apply, hhead, htail, add_zero, hci]
+        -- rc2 repair (:603): the twin's explicit trailing `rfl`.
+        rfl
 
 /-- **THE PROJECTOR WORD OPERATOR IS DIAGONAL.**  The folded operator of
 the full projector word carries every component class to its own
@@ -622,6 +634,11 @@ honest component classes (the `shiftWord_op_single` twin's
 theorem projectorWord_op_componentClass (N : ℕ) [NeZero N] (q : Fin N → ℚ) (i : Fin N) :
     (realizedWordPair (projectorWord N q)).cohomologyOperator
       (finitePointComponentClass N i) = q i • finitePointComponentClass N i := by
+  -- rc2 repair (:625): omega cannot read the bare `NeZero N` instance
+  -- (the green twin `shiftWord_op_single` rides `hi : i.val + 1 < N`); hand
+  -- omega the positivity fact explicitly (the GSTQuadricCarrierGrowth:373
+  -- corpus idiom).
+  have hNpos : 0 < N := Nat.pos_of_neZero N
   obtain ⟨M, rfl⟩ : ∃ M, N = M + 1 := ⟨N - 1, by omega⟩
   have hword : projectorWord (M + 1) q
       = lettersOf (M + 1) (projectorLettersDownTo (M + 1) q M (Nat.lt_succ_self M)) := rfl
@@ -792,7 +809,10 @@ points (the val injectivity of the world carrier). -/
 theorem finitePoint_two_components (N : ℕ) [NeZero N] (hN : 2 ≤ N) :
     (⟨0, Nat.pos_of_neZero N⟩ : Fin N) ≠ ⟨1, by omega⟩ := by
   intro h
-  have hval : (0 : ℕ) = 1 := Fin.val_injective h
+  -- rc2 repair (:795): `Fin.val_injective` consumes a ℕ-equality
+  -- (the green :484 direction); the Fin-to-ℕ read is `congrArg Fin.val`
+  -- (the GSTProjectiveLineSphereBridge:152 corpus idiom).
+  have hval : (0 : ℕ) = 1 := congrArg Fin.val h
   omega
 
 /-- **THE NON-MONOGENIC FENCE AT `π₀ ≥ 2`.**  NO scalar multiple of the
@@ -832,9 +852,14 @@ theorem augmentation_seed_not_generator (N : ℕ) [NeZero N]
       = fun _ => (1 : ℚ) := finitePointAugmentationCycle_class_read N
   have hchain : (Pi.single j (1 : ℚ)) = q • (fun _ => (1 : ℚ)) :=
     (hpt.symm.trans hc).trans (congrArg (fun f => q • f) hread)
+  -- rc2 repair (:837): the postponed `_` leaves the smul-function
+  -- application `(q • f) ?m` against the smul-of-application goal flavor;
+  -- state the have at `congrFun`'s own output shape with the explicit
+  -- argument (the green `hz1` line below — the working twin in this very
+  -- proof), and let the simp line's `Pi.smul_apply` normalize both haves.
   have hz0 : (Pi.single j (1 : ℚ)) ((⟨0, Nat.pos_of_neZero N⟩ : Fin N))
-      = q • ((fun _ => (1 : ℚ)) ((⟨0, Nat.pos_of_neZero N⟩ : Fin N))) :=
-    congrFun hchain _
+      = (q • (fun _ => (1 : ℚ))) ((⟨0, Nat.pos_of_neZero N⟩ : Fin N)) :=
+    congrFun hchain ((⟨0, Nat.pos_of_neZero N⟩ : Fin N))
   have hz1 : (Pi.single j (1 : ℚ)) j
       = q • ((fun _ => (1 : ℚ)) j) := congrFun hchain j
   simp only [Pi.single_apply, Pi.smul_apply, smul_eq_mul, mul_one] at hz0 hz1
@@ -863,6 +888,14 @@ theorem hasVandermondeWeightZeroWordChart_finitePoint (N : ℕ) [NeZero N] :
     canonicalWordWeight_injective N,
     word_hodge_of_weight_zero (projectorWord N (canonicalWordWeight N)),
     fun i => by
+      -- rc2 repair (:866): the anonymous-constructor elaboration leaves
+      -- the goal at the unfolded `(finitePointHodgeData N).analytification`
+      -- module flavor; re-fold it at the lemma spelling with an explicit
+      -- `show` (the file's own P2 law: a `show` before the rw, never a rw
+      -- across the seam) so the basis-vector pattern matches.
+      show (realizedWordPair (projectorWord N (canonicalWordWeight N))).cohomologyOperator
+          ((finitePointComponentBasis N) i)
+        = canonicalWordWeight N i • (finitePointComponentBasis N) i
       rw [finitePointComponentBasis_apply N i]
       exact projectorWord_op_componentClass N (canonicalWordWeight N) i,
     finitePointAugmentationCycle N,

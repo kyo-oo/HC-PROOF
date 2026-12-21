@@ -137,7 +137,7 @@ carrier `c`, from READ SURJECTIVITY (`hread` — the theorem `red_surjective V 0
 POINT-CLASS SPANNING (`hspan`: every degree-`0` class is a rational combination of the unit
 point-cycle classes; sources in the header), the monogenic row holds: `hread` yields an integral
 cycle `a` with `red a = single c 1`, hence `a c ≠ 0` (`ell ≥ 2`), so `Z := realize V 0 a` is a
-nonzero rational multiple of the point cycle and its class generates `H⁰` (`Finset.sum_subsingleton`).
+nonzero rational multiple of the point cycle and its class generates `H⁰` (`Finset.sum_eq_single`).
 Without the single-carrier hypothesis the claim is false (the `(M+1)`-point world, `M ≥ 1`). -/
 theorem weight_zero_monogenic_of_read_surjective (inp : ClassicalG0Inputs)
     (V : SmoothProjectiveComplexScheme) (ell : Nat) (hell : 2 ≤ ell)
@@ -166,7 +166,7 @@ theorem weight_zero_monogenic_of_read_surjective (inp : ClassicalG0Inputs)
     rw [Finsupp.single_apply, if_pos (Subsingleton.elim c d), Subsingleton.elim d c]
   have hreal : GSTIntegralCycleGroup.realize V 0 a =
       (a c : ℚ) • codimensionPointCycle V.X 0 c := by
-    rw [a_single, GSTIntegralCycleGroup.realize_single, Finsupp.single_apply, if_pos rfl]
+    rw [ha_single, GSTIntegralCycleGroup.realize_single, Finsupp.single_apply, if_pos rfl]
   apply (weightZero_monogenicRow_iff inp V).mpr
   refine ⟨GSTIntegralCycleGroup.realize V 0 a, fun x => ?_⟩
   obtain ⟨w, hw⟩ := hspan x

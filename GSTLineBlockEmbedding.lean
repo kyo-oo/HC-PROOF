@@ -77,7 +77,7 @@ theorem blockVarFamily_isHomogeneous_one (M : ℕ) (c : Fin M) (a : Fin (2 * M))
   · rw [if_pos h1]; exact isHomogeneous_X _ _
   · by_cases h2 : a.val = 2 * c.val + 1
     · rw [if_neg h1, if_pos h2]; exact isHomogeneous_X _ _
-    · rw [if_neg h1, if_neg h2]; exact isHomogeneous_zero _ (1 : ℕ)  -- R12: fallback: pin the whole expected type
+    · rw [if_neg h1, if_neg h2]; exact isHomogeneous_zero _ _ (1 : ℕ)  -- R9-R09: the vintage signature is (σ) (R) [inst] (n) — pin MvPolynomial_Homogeneous.lean:166 (variable (σ) l.137, variable (R) l.164)
 
 /-- **THE FAMILY BRIDGE, SECTION-HOMOGENEITY** — every value of the
 block substitution family is a variable, homogeneous of degree one. -/
@@ -124,8 +124,13 @@ theorem aeval_isHomogeneous_of_one {σ₁ σ₂ : Type*}
   -- the support-sum bookkeeping: Finsupp.weight is the support sum
   have hsum : (∑ k ∈ e.support, 1 * e k) = n := by
     have h1 : Finsupp.weight 1 e = ∑ k ∈ e.support, 1 * e k := by
-      simp only [Finsupp.weight, Finsupp.sum]  -- R12: fallback: Finset.sum_congr rfl fun k _ => rfl
-    rw [h1]; exact hwen
+      -- R9-R09: the vintage weight is the `(linearCombination ℕ w).toAddMonoidHom`
+      -- composition; the pin's own unfold chain kills it in one pass
+      -- (MvPolynomial_Homogeneous.lean:65-67).
+      simp only [Finsupp.weight, LinearMap.toAddMonoidHom_coe, Finsupp.linearCombination,
+        Pi.one_apply, Finsupp.coe_lsum, LinearMap.coe_smulRight, LinearMap.id_coe, id,
+        smul_eq_mul, mul_one]
+    rw [← h1]; exact hwen
   -- the product of the degree-`e k` factors is homogeneous of degree n
   have hprod : IsHomogeneous (∏ k ∈ e.support, (φ k) ^ e k) n := by
     have h := IsHomogeneous.prod (e.support) (fun k => (φ k) ^ e k)
@@ -322,7 +327,7 @@ theorem blockAwayMap_surjective (M : ℕ) (c : Fin M) (a : Fin (2 * M)) :
   have ht : blockSection M c b ∈ lineGrading M (n • 1) :=
     blockSection_mem M c hb
   refine ⟨HomogeneousLocalization.Away.mk (lineGrading M)
-    hs n (blockSection M c b) (by rw [smul_eq_mul, mul_one]; exact ht), ?_⟩  -- R12: the Graded.map_mem n•−1 shape bridged
+    hs n (blockSection M c b) ht, ?_⟩  -- R9-R09: the mk hx slot IS `x ∈ 𝒜 (n • d)` at d := 1 (pin HomogeneousLocalization.lean:609) — ht lands bare
   first
   | rw [HomogeneousLocalization.Away.map_mk]
   | simp only [HomogeneousLocalization.Away.map_mk]
@@ -688,8 +693,12 @@ theorem lineBlockEmbedding_image (M : ℕ) (c : Fin M)
       intro y hy
       rw [← hcomap]
       simp only [Ideal.mem_comap]
-      show (blockProjQuotAt M c).toRingHom y ∈ Q.asHomogeneousIdeal.toIdeal  -- R12: defeq bridge to the iff's spelling
-      rw [(mem_lineGenericIdeal_iff M c y).mp hy]
+      show (blockProjQuotAt M c).toRingHom y ∈ Q.asHomogeneousIdeal.toIdeal
+      -- R9-R09: state the vanishing at the toRingHom spelling (this file's own
+      -- green :485-486 idiom), so `rw` finds the pattern in the shown goal.
+      have h0 : (blockProjQuotAt M c).toRingHom y = 0 :=
+        (mem_lineGenericIdeal_iff M c y).mp hy
+      rw [h0]
       exact Submodule.zero_mem _
     -- the generic of line c is above x (strictly: the coheights differ)
     have hgen : (lineGenericPoint M c).asHomogeneousIdeal.toIdeal ≤
@@ -704,9 +713,11 @@ theorem lineBlockEmbedding_image (M : ℕ) (c : Fin M)
         rw [heq]
       rw [x.2, lineGenericPoint_coheight] at h1
       simp at h1
-    have hle' : (x : ↑(finiteLineScheme M)) ≤ lineGenericPoint M c := hle  -- R12: instance bridge
-    have hlt : x.1 < (lineGenericPoint M c) :=
-      lt_of_le_of_ne hle' hne
+    -- R9-R09: the Scheme carrier carries Preorder, not PartialOrder —
+    -- `lt_of_le_of_ne` is unreachable; `Preorder.lt` IS `≤ ∧ ≠`, so the
+    -- conjunction closes it (the green corpus idiom,
+    -- GSTFiniteLinePointAlgebra.lean:1184-1186 `lineClosedPointAt_lt`).
+    have hlt : x.1 < (lineGenericPoint M c) := ⟨hle, hne⟩
     have hcomp : lineComponentOf M x =
         ⟨lineGenericPoint M c, lineGenericPoint_coheight M c⟩ :=
       (lineComponentOf_unique M x _ hlt).symm
@@ -727,8 +738,8 @@ theorem lineBlockEmbedding_image (M : ℕ) (c : Fin M)
     have htoI :
         (lineBlockEmbedding_pointOfOnLine M c x hgen).asHomogeneousIdeal.toIdeal =
           Ideal.map (blockProjGradedHom M c).toRingHom
-            x.1.asHomogeneousIdeal.toIdeal :=  -- R12: the def :620 maps via blockProjGradedHom; toIdeal_map applies directly
-      HomogeneousIdeal.toIdeal_map _ _
+            x.1.asHomogeneousIdeal.toIdeal :=
+      HomogeneousIdeal.toIdeal_map _  -- R9-R09: the vintage signature is (f) {I} — ONE positional slot (CI run 323: `Function expected at toIdeal_map ?m.396`)
     rw [htoI]
     exact comap_map_eq_of_le_ker M c _ hgen
 

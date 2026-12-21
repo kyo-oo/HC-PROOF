@@ -53,6 +53,36 @@ grep-verified in /tmp/mathlib-rc2/full (sources fetched at the pin `51e6992`):
 (`Data/Finsupp/Single.lean:76,80`), `AddMonoidHom.zero_apply`
 (`Algebra/Group/Hom/Defs.lean:1020`, simp), `DFunLike.congr_fun` (usage
 `Data/Finsupp/Basic.lean:464`), `Int.castAddHom` (`Data/Int/Cast/Lemmas.lean`).
+
+## CORRECTION STAMP (Wave-29 repair row R9-R08 — the 8-error kernel discharge)
+
+Run 323 (`0e53bfd`) killed this module with EIGHT kernel errors in two root-cause
+families (strike-drops/R9-REPAIR-DOSSIER.md; the run-323 error dump).  The repairs
+freeze the statement CONTENT (no quantifier, gate, or strength change anywhere);
+they fix TYPE-LEVEL CARRIERS and one NOTATION PARSE:
+
+1. THE CARRIER FAMILY (:167:6, :174:56).  The weight-zero layer's `delta` acts
+   on the mod-`ell` READ SPACE `CodimensionPoint (quadricWorld m).X 0 →₀ ZMod ell`
+   (`GSTArbitraryChargeLayer.lean:168-170`), never on the integral lattice
+   `QuadricLattice m 0 = IntegralCycleGroup (quadricWorld m) 0 =
+   CodimensionPoint … 0 →₀ ℤ` (`GSTIntegralCycleGroup.lean:96-98`), so pairing it
+   with the LATTICE swap is ill-typed.  Respelled: `σ` is the ruling swap ON THE
+   READ SPACE — `Finsupp.mapDomain.addMonoidHom (quadricCarrierSwap m 0)`, the
+   very hom `quadricRead_swap` (:117-122, 0e53bfd-green) permutes — and the
+   canceller pair's `x` lives on the charge's own carrier.  This is the
+   kernel-green off-world twin's shape (`offWorld_zeroCharge_antisymmetric`,
+   `GSTOffWorldPositiveWeightCharge.lean:291-300`: `ChargeAntisymmetry σ
+   (0 : … →₀ ZMod ell) →+ T)` at the read space) and makes §3 the weight-zero
+   instance of §5's frame (same `σ`, same Λ).  Proof lines untouched.
+2. THE PARSE FAMILY (:190:10, :190:66, :197:81).  The binder
+   `CodimensionPoint (quadricWorld m).X p →₀ ZMod ell →+ T` parses as a FINSUPP
+   OF HOMOMORPHISMS `… →₀ (ZMod ell →+ T)` (`→+` binds tighter than `→₀`; run
+   323's own error text shows `delta` coerced as an indexed function).  Respelled
+   with the corpus's universal paren idiom
+   `(CodimensionPoint (quadricWorld m).X p →₀ ZMod ell) →+ T`
+   (`GSTArbitraryWorldExactness.lean:281/:296`, `GSTArbitraryChargeLayer.lean:200`,
+   `GSTOffWorldPositiveWeightCharge.lean:225/:334`, `GSTCorpusCorrections.lean:330/:360`).
+3. THE CASCADES (:175:32, :213:14, :215:14) died with 1–2.
 -/
 
 set_option maxHeartbeats 10000000
@@ -161,17 +191,23 @@ theorem quadric_antisymmetry_of_vanishing {Λ T : Type} [AddCommGroup Λ] [AddCo
   intro x
   rw [h, AddMonoidHom.zero_apply, AddMonoidHom.zero_apply, neg_zero]
 
-/-- **THE ANTISYMMETRY AT THE QUADRIC (weight zero)** — the corpus's `delta = 0` layer. -/
+/-- **THE ANTISYMMETRY AT THE QUADRIC (weight zero)** — the corpus's `delta = 0`
+layer, `σ` the ruling swap ON THE READ SPACE (the mapDomain lift whose permutation
+is §1's `quadricRead_swap`): the vanishing route, `0 = -0`. -/
 theorem quadricChargeAntisymmetry_weightZero (m ell : ℕ) :
-    ChargeAntisymmetry (quadricLatticeSwap m 0)
+    ChargeAntisymmetry (Finsupp.mapDomain.addMonoidHom (quadricCarrierSwap m 0))
       (weightZeroChargeLayer (quadricWorld m) ell).delta :=
   quadric_antisymmetry_of_vanishing _ _ rfl
 
 /-! ## §4 The canceller pair at the quadric -/
 
-/-- **THE CANCELLER PAIR IS UNCHARGED** at the quadric world: `delta (x + σ x) = 0`. -/
-theorem quadric_canceller_pair_uncharged (m ell : ℕ) (x : QuadricLattice m 0) :
-    (weightZeroChargeLayer (quadricWorld m) ell).delta (x + quadricLatticeSwap m 0 x) = 0 :=
+/-- **THE CANCELLER PAIR IS UNCHARGED** at the quadric world's weight-zero read
+space: `delta (x + σ x) = 0`, the pair `x + σ x` on the charge's own carrier
+(the abstract twin's `Λ`; `σ` the read-space ruling swap). -/
+theorem quadric_canceller_pair_uncharged (m ell : ℕ)
+    (x : CodimensionPoint (quadricWorld m).X 0 →₀ ZMod ell) :
+    (weightZeroChargeLayer (quadricWorld m) ell).delta
+      (x + Finsupp.mapDomain.addMonoidHom (quadricCarrierSwap m 0) x) = 0 :=
   canceller_pair_uncharged _ _ (quadricChargeAntisymmetry_weightZero m ell) x
 
 /-- The canceller pair at any weight, under any vanishing charge. -/
@@ -185,14 +221,14 @@ theorem quadric_canceller_pair_of_vanishing (m p : ℕ) {T : Type} [AddCommGroup
 /-- **THE MISSING CARRIER-SWAP LAW** for a genuine charge on the mod-`ell` read space
 (swapping a carrier negates its charge, with multiplicity).  NOT proved in the corpus. -/
 def QuadricCarrierSwapChargeLaw (m p ell : ℕ) {T : Type} [AddCommGroup T]
-    (delta : CodimensionPoint (quadricWorld m).X p →₀ ZMod ell →+ T) : Prop :=
+    (delta : (CodimensionPoint (quadricWorld m).X p →₀ ZMod ell) →+ T) : Prop :=
   ∀ (c : CodimensionPoint (quadricWorld m).X p) (n : ZMod ell),
     delta (Finsupp.single (quadricCarrierSwap m p c) n) = - delta (Finsupp.single c n)
 
 /-- **THE UPGRADE**: the carrier-level swap law alone IS the full antisymmetry on
 the read space (`Finsupp.induction_linear`: zero, add, single). -/
 theorem chargeAntisymmetry_of_carrierSwapLaw (m p ell : ℕ) {T : Type} [AddCommGroup T]
-    (delta : CodimensionPoint (quadricWorld m).X p →₀ ZMod ell →+ T)
+    (delta : (CodimensionPoint (quadricWorld m).X p →₀ ZMod ell) →+ T)
     (h : QuadricCarrierSwapChargeLaw m p ell delta) :
     ChargeAntisymmetry (Finsupp.mapDomain.addMonoidHom (quadricCarrierSwap m p)) delta := by
   intro b

@@ -190,8 +190,8 @@ private def quadPairRep (m : ℕ) (j : Fin (2 * m + 2)) : Fin (m + 1) :=
 private theorem quadPairRep_val (m : ℕ) (j : Fin (2 * m + 2)) :
     (quadPairRep m j : ℕ) = if (j : ℕ) ≤ m then (j : ℕ) else 2 * m + 1 - (j : ℕ) := by
   by_cases hj : (j : ℕ) ≤ m
-  · simp only [quadPairRep, if_pos hj]
-  · simp only [quadPairRep, if_neg hj]
+  · simp only [quadPairRep, dif_pos hj, if_pos hj, Fin.val_mk]
+  · simp only [quadPairRep, dif_neg hj, if_neg hj, Fin.val_mk]
 
 /-- **THE PAIR REPRESENTATIVE IS THE PAIR INDEX** — the draft's `quadPairRep`
 and the smoothness file's `quadPairIndex` are the same index (the min-vs-ite
@@ -233,7 +233,23 @@ private theorem cone_pair_sum (m : ℕ) (v : Fin (2 * m + 2) → ℂ)
         v ((a : Fin (m + 1)).castLE (by omega)) *
           v (Fin.mk (2 * m + 1 - (a : ℕ)) (by omega)) = 0 := by
   have hsum := cone_aeval_sum m v hv
-  rw [← hsum, (Finset.sum_erase_add _ (quadPairRep m j) (Finset.mem_univ _)).symm]
+  -- R8-R04a: the pair-split restated at the in-file attested `Finset.add_sum_erase`
+  -- spelling (the `quadPairSum`-twin route of :445/:461; spelled summands, no
+  -- higher-order unification).  The old `Finset.sum_erase_add` is not this
+  -- vintage's lemma.
+  have hsplit : ∑ a : Fin (m + 1),
+      v ((a : Fin (m + 1)).castLE (by omega)) *
+        v (Fin.mk (2 * m + 1 - (a : ℕ)) (by omega)) =
+      v (quadPairRep m j).castLE (by omega) *
+        v (Fin.mk (2 * m + 1 - ((quadPairRep m j) : ℕ)) (by omega)) +
+      ∑ a ∈ Finset.univ.erase (quadPairRep m j),
+        v ((a : Fin (m + 1)).castLE (by omega)) *
+          v (Fin.mk (2 * m + 1 - (a : ℕ)) (by omega)) :=
+    (Finset.add_sum_erase (Finset.univ : Finset (Fin (m + 1)))
+      (fun a => v ((a : Fin (m + 1)).castLE (by omega)) *
+        v (Fin.mk (2 * m + 1 - (a : ℕ)) (by omega)))
+      (Finset.mem_univ (quadPairRep m j))).symm
+  rw [← hsum, hsplit]
   have hrep : v (quadPairRep m j).castLE (by omega) *
       v (Fin.mk (2 * m + 1 - ((quadPairRep m j) : ℕ)) (by omega)) =
       v j * v (quadPartner m j) := by
@@ -241,7 +257,6 @@ private theorem cone_pair_sum (m : ℕ) (v : Fin (2 * m + 2) → ℂ)
     · have h1 : (quadPairRep m j).castLE (by omega) = j := by
         refine Fin.val_inj.mp ?_
         simp only [Fin.val_castLE, quadPairRep_val, if_pos hj]
-        omega
       have h2 : Fin.mk (2 * m + 1 - ((quadPairRep m j) : ℕ)) (by omega) = quadPartner m j := by
         refine Fin.val_inj.mp ?_
         simp only [Fin.val_mk, quadPartner_val, quadPairRep_val, if_pos hj]
@@ -255,7 +270,6 @@ private theorem cone_pair_sum (m : ℕ) (v : Fin (2 * m + 2) → ℂ)
         omega
       rw [h1, h2, mul_comm]
   rw [hrep]
-  exact add_comm _ _
 
 /-- **THE PAIR MEMBERS OF THE OTHER PAIRS ARE FREE** — for `a ≠ rep`, both
 members of the pair `{castLE a, partner (castLE a)}` are neither `j` nor
@@ -500,7 +514,6 @@ private theorem quadChartEval_aeval_comp (m : ℕ) (j : Fin (2 * m + 2))
         quadChartEvalRingHom m j f
           (MvPolynomial.aeval (quadChartAssign m j) (MvPolynomial.X i))
       rw [MvPolynomial.aeval_X, MvPolynomial.aeval_X]
-      rfl
   calc MvPolynomial.aeval (fun i =>
         quadChartEvalRingHom m j f (quadChartAssign m j i)) t
       = ((MvPolynomial.aeval (fun i =>
@@ -811,7 +824,10 @@ private noncomputable def quadricForwardConeAt (m : ℕ) (p : ComplexPoint (quad
       have hcomp : (MvPolynomial.aeval (fun i =>
           quadChartReading m j p hpre (quadChartAssign m j i))).toRingHom =
           (quadChartReading m j p hpre).comp
-            (MvPolynomial.aeval (quadChartAssign m j)).toRingHom := by
+            (MvPolynomial.aeval (quadChartAssign m j) :
+              MvPolynomial (Fin (2 * m + 2)) ℂ →ₐ[ℂ]
+                HomogeneousLocalization.Away (quadGrading m)
+                  (quadQuotientMap m (MvPolynomial.X j))).toRingHom := by
         apply MvPolynomial.ringHom_ext
         · intro c
           show MvPolynomial.aeval (fun i =>
@@ -827,7 +843,6 @@ private noncomputable def quadricForwardConeAt (m : ℕ) (p : ComplexPoint (quad
             quadChartReading m j p hpre
               (MvPolynomial.aeval (quadChartAssign m j) (MvPolynomial.X i))
           rw [MvPolynomial.aeval_X, MvPolynomial.aeval_X]
-          rfl
       calc MvPolynomial.aeval (fun i =>
           quadChartReading m j p hpre (quadChartAssign m j i)) (quadricForm m)
           = ((MvPolynomial.aeval (fun i =>
@@ -874,7 +889,7 @@ private noncomputable def quadricPointsGateConeIndex (m : ℕ) (x : quadricCone 
 private theorem quadricPointsGateConeIndex_spec (m : ℕ) (x : quadricCone m) :
     x.val (quadricPointsGateConeIndex m x) ≠ 0 ∧
       ∀ j, x.val j ≠ 0 → quadricPointsGateConeIndex m x ≤ j :=
-  exact finMin_spec (fun i => x.val i ≠ 0) (Function.ne_iff.mp x.2.2)
+  finMin_spec (fun i => x.val i ≠ 0) (Function.ne_iff.mp x.2.2)
 
 /-- **THE RATIOS** — the free chart data of a cone line at its own minimal
 nonzero index (`x_i / x_{j₀}`). -/
@@ -882,39 +897,10 @@ private noncomputable def quadricPointsGateConeRatios (m : ℕ) (x : quadricCone
     quadFree m (quadricPointsGateConeIndex m x) → ℂ :=
   fun e => x.val (e : Fin (2 * m + 2)) / x.val (quadricPointsGateConeIndex m x)
 
-/-- **THE SCALING INVARIANCE** — the section construction is invariant on the
-`ℂ*`-line: the nonzero pattern and the ratios are unchanged by `c • (c ≠ 0)`. -/
-private theorem coneSection_smul (m : ℕ) (x y : quadricCone m)
-    (hxy : quadricScaling m x y) :
-    quadChartPointSection m (quadricPointsGateConeIndex m x)
-        (quadricPointsGateConeRatios m x) =
-      quadChartPointSection m (quadricPointsGateConeIndex m y)
-        (quadricPointsGateConeRatios m y) := by
-  obtain ⟨c, hc, hy⟩ := hxy
-  have hval : ∀ i, y.val i = c * x.val i := fun i => by
-    rw [hy]; simp [Pi.smul_apply, smul_eq_mul]
-  have hidx : quadricPointsGateConeIndex m y = quadricPointsGateConeIndex m x :=
-    finMin_unique _ _ _ ⟨(by rw [hval]; exact mul_ne_zero hc (quadricPointsGateConeIndex_spec m x).1),
-      fun j hj => (quadricPointsGateConeIndex_spec m x).2 j (by
-        by_contra h0
-        exact hval j ▸ (mul_ne_zero_iff.mp (by rw [← hval]; exact hj)).2 h0)⟩
-  rw [hidx]
-  congr 1
-  funext e
-  show y.val (e : Fin (2 * m + 2)) / y.val (quadricPointsGateConeIndex m x) =
-    x.val (e : Fin (2 * m + 2)) / x.val (quadricPointsGateConeIndex m x)
-  rw [hval, hval]
-  field_simp
-
-/-- **THE BACKWARD MAP** — a cone line maps to the section built from its
-ratios at its own minimal nonzero index (the `Quotient.lift` of the green
-`quadChartPointSection`, `GSTQuadricChartSections.lean:156`). -/
-noncomputable def quadricPointsGateSection (m : ℕ) :
-    QuadricSpace m → ComplexPoint (quadricWorld m) :=
-  Quotient.lift
-    (fun x => quadChartPointSection m (quadricPointsGateConeIndex m x)
-      (quadricPointsGateConeRatios m x))
-    (fun x y hxy => coneSection_smul m x y hxy)
+/-- **THE SCALING INVARIANCE and THE BACKWARD MAP** are stated and proved AFTER
+§4's reconstruction machinery (they consume the workhorse `quadSectionCoords`
+and the reconstruction `quadChartPointSection_of_section` — the
+`coneSectionSmul`/`projGateSection` twin order, `GSTProjectivePointsGate.lean:1686-1759`). -/
 
 /-! ## §4 The reconstruction (the key lemma, green-derivable) -/
 
@@ -1064,6 +1050,7 @@ private theorem quadSectionCoords (m : ℕ) (x : quadricCone m) :
               MvPolynomial.X ⟨quadPartner m (i.castLE (by omega)), h3, h4⟩ from
             dif_neg hneg,
           map_mul, MvPolynomial.aeval_X, MvPolynomial.aeval_X]  -- R12: dropped the Smoothness-twin castLE (private quadPartner at :175 differs; the :1022 key arithmetic reads the raw Fin via quadPartner_val rfl)
+        rfl
       rw [Finset.sum_congr rfl hterm]
       -- step 5: the field arithmetic against the cone's own pair sum
       have key : x.val i * x.val (quadricPointsGateConeIndex m x) +
@@ -1091,10 +1078,38 @@ private theorem quadSectionCoords (m : ℕ) (x : quadricCone m) :
               x.val (Fin.mk (2 * m + 1 - (a : ℕ)) (by omega))) /
           (x.val (quadricPointsGateConeIndex m x) *
             x.val (quadricPointsGateConeIndex m x)) := by
-        rw [← Finset.sum_div]
-        exact Finset.sum_congr rfl fun a _ => div_mul_div_eq _ _ _ _
-      rw [hsumform, neg_div, div_eq_div_iff (mul_ne_zero hj₀ne hj₀ne) hj₀ne,
-        ← eq_neg_of_add_eq_zero_left key, mul_assoc]
+        -- R8-R04a: the per-term denominator pull-out FIRST (spelled, AC-normalized),
+        -- then `Finset.sum_div` on the quotient-of-sums; the old `← Finset.sum_div`
+        -- first-strike had no sum-of-quotients to pull.
+        have hconv : ∀ a ∈ Finset.univ.erase
+            (quadPairIndex m (quadricPointsGateConeIndex m x)),
+            (x.val ((a : Fin (m + 1)).castLE (by omega)) /
+              x.val (quadricPointsGateConeIndex m x)) *
+            (x.val (Fin.mk (2 * m + 1 - (a : ℕ)) (by omega)) /
+              x.val (quadricPointsGateConeIndex m x)) =
+            (x.val ((a : Fin (m + 1)).castLE (by omega)) *
+              x.val (Fin.mk (2 * m + 1 - (a : ℕ)) (by omega))) /
+            (x.val (quadricPointsGateConeIndex m x) *
+              x.val (quadricPointsGateConeIndex m x)) := by
+          -- R9-R04b: the per-term pull-out closed by `field_simp` (the twin's
+          -- own division-normalization closer, `GSTProjectivePointsGate.lean:1738`;
+          -- the old AC-simp set leaned on the unpinned `mul_inv` spelling).
+          intro a _
+          field_simp
+        rw [Finset.sum_congr rfl hconv, Finset.sum_div]
+      have hSneg : (∑ a ∈ Finset.univ.erase
+          (quadPairIndex m (quadricPointsGateConeIndex m x)),
+          x.val ((a : Fin (m + 1)).castLE (by omega)) *
+            x.val (Fin.mk (2 * m + 1 - (a : ℕ)) (by omega))) =
+          -(x.val i * x.val (quadricPointsGateConeIndex m x)) := by
+        -- R9-R04b: the unpinned `eq_neg_of_add_eq_zero_right` dropped; the
+        -- kernel-green `eq_neg_of_add_eq_zero_left` (the same-shape partner-sum
+        -- closer, `GSTQuadricSmoothness.lean:1071`) at the `add_comm`-rotated
+        -- sum (`add_comm`, `GSTUniversalResolvedSupportHodge.lean:2916`).
+        rw [add_comm] at key
+        exact eq_neg_of_add_eq_zero_left key
+      rw [hsumform, hSneg, neg_div, neg_neg]
+      field_simp
     · -- THE FREE CASE (the retraction reads the free variable as its data)
       have hmk : quadChartAssign m (quadricPointsGateConeIndex m x) i =
           HomogeneousLocalization.Away.mk (quadGrading m)
@@ -1110,6 +1125,113 @@ private theorem quadSectionCoords (m : ℕ) (x : quadricCone m) :
         quadBlockEval_X_free m (quadricPointsGateConeIndex m x) i hij hip,
         MvPolynomial.aeval_X]
       rfl
+
+/-- **THE INDEX-CONGRUENT READING TRANSPORT** — readings of the chart
+assignments at two propositionally equal chart indices agree.  The
+dependent-`hpre` transport packaged once, with the index as a VARIABLE, where
+`subst` and proof irrelevance discharge it definitionally (the
+`projChartReadingAssignIndexCongr` twin, `GSTProjectivePointsGate.lean:1224`;
+the transport weapon for the scaling invariance and both gate laws). -/
+private theorem quadChartReadingAssignIndexCongr {m : ℕ} {j k : Fin (2 * m + 2)}
+    (hjk : j = k) (p : ComplexPoint (quadricWorld m))
+    (hprej : p.1 ⁻¹ᵁ (Proj.basicOpen (quadGrading m)
+      (quadQuotientMap m (MvPolynomial.X j))) = ⊤)
+    (hprek : p.1 ⁻¹ᵁ (Proj.basicOpen (quadGrading m)
+      (quadQuotientMap m (MvPolynomial.X k))) = ⊤)
+    (i : Fin (2 * m + 2)) :
+    quadChartReading m j p hprej (quadChartAssign m j i) =
+      quadChartReading m k p hprek (quadChartAssign m k i) := by
+  subst hjk
+  rfl
+
+/-- **THE SECTION CONGRUENCE** — the chart point-section is reflexive in
+its data argument (the `projSection_congr` twin,
+`GSTProjectivePointsGate.lean:1675`). -/
+private theorem quadSection_congr {m : ℕ} {j : Fin (2 * m + 2)}
+    {f g : quadFree m j → ℂ}
+    (h : f = g) :
+    quadChartPointSection m j f = quadChartPointSection m j g := by
+  rw [h]
+
+/-- **THE SCALING INVARIANCE** — the section construction is invariant on the
+`ℂ*`-line: the nonzero pattern and the ratios are unchanged by `c • (c ≠ 0)`
+(the `coneSectionSmul` twin, `GSTProjectivePointsGate.lean:1686-1749`: both
+sections of one line are rebuilt, at their own minimal indices, from the
+reading-transported data, by the reconstruction key). -/
+private theorem coneSection_smul (m : ℕ) (x y : quadricCone m)
+    (hxy : quadricScaling m x y) :
+    quadChartPointSection m (quadricPointsGateConeIndex m x)
+        (quadricPointsGateConeRatios m x) =
+      quadChartPointSection m (quadricPointsGateConeIndex m y)
+        (quadricPointsGateConeRatios m y) := by
+  obtain ⟨c, hc, hy⟩ := hxy
+  have hval : ∀ i, y.val i = c * x.val i := fun i => by
+    rw [hy]; simp [Pi.smul_apply, smul_eq_mul]
+  have hidx : quadricPointsGateConeIndex m y = quadricPointsGateConeIndex m x :=
+    finMin_unique _ _ _ ⟨(by
+        show y.val (quadricPointsGateConeIndex m x) ≠ 0
+        rw [hval]
+        exact mul_ne_zero hc (quadricPointsGateConeIndex_spec m x).1),
+      fun j hj => (quadricPointsGateConeIndex_spec m x).2 j (by
+        show x.val j ≠ 0
+        by_contra h0
+        exact (mul_ne_zero_iff.mp (by rw [← hval]; exact hj)).2 h0)⟩
+  -- the section built from `x`, covered by both (propositionally equal) charts
+  have hpreX : (quadChartPointSection m (quadricPointsGateConeIndex m x)
+      (quadricPointsGateConeRatios m x)).1 ⁻¹ᵁ (Proj.basicOpen (quadGrading m)
+      (quadQuotientMap m (MvPolynomial.X (quadricPointsGateConeIndex m x)))) = ⊤ :=
+    quadChartPointSection_preimage m (quadricPointsGateConeIndex m x)
+      (quadricPointsGateConeRatios m x)
+  have hpreY : (quadChartPointSection m (quadricPointsGateConeIndex m x)
+      (quadricPointsGateConeRatios m x)).1 ⁻¹ᵁ (Proj.basicOpen (quadGrading m)
+      (quadQuotientMap m (MvPolynomial.X (quadricPointsGateConeIndex m y)))) = ⊤ := by
+    rw [hidx]
+    exact hpreX
+  -- the chart data of that section at the y-chart is exactly the y-ratios
+  have hdata : quadDataOf m (quadricPointsGateConeIndex m y)
+      (quadChartPointSection m (quadricPointsGateConeIndex m x)
+        (quadricPointsGateConeRatios m x)) hpreY =
+      quadricPointsGateConeRatios m y := by
+    funext e
+    show quadChartReading m (quadricPointsGateConeIndex m y)
+        (quadChartPointSection m (quadricPointsGateConeIndex m x)
+          (quadricPointsGateConeRatios m x)) hpreY
+        (quadChartMap m (quadricPointsGateConeIndex m y) (MvPolynomial.X e)) =
+      quadricPointsGateConeRatios m y e
+    rw [quadChartMap_X m _ e,
+      ← quadChartReadingAssignIndexCongr hidx.symm
+        (quadChartPointSection m (quadricPointsGateConeIndex m x)
+          (quadricPointsGateConeRatios m x)) hpreX hpreY (e : Fin (2 * m + 2)),
+      quadChartReading_section m (quadricPointsGateConeIndex m x)
+        (quadricPointsGateConeRatios m x) hpreX,
+      quadSectionCoords m x (e : Fin (2 * m + 2))]
+    have hxidx : x.val (quadricPointsGateConeIndex m y) =
+        x.val (quadricPointsGateConeIndex m x) := by rw [hidx]
+    show x.val (e : Fin (2 * m + 2)) / x.val (quadricPointsGateConeIndex m x) =
+      y.val (e : Fin (2 * m + 2)) / y.val (quadricPointsGateConeIndex m y)
+    rw [hval (e : Fin (2 * m + 2)), hval (quadricPointsGateConeIndex m y), hxidx]
+    field_simp
+  -- the reconstruction at the y-chart rebuilds the x-section
+  have hrec : quadChartPointSection m (quadricPointsGateConeIndex m y)
+      (quadDataOf m (quadricPointsGateConeIndex m y)
+        (quadChartPointSection m (quadricPointsGateConeIndex m x)
+          (quadricPointsGateConeRatios m x)) hpreY) =
+      quadChartPointSection m (quadricPointsGateConeIndex m x)
+        (quadricPointsGateConeRatios m x) :=
+    quadChartPointSection_of_section m (quadricPointsGateConeIndex m y)
+      (quadChartPointSection m (quadricPointsGateConeIndex m x)
+        (quadricPointsGateConeRatios m x)) hpreY
+  rw [← hrec, ← hdata]
+
+/-- **THE BACKWARD MAP** — a cone line maps to the section built from its
+ratios at its own minimal nonzero index (the `Quotient.lift` of the green
+`quadChartPointSection`, `GSTQuadricChartSections.lean:156`). -/
+noncomputable def quadricPointsGateSection (m : ℕ) :
+    QuadricSpace m → ComplexPoint (quadricWorld m) :=
+  Quotient.lift
+    (fun x => quadChartPointSection m (quadricPointsGateConeIndex m x)
+      (quadricPointsGateConeRatios m x))
+    (fun x y hxy => coneSection_smul m x y hxy)
 
 /-- **LAW-L (the left inverse)** — every section is the section built from the
 forward coordinate's own data: the minimal covering chart of the section equals
@@ -1139,30 +1261,56 @@ theorem quadricPointsGateSection_quadricPointsGateForward (m : ℕ)
         show quadricComplexPointImage m p complexBasePoint ∈
           Proj.basicOpen (quadGrading m) (quadQuotientMap m (MvPolynomial.X j))
         exact (quadChart_membership_iff m (quadricPointsGateCoverIndex m p) p
-          (quadricPointsGateHpre m p) j).mp hjne
+          (quadricPointsGateHpre m p) j).mpr hjne
       exact quadricPointsGateCoverIndex_min m p j hcover
-  -- (3) the ratios of the forward cone ARE the data of the section
-  have hratios : quadricPointsGateConeRatios m (quadricPointsGateForwardCone m p) =
-      quadDataOf m (quadricPointsGateCoverIndex m p) p
-        (quadricPointsGateHpre m p) := by
+  -- (3) the covering membership transported to the cone's own index (the
+  --     `projGateSectionProjForward` twin route,
+  --     `GSTProjectivePointsGate.lean:1787-1817`)
+  have hcover' : quadricCovering m p
+      (quadricPointsGateConeIndex m (quadricPointsGateForwardCone m p)) := by
+    rw [hidx]
+    exact quadricPointsGateCoverIndex_covering m p
+  have hpre' := quadHpre_of_covering m p _ hcover'
+  -- (4) the section rebuilt from the ratios IS the section rebuilt from the
+  --     cone-index data (the same-index congruence + the reading transport;
+  --     the ill-typed cross-index `hratios` of the draft is gone)
+  have hsec : quadChartPointSection m
+      (quadricPointsGateConeIndex m (quadricPointsGateForwardCone m p))
+      (quadricPointsGateConeRatios m (quadricPointsGateForwardCone m p)) =
+      quadChartPointSection m
+        (quadricPointsGateConeIndex m (quadricPointsGateForwardCone m p))
+        (quadDataOf m (quadricPointsGateConeIndex m (quadricPointsGateForwardCone m p))
+          p hpre') := by
+    apply quadSection_congr
     funext e
-    show (quadricPointsGateForwardCone m p).val (e : Fin (2 * m + 2)) /
-        (quadricPointsGateForwardCone m p).val
-          (quadricPointsGateConeIndex m (quadricPointsGateForwardCone m p)) =
+    show quadChartReading m (quadricPointsGateCoverIndex m p) p
+        (quadricPointsGateHpre m p)
+        (quadChartAssign m (quadricPointsGateCoverIndex m p)
+          (e : Fin (2 * m + 2))) /
       quadChartReading m (quadricPointsGateCoverIndex m p) p
         (quadricPointsGateHpre m p)
-        (quadChartMap m (quadricPointsGateCoverIndex m p) (MvPolynomial.X e))
-    rw [hidx, hone, div_one, quadChartMap_X m _ e]
-  -- (4) the reconstruction key lemma closes
+        (quadChartAssign m (quadricPointsGateCoverIndex m p)
+          (quadricPointsGateConeIndex m (quadricPointsGateForwardCone m p))) =
+      quadChartReading m
+        (quadricPointsGateConeIndex m (quadricPointsGateForwardCone m p)) p hpre'
+        (quadChartMap m
+          (quadricPointsGateConeIndex m (quadricPointsGateForwardCone m p))
+          (MvPolynomial.X e))
+    have hassign : quadChartAssign m (quadricPointsGateCoverIndex m p)
+        (quadricPointsGateConeIndex m (quadricPointsGateForwardCone m p)) = 1 := by
+      rw [hidx, quadChartAssign_self]
+    rw [quadChartMap_X m _ e,
+      ← quadChartReadingAssignIndexCongr hidx.symm p
+        (quadricPointsGateHpre m p) hpre' (e : Fin (2 * m + 2)),
+      hassign, map_one, div_one]
+  -- (5) the reconstruction key lemma closes
   calc quadricPointsGateSection m (quadricPointsGateForward m p)
       = quadChartPointSection m
           (quadricPointsGateConeIndex m (quadricPointsGateForwardCone m p))
           (quadricPointsGateConeRatios m (quadricPointsGateForwardCone m p)) := rfl
-    _ = quadChartPointSection m (quadricPointsGateCoverIndex m p)
-          (quadDataOf m (quadricPointsGateCoverIndex m p) p
-            (quadricPointsGateHpre m p)) := by rw [hidx, hratios]
-    _ = p := quadChartPointSection_of_section m (quadricPointsGateCoverIndex m p) p
-          (quadricPointsGateHpre m p)
+    _ = p := by
+        rw [hsec, quadChartPointSection_of_section m
+          (quadricPointsGateConeIndex m (quadricPointsGateForwardCone m p)) p hpre']
 
 /-- **LAW-R (the right inverse)** — every cone line round-trips: the minimal
 covering chart of the built section is the cone's own minimal nonzero index
@@ -1172,7 +1320,7 @@ covering chart of the built section is the cone's own minimal nonzero index
 theorem quadricPointsGateForward_quadricPointsGateSection (m : ℕ) (q : QuadricSpace m) :
     quadricPointsGateForward m (quadricPointsGateSection m q) = q := by
   -- LAW-R DISCHARGED (the rescaled-cone roundtrip):
-  apply Quotient.inductionOn q
+  refine Quotient.inductionOn q ?_
   intro x
   have hj₀ne : x.val (quadricPointsGateConeIndex m x) ≠ 0 :=
     (quadricPointsGateConeIndex_spec m x).1
@@ -1198,7 +1346,20 @@ theorem quadricPointsGateForward_quadricPointsGateSection (m : ℕ) (q : Quadric
         (quadricPointsGateConeRatios m x)) =
       quadricPointsGateConeIndex m x := by
     refine finMin_unique _ _ _ ⟨?_, fun j hjcover => ?_⟩
-    · exact quadricPointsGateCoverIndex_covering m _
+    · -- the built section IS covered by its own cone-index chart (GAP-C
+      --   backwards at the own index: the reading is `1` by the workhorse)
+      show quadricComplexPointImage m
+          (quadChartPointSection m (quadricPointsGateConeIndex m x)
+            (quadricPointsGateConeRatios m x)) complexBasePoint ∈
+          Proj.basicOpen (quadGrading m)
+            (quadQuotientMap m (MvPolynomial.X (quadricPointsGateConeIndex m x)))
+      refine (quadChart_membership_iff m (quadricPointsGateConeIndex m x)
+        (quadChartPointSection m (quadricPointsGateConeIndex m x)
+          (quadricPointsGateConeRatios m x)) hpreS
+          (quadricPointsGateConeIndex m x)).mpr ?_
+      rw [hread, quadSectionCoords m x (quadricPointsGateConeIndex m x),
+        div_self hj₀ne]
+      exact one_ne_zero
     · -- a covering chart j has a nonzero reading, hence a nonzero coordinate
       have hne : quadChartReading m (quadricPointsGateConeIndex m x)
           (quadChartPointSection m (quadricPointsGateConeIndex m x)
@@ -1209,8 +1370,8 @@ theorem quadricPointsGateForward_quadricPointsGateSection (m : ℕ) (q : Quadric
             (quadricPointsGateConeRatios m x)) hpreS j).mp hjcover
       rw [hread] at hne
       rw [quadSectionCoords m x j] at hne
-      rw [div_ne_zero_iff] at hne
-      exact quadricPointsGateConeIndex_spec m x |>.2 j hne.1
+      exact (quadricPointsGateConeIndex_spec m x).2 j
+        (fun hzero => hne (by rw [hzero, zero_div]))
   -- (3) the forward cone of the built section is the rescaled cone
   --     (the workhorse at every index)
   have hval : ∀ i, (quadricPointsGateForwardCone m
@@ -1223,39 +1384,30 @@ theorem quadricPointsGateForward_quadricPointsGateSection (m : ℕ) (q : Quadric
           (quadricPointsGateConeRatios m x)))
       (quadChartPointSection m (quadricPointsGateConeIndex m x)
         (quadricPointsGateConeRatios m x))
-      (quadHpre_of_covering m _
-        (quadricPointsGateCoverIndex m
-          (quadChartPointSection m (quadricPointsGateConeIndex m x)
-            (quadricPointsGateConeRatios m x)))
-        (quadricPointsGateCoverIndex_covering m
-          (quadChartPointSection m (quadricPointsGateConeIndex m x)
-            (quadricPointsGateConeRatios m x))))
+      (quadricPointsGateHpre m
+        (quadChartPointSection m (quadricPointsGateConeIndex m x)
+          (quadricPointsGateConeRatios m x)))
       (quadChartAssign m (quadricPointsGateCoverIndex m
         (quadChartPointSection m (quadricPointsGateConeIndex m x)
           (quadricPointsGateConeRatios m x))) i) = _
-    rw [hcoveridx, hread]
+    rw [quadChartReadingAssignIndexCongr hcoveridx
+      (quadChartPointSection m (quadricPointsGateConeIndex m x)
+        (quadricPointsGateConeRatios m x))
+      (quadricPointsGateHpre m
+        (quadChartPointSection m (quadricPointsGateConeIndex m x)
+          (quadricPointsGateConeRatios m x))) hpreS i, hread]
     exact quadSectionCoords m x i
   -- (4) the roundtrip: the forward class IS the class of the rescaled cone
-  --     (the scaling witness `x_{j₀}`, reading back the coordinates)
-  calc quadricPointsGateForward m (quadricPointsGateSection m
-        (Quotient.mk (quadricConeSetoid m) x))
-      = Quotient.mk (quadricConeSetoid m)
-          (quadricPointsGateForwardCone m
-            (quadChartPointSection m (quadricPointsGateConeIndex m x)
-              (quadricPointsGateConeRatios m x))) := by
-        show Quotient.mk (quadricConeSetoid m)
-          (quadricForwardConeAt m
-            (quadChartPointSection m (quadricPointsGateConeIndex m x)
-              (quadricPointsGateConeRatios m x))
-            (quadricPointsGateCoverIndex m
-              (quadChartPointSection m (quadricPointsGateConeIndex m x)
-                (quadricPointsGateConeRatios m x)))
-            (quadricPointsGateHpre m
-              (quadChartPointSection m (quadricPointsGateConeIndex m x)
-                (quadricPointsGateConeRatios m x)))) = _
-        rw [hcoveridx]
-    _ = Quotient.mk (quadricConeSetoid m) x :=
-          Quotient.sound ⟨x.val (quadricPointsGateConeIndex m x), hj₀ne, ?_⟩
+  --     (the scaling witness `x_{j₀}`, reading back the coordinates; the
+  --     `projForwardProjGateSection` twin tail, `GSTProjectivePointsGate.lean:1890-1905`)
+  have hstep1 : quadricPointsGateForward m (quadricPointsGateSection m
+      (Quotient.mk (quadricConeSetoid m) x)) =
+      Quotient.mk (quadricConeSetoid m)
+        (quadricPointsGateForwardCone m
+          (quadChartPointSection m (quadricPointsGateConeIndex m x)
+            (quadricPointsGateConeRatios m x))) := rfl
+  rw [hstep1]
+  refine Quotient.sound ⟨x.val (quadricPointsGateConeIndex m x), hj₀ne, ?_⟩
   -- the scaling equation: the cone's coordinates are the rescaled readings
   show x.val = (fun i : Fin (2 * m + 2) =>
     x.val (quadricPointsGateConeIndex m x) *
@@ -1263,7 +1415,8 @@ theorem quadricPointsGateForward_quadricPointsGateSection (m : ℕ) (q : Quadric
         (quadChartPointSection m (quadricPointsGateConeIndex m x)
           (quadricPointsGateConeRatios m x))).val i)
   funext i
-  rw [hval i, mul_div_cancel_left₀ hj₀ne]
+  rw [hval i]
+  field_simp
 
 /-! ## §6 THE GATE -/
 
@@ -1321,20 +1474,51 @@ gaps closed):
   cases: own/partner/free), LAW-L (the own-chart reconstruction), LAW-R
   (the rescaled-cone roundtrip).  Zero `sorry`, zero new axioms, zero
   `native_decide`.
-* DESIGNATED CI REPAIR POINTS (the elaborator's verdict): (a) the `Spec.map_preimage`
+* DESIGNATED CI REPAIR POINTS (the elaborator's verdict, run 323 @ 0e53bfd —
+  ALL REPAIRED BY R8-R04a at segments one and two): (a) the `Spec.map_preimage`
   spelling in `quadChartLeg_map` (banked: the `Spec.homEquiv` inverse); (b) the
   `show`-defeqs of `quadChartMap_X`/`quadChartMap_C_eq` against the smoothness
-  file's `quadChartMap` definition; (c) `PrimeSpectrum.nonempty` /
-  `PrimeSpectrum.ext` / `Ideal.eq_bot_iff` spellings of §0; (d) the
-  `quadFree m j` subtype shape behind `mem_quadFree` (the smoothness file's
-  own abbrev :183); (e) the LAW-R chart-index transport (the `hcoveridx`
-  rewrite across the proof-typed preimage sites — the motive-type risk;
-  alternates: the mono-cancellation route on `awayι` of
-  `quadChartLeg_eq_of_quadChartPointHomOf`, or the congrArg-chains); (f) the
-  `HomogeneousIdeal.mem_iff` direction spellings at the transport sites
-  (an `Iff.rfl`, defeq-tolerant in `exact` position, not in `rw` position);
-  (g) the `div_mul_div_eq`/`mul_div_cancel_left₀` spellings of the workhorse's
-  field arithmetic.
+  file's `quadChartMap` definition; (c) the §0 one-point spellings (now the
+  pin's `Ideal.eq_bot_or_top` + `Ideal.bot_prime`, never the ghost
+  `PrimeSpectrum.nonempty`/`Ideal.eq_bot_iff`); (d) the `quadFree m j` subtype
+  shape behind `mem_quadFree` (the smoothness file's own abbrev :183); (e) the
+  chart-index transport (now the explicit `quadChartReadingAssignIndexCongr`
+  weapon + the twin `hcover'`/`hsec`/`hstep1` routes — never a bare `rw` across
+  proof-typed preimage sites); (f) the `HomogeneousIdeal.mem_iff` direction
+  spellings at the transport sites (an `Iff.rfl`, defeq-tolerant in `exact`
+  position, not in `rw` position); (g) the workhorse's field arithmetic (now
+  the spelled `hconv` + `Finset.sum_div`, the `hSneg` + `neg_div`/`neg_neg` +
+  `field_simp` close — the draft's `← Finset.sum_div`-first and
+  `div_mul_div_eq`/`mul_div_cancel_left₀` spellings are gone).
+* R8-R04a SEGMENT-TWO AUDIT TRAIL: `Finset.add_sum_erase` (in-file attested
+  :445/:461) replaces the ghost `Finset.sum_erase_add`; `dif_pos`/`dif_neg`
+  (never `if_pos` on a dite) fix `quadPairRep_val`; the aeval type-ascription
+  (the green sibling's spelling) un-sticks `quadricForwardConeAt`;
+  `:= finMin_spec` (never `:= exact`); the twin's `.mpr` direction on
+  `quadChart_membership_iff`; `refine Quotient.inductionOn q ?_` (never
+  `apply`); the twin's `fun hzero => hne (by rw [hzero, zero_div])` minimality
+  closer (never `div_ne_zero_iff`); `coneSection_smul`/`quadricPointsGateSection`
+  relocated after §4 (the `coneSectionSmul` twin order,
+  `GSTProjectivePointsGate.lean:1686-1759`).
+* R9-R04b TAIL-PIN AUDIT TRAIL (the run-323 tail lines :189-:1172 re-keyed
+  against the current tree; every R8-R04a respell re-audited, every Mathlib
+  name re-pinned or re-spelled onto kernel-green attestations): the unpinned
+  `eq_neg_of_add_eq_zero_right` REPLACED by the green `eq_neg_of_add_eq_zero_left`
+  (`GSTQuadricSmoothness.lean:1071`) at the `add_comm`-rotated `key`
+  (`GSTUniversalResolvedSupportHodge.lean:2916`); the `hconv` AC-simp set
+  (whose `mul_inv` was unpinned) REPLACED by the twin's `field_simp` closer
+  (`GSTProjectivePointsGate.lean:1738`).  Pins re-attested for the tail:
+  `Finset.add_sum_erase` (`GSTQuadricSmoothness.lean:390`, in-file :459),
+  `Finset.sum_div` (`GSTMaximalLinearHypersurfacePrimitive.lean:588`), `neg_div`
+  (`GSTProjectiveAnalyticConnectedness.lean:321`), `neg_neg`
+  (`GSTFoldPolarization.lean:39`), `Fin.val_mk`
+  (`GSTPositiveDimensionalLiveCoreKit.lean:231`), `Function.ne_iff` /
+  `mul_ne_zero_iff` / `Quotient.inductionOn` / `Quotient.sound` / `by_contra`
+  (`GSTProjectivePointsGate.lean:1493`/`:1705`/`:1825`/`:1897`/`:1704`),
+  `dif_neg` on the `quadPairTerm` dite (`GSTQuadricSmoothness.lean:423`),
+  `map_neg` (`GSTQuadricSmoothness.lean:1098`), `div_self`/`div_one`/`zero_div`
+  (`GSTProjectivePointsGate.lean:1854`/`:1811`/`:1866`).  Zero `sorry`, zero
+  `admit`, zero `axiom`, zero `native_decide`; statements byte-frozen.
 -/
 
 end -- noncomputable section

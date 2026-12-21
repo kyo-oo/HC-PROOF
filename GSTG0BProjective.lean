@@ -236,6 +236,7 @@ theorem conjugateSpan_bot {VQ : Type} [AddCommGroup VQ] [Module ℚ VQ]
   have h0 : κ.map (x : Complexification VQ) = 0 := by
     rw [hx0]
     exact map_zero _
+  show κ.map (x : Complexification VQ) ∈ (⊥ : Submodule ℂ (Complexification VQ))
   rw [h0]
   exact Submodule.zero_mem _
 
@@ -253,16 +254,24 @@ theorem conjugateSpan_top {VQ : Type} [AddCommGroup VQ] [Module ℚ VQ]
     refine Submodule.subset_span ⟨(⟨complexificationMapQ VQ v, Submodule.mem_top⟩ :
       (⊤ : Submodule ℂ (Complexification VQ))), ?_⟩
     exact κ.rational_fixed v
-  apply le_antisymm le_top
-  intro z _
-  induction z using TensorProduct.induction_on with
-  | zero => exact Submodule.zero_mem _
-  | tmul r v =>
-      have hsmul : r • ((1 : ℂ) ⊗ₜ[ℚ] v) = r ⊗ₜ[ℚ] v := by
-        rw [TensorProduct.smul_tmul', mul_one]
-      rw [← hsmul]
-      exact Submodule.smul_mem _ _ (hrat v)
-  | add z₁ z₂ ih₁ ih₂ => exact Submodule.add_mem _ ih₁ ih₂
+  have hgen : ∀ z : Complexification VQ,
+      z ∈ conjugateSpan κ (⊤ : Submodule ℂ (Complexification VQ)) := by
+    intro z
+    induction z using TensorProduct.induction_on with
+    | zero => exact Submodule.zero_mem _
+    | tmul r v =>
+        have hsmul : r • ((1 : ℂ) ⊗ₜ[ℚ] v) = r ⊗ₜ[ℚ] v := by
+          rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
+        rw [← hsmul]
+        exact Submodule.smul_mem _ _ (hrat v)
+    | add z₁ z₂ ih₁ ih₂ => exact Submodule.add_mem _ ih₁ ih₂
+  apply Submodule.ext
+  intro z
+  constructor
+  · intro _
+    exact Submodule.mem_top
+  · intro _
+    exact hgen z
 
 /-- **THE PURE STEP FILTRATION** at weight `2p`: `F^a = ⊤` for `a ≤ p`,
 `⊥` above — classically the TRUE Hodge filtration of `ℙⁿ`'s degree-`2p`
@@ -291,8 +300,8 @@ theorem pureFiltrationSteps_anti (VQ : Type) [AddCommGroup VQ] [Module ℚ VQ]
     pureFiltrationSteps VQ p b ≤ pureFiltrationSteps VQ p a := by
   by_cases hb : b ≤ p
   · have ha : a ≤ p := hab.trans hb
+    -- the double rewrite lands at `⊤ ≤ ⊤`; the rw epilogue closes it
     rw [pureFiltrationSteps_le VQ p b hb, pureFiltrationSteps_le VQ p a ha]
-    exact le_top
   · rw [pureFiltrationSteps_gt VQ p b (by omega)]
     exact bot_le
 
@@ -308,7 +317,8 @@ theorem pureFiltrationSteps_disj (VQ : Type) [AddCommGroup VQ] [Module ℚ VQ]
       pureFiltrationSteps_gt VQ p (2 * p + 1 - a) (by omega), conjugateSpan_bot,
       top_inf_eq]
   · rw [pureFiltrationSteps_gt VQ p a (by omega)]
-    exact (Submodule.eq_bot_iff _).mpr fun z hz => (Submodule.mem_bot ℂ).mp (inf_le_left hz)
+    exact (Submodule.eq_bot_iff _).mpr fun z hz =>
+      (Submodule.mem_bot ℂ).mp ((Submodule.mem_inf.mp hz).1)
 
 /-- **THE SPLIT LAW** — `F^a` and `κ̄(F^{2p+1-a})` jointly cover: below the
 cutoff the filtration side is everything and `0` rides the conjugate of `⊥`;
@@ -321,16 +331,24 @@ theorem pureFiltrationSteps_split (VQ : Type) [AddCommGroup VQ] [Module ℚ VQ]
       v ∈ conjugateSpan κ (pureFiltrationSteps VQ p (2 * p + 1 - a)) ∧
       u + v = x := by
   by_cases ha : a ≤ p
-  · exact ⟨x, 0,
-      by rw [pureFiltrationSteps_le VQ p a ha]; exact Submodule.mem_top,
-      by rw [pureFiltrationSteps_gt VQ p (2 * p + 1 - a) (by omega), conjugateSpan_bot];
-        exact Submodule.zero_mem _,
-      add_zero x⟩
-  · exact ⟨0, x,
-      by rw [pureFiltrationSteps_gt VQ p a (by omega)]; exact Submodule.zero_mem _,
-      by rw [pureFiltrationSteps_le VQ p (2 * p + 1 - a) (by omega), conjugateSpan_top];
-        exact Submodule.mem_top,
-      zero_add x⟩
+  · have hFa : pureFiltrationSteps VQ p a = ⊤ := pureFiltrationSteps_le VQ p a ha
+    have hFb : pureFiltrationSteps VQ p (2 * p + 1 - a) = ⊥ :=
+      pureFiltrationSteps_gt VQ p (2 * p + 1 - a) (by omega)
+    refine ⟨x, 0, ?_, ?_, ?_⟩
+    · rw [hFa]
+      exact Submodule.mem_top
+    · rw [hFb, conjugateSpan_bot]
+      exact Submodule.zero_mem _
+    · rw [add_zero]
+  · have hFa : pureFiltrationSteps VQ p a = ⊥ := pureFiltrationSteps_gt VQ p a (by omega)
+    have hFb : pureFiltrationSteps VQ p (2 * p + 1 - a) = ⊤ :=
+      pureFiltrationSteps_le VQ p (2 * p + 1 - a) (by omega)
+    refine ⟨0, x, ?_, ?_, ?_⟩
+    · rw [hFa]
+      exact Submodule.zero_mem _
+    · rw [hFb, conjugateSpan_top]
+      exact Submodule.mem_top
+    · rw [zero_add]
 
 /-- **THE PURE FILTRATION GATE (W3-A's HB-FIL, discharged in SHAPE).**  The
 pure step filtration satisfies EVERY field of W3-A's
@@ -388,7 +406,8 @@ theorem hodgeBigradingOfGate_pureFiltration_eq_purePP {VQ : Type} [AddCommGroup 
         pureFiltrationGate_F_of_gt VQ κ p (2 * p - j.val) (by omega),
         conjugateSpan_bot, top_inf_eq]
     · rw [pureFiltrationGate_F_of_gt VQ κ p j.val (by omega)]
-      exact (Submodule.eq_bot_iff _).mpr fun z hz => (Submodule.mem_bot ℂ).mp (inf_le_left hz)
+      exact (Submodule.eq_bot_iff _).mpr fun z hz =>
+        (Submodule.mem_bot ℂ).mp ((Submodule.mem_inf.mp hz).1)
 
 /-- **THE OUTPUT IS CONJUGATION-INDEPENDENT.**  The engine's output at the
 pure gate does not depend on the conjugation interface (the components are
@@ -622,7 +641,10 @@ theorem pureG0BDatum_deadChart_of_gate (B : AmbientProjectiveCohomologyData)
       RationalSingularCohomology (projectiveWorldAnalytification n) (2 * q)) :
     ChartHodgeStatement (projectiveWorld n)
       (pureG0BDatum (projectiveWorld n) (projectiveWorldAnalytification n) cl) p := by
-  haveI hsub := B.vanishing n p hp
+  haveI hsub : Subsingleton
+      (RationalSingularCohomology
+        (pureG0BDatum (projectiveWorld n) (projectiveWorldAnalytification n) cl).analytification
+        (2 * p)) := B.vanishing n p hp
   intro x hx
   have hx0 : x = 0 := Subsingleton.elim x 0
   refine LinearMap.mem_range.mpr ⟨0, ?_⟩
