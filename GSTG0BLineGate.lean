@@ -289,8 +289,8 @@ rational scalars.  The chain is the R6-C02 twin's P1 route with the dead
 fallback spellings live in the module header. -/
 theorem lineConjC_algebraMap (r : ℚ) :
     lineConjC (algebraMap ℚ ℂ r) = algebraMap ℚ ℂ r := by
-  rw [Complex.algebraMap_eq, Function.comp_apply, lineConjC_ofReal,
-    ← Function.comp_apply, ← Complex.algebraMap_eq]
+  show (starRingEnd ℂ) (algebraMap ℚ ℂ r) = algebraMap ℚ ℂ r
+  exact RingHom.map_rat_algebraMap (starRingEnd ℂ) r
 
 /-- **THE ℚ-LINEAR PACKAGE.**  `lineConjC` as a `LinearMap` over `ℚ` — the
 first factor of the tensor conjugation.  `Algebra.smul_def` green-attested
@@ -323,6 +323,7 @@ theorem conjugateSpan_bot' {VQ : Type} [AddCommGroup VQ] [Module ℚ VQ]
   apply Submodule.span_le.2
   rintro y ⟨x, rfl⟩
   have hx0 : (x : Complexification VQ) = 0 := (Submodule.mem_bot ℂ).mp x.2
+  show κ.map ((x : Complexification VQ)) ∈ (⊥ : Submodule ℂ (Complexification VQ))
   rw [hx0, map_zero]
   exact (Submodule.mem_bot ℂ).mpr rfl
 
@@ -382,7 +383,7 @@ noncomputable def lineTensorConjugation (VQ : Type) [AddCommGroup VQ]
   push_smul := by
     intro c x
     induction x using TensorProduct.induction_on with
-    | zero => rw [smul_zero, map_zero, map_zero, smul_zero]
+    | zero => rw [smul_zero, map_zero, smul_zero]
     | tmul d v =>
         -- P-SEAM: the interface's conjugation factor, bridged to
         -- `lineConjC` by defeq (the repo repair spelling).
@@ -400,7 +401,7 @@ noncomputable def lineTensorConjugation (VQ : Type) [AddCommGroup VQ]
   rational_fixed := by
     intro v
     rw [complexificationMapQ_apply, TensorProduct.map_tmul,
-      lineConjQ_apply, lineConjC_one]
+      lineConjQ_apply, lineConjC_one, LinearMap.id_apply]
 
 /-- **THE PURE-TENSOR RECEIPT** — the computation the interface's rigidity
 theorem performs, made a term (P-SEAM at the `show`). -/
@@ -410,7 +411,7 @@ theorem lineTensorConjugation_map_tmul {VQ : Type} [AddCommGroup VQ]
       lineConjC c ⊗ₜ[ℚ] v := by
   show TensorProduct.map lineConjQ (LinearMap.id : VQ →ₗ[ℚ] VQ)
       (c ⊗ₜ[ℚ] v) = _
-  rw [TensorProduct.map_tmul, lineConjQ_apply]
+  rw [TensorProduct.map_tmul, lineConjQ_apply, LinearMap.id_apply]
 
 /-- **THE TENSOR CONJUGATION IS AN INVOLUTION** — the double application is
 the identity, stated without `Function.Involutive` (no corpus attestation for
@@ -441,7 +442,7 @@ theorem conjugateSpan_tensor_top' {VQ : Type} [AddCommGroup VQ] [Module ℚ VQ] 
   · intro _
     exact Submodule.subset_span
       ⟨⟨(lineTensorConjugation VQ).map z, Submodule.mem_top⟩,
-        lineTensorConjugation_conj_conj VQ z⟩
+        lineTensorConjugation_conj_conj z⟩
 
 /-- **NO ROGUE CONJUGATION** — the interface's own rigidity theorem
 (`HodgeConjugation_map_unique`, `GSTG0BArbitraryWorld.lean:330-341`; its
@@ -482,7 +483,7 @@ noncomputable def lineOneStepGate (VQ : Type) [AddCommGroup VQ]
     intro a b hab
     rcases b with _ | q
     · have ha0 : a = 0 := by omega
-      rw [ha0, lineOneStepSteps_zero, lineOneStepSteps_zero]
+      rw [ha0, lineOneStepSteps_zero]
       exact le_top
     · rw [lineOneStepSteps_pos (q + 1) (by omega)]
       exact bot_le
@@ -670,7 +671,7 @@ noncomputable def lineVanishingGate
     (hvan : Subsingleton (RationalSingularCohomology A (2 * p))) :
     HodgeFiltrationGate (RationalSingularCohomology A (2 * p)) (2 * p) := by
   haveI := hvan
-  exact lineDeadGate _ (2 * p)
+  exact lineDeadGate (2 * p)
 
 /-- **THE G0-B FILTRATION GATE AT THE FINITE-LINE WORLD (THE FROZEN
 STATEMENT).**  The gate family at the honest chart, EVERY weight: weight `0`
@@ -689,7 +690,7 @@ noncomputable def lineHonestGate
   · exact lineOneStepGate _
   · exact lineTwoStepGate _
   · haveI := hvan q
-    exact lineDeadGate _ (2 * (q + 2))
+    exact lineDeadGate (2 * (q + 2))
 
 /-- Slot receipt: the honest gate at weight `0` is the one-step gate
 (the match-iota `rfl`, P2). -/
@@ -710,7 +711,10 @@ theorem lineHonestGate_one
 theorem lineHonestGate_above
     (hvan : ∀ q : ℕ, Subsingleton (RationalSingularCohomology
       (finiteLineAnalytificationUnconditional M) (2 * (q + 2)))) (q : ℕ) :
-    lineHonestGate M hvan (q + 2) = lineDeadGate _ (2 * (q + 2)) :=
+    lineHonestGate M hvan (q + 2) =
+      @lineDeadGate (RationalSingularCohomology
+        (finiteLineAnalytificationUnconditional M) (2 * (q + 2))) _ _ (hvan q)
+        (2 * (q + 2)) :=
   rfl
 
 /-! ## §4 The engine receipts — the green engine at the constructed bigrading -/

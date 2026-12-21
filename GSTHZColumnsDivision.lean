@@ -460,10 +460,9 @@ receipts ship (`hP`, the projection-transport square) and the landed
 basis ships (`hb`) — the world's own shipping laws, carried openly
 (the B04/B05 world-adapter seam). -/
 theorem owner_native_columns_transport
-    {Hs : Type*} [AddCommGroup Hs] [Module ℚ Hs]
-    {Ht : Type*} [AddCommGroup Ht] [Module ℚ Ht]
+    {H : Type*} [AddCommGroup H] [Module ℚ H]
     (D : DivisionChannelChart s κ t μ)
-    (Ds : HZDivisionDatum s κ Hs) (Dt : HZDivisionDatum t μ Ht)
+    (Ds : HZDivisionDatum s κ H) (Dt : HZDivisionDatum t μ H)
     (hP : ∀ w i, Dt.P w (D.ship i) = Ds.P w i)
     (hb : ∀ j, Dt.b (D.ship j) = Ds.b j) (j : Fin s.holes) :
     readShipUp s κ t μ D (nativeDivisionColumn s κ (chartReceiptTable s κ Ds) j)

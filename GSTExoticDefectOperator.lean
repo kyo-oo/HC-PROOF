@@ -151,7 +151,7 @@ every live application strictly lowers the index.  Both fields are the corpus
 wave laws applied to the navigated state — the annihilation of
 `successorFold_cardinalWaveDefect` and its strict cutoff decrease
 `liveCutoff_successorFold_lt` — composed with the navigation monotonicity. -/
-theorem defectOperator_cardinalWaveDefect :
+def defectOperator_cardinalWaveDefect :
     CardinalWaveDefect (HoleCoordinates s) where
   defect := defectOperator s κ
   waveIndex := fun c => liveCutoff (navigationRead s κ c)

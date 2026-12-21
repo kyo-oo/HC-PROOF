@@ -460,7 +460,8 @@ theorem lineIndexOfGeneric_injective (M : ℕ) [NeZero M] :
         lineIndexOfGeneric M η) := by
   intro η ξ hηξ
   apply Subtype.ext
-  rw [← lineIndexOfGeneric_spec M η, ← lineIndexOfGeneric_spec M ξ, hηξ]
+  rw [← lineIndexOfGeneric_spec M η, ← lineIndexOfGeneric_spec M ξ]
+  exact congrArg (lineGenericPoint M) hηξ
 
 /-- **THE BORN CLASSES ARE LINEARLY INDEPENDENT.**  The birth's weight-`1`
 produced-class lattice over the `Fin M` component indexing IS the green

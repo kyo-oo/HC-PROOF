@@ -171,8 +171,8 @@ theorem weight_zero_monogenic_of_read_surjective (inp : ClassicalG0Inputs)
   refine ⟨GSTIntegralCycleGroup.realize V 0 a, fun x => ?_⟩
   obtain ⟨w, hw⟩ := hspan x
   have hw' : x = w c • inp.cycleClass V 0 (codimensionPointCycle V.X 0 c) := by
-    rw [hw, Finset.sum_eq_single c
-      (fun d _ hd => absurd (Subsingleton.elim d c) hd) (Finset.mem_univ c)]
+    rw [hw, Finset.sum_eq_single_of_mem c (Finset.mem_univ c)
+      (fun d _ hd => absurd (Subsingleton.elim d c) hd)]
   have hcl : inp.cycleClass V 0 (GSTIntegralCycleGroup.realize V 0 a) =
       (a c : ℚ) • inp.cycleClass V 0 (codimensionPointCycle V.X 0 c) := by
     rw [hreal, LinearMap.map_smul]

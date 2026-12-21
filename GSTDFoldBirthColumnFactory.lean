@@ -15,7 +15,7 @@ is the birth's own grading law.
 
 ## The factory
 
-`DFoldColumnFactory c Pp` bundles the owner's integral receipt layer
+`DFoldColumnFactory H c Pp` bundles the owner's integral receipt layer
 (`proj : H →+ (Fin c → ℤ)` — the fixed integralized Hodge projection,
 `basis : Fin c → H` — the landed support basis) with the D-fold engine
 (`GSTPersistentDFold.Program`, the kernel-green core) and a hole-graded
@@ -132,7 +132,7 @@ def intCastHom : ℤ →+ ℚ where
 law, through `map_sum` (the green anchor's own rw,
 GSTPermanentGeometryReserve.lean:597). -/
 theorem int_cast_sum {ι : Type*} (s : Finset ι) (f : ι → ℤ) :
-    ((∑ k in s, f k : ℤ) : ℚ) = ∑ k in s, ((f k : ℤ) : ℚ) :=
+    ((∑ k ∈ s, f k : ℤ) : ℚ) = ∑ k ∈ s, ((f k : ℤ) : ℚ) :=
   map_sum intCastHom f s
 
 /-! ## §2 The factory -/
@@ -148,7 +148,8 @@ schedule `addr` (one fold address per column), the hole-graded
 carriers and the arm-neutral letter-read law `hread`.  The columns are
 minted by `factoryColumn`; the matching law is a THEOREM of this
 datum (`factory_columns_match`), never a field. -/
-structure DFoldColumnFactory (c : ℕ) {cl : A →ₗ[ℚ] (Fin c → ℚ)}
+structure DFoldColumnFactory (H : Type*) [AddCommGroup H] (c : ℕ)
+    {cl : A →ₗ[ℚ] (Fin c → ℚ)}
     (Pp : GSTPersistentDFold.Program I D A (Fin c → ℚ) cl) where
   /-- INTEGRAL LAYER: the fixed integralized Hodge projection
   (`P`, GSTOwnerBottSupportLanding.lean:145, field of the owner's
@@ -183,12 +184,12 @@ variable (Pp : GSTPersistentDFold.Program I D A (Fin c → ℚ) cl)
 /-- **THE MINTED COLUMN**: the birth minted by the `j`-th scheduled
 fold from the permanent packet.  The columns are the factory's
 outputs. -/
-def factoryColumn (F : DFoldColumnFactory c Pp) (j : Fin c) : A :=
+def factoryColumn (F : DFoldColumnFactory H c Pp) (j : Fin c) : A :=
   Pp.birth (F.addr j) F.packet
 
 /-- **THE WAVE STATE** on the permanent packet — the reserve is never
 consumed (the owner's `State` with zero memory). -/
-def factoryWave (F : DFoldColumnFactory c Pp) : Program.State I A :=
+def factoryWave (F : DFoldColumnFactory H c Pp) : Program.State I A :=
   (F.packet, 0, 0)
 
 /-! ## §3 The birth's own grading law — the matching law -/
@@ -198,7 +199,7 @@ of the scheduled source letters — the birth's own grading law (the
 owner's `Program.birth_of_holePacket`, through `hpacket`; the landed
 extension's `packet_birth` twin, GSTGeometricTargetSpaceExtension.
 lean:504-512). -/
-theorem factory_column_graded_birth (F : DFoldColumnFactory c Pp) (j : Fin c) :
+theorem factory_column_graded_birth (F : DFoldColumnFactory H c Pp) (j : Fin c) :
     factoryColumn Pp F j = ∑ k, Pp.source (F.addr j) (F.label k) := by
   show Pp.birth (F.addr j) F.packet = _
   rw [F.hpacket, Pp.birth_of_holePacket (F.addr j) F.shape F.label (fun _ => 1)]
@@ -213,7 +214,7 @@ aggregation (`int_cast_sum`) sums the casts, and the graded carry
 (`hcarry`) lands the sum on the basis receipt.  One factory, three
 arms: every arm that supplies letters reading its carriers gets its
 matching columns minted. -/
-theorem factory_columns_match (F : DFoldColumnFactory c Pp) :
+theorem factory_columns_match (F : DFoldColumnFactory H c Pp) :
     ∀ i j, cl (factoryColumn Pp F j) i = ((F.proj (F.basis j)) i : ℚ) := by
   intro i j
   rw [factory_column_graded_birth Pp F j, map_sum, Finset.sum_apply,
@@ -229,7 +230,7 @@ landed `wave_mints_from_permanent_packet`,
 GSTGeometricTargetSpaceExtension.lean:578-585): every scheduled mint of
 every finite run reads the SAME permanent packet — the owner's
 `run_permanent` fold-stability. -/
-theorem wave_mints_from_permanent_packet (F : DFoldColumnFactory c Pp)
+theorem wave_mints_from_permanent_packet (F : DFoldColumnFactory H c Pp)
     (schedule : ℕ → D) (N : ℕ) (d : D) :
     Pp.birth d (Pp.nativeRun schedule (factoryWave Pp F) N).1
       = Pp.birth d F.packet := by
@@ -239,7 +240,7 @@ theorem wave_mints_from_permanent_packet (F : DFoldColumnFactory c Pp)
 /-- **THE TERMINAL RUN MINTS THE COLUMNS**: the terminal run's mint at
 the column's address IS the minted column — the columns are what the
 terminal birth grades produce, whatever schedule the wave runs. -/
-theorem terminal_run_mints_columns (F : DFoldColumnFactory c Pp)
+theorem terminal_run_mints_columns (F : DFoldColumnFactory H c Pp)
     (schedule : ℕ → D) (N : ℕ) (j : Fin c) (hj : (j : ℕ) < N) :
     Pp.birth (F.addr j) (Pp.nativeRun schedule (factoryWave Pp F) N).1
       = factoryColumn Pp F j := by
@@ -250,13 +251,13 @@ theorem terminal_run_mints_columns (F : DFoldColumnFactory c Pp)
 `birthFiltration`, GSTGeometricTargetSpaceExtension.lean:541-548,
 graded by the factory's own column schedule): the span of the mints of
 the first `n` column addresses from the permanent packet. -/
-def factoryGradedSpan (F : DFoldColumnFactory c Pp) (n : ℕ) : Submodule ℚ A :=
+def factoryGradedSpan (F : DFoldColumnFactory H c Pp) (n : ℕ) : Submodule ℚ A :=
   Submodule.span ℚ
     {y : A | ∃ k : ℕ, k < n ∧ ∃ hk : k < c, y = Pp.birth (F.addr ⟨k, hk⟩) F.packet}
 
 /-- **THE SPAN IS MONOTONE**: more scheduled columns never shrink the
 graded mint span. -/
-theorem factoryGradedSpan_mono (F : DFoldColumnFactory c Pp) (n : ℕ) :
+theorem factoryGradedSpan_mono (F : DFoldColumnFactory H c Pp) (n : ℕ) :
     factoryGradedSpan Pp F n ≤ factoryGradedSpan Pp F (n + 1) := by
   apply Submodule.span_mono
   rintro y ⟨k, hk1, hk2, rfl⟩
@@ -264,7 +265,7 @@ theorem factoryGradedSpan_mono (F : DFoldColumnFactory c Pp) (n : ℕ) :
 
 /-- **EVERY SCHEDULED MINT IS GRADED**: the mint of the `k`-th column
 address before depth `n` lies in the depth-`n` graded span. -/
-theorem mint_mem_factoryGradedSpan (F : DFoldColumnFactory c Pp)
+theorem mint_mem_factoryGradedSpan (F : DFoldColumnFactory H c Pp)
     (k n : ℕ) (hk1 : k < n) (hk2 : k < c) :
     Pp.birth (F.addr ⟨k, hk2⟩) F.packet ∈ factoryGradedSpan Pp F n := by
   apply Submodule.subset_span
@@ -272,7 +273,7 @@ theorem mint_mem_factoryGradedSpan (F : DFoldColumnFactory c Pp)
 
 /-- **ALL COLUMNS LIE IN THE TERMINAL SPAN**: at terminal depth `N ≥ c`
 the whole column batch is graded. -/
-theorem columns_mem_terminal_span (F : DFoldColumnFactory c Pp)
+theorem columns_mem_terminal_span (F : DFoldColumnFactory H c Pp)
     (N : ℕ) (hN : c ≤ N) (j : Fin c) :
     factoryColumn Pp F j ∈ factoryGradedSpan Pp F N := by
   have hjc : (j : ℕ) < c := j.isLt
@@ -281,7 +282,7 @@ theorem columns_mem_terminal_span (F : DFoldColumnFactory c Pp)
 /-- **THE RUN IS GRADED BY THE SPAN** (the twin of the landed
 `run_terminal_birth_graded`): the terminal run's mint at the column's
 address lands in the depth-`N` birth-graded span. -/
-theorem run_terminal_birth_graded_columns (F : DFoldColumnFactory c Pp)
+theorem run_terminal_birth_graded_columns (F : DFoldColumnFactory H c Pp)
     (schedule : ℕ → D) (N : ℕ) (j : Fin c) (hj : (j : ℕ) < N) :
     Pp.birth (F.addr j) (Pp.nativeRun schedule (factoryWave Pp F) N).1
       ∈ factoryGradedSpan Pp F N := by
@@ -326,7 +327,7 @@ one-hole carry (the ell-power carry structure lives inside B23's
 kernel-green discharge, consumed whole). -/
 def divisionFactory {A H : Type*} [AddCommGroup A] [Module ℚ A] [AddCommGroup H]
     {c ell : ℕ} (T : GSTNativeColumnConstruction.NativeColumnTransport A H c ell) :
-    DFoldColumnFactory c (divisionProgram T) where
+    DFoldColumnFactory H c (divisionProgram T) where
   proj := T.P
   basis := T.b
   shape := freeShape 1
@@ -400,7 +401,7 @@ reads the integral receipt of its carried seed.  Whatever B24's
 graph transport and exotic-space projection produce, if they produce
 letters reading the receipts, the factory mints the matching
 columns. -/
-structure GraphExoticLetterSupply (c s : ℕ) {A H : Type*} [AddCommGroup A]
+structure GraphExoticLetterSupply (c s : ℕ) {A : Type*} (H : Type*) [AddCommGroup A]
     [Module ℚ A] [AddCommGroup H] (cl : A →ₗ[ℚ] (Fin c → ℚ)) where
   /-- INTEGRAL LAYER: the integralized projection. -/
   proj : H →+ (Fin c → ℤ)
@@ -421,7 +422,7 @@ structure GraphExoticLetterSupply (c s : ℕ) {A H : Type*} [AddCommGroup A]
 letters are the route-landed landings (zero fold operators, the owner's
 green idiom, GSTResidualProducerComposition.lean:227-234). -/
 def graphExoticProgram {A H : Type*} [AddCommGroup A] [Module ℚ A] [AddCommGroup H]
-    {c s : ℕ} {cl : A →ₗ[ℚ] (Fin c → ℚ)} (S : GraphExoticLetterSupply c s cl) :
+    {c s : ℕ} {cl : A →ₗ[ℚ] (Fin c → ℚ)} (S : GraphExoticLetterSupply c s H cl) :
     GSTPersistentDFold.Program (Fin ((freeShape s).holes)) (Fin c) A (Fin c → ℚ) cl where
   nativeFold := fun _ => 0
   bettiFold := fun _ => 0
@@ -432,8 +433,8 @@ def graphExoticProgram {A H : Type*} [AddCommGroup A] [Module ℚ A] [AddCommGro
 
 /-- **ARM 2 — THE GRAPH/EXOTIC FACTORY.** -/
 def graphExoticFactory {A H : Type*} [AddCommGroup A] [Module ℚ A] [AddCommGroup H]
-    {c s : ℕ} {cl : A →ₗ[ℚ] (Fin c → ℚ)} (S : GraphExoticLetterSupply c s cl) :
-    DFoldColumnFactory c (graphExoticProgram S) where
+    {c s : ℕ} {cl : A →ₗ[ℚ] (Fin c → ℚ)} (S : GraphExoticLetterSupply c s H cl) :
+    DFoldColumnFactory H c (graphExoticProgram S) where
   proj := S.proj
   basis := S.basis
   shape := freeShape s
@@ -449,7 +450,7 @@ def graphExoticFactory {A H : Type*} [AddCommGroup A] [Module ℚ A] [AddCommGro
 matching law — one factory, same theorem. -/
 theorem graph_exotic_arm_minted {A H : Type*} [AddCommGroup A] [Module ℚ A]
     [AddCommGroup H] {c s : ℕ} {cl : A →ₗ[ℚ] (Fin c → ℚ)}
-    (S : GraphExoticLetterSupply c s cl) :
+    (S : GraphExoticLetterSupply c s H cl) :
     (∀ i j, cl (factoryColumn (graphExoticProgram S) (graphExoticFactory S) j) i
       = ((S.proj (S.basis j)) i : ℚ)) ∧
       (∀ j, factoryColumn (graphExoticProgram S) (graphExoticFactory S) j
@@ -464,7 +465,7 @@ their mint receipts.  Every letter is a BIRTH of the arm's own
 program from its permanent residual packet (`hborn`) — the letters
 themselves are minted, and the saturated separation read `hsat`
 gives their receipts. -/
-structure SaturatedBirthLetterSupply (c s : ℕ) {A H I₂ D₂ : Type*} [AddCommGroup A]
+structure SaturatedBirthLetterSupply (c s : ℕ) {A I₂ D₂ : Type*} (H : Type*) [AddCommGroup A]
     [Module ℚ A] [AddCommGroup H] (cl : A →ₗ[ℚ] (Fin c → ℚ))
     (Pp : GSTPersistentDFold.Program I₂ D₂ A (Fin c → ℚ) cl) where
   /-- INTEGRAL LAYER: the integralized projection. -/
@@ -495,7 +496,7 @@ owner's green idiom, GSTResidualProducerComposition.lean:227-234). -/
 def saturatedBirthProgram {A H I₂ D₂ : Type*} [AddCommGroup A] [Module ℚ A]
     [AddCommGroup H] {c s : ℕ} {cl : A →ₗ[ℚ] (Fin c → ℚ)}
     {Pp : GSTPersistentDFold.Program I₂ D₂ A (Fin c → ℚ) cl}
-    (S : SaturatedBirthLetterSupply c s cl Pp) :
+    (S : SaturatedBirthLetterSupply c s H cl Pp) :
     GSTPersistentDFold.Program (Fin ((freeShape s).holes)) (Fin c) A (Fin c → ℚ) cl where
   nativeFold := fun _ => 0
   bettiFold := fun _ => 0
@@ -508,8 +509,8 @@ def saturatedBirthProgram {A H I₂ D₂ : Type*} [AddCommGroup A] [Module ℚ A
 def saturatedBirthFactory {A H I₂ D₂ : Type*} [AddCommGroup A] [Module ℚ A]
     [AddCommGroup H] {c s : ℕ} {cl : A →ₗ[ℚ] (Fin c → ℚ)}
     {Pp : GSTPersistentDFold.Program I₂ D₂ A (Fin c → ℚ) cl}
-    (S : SaturatedBirthLetterSupply c s cl Pp) :
-    DFoldColumnFactory c (saturatedBirthProgram S) where
+    (S : SaturatedBirthLetterSupply c s H cl Pp) :
+    DFoldColumnFactory H c (saturatedBirthProgram S) where
   proj := S.proj
   basis := S.basis
   shape := freeShape s
@@ -526,7 +527,7 @@ the matching law — one factory, same theorem. -/
 theorem saturated_birth_arm_minted {A H I₂ D₂ : Type*} [AddCommGroup A] [Module ℚ A]
     [AddCommGroup H] {c s : ℕ} {cl : A →ₗ[ℚ] (Fin c → ℚ)}
     {Pp : GSTPersistentDFold.Program I₂ D₂ A (Fin c → ℚ) cl}
-    (S : SaturatedBirthLetterSupply c s cl Pp) :
+    (S : SaturatedBirthLetterSupply c s H cl Pp) :
     (∀ i j, cl (factoryColumn (saturatedBirthProgram S) (saturatedBirthFactory S) j) i
       = ((S.proj (S.basis j)) i : ℚ)) ∧
       (∀ j, factoryColumn (saturatedBirthProgram S) (saturatedBirthFactory S) j
@@ -541,10 +542,10 @@ permanent residual packets. -/
 theorem saturated_double_birth {A H I₂ D₂ : Type*} [AddCommGroup A] [Module ℚ A]
     [AddCommGroup H] {c s : ℕ} {cl : A →ₗ[ℚ] (Fin c → ℚ)}
     {Pp : GSTPersistentDFold.Program I₂ D₂ A (Fin c → ℚ) cl}
-    (S : SaturatedBirthLetterSupply c s cl Pp) (j : Fin c) :
+    (S : SaturatedBirthLetterSupply c s H cl Pp) (j : Fin c) :
     factoryColumn (saturatedBirthProgram S) (saturatedBirthFactory S) j
       = ∑ k, Pp.birth (S.baddr j k) (S.bpacket j k) := by
-  rw [(saturated_birth_arm_minted Pp S).2 j]
+  rw [(saturated_birth_arm_minted S).2 j]
   exact Finset.sum_congr rfl fun k _ => S.hborn j k
 
 /-! ## §9 One factory, every family — the compatibility contract -/
@@ -553,7 +554,7 @@ theorem saturated_double_birth {A H I₂ D₂ : Type*} [AddCommGroup A] [Module 
 the factory — the columns exist as an explicit family obeying the
 matching law (the `hz_graph_exotic_columns_exist` shape,
 R6-B24/GSTHZColumnsGraphExotic.lean:478-480). -/
-theorem factory_columns_exist (F : DFoldColumnFactory c Pp) :
+theorem factory_columns_exist (F : DFoldColumnFactory H c Pp) :
     ∃ Z : Fin c → A, ∀ i j, cl (Z j) i = ((F.proj (F.basis j)) i : ℚ) :=
   ⟨fun j => factoryColumn Pp F j, factory_columns_match Pp F⟩
 
@@ -567,7 +568,7 @@ identically to the MINTED factory columns.  Every landed arm's family
 saturated-residual columns — witnesses the same matching law at the
 shared datum, so all of them read identically to the factory's
 outputs: the families are COMPATIBLE, never duplicated. -/
-theorem factory_family_read_compatibility (F : DFoldColumnFactory c Pp)
+theorem factory_family_read_compatibility (F : DFoldColumnFactory H c Pp)
     (Z : Fin c → A)
     (hZ : ∀ i j, cl (Z j) i = ((F.proj (F.basis j)) i : ℚ)) (i j : Fin c) :
     cl (factoryColumn Pp F j) i = cl (Z j) i :=

@@ -126,10 +126,16 @@ theorem aeval_isHomogeneous_of_one {σ₁ σ₂ : Type*}
     have h1 : Finsupp.weight 1 e = ∑ k ∈ e.support, 1 * e k := by
       -- R9-R09: the vintage weight is the `(linearCombination ℕ w).toAddMonoidHom`
       -- composition; the pin's own unfold chain kills it in one pass
-      -- (MvPolynomial_Homogeneous.lean:65-67).
+      -- (MvPolynomial_Homogeneous.lean:65-67).  R9-R11a (run 323 :126 kill):
+      -- the residue the pin chain leaves here is the folded
+      -- `Finsupp.sum e fun _ c => c` against the `1 * e k` RHS — the
+      -- `2 * e k`-free arithmetic the pin never faced (its twin compares two
+      -- suprema): the unfold `Finsupp.sum` (∑ over the support) and `one_mul`
+      -- melt both sides to `∑ k ∈ e.support, e k`, a real consequence (the
+      -- weight at `w = 1` IS the support sum of the exponents).
       simp only [Finsupp.weight, LinearMap.toAddMonoidHom_coe, Finsupp.linearCombination,
         Pi.one_apply, Finsupp.coe_lsum, LinearMap.coe_smulRight, LinearMap.id_coe, id,
-        smul_eq_mul, mul_one]
+        smul_eq_mul, mul_one, one_mul, Finsupp.sum]
     rw [← h1]; exact hwen
   -- the product of the degree-`e k` factors is homogeneous of degree n
   have hprod : IsHomogeneous (∏ k ∈ e.support, (φ k) ^ e k) n := by
@@ -333,10 +339,19 @@ theorem blockAwayMap_surjective (M : ℕ) (c : Fin M) (a : Fin (2 * M)) :
   | simp only [HomogeneousLocalization.Away.map_mk]
   have hsec : (blockProjGradedHom M c) (blockSection M c b) = b :=
     blockSection_apply_eq M c b
-  rewrite [hsec]
-  first
-  | rfl
-  | (apply HomogeneousLocalization.val_injective; rw [HomogeneousLocalization.Away.val_mk, HomogeneousLocalization.Away.val_mk])
+  -- R9-R11a (run 323 :336 kill): `rewrite [hsec]` on the `map_mk`-produced
+  -- goal abstracts the NUMERATOR slot of `Away.mk`, whose membership-proof
+  -- argument's TYPE still names the un-rewritten value — the motive
+  -- `fun _a => mk … _a (map_mem … ht)` is ill-typed (the error body's own
+  -- application-type-mismatch display).  The corpus's own fallback route
+  -- closes without ever abstracting under the dependent proof: `val` is
+  -- injective, `Away.val_mk` rewrites BOTH sides to plain fractions (whose
+  -- statements do not mention the membership proofs at all), and only THEN
+  -- does `hsec` rewrite the numerator — the two `val_mk`s first, `hsec`
+  -- last, the residue closed by `rw`'s own `rfl` (proof irrelevance).
+  apply HomogeneousLocalization.val_injective
+  rw [HomogeneousLocalization.Away.val_mk,
+    HomogeneousLocalization.Away.val_mk, hsec]
 
 /-! ## §8 The per-chart cascade -/
 
@@ -713,11 +728,15 @@ theorem lineBlockEmbedding_image (M : ℕ) (c : Fin M)
         rw [heq]
       rw [x.2, lineGenericPoint_coheight] at h1
       simp at h1
-    -- R9-R09: the Scheme carrier carries Preorder, not PartialOrder —
-    -- `lt_of_le_of_ne` is unreachable; `Preorder.lt` IS `≤ ∧ ≠`, so the
-    -- conjunction closes it (the green corpus idiom,
-    -- GSTFiniteLinePointAlgebra.lean:1184-1186 `lineClosedPointAt_lt`).
-    have hlt : x.1 < (lineGenericPoint M c) := ⟨hle, hne⟩
+    -- R9-R11a (run 323 :720 kill): the carrier's `LT` is the specialization
+    -- preorder's OWN `lt` (`fun x y => y ⤳ x ∧ ¬x ⤳ y`, Topology/Defs/Filter),
+    -- NOT `≤ ∧ ≠` — the second slot demands `¬(x.1 ⤳ lineGenericPoint)`, i.e.
+    -- `¬(lineGenericPoint ≤ x.1)`; closed by the T0 antisymmetry of the
+    -- specialization order against `hle` and the coheight mismatch `hne`.
+    have hne' : ¬((lineGenericPoint M c) ≤ x.1) := by
+      intro hle'
+      exact hne (le_antisym hle hle')
+    have hlt : x.1 < (lineGenericPoint M c) := ⟨hle, hne'⟩
     have hcomp : lineComponentOf M x =
         ⟨lineGenericPoint M c, lineGenericPoint_coheight M c⟩ :=
       (lineComponentOf_unique M x _ hlt).symm

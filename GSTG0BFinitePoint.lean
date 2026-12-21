@@ -643,7 +643,7 @@ theorem finitePoint_pureDatum_chartHodge (p : ℕ) :
         (RationalSingularCohomology (finitePointAnalytification (M + 1))
           (2 * (q + 1))) :=
       finitePointCohomology_subsingleton (M + 1) _ (by omega)
-    exact ⟨0, Subsingleton.elim _ _⟩
+    exact ⟨0, @Subsingleton.elim _ hsub _ _⟩
 
 /-! ## Receipts (the kernel verdict is the arbiter) -/
 

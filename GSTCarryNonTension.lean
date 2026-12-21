@@ -581,8 +581,8 @@ at the channel charge (`channelCharge_not_carried`, R6-B11 §4) is a THEOREM
 here from the conditions alone: the carry route relaxes exactly by the
 charge's nonvanishing, and the relaxation theorem below keeps the wall
 intact for every charge that does not vanish. -/
-theorem not_carried_of_chargeRouteConditions {B : Type*} [AddCommGroup B]
-    [Module ℚ B] {T : Type*} [AddCommGroup T] (delta : B →+ T)
+theorem not_carried_of_chargeRouteConditions {B : Type} [AddCommGroup B]
+    [Module ℚ B] {T : Type} [AddCommGroup T] (delta : B →+ T)
     (hcond : ChargeRouteConditions delta) (E : Module.End ℚ B)
     (hn : IsNilpotent E) : ¬ ∀ b, delta (E b) = delta b :=
   fun hcarry => hcond.1
@@ -698,8 +698,8 @@ theorem rat_two_torsion_free : ∀ t : ℚ, (2 : ℤ) • t = 0 → t = 0 := by
     exact h
   have h2 : (2 : ℚ) • t = 0 := by rw [two_smul, hadd]
   calc t = (1 / 2 : ℚ) • ((2 : ℚ) • t) := by
-      rw [smul_smul]
-      norm_num
+        rw [smul_smul]
+        norm_num
     _ = 0 := by rw [h2, smul_zero]
 
 /-- **THE DETECTING CHARGE'S CONDITIONS, DISCHARGED AT ITS OWN TARGET.**  A
@@ -727,7 +727,7 @@ theorem relaxation_of_nonzero_rat {Λ : Type} [AddCommGroup Λ]
 /-- **WALL 3, UNCONDITIONAL AT THE DETECTING CHARGE'S TARGET**: a nonzero
 ℚ-valued charge is carried by NO nilpotent defect — the nilpotent tension
 wall's contraposition with the torsion slot already discharged. -/
-theorem not_carried_of_nonzero_rat {B : Type*} [AddCommGroup B] [Module ℚ B]
+theorem not_carried_of_nonzero_rat {B : Type} [AddCommGroup B] [Module ℚ B]
     (delta : B →+ ℚ) (E : Module.End ℚ B)
     (hn : IsNilpotent E) (hne : delta ≠ 0) :
     ¬ ∀ b, delta (E b) = delta b :=

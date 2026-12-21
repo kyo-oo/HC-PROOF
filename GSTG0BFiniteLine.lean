@@ -330,17 +330,22 @@ theorem finiteLine_chartHodge_above (M : ℕ) [NeZero M]
     ChartHodgeStatement (finiteLineWorld M) (finiteLineHodgeDataHonest M A hspace ω) p := by
   show rationalHodgeSubspace ((finiteLineHodgeDataHonest M A hspace ω).hodgeBigrading p) ≤
     LinearMap.range ((finiteLineHodgeDataHonest M A hspace ω).cycleClass p)
-  -- (run 323 :320 kill) the defeq-bridge show (the landed :618 twin,
-  -- `GSTG0BFinitePoint.lean:618-623`): the stash equation is re-spelled at
-  -- THIS file's own route BEFORE the rewrite, so the substituted
-  -- `stashBigrading` term is spelling-consistent with the goal's outer
-  -- `rationalHodgeSubspace` application and the second `rw` pattern
-  -- elaborates syntactically — the seam is crossed once, at the `from`
-  -- application, at default transparency, never by `kabstract`.
-  rw [show (finiteLineHodgeDataHonest M A hspace ω).hodgeBigrading p =
-      stashBigrading (RationalSingularCohomology A (2 * p)) (2 * p) from
-    finiteLineHodgeDataHonest_hstash M A hspace ω p hp,
-    rationalHodgeSubspace_stash_eq_bot p (by omega)]
+  -- R9-R11a (run 323 :343 kill): the compound `rw` asked kabstract to match
+  -- the kit lemma's `rationalHodgeSubspace (stashBigrading ?VQ (2 * p))` LHS
+  -- against the spliced stash term, and the match failed (the CI error body:
+  -- pattern not found).  The corpus's own green route (this file's
+  -- `finiteLineG0BField_fiber_stash` :244-246, the twin
+  -- `GSTFiniteLinePrimitiveXSource.lean:234-239`) never asks kabstract to
+  -- cross the stash seam: the equation is consumed as its OWN `have`, at the
+  -- GOAL's own spelling of the bigrading (so the outer `rw [hbot]` is a
+  -- purely local syntactic match), and the stash rewrite + the dead-fiber
+  -- lemma both land INSIDE that `have` — the seam crossed at default
+  -- transparency by `rw`'s LHS and `exact`'s defeq, never by kabstract.
+  have hbot : rationalHodgeSubspace
+      ((finiteLineHodgeDataHonest M A hspace ω).hodgeBigrading p) = ⊥ := by
+    rw [finiteLineHodgeDataHonest_hstash M A hspace ω p hp]
+    exact rationalHodgeSubspace_stash_eq_bot p (by omega)
+  rw [hbot]
   exact bot_le
 
 /-- **THE FULL CHART ROW OF THE CONSTRUCTED FIELD.**  The chart Hodge
@@ -549,6 +554,21 @@ theorem finiteLine_pureDatum_chartHodge_one_of_spanTop (M : ℕ) [NeZero M]
   refine (pureG0BDatum_chartHodgeStatement_iff (finiteLineWorld M) A 1
     (finiteLineHodgeDataHonest M A hspace ω).cycleClass).mpr ?_
   intro x
+  -- R9-R11a (run 323 :562/:563 kill): the iff's binder gives
+  -- `x : RationalSingularCohomology A (2 * 1)` — the Stage-2F spelling —
+  -- while the span seam below lives at the raw-space family's spelling
+  -- (`finiteLinePointClass : Fin M → singularCohomologyOf A.space 2`), and
+  -- the `mem_top`/`mem_span_range_iff_exists_fun` elaborations demand the
+  -- Module-class at the Stage-2F carrier, where synthesis hits the
+  -- span-seam instance diamond.  The wave-57 structure bridges
+  -- (`GSTAmbientLineChartLaw.lean:103-116`, via the rfl bridge
+  -- `GSTSingularCohomologyMaps.singularCohomologyOf_eq`) provide both
+  -- classes LOCALLY through the raw instances — no diamond, no synthesis
+  -- against the chart-carrier spelling.
+  haveI hacg : AddCommGroup (RationalSingularCohomology A (2 * 1)) :=
+    inferInstanceAs (AddCommGroup (singularCohomologyOf A.space 2))
+  haveI hmod : Module ℚ (RationalSingularCohomology A (2 * 1)) :=
+    inferInstanceAs (Module ℚ (singularCohomologyOf A.space 2))
   -- (run 323 :526/:530 kill) the named-ascension discipline (the green twin
   -- `exists_decomp_of_fiber_eq`'s architecture,
   -- `GSTFiniteLinePrimitiveXSource.lean:143-156, :217-221`): the span

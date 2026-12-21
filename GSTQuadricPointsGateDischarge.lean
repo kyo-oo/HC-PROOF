@@ -240,7 +240,7 @@ private theorem cone_pair_sum (m : ℕ) (v : Fin (2 * m + 2) → ℂ)
   have hsplit : ∑ a : Fin (m + 1),
       v ((a : Fin (m + 1)).castLE (by omega)) *
         v (Fin.mk (2 * m + 1 - (a : ℕ)) (by omega)) =
-      v (quadPairRep m j).castLE (by omega) *
+      v ((quadPairRep m j).castLE (by omega)) *
         v (Fin.mk (2 * m + 1 - ((quadPairRep m j) : ℕ)) (by omega)) +
       ∑ a ∈ Finset.univ.erase (quadPairRep m j),
         v ((a : Fin (m + 1)).castLE (by omega)) *
@@ -250,7 +250,7 @@ private theorem cone_pair_sum (m : ℕ) (v : Fin (2 * m + 2) → ℂ)
         v (Fin.mk (2 * m + 1 - (a : ℕ)) (by omega)))
       (Finset.mem_univ (quadPairRep m j))).symm
   rw [← hsum, hsplit]
-  have hrep : v (quadPairRep m j).castLE (by omega) *
+  have hrep : v ((quadPairRep m j).castLE (by omega)) *
       v (Fin.mk (2 * m + 1 - ((quadPairRep m j) : ℕ)) (by omega)) =
       v j * v (quadPartner m j) := by
     by_cases hj : (j : ℕ) ≤ m
@@ -897,7 +897,7 @@ private noncomputable def quadricPointsGateConeRatios (m : ℕ) (x : quadricCone
     quadFree m (quadricPointsGateConeIndex m x) → ℂ :=
   fun e => x.val (e : Fin (2 * m + 2)) / x.val (quadricPointsGateConeIndex m x)
 
-/-- **THE SCALING INVARIANCE and THE BACKWARD MAP** are stated and proved AFTER
+/- **THE SCALING INVARIANCE and THE BACKWARD MAP** are stated and proved AFTER
 §4's reconstruction machinery (they consume the workhorse `quadSectionCoords`
 and the reconstruction `quadChartPointSection_of_section` — the
 `coneSectionSmul`/`projGateSection` twin order, `GSTProjectivePointsGate.lean:1686-1759`). -/

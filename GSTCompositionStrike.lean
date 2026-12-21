@@ -73,7 +73,7 @@ def swapP₁ (S : Module.End ℚ M) : Module.End ℚ M :=
   (2 : ℚ)⁻¹ • (LinearMap.id - S)
 
 theorem two_inv_ne_zero : (2 : ℚ)⁻¹ ≠ 0 := by
-  inv_ne_zero two_ne_zero
+  exact inv_ne_zero two_ne_zero
 
 /-- **PARTITION OF UNITY.**  `P₀ + P₁ = 1`. -/
 theorem swapProjectors_sum (S : Module.End ℚ M) :
@@ -92,7 +92,7 @@ theorem swapP₀_idem (S : Module.End ℚ M) (hS : S.comp S = LinearMap.id) :
     simpa using h1
   have e2 : S ((2 : ℚ)⁻¹ • (x + S x)) = (2 : ℚ)⁻¹ • (S x + x) := by
     rw [LinearMap.map_smul, LinearMap.map_add, hSx]
-  show (2 : ℚ)⁻¹ • ((2 : ℚ)⁻¹ • (x + S x) + (2 : ℚ)⁻¹ • (S x + x))
+  show (2 : ℚ)⁻¹ • ((2 : ℚ)⁻¹ • (x + S x) + S ((2 : ℚ)⁻¹ • (x + S x)))
       = (2 : ℚ)⁻¹ • (x + S x)
   rw [e2]
   module
@@ -105,7 +105,7 @@ theorem swapP₁_idem (S : Module.End ℚ M) (hS : S.comp S = LinearMap.id) :
     simpa using h1
   have e4 : S ((2 : ℚ)⁻¹ • (x - S x)) = (2 : ℚ)⁻¹ • (S x - x) := by
     rw [LinearMap.map_smul, LinearMap.map_sub, hSx]
-  show (2 : ℚ)⁻¹ • ((2 : ℚ)⁻¹ • (x - S x) - (2 : ℚ)⁻¹ • (S x - x))
+  show (2 : ℚ)⁻¹ • ((2 : ℚ)⁻¹ • (x - S x) - S ((2 : ℚ)⁻¹ • (x - S x)))
       = (2 : ℚ)⁻¹ • (x - S x)
   rw [e4]
   module
@@ -119,7 +119,7 @@ theorem swapProjectors_orthogonal (S : Module.End ℚ M)
     simpa using h1
   have e4 : S ((2 : ℚ)⁻¹ • (x - S x)) = (2 : ℚ)⁻¹ • (S x - x) := by
     rw [LinearMap.map_smul, LinearMap.map_sub, hSx]
-  show (2 : ℚ)⁻¹ • ((2 : ℚ)⁻¹ • (x - S x) + (2 : ℚ)⁻¹ • (S x - x)) = (0 : M)
+  show (2 : ℚ)⁻¹ • ((2 : ℚ)⁻¹ • (x - S x) + S ((2 : ℚ)⁻¹ • (x - S x))) = (0 : M)
   rw [e4]
   module
 
@@ -190,7 +190,9 @@ def swapMatrix : Matrix (Fin 2) (Fin 2) ℚ :=
   !![0, 1; 1, 0]
 
 theorem swapMatrix_mul_self : swapMatrix * swapMatrix = 1 := by
-  norm_num [swapMatrix, Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_two]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [swapMatrix, Matrix.mul_apply, Matrix.one_apply, Matrix.of_apply]
 
 /-- The off-diagonal matrix unit `E₀₁` (the (0,1)-entry unit). -/
 def offdiagUnit : Matrix (Fin 2) (Fin 2) ℚ :=
@@ -211,7 +213,7 @@ theorem offdiagUnit_eq (a b : ℚ) :
       = (a • (1 : Matrix (Fin 2) (Fin 2) ℚ) + b • swapMatrix) 1 0 := by
     rw [h]
   simp [offdiagUnit, swapMatrix, Matrix.smul_apply, Matrix.add_apply,
-    Matrix.one_apply, Matrix.of_apply] at h00 h01 h10
+    Matrix.of_apply] at h00 h01 h10
   linarith
 
 /-- **THE STANDARD BLOCK PROJECTORS.**  `E₀₀` and `E₁₁` are the standard
@@ -228,8 +230,10 @@ operator-algebra obstruction — but the carrier is the standard block
 decomposition, not the eigenprojectors. -/
 theorem offdiagUnit_sandwich :
     stdE₀₀ * swapMatrix * stdE₁₁ = offdiagUnit := by
-  norm_num [stdE₀₀, stdE₁₁, swapMatrix, offdiagUnit, Matrix.mul_apply,
-    Matrix.of_apply, Fin.sum_univ_two]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [stdE₀₀, stdE₁₁, swapMatrix, offdiagUnit, Matrix.mul_apply,
+      Matrix.of_apply, Fin.sum_univ_two]
 
 /-! ## §3 The pairing bridge -/
 
@@ -238,8 +242,10 @@ composition: `CycleClassOperatorPair.comp` (the corpus's product,
 GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra.lean:243) realizes the
 composite operator — the geometric content of the composition strike is the
 pairing's own composition law. -/
-theorem pairComp_bridge {V H p} (P Q : CycleClassOperatorPair V H p) :
-    (P.comp Q).cohomologyOperator = P.cohomologyOperator.comp Q.cohomologyOperator := by
+theorem pairComp_bridge {V H p}
+    (P Q : GSTClassicalHodgeCycleOperatorNaturality.CycleClassOperatorPair V H p) :
+    (GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra.CycleClassOperatorPair.comp P Q).cohomologyOperator =
+      P.cohomologyOperator.comp Q.cohomologyOperator := by
   rfl
 
 end GSTCompositionStrike

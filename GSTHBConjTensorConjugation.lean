@@ -315,7 +315,7 @@ noncomputable def hbConjTensorConjugation (VQ : Type) [AddCommGroup VQ]
   push_smul := by
     intro c x
     induction x using TensorProduct.induction_on with
-    | zero => rw [smul_zero, map_zero, map_zero, smul_zero]
+    | zero => rw [smul_zero, map_zero, smul_zero]
     | tmul d v =>
         show TensorProduct.map (conjQ : ℂ →ₗ[ℚ] ℂ) (LinearMap.id : VQ →ₗ[ℚ] VQ)
             (c • (d ⊗ₜ[ℚ] v)) =
@@ -331,7 +331,7 @@ noncomputable def hbConjTensorConjugation (VQ : Type) [AddCommGroup VQ]
   rational_fixed := by
     intro v
     rw [complexificationMapQ_apply, TensorProduct.map_tmul,
-      conjQ_apply, hbConjC_one]
+      conjQ_apply, hbConjC_one, LinearMap.id_apply]
 
 /-! ## §4 The receipt battery -/
 
@@ -344,7 +344,7 @@ theorem hbConjTensorConjugation_map_tmul {VQ : Type} [AddCommGroup VQ]
       hbConjC c ⊗ₜ[ℚ] v := by
   show TensorProduct.map (conjQ : ℂ →ₗ[ℚ] ℂ) (LinearMap.id : VQ →ₗ[ℚ] VQ)
       (c ⊗ₜ[ℚ] v) = _
-  rw [TensorProduct.map_tmul, conjQ_apply]
+  rw [TensorProduct.map_tmul, conjQ_apply, LinearMap.id_apply]
 
 /-- **THE TENSOR CONJUGATION IS AN INVOLUTION** — the double application is
 the identity, stated without `Function.Involutive` (the landed twins'
@@ -370,6 +370,7 @@ theorem hbConjugateSpan_bot' {VQ : Type} [AddCommGroup VQ] [Module ℚ VQ]
   apply Submodule.span_le.2
   rintro y ⟨x, rfl⟩
   have hx0 : (x : Complexification VQ) = 0 := (Submodule.mem_bot ℂ).mp x.2
+  show κ.map (x : Complexification VQ) ∈ (⊥ : Submodule ℂ (Complexification VQ))
   rw [hx0, map_zero]
   exact (Submodule.mem_bot ℂ).mpr rfl
 
@@ -387,7 +388,7 @@ theorem hbConjTensorConjugation_conjugateSpan_top {VQ : Type} [AddCommGroup VQ]
   · intro _
     exact Submodule.subset_span
       ⟨⟨(hbConjTensorConjugation VQ).map z, Submodule.mem_top⟩,
-        hbConjTensorConjugation_conj_conj VQ z⟩
+        hbConjTensorConjugation_conj_conj z⟩
 
 /-- **NO ROGUE CONJUGATION** — the interface's own rigidity theorem (its
 statement names no conjugation, so it survives any interface repair): any two

@@ -594,7 +594,7 @@ Lean by repo law)
 #check @GSTHZColumnsSaturatedBirth.hz_family_read_compatibility
 #check @GSTHZColumnsSaturatedBirth.hz_saturated_residual_family_agrees_with_support_transport
 
-/-- Consumed upstream (the residual reserve, the saturated separation
+/- Consumed upstream (the residual reserve, the saturated separation
 corpus, the recycled cycle birth producer; citation receipts). -/
 #check @GSTOwnerPrimeResidualReserve.ResidualReserve
 #check @GSTOwnerPrimeResidualReserve.back

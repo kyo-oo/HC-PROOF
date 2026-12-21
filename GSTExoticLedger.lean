@@ -287,7 +287,7 @@ theorem defect_residual_rank_eq_extinguished (s : GSTNCohomology.NShape)
 /-- **D-2 row — δ is a cardinal wave defect**: the wave index is the
 producer's cutoff measure on the navigated state
 (`GSTExoticDefectOperator.defectOperator_cardinalWaveDefect`). -/
-theorem defectOperator_cardinalWaveDefect (s : GSTNCohomology.NShape)
+def defectOperator_cardinalWaveDefect (s : GSTNCohomology.NShape)
     (κ : Fin s.holes → ℚ) :
     GSTCardinalDefectTermination.CardinalWaveDefect (GSTNCohomologyV3.HoleCoordinates s) :=
   GSTExoticDefectOperator.defectOperator_cardinalWaveDefect s κ
@@ -389,7 +389,7 @@ theorem budget_of_label_surplus {n : ℕ} {labels : Set (Fin (n + 1) → ZMod 3)
 /-- **D-2 row — the producer's own defect**: the successor fold on the
 surplus-label budget carries the cutoff measure
 (`GSTCardinalDefectTermination.successorFold_cardinalWaveDefect`). -/
-theorem successorFold_cardinalWaveDefect (k : ℕ) :
+def successorFold_cardinalWaveDefect (k : ℕ) :
     GSTCardinalDefectTermination.CardinalWaveDefect (Fin k → ℚ) :=
   GSTCardinalDefectTermination.successorFold_cardinalWaveDefect k
 

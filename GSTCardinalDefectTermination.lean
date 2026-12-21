@@ -25,7 +25,22 @@ the recurrence driving `window_capacity_ratchet`. -/
 theorem surplus_budget_recurrence {n c : ℕ} (h : 3 ^ n < c) :
     c - 3 ^ (n + 1) < c - 3 ^ n := by
   rw [pow_succ]
+  -- omega needs the atom `3 ^ n` positive: without it its witness collapses
+  -- the atom to 0 and `c - 3 ^ n * 3 < c - 3 ^ n` admits the false model.
+  have h3 : 0 < 3 ^ n := Nat.pow_pos (by omega)
   omega
+
+/-- **EVERY DEPTH IS OUTSTRIPPED BY ITS OWN TERNARY CAPACITY**: standalone
+(no context hypotheses) so that `induction m` leaves the induction hypothesis
+directly usable — in context, `induction m` auto-generalizes the dependent
+hypothesis `L.card ≤ m` into the goal and strands the IH behind it. -/
+theorem nat_lt_three_pow (m : ℕ) : m < 3 ^ m := by
+  induction m with
+  | zero => norm_num
+  | succ m ih =>
+      rw [pow_succ]
+      have hpos : 0 < 3 ^ m := Nat.pow_pos (by omega)
+      omega
 
 /-- **THE PRODUCER'S LABEL BUDGET IS A TERMINATING WAVE MEASURE**: the surplus
 extraction (`GSTCardinalWaveProducer.label_surplus_sources` : `3 ^ n < L.card`)
@@ -42,11 +57,7 @@ theorem producer_label_budget_terminates {n : ℕ}
   · omega
   · exact fun m hm => surplus_budget_recurrence hm
   · intro m hm
-    have h1 : m < 3 ^ m := by
-      induction m with
-      | zero => simp
-      | succ m ih =>
-          rw [pow_succ]; have hpos : 0 < 3 ^ m := Nat.pow_pos (by omega); omega
+    have h1 := nat_lt_three_pow m
     omega
 
 /-! ## §2 The cardinal-recursive defect system and termination -/
@@ -91,7 +102,7 @@ theorem defect_iterates_vanish_of_le {B : Type*} [AddCommGroup B] [Module ℚ B]
 theorem defect_iterates_terminate {B : Type*} [AddCommGroup B] [Module ℚ B]
     (D : CardinalWaveDefect B) (x : B) :
     (D.defect ^ (D.waveIndex x + 1)) x = 0 :=
-  defect_iterates_vanish_of_le D (D.waveIndex x) x Nat.le_rfl
+  defect_iterates_vanish_of_le D (D.waveIndex x) x (Nat.le_refl _)
 
 /-- **BOUNDED WAVE INDEX ⟹ NILPOTENCE** (the telescope's nilpotence input,
 `GSTOwnerExoticGluing.surjective_return_of_nilpotent`). -/
@@ -134,8 +145,9 @@ theorem liveCutoff_successorFold_lt {k : ℕ} (x : Fin k → ℚ) (hx : 0 < live
     · have hxj : x ⟨(j : ℕ) + 1, hj'⟩ ≠ 0 := by
         simp only [successorFold, LinearMap.coe_mk, AddHom.coe_mk, dif_pos hj'] at hj
         exact hj
-      have h2 : (j : ℕ) + 1 + 1 ≤ liveCutoff x :=
-        Finset.le_sup (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hxj⟩)
+      have h2 : (j : ℕ) + 1 + 1 ≤ liveCutoff x := by
+        unfold liveCutoff
+        exact Finset.le_sup (Finset.mem_filter.mpr ⟨Finset.mem_univ ⟨(j : ℕ) + 1, hj'⟩, hxj⟩)
       show (j : ℕ) + 1 ≤ liveCutoff x - 1
       omega
     · simp only [successorFold, LinearMap.coe_mk, AddHom.coe_mk, dif_neg hj'] at hj
@@ -144,7 +156,12 @@ theorem liveCutoff_successorFold_lt {k : ℕ} (x : Fin k → ℚ) (hx : 0 < live
 
 /-- **THE PRODUCER'S DEFECT IS A CARDINAL WAVE DEFECT**: the successor fold
 carries the cutoff measure (its index-zero sector is the zero state). -/
-theorem successorFold_cardinalWaveDefect (k : ℕ) :
+-- `CardinalWaveDefect` is a STRUCTURE carrying data (`defect`, `waveIndex`),
+-- so this instance is a data term, not a proof: the `theorem` keyword is
+-- rejected ("type of theorem ... is not a proposition"), and downstream files
+-- (`GSTExoticLedger`, `GSTExoticDefectOperator`, `GSTCardinalWaveArbitraryV`)
+-- consume it as data, e.g. `(successorFold_cardinalWaveDefect k).annihilation`.
+def successorFold_cardinalWaveDefect (k : ℕ) :
     CardinalWaveDefect (Fin k → ℚ) where
   defect := successorFold k
   waveIndex := liveCutoff
@@ -155,8 +172,9 @@ theorem successorFold_cardinalWaveDefect (k : ℕ) :
       by_cases hxi : x i = 0
       · exact hxi
       · exfalso
-        have h2 : (i : ℕ) + 1 ≤ liveCutoff x :=
-          Finset.le_sup (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hxi⟩)
+        have h2 : (i : ℕ) + 1 ≤ liveCutoff x := by
+          unfold liveCutoff
+          exact Finset.le_sup (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hxi⟩)
         omega
     rw [hx0, map_zero]
   recurrence := fun x hx => liveCutoff_successorFold_lt x hx

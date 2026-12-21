@@ -279,7 +279,7 @@ annihilation and strict decrease of `successorFold_cardinalWaveDefect`
 — carried through the world's channel chart.  No `NShape`, no model
 world: the class holds at EVERY world `V` with ANY rational basis of its
 fiber. -/
-theorem defectAt_cardinalWaveDefect {k : ℕ}
+def defectAt_cardinalWaveDefect {k : ℕ}
     (b : Module.Basis (Fin k) ℚ (ClassicalHodgeFiber V H p))
     (κ : Fin k → ℚ) :
     CardinalWaveDefect (ClassicalHodgeFiber V H p) where

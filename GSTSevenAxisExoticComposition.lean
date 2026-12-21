@@ -321,10 +321,12 @@ theorem digitShiftDefect_pow_apply (d n : ℕ) (f : ExoticPi d → ℚ) :
       rw [pow_zero, Module.End.one_apply]
       by_cases hi : (i : ℕ) + 0 < d
       · rw [dif_pos hi]
+        -- R9-R11a (run 323 :325 kill): at the zero step the successor index
+        -- `⟨(i : ℕ) + 0, hi⟩` is DEFEQ to `i` (`Nat.add_zero` reduces on the
+        -- nose and the membership proofs are irrelevant), so `congr 1` closes
+        -- the whole goal — the `Fin.ext` descent below the corpus's succ-case
+        -- idiom is redundant here and fired on an empty goal list.
         congr 1
-        apply Fin.ext
-        change (i : ℕ) = (i : ℕ) + 0
-        omega
       · exact absurd (show (i : ℕ) + 0 < d by have := i.isLt; omega) hi
   | succ n ih =>
       intro i
@@ -428,12 +430,17 @@ theorem exoticDefect_iterate_apply {V : SmoothProjectiveComplexScheme}
           hdiv := S.hdiv,
           hcarry := S.hcarry } := by
   intro S n
+  -- R9-R11a (run 323 :433/:436 kill): `induction … generalizing S` REINTRODUCES
+  -- `S` in each case (Lean 4 semantics), so the goal already carries `S` in
+  -- context and the per-case `intro S` fired on a binder-free goal — the
+  -- error body's own display confirms `S : SevenAxisExotic V p ell` present
+  -- with the case goal naked.  The zero case is then plain `rfl` (iterate
+  -- zero + `Module.End.one_apply`, both `rfl`) and the successor case runs
+  -- the outside-form peel below directly.
   induction n generalizing S with
   | zero =>
-      intro S
       rfl
   | succ n ih =>
-      intro S
       -- The successor peel is the OUTSIDE form `f^[n+1] a = f (f^[n] a)`
       -- (`Function.iterate_succ_apply'` — the corpus's iterate idiom,
       -- GSTFiniteLineWorldCarrier.lean:137, GSTCyclicOrbitSpan.lean:55):

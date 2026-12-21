@@ -630,7 +630,7 @@ Lean by repo law)
 #check @GSTHZColumnsGraphExotic.hz_family_read_compatibility
 #check @GSTHZColumnsGraphExotic.hz_graph_exotic_family_agrees_with_support_transport
 
-/-- Consumed upstream (the fold-source engine whose exactness pair mints
+/- Consumed upstream (the fold-source engine whose exactness pair mints
 the columns; citation receipts). -/
 #check @GSTRecursiveDFoldSource.FoldSourceState
 #check @GSTRecursiveDFoldSource.charge_free_sector_reads

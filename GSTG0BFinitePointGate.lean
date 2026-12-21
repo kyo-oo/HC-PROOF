@@ -301,8 +301,8 @@ spellings, the second of which (the trans-instance defeq `show`) is
 zero-token. -/
 theorem finitePointConjC_algebraMap (r : ℚ) :
     finitePointConjC (algebraMap ℚ ℂ r) = algebraMap ℚ ℂ r := by
-  rw [Complex.algebraMap_eq, Function.comp_apply, finitePointConjC_ofReal,
-    ← Function.comp_apply, ← Complex.algebraMap_eq]
+  show (starRingEnd ℂ) (algebraMap ℚ ℂ r) = algebraMap ℚ ℂ r
+  exact RingHom.map_rat_algebraMap (starRingEnd ℂ) r
 
 /-- **THE ℚ-LINEAR PACKAGE.**  `finitePointConjC` as a `LinearMap` over `ℚ` —
 the first factor of the tensor conjugation.  `Algebra.smul_def` is
@@ -336,6 +336,7 @@ theorem conjugateSpan_bot' {VQ : Type} [AddCommGroup VQ] [Module ℚ VQ]
   apply Submodule.span_le.2
   rintro y ⟨x, rfl⟩
   have hx0 : (x : Complexification VQ) = 0 := (Submodule.mem_bot ℂ).mp x.2
+  show κ.map ((x : Complexification VQ)) ∈ (⊥ : Submodule ℂ (Complexification VQ))
   rw [hx0, map_zero]
   exact (Submodule.mem_bot ℂ).mpr rfl
 
@@ -396,7 +397,7 @@ noncomputable def finitePointTensorConjugation (VQ : Type) [AddCommGroup VQ]
   push_smul := by
     intro c x
     induction x using TensorProduct.induction_on with
-    | zero => rw [smul_zero, map_zero, map_zero, smul_zero]
+    | zero => rw [smul_zero, map_zero, smul_zero]
     | tmul d v =>
         -- P-SEAM: the interface's conjugation factor, bridged to
         -- `finitePointConjC` by defeq (the A01 repair spelling).
@@ -414,7 +415,7 @@ noncomputable def finitePointTensorConjugation (VQ : Type) [AddCommGroup VQ]
   rational_fixed := by
     intro v
     rw [complexificationMapQ_apply, TensorProduct.map_tmul,
-      finitePointConjQ_apply, finitePointConjC_one]
+      finitePointConjQ_apply, finitePointConjC_one, LinearMap.id_apply]
 
 /-- **THE PURE-TENSOR RECEIPT** — the computation the interface's rigidity
 theorem performs, made a term. -/
@@ -424,7 +425,7 @@ theorem finitePointTensorConjugation_map_tmul {VQ : Type} [AddCommGroup VQ]
       finitePointConjC c ⊗ₜ[ℚ] v := by
   show TensorProduct.map finitePointConjQ (LinearMap.id : VQ →ₗ[ℚ] VQ)
       (c ⊗ₜ[ℚ] v) = _
-  rw [TensorProduct.map_tmul, finitePointConjQ_apply]
+  rw [TensorProduct.map_tmul, finitePointConjQ_apply, LinearMap.id_apply]
 
 /-- **THE TENSOR CONJUGATION IS AN INVOLUTION** — the double application is
 the identity, stated without `Function.Involutive` (no corpus attestation for
@@ -455,7 +456,7 @@ theorem conjugateSpan_tensor_top' {VQ : Type} [AddCommGroup VQ] [Module ℚ VQ] 
   · intro _
     exact Submodule.subset_span
       ⟨⟨(finitePointTensorConjugation VQ).map z, Submodule.mem_top⟩,
-        finitePointTensorConjugation_conj_conj VQ z⟩
+        finitePointTensorConjugation_conj_conj z⟩
 
 /-- **NO ROGUE CONJUGATION** — the interface's own rigidity theorem
 (`HodgeConjugation_map_unique`, `GSTG0BArbitraryWorld.lean:329-340`; its
@@ -498,7 +499,7 @@ noncomputable def finitePointOneStepGate (VQ : Type) [AddCommGroup VQ]
     intro a b hab
     rcases b with _ | q
     · have ha0 : a = 0 := by omega
-      rw [ha0, finitePointOneStepSteps_zero, finitePointOneStepSteps_zero]
+      rw [ha0, finitePointOneStepSteps_zero]
       exact le_top
     · rw [finitePointOneStepSteps_pos (q + 1) (by omega)]
       exact bot_le
@@ -598,7 +599,7 @@ noncomputable def finitePointVanishingGate
     (hvan : Subsingleton (RationalSingularCohomology A (2 * p))) :
     HodgeFiltrationGate (RationalSingularCohomology A (2 * p)) (2 * p) := by
   haveI := hvan
-  exact finitePointDeadGate _ (2 * p)
+  exact finitePointDeadGate (2 * p)
 
 /-- **THE G0-B FILTRATION GATE AT THE FINITE-POINT WORLD (THE FROZEN
 STATEMENT).**  The gate at the honest chart, EVERY weight, ZERO gates:

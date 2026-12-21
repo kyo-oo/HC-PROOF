@@ -311,8 +311,8 @@ the designated repair point C04-P1 in the module header carries three
 fallback spellings. -/
 theorem twelvePointConjC_algebraMap (r : ℚ) :
     twelvePointConjC (algebraMap ℚ ℂ r) = algebraMap ℚ ℂ r := by
-  rw [Complex.algebraMap_eq, Function.comp_apply, twelvePointConjC_ofReal,
-    ← Function.comp_apply, ← Complex.algebraMap_eq]
+  show (starRingEnd ℂ) (algebraMap ℚ ℂ r) = algebraMap ℚ ℂ r
+  exact RingHom.map_rat_algebraMap (starRingEnd ℂ) r
 
 /-- **THE ℚ-LINEAR PACKAGE.**  `twelvePointConjC` as a `LinearMap` over `ℚ` —
 the first factor of the tensor conjugation.  `Algebra.smul_def` is
@@ -328,6 +328,7 @@ noncomputable def twelvePointConjQ : ℂ →ₗ[ℚ] ℂ where
     have hreal : twelvePointConjC (algebraMap ℚ ℂ r) = algebraMap ℚ ℂ r :=
       twelvePointConjC_algebraMap r
     rw [Algebra.smul_def, twelvePointConjC_mul, hreal, ← Algebra.smul_def]
+    rfl
 
 @[simp]
 theorem twelvePointConjQ_apply (z : ℂ) : twelvePointConjQ z = twelvePointConjC z :=
@@ -345,6 +346,7 @@ theorem conjugateSpan_bot' {VQ : Type} [AddCommGroup VQ] [Module ℚ VQ]
   apply Submodule.span_le.2
   rintro y ⟨x, rfl⟩
   have hx0 : (x : Complexification VQ) = 0 := (Submodule.mem_bot ℂ).mp x.2
+  show κ.map ((x : Complexification VQ)) ∈ (⊥ : Submodule ℂ (Complexification VQ))
   rw [hx0, map_zero]
   exact (Submodule.mem_bot ℂ).mpr rfl
 
@@ -407,7 +409,7 @@ noncomputable def twelvePointTensorConjugation (VQ : Type) [AddCommGroup VQ]
   push_smul := by
     intro c x
     induction x using TensorProduct.induction_on with
-    | zero => rw [smul_zero, map_zero, map_zero, smul_zero]
+    | zero => rw [smul_zero, map_zero, smul_zero]
     | tmul d v =>
         -- C04-P-SEAM: the repaired interface's conjugation factor
         -- `Complex.mk c.re (-c.im)` bridged to `twelvePointConjC c` by the
@@ -426,7 +428,7 @@ noncomputable def twelvePointTensorConjugation (VQ : Type) [AddCommGroup VQ]
   rational_fixed := by
     intro v
     rw [complexificationMapQ_apply, TensorProduct.map_tmul,
-      twelvePointConjQ_apply, twelvePointConjC_one]
+      twelvePointConjQ_apply, twelvePointConjC_one, LinearMap.id_apply]
 
 /-- **THE PURE-TENSOR RECEIPT** — the computation the interface's rigidity
 theorem performs, made a term. -/
@@ -436,7 +438,7 @@ theorem twelvePointTensorConjugation_map_tmul {VQ : Type} [AddCommGroup VQ]
       twelvePointConjC c ⊗ₜ[ℚ] v := by
   show TensorProduct.map twelvePointConjQ (LinearMap.id : VQ →ₗ[ℚ] VQ)
       (c ⊗ₜ[ℚ] v) = _
-  rw [TensorProduct.map_tmul, twelvePointConjQ_apply]
+  rw [TensorProduct.map_tmul, twelvePointConjQ_apply, LinearMap.id_apply]
 
 /-- **THE TENSOR CONJUGATION IS AN INVOLUTION** — the double application is
 the identity, stated without `Function.Involutive` (no corpus attestation for
@@ -467,7 +469,7 @@ theorem conjugateSpan_tensor_top' {VQ : Type} [AddCommGroup VQ] [Module ℚ VQ] 
   · intro _
     exact Submodule.subset_span
       ⟨⟨(twelvePointTensorConjugation VQ).map z, Submodule.mem_top⟩,
-        twelvePointTensorConjugation_conj_conj VQ z⟩
+        twelvePointTensorConjugation_conj_conj z⟩
 
 /-- **NO ROGUE CONJUGATION** — the interface's own rigidity theorem
 (`HodgeConjugation_map_unique`, `GSTG0BArbitraryWorld.lean:330-341`; its
@@ -510,7 +512,7 @@ noncomputable def twelvePointOneStepGate (VQ : Type) [AddCommGroup VQ]
     intro a b hab
     rcases b with _ | q
     · have ha0 : a = 0 := by omega
-      rw [ha0, twelvePointOneStepSteps_zero, twelvePointOneStepSteps_zero]
+      rw [ha0, twelvePointOneStepSteps_zero]
       exact le_top
     · rw [twelvePointOneStepSteps_pos (q + 1) (by omega)]
       exact bot_le
@@ -611,7 +613,7 @@ noncomputable def twelvePointVanishingGate
     (hvan : Subsingleton (RationalSingularCohomology A (2 * p))) :
     HodgeFiltrationGate (RationalSingularCohomology A (2 * p)) (2 * p) := by
   haveI := hvan
-  exact twelvePointDeadGate _ (2 * p)
+  exact twelvePointDeadGate (2 * p)
 
 /-- **THE G0-B FILTRATION GATE AT THE TWELVE-POINT WORLD (THE FROZEN
 STATEMENT).**  The gate at the honest chart, EVERY weight, ZERO gates:
@@ -631,7 +633,7 @@ noncomputable def twelvePointHonestGate (p : Nat) :
   · haveI : Subsingleton (RationalSingularCohomology
         twelvePointAnalytification (2 * (q + 1))) :=
       twelvePointCohomology_subsingleton (2 * (q + 1)) (by omega)
-    exact twelvePointDeadGate _ (2 * (q + 1))
+    exact twelvePointDeadGate (2 * (q + 1))
 
 /-- Slot receipt: the honest gate at weight `0` is the one-step gate
 (the match-iota `rfl`, C04-P2). -/
@@ -642,7 +644,9 @@ theorem twelvePointHonestGate_zero :
 /-- Slot receipt: the honest gate at positive weights is the dead gate. -/
 theorem twelvePointHonestGate_pos (q : ℕ) :
     twelvePointHonestGate (q + 1) =
-      twelvePointDeadGate _ (2 * (q + 1)) :=
+      @twelvePointDeadGate (RationalSingularCohomology twelvePointAnalytification
+        (2 * (q + 1))) _ _ (twelvePointCohomology_subsingleton (2 * (q + 1))
+        (by omega)) (2 * (q + 1)) :=
   rfl
 
 /-! ## §4 The engine receipts — the green engine at the constructed bigrading -/
