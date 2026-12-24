@@ -144,3 +144,32 @@ theorem signedKernelTwice_eq_boundary_of_no_survive
   ring
 
 end GSTPhysicalKernel
+
+/-! ## Further results -/
+
+namespace GSTPhysicalKernel
+
+/-- The boundary identity detects the absence of consecutive twos
+in both directions. The nonnegative incidence term cannot cancel. -/
+theorem signedKernelTwice_boundary_iff (R p L : Nat) :
+    (Finset.sum (Finset.range L) (fun r =>
+      signedKernelTwice (binaryColumnCarry R p r) (binaryColumnDigit R p r)) =
+      14 * (twoIndicator (binaryColumnDigit R p L) - twoIndicator (binaryColumnDigit R p 0))) ↔
+    ∀ r, r < L → ¬ (binaryColumnDigit R p r = 2 ∧ binaryColumnDigit R p (r+1) = 2) := by
+  refine ⟨?_, signedKernelTwice_eq_boundary_of_no_survive R p L⟩
+  rw [signedKernelTwice_physical_telescope]
+  let a (r : Nat) := twoIndicator (binaryColumnDigit R p r) *
+      twoIndicator (binaryColumnDigit R p (r+1))
+  have nonneg (r : Nat) : 0 ≤ a r := by
+    unfold a twoIndicator
+    split <;> split <;> decide
+  intro he r hr htwo
+  have hle : a r ≤ Finset.sum (Finset.range L) a :=
+    Finset.single_le_sum (fun j _ => nonneg j) (Finset.mem_range.mpr hr)
+  have hone : a r = 1 := by simp [a, twoIndicator, htwo.1, htwo.2]
+  rw [hone] at hle
+  dsimp [a] at hle
+  omega
+
+#print axioms signedKernelTwice_boundary_iff
+end GSTPhysicalKernel

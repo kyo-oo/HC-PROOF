@@ -331,3 +331,258 @@ theorem no_common_two_forbids_mod9_five_six
 #print axioms no_common_two_forbids_mod9_five_six
 
 end GSTFourPowerDirectResidue
+
+/-! ## Further results -/
+
+namespace GSTFourPowerDirectResidue
+
+/-- The first k nonconstant rows classify the exponent modulo 3^k.
+The converse recovers the exponent trits in order. -/
+theorem exponent_prefix_iff (k m n : Nat) :
+    (∀ j, j < k → digit3 (4^m) (j+1) = digit3 (4^n) (j+1)) ↔
+      m % 3^k = n % 3^k := by
+  induction k with
+  | zero => simp [Nat.mod_one]
+  | succ k ih =>
+    have split (x : Nat) : x % 3^(k+1) = x % 3^k + (x/3^k%3)*3^k := by
+      rw [Nat.pow_succ, Nat.mod_mul, Nat.mul_comm (3^k)]
+    have row (x : Nat) :
+        digit3 (4^x) (k+1) = (digit3 (4^(x%3^k)) (k+1) + x/3^k%3)%3 := by
+      rw [pow4_digit_eq_residue_representative (k+1) x, split,
+        pow4_exponent_trit_lift_digit _ _ _ (Nat.mod_lt _ (by decide))]
+    constructor
+    · intro h
+      have low := ih.mp (fun j hj => h j (by omega))
+      have top := h k (by omega)
+      rw [row m, row n, low] at top
+      have high : m/3^k%3 = n/3^k%3 := by omega
+      rw [split, split n, low, high]
+    · intro h j hj
+      by_cases e : j = k
+      · subst j; exact pow4_digit_eq_of_exponent_mod _ _ _ h
+      have low := congrArg (fun a => a % 3^k) h
+      simp only [Nat.pow_succ, Nat.mod_mul_right_mod] at low
+      exact ih.mpr low j (by omega)
+
+#print axioms exponent_prefix_iff
+end GSTFourPowerDirectResidue
+
+namespace GSTFourPowerDirectResidue
+
+/-- Indicator for avoiding a simultaneous two in rows 1 through k of
+the two consecutive powers. Row zero is always (1,1). -/
+def clearPair (m : Nat) : Nat → Nat
+  | 0 => 1
+  | k+1 => if digit3 (4^m) (k+1) = 2 ∧ digit3 (4^(m+1)) (k+1) = 2
+            then 0 else clearPair m k
+
+def pairCarry (m k : Nat) := 4 * (4^m % 3^(k+1)) / 3^(k+1)
+
+def pairMass (k : Nat) (w : Nat → Nat) :=
+  Finset.sum (Finset.range (3^k)) (fun m => clearPair m k * w (pairCarry m k))
+
+def pairCount (k : Nat) := pairMass k (fun _ => 1)
+
+private theorem pair_step (m k : Nat) :
+    let d := digit3 (4^m) (k+1)
+    let c := pairCarry m k
+    pairCarry m (k+1) = (c+4*d)/3 ∧ digit3 (4^(m+1)) (k+1) = (c+4*d)%3 := by
+  have hp : 0 < (3:Nat)^(k+1) := Nat.pow_pos (by decide)
+  dsimp only [pairCarry, digit3]
+  constructor
+  · rw [Nat.pow_succ 3 (k+1), Nat.mod_mul, Nat.mul_add, Nat.mul_left_comm 4 (3^(k+1)),
+      ← Nat.div_div_eq_div_mul, Nat.add_mul_div_left _ _ hp]
+  · have h : 4^(m+1) = 4*(4^m % 3^(k+1)) + 3^(k+1)*(4*(4^m/3^(k+1))) := by
+      rw [Nat.mul_left_comm (3^(k+1)) 4, ← Nat.mul_add, Nat.mod_add_div, Nat.pow_succ,
+        Nat.mul_comm]
+    rw [h, Nat.add_mul_div_left _ _ hp]
+    omega
+
+private theorem pair_stable (m n k : Nat) (he : m%3^k = n%3^k) :
+    clearPair m k = clearPair n k ∧ pairCarry m k = pairCarry n k := by
+  induction k with
+  | zero => simp [clearPair, pairCarry, pow4_mod3_one]
+  | succ k ih =>
+    have low := congrArg (fun a => a % 3^k) he
+    simp only [Nat.pow_succ, Nat.mod_mul_right_mod] at low
+    obtain ⟨heq,hc⟩ := ih low
+    have hd := pow4_digit_eq_of_exponent_mod _ _ _ he
+    simp only [clearPair]
+    rw [(pair_step m k).1, (pair_step n k).1,
+      (pair_step m k).2, (pair_step n k).2, heq, hc, hd]
+    exact ⟨rfl,rfl⟩
+
+private def branchMass (w : Nat → Nat) (c d : Nat) :=
+  if d = 2 ∧ (c+4*d)%3 = 2 then 0 else w ((c+4*d)/3)
+
+private def advance (w : Nat → Nat) (c : Nat) :=
+  branchMass w c 0 + branchMass w c 1 + branchMass w c 2
+
+private theorem three_lifts (m k : Nat) (w : Nat → Nat) :
+    let f := fun n => clearPair n (k+1) * w (pairCarry n (k+1))
+    f m + f (3^k+m) + f (3^k+3^k+m) = clearPair m k * advance w (pairCarry m k) := by
+  let d := digit3 (4^m) (k+1)
+  let c := pairCarry m k
+  let f := fun n => clearPair n (k+1) * w (pairCarry n (k+1))
+  have lift (a : Nat) (ha : a < 3) :
+      f (m+a*3^k) = clearPair m k * branchMass w c ((d+a)%3) := by
+    obtain ⟨he,hc⟩ := pair_stable (m+a*3^k) m k (by simp)
+    dsimp only [f,c,d,branchMass]
+    rw [clearPair, (pair_step _ k).1, (pair_step _ k).2, hc, he,
+        pow4_exponent_trit_lift_digit k m a ha]
+    split <;> simp
+  change f m + f (3^k+m) + f (3^k+3^k+m) = clearPair m k * advance w c
+  have h0 := lift 0 (by decide)
+  have h1 := lift 1 (by decide)
+  have h2 := lift 2 (by decide)
+  rw [Nat.zero_mul, Nat.add_zero] at h0
+  rw [Nat.one_mul, Nat.add_comm m] at h1
+  rw [Nat.two_mul, Nat.add_comm m] at h2
+  rw [h0,h1,h2,advance, Nat.mul_add, Nat.mul_add]
+  have hd : d < 3 := Nat.mod_lt _ (by decide)
+  rcases (show d = 0 ∨ d = 1 ∨ d = 2 by omega) with e|e|e <;>
+    rw [e] <;> norm_num <;> omega
+
+private theorem pairMass_succ (k : Nat) (w : Nat → Nat) :
+    pairMass (k+1) w = pairMass k (advance w) := by
+  unfold pairMass
+  rw [show (3:Nat)^(k+1) = 3^k+3^k+3^k by rw [Nat.pow_succ]; omega,
+    Finset.sum_range_add, Finset.sum_range_add, ← Finset.sum_add_distrib,
+    ← Finset.sum_add_distrib]
+  exact Finset.sum_congr rfl (fun m _ => three_lifts m k w)
+
+/-- Exact census of non-overlap classes modulo 3^k. The three initial
+counts are 1, 3, 7. No limiting or independence assumption is needed. -/
+theorem pairCount_recurrence (k : Nat) :
+    pairCount (k+3) + 2*pairCount k = 2*pairCount (k+2) + 2*pairCount (k+1) := by
+  let w : Nat → Nat := fun _ => 1
+  have localLaw (c : Nat) (hc : c < 4) :
+      advance (advance (advance w)) c + 2*w c =
+      2*advance (advance w) c + 2*advance w c := by
+    dsimp only [w]
+    interval_cases c <;> decide
+  unfold pairCount
+  rw [pairMass_succ (k+2), pairMass_succ (k+1), pairMass_succ k,
+    pairMass_succ (k+1), pairMass_succ k, pairMass_succ k]
+  unfold pairMass
+  rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum,
+    ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro m _
+  have hc : pairCarry m k < 4 := by
+    have hp : 0 < (3:Nat)^(k+1) := Nat.pow_pos (by decide)
+    apply (Nat.div_lt_iff_lt_mul hp).mpr
+    exact Nat.mul_lt_mul_of_pos_left (Nat.mod_lt _ hp) (by decide)
+  have h := congrArg (fun x => clearPair m k * x) (localLaw _ hc)
+  dsimp only [w] at h
+  simp only [Nat.mul_add, Nat.mul_left_comm (clearPair m k) 2] at h
+  exact h
+
+theorem pairCount_initial : pairCount 0 = 1 ∧ pairCount 1 = 3 ∧ pairCount 2 = 7 := by
+  have base (w : Nat → Nat) : pairMass 0 w = w 1 := by
+    simp [pairMass, clearPair, pairCarry]
+  unfold pairCount
+  rw [pairMass_succ 1, pairMass_succ 0, pairMass_succ 0, base, base, base]
+  decide
+
+#print axioms pairCount_initial
+#print axioms pairCount_recurrence
+end GSTFourPowerDirectResidue
+
+namespace GSTFourPowerDirectResidue
+
+theorem clearPair_spec (m k : Nat) :
+    clearPair m k = 1 ↔ ∀ i, i < k →
+      ¬ (digit3 (4^m) (i+1) = 2 ∧ digit3 (4^(m+1)) (i+1) = 2) := by
+  induction k with
+  | zero => simp [clearPair]
+  | succ k ih =>
+    rw [clearPair]
+    split
+    · rename_i h
+      exact ⟨fun he => by omega, fun ha => False.elim (ha k (by omega) h)⟩
+    · rename_i h
+      rw [ih]
+      constructor
+      · intro ha i hi
+        by_cases he : i = k
+        · subst i; exact h
+        · exact ha i (by omega)
+      · exact fun ha i hi => ha i (by omega)
+
+private theorem mass_le (k a b : Nat) (v w : Nat → Nat)
+    (h : ∀ c, c < 4 → a*v c ≤ b*w c) :
+    a*pairMass k v ≤ b*pairMass k w := by
+  unfold pairMass
+  rw [Finset.mul_sum, Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro m _
+  have hc : pairCarry m k < 4 := by
+    have hp : 0 < (3:Nat)^(k+1) := Nat.pow_pos (by decide)
+    apply (Nat.div_lt_iff_lt_mul hp).mpr
+    exact Nat.mul_lt_mul_of_pos_left (Nat.mod_lt _ hp) (by decide)
+  rw [Nat.mul_left_comm a, Nat.mul_left_comm b]
+  exact Nat.mul_le_mul_left _ (h _ hc)
+
+/-- Integer certificates pin the exponential rate to within 0.001.
+The lower certificate pays for every surviving word. The upper one
+bounds the total by the initial weight ratio times the geometric rate. -/
+theorem pairCount_bounds (k : Nat) :
+    2481^k ≤ 1000^k * pairCount k ∧
+    1000 * (1000^k * pairCount k) ≤ 1482 * 2482^k := by
+  let l : Nat → Nat := fun c => if c = 0 then 10000 else if c = 3 then 11935 else 14810
+  let u : Nat → Nat := fun c => if c = 0 then 1000 else if c = 3 then 1195 else 1482
+  have base (w : Nat → Nat) : pairMass 0 w = w 1 := by simp [pairMass, clearPair, pairCarry]
+  have lo : 14810 * 2481^k ≤ 1000^k * pairMass k l := by
+    induction k with
+    | zero => rw [base]; dsimp only [l]; decide
+    | succ n ih =>
+      have h := mass_le n 2481 1000 l (advance l)
+        (by intro c hc; dsimp only [l]; interval_cases c <;> decide)
+      rw [Nat.pow_succ, Nat.pow_succ, pairMass_succ]
+      calc
+        _ = (14810 * 2481^n)*2481 := by ac_rfl
+        _ ≤ (1000^n * pairMass n l)*2481 := Nat.mul_le_mul_right _ ih
+        _ = 1000^n * (2481*pairMass n l) := by ac_rfl
+        _ ≤ 1000^n * (1000*pairMass n (advance l)) := Nat.mul_le_mul_left _ h
+        _ = _ := by ac_rfl
+  have hi : 1000^k * pairMass k u ≤ 1482 * 2482^k := by
+    clear lo
+    induction k with
+    | zero => rw [base]; dsimp only [u]; decide
+    | succ n ih =>
+      have h := mass_le n 1000 2482 (advance u) u
+        (by intro c hc; dsimp only [u]; interval_cases c <;> decide)
+      rw [Nat.pow_succ, Nat.pow_succ, pairMass_succ]
+      calc
+        _ = 1000^n * (1000 * pairMass n (advance u)) := by ac_rfl
+        _ ≤ 1000^n * (2482 * pairMass n u) := Nat.mul_le_mul_left _ h
+        _ = (1000^n * pairMass n u) * 2482 := by ac_rfl
+        _ ≤ (1482 * 2482^n) * 2482 := Nat.mul_le_mul_right _ ih
+        _ = _ := by ac_rfl
+  have hl := mass_le k 1 14810 l (fun _ => 1)
+    (by intro c hc; dsimp only [l]; interval_cases c <;> decide)
+  have hu := mass_le k 1000 1 (fun _ => 1) u
+    (by intro c hc; dsimp only [u]; interval_cases c <;> decide)
+  rw [Nat.one_mul] at hl hu
+  unfold pairCount
+  constructor
+  · have h := Nat.le_trans lo (Nat.mul_le_mul_left _ hl)
+    rw [Nat.mul_left_comm (1000^k) 14810] at h
+    omega
+  · rw [Nat.mul_left_comm 1000]
+    exact Nat.le_trans (Nat.mul_le_mul_left _ hu) hi
+
+theorem clearPair_binary (m k : Nat) : clearPair m k = 0 ∨ clearPair m k = 1 := by
+  induction k with
+  | zero => exact Or.inr rfl
+  | succ k ih =>
+    rw [clearPair]
+    split
+    · exact Or.inl rfl
+    · exact ih
+
+#print axioms clearPair_spec
+#print axioms clearPair_binary
+#print axioms pairCount_bounds
+end GSTFourPowerDirectResidue

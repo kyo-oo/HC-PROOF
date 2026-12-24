@@ -230,3 +230,50 @@ theorem mixed_world_scale_exact (K : Nat) :
 #print axioms mixed_world_scale_exact
 
 end GSTGraphV2CoupledUFlux
+
+/-! ## Further results -/
+
+namespace GSTGraphV2CoupledUFlux
+
+/-- A balanced infinite path cannot hide a nonzero boundary.
+A nonzero integer at time k would cost at least 3^k at time zero. -/
+theorem potential_vanishes (P : Nat → Int) (h : ∀ i, 3*P (i+1) = P i) :
+    ∀ i, P i = 0 := by
+  have bound (i k : Nat) (hne : P i ≠ 0) : k < (P i).natAbs := by
+    induction k generalizing i with
+    | zero => omega
+    | succ k ih =>
+      have step := h i
+      have hn : P (i+1) ≠ 0 := by omega
+      have := ih (i+1) hn
+      omega
+  intro i
+  by_cases hz : P i = 0
+  · exact hz
+  · exact False.elim (Nat.lt_irrefl _ (bound i (P i).natAbs hz))
+
+theorem balanced_orbit_iff (charge : Nat → Int) (step : Nat → Nat → Nat)
+    (A : Nat) (s : State) :
+    (∀ i, parentJumpWith charge step A (orbitWith step A s i) =
+      (A : Int) * childJumpWith charge step (orbitWith step A s i)) ↔
+    ∀ i, potentialWith charge A (orbitWith step A s i) = 0 := by
+  have link (i : Nat) :
+      parentJumpWith charge step A (orbitWith step A s i) -
+      (A : Int)*childJumpWith charge step (orbitWith step A s i) =
+      3*potentialWith charge A (orbitWith step A s (i+1)) -
+      potentialWith charge A (orbitWith step A s i) :=
+    coupled_u_flux_step_exact charge step A _
+  constructor
+  · intro h
+    apply potential_vanishes (fun i => potentialWith charge A (orbitWith step A s i))
+    intro i
+    have hi := link i
+    rw [h i] at hi
+    omega
+  · intro h i
+    have hi := link i
+    rw [h i,h (i+1)] at hi
+    omega
+
+#print axioms balanced_orbit_iff
+end GSTGraphV2CoupledUFlux

@@ -89,3 +89,37 @@ theorem pow4_scaled_add_exact (r u v : Nat) :
 #print axioms pow4_scaled_exact
 
 end GSTCanonicalTailLTE
+
+/-! ## Further results -/
+
+namespace GSTCanonicalTailLTE
+
+/-- The quotient left by the ternary cut retains the multiplier's low
+trit. This removes the restriction to a single generator. -/
+theorem pow4_scaled_quotient (r u : Nat) :
+    ∃ v, 4^(3^r*u) = 1 + 3^(r+1)*v ∧ v%3 = u%3 := by
+  induction u with
+  | zero => exact ⟨0, by simp, rfl⟩
+  | succ u ih =>
+    obtain ⟨v,hv,ht⟩ := ih
+    refine ⟨v + lteCoeff r + 3^(r+1)*v*lteCoeff r, ?_, ?_⟩
+    · rw [Nat.mul_succ, Nat.pow_add, hv, pow4_three_power_lte_exact]
+      ring
+    · have h : 3^(r+1)*v*lteCoeff r % 3 = 0 := by
+        rw [Nat.pow_succ, Nat.mul_comm (3^r)]
+        simp [Nat.mul_assoc]
+      rw [Nat.add_mod, h, Nat.add_zero, Nat.mod_mod, Nat.add_mod, ht, lteCoeff_mod3_one]
+      omega
+
+theorem pow4_scaled_extra_cut_iff (r u : Nat) :
+    4^(3^r*u) % 3^(r+2) = 1 ↔ u%3 = 0 := by
+  obtain ⟨v,hv,ht⟩ := pow4_scaled_quotient r u
+  have hp : 1 < (3:Nat)^(r+1) := by
+    rw [Nat.pow_succ]; have ha : 0 < (3:Nat)^r := Nat.pow_pos (by decide); omega
+  rw [hv, Nat.pow_succ 3 (r+1), Nat.mod_mul, Nat.add_mul_mod_self_left,
+    Nat.mod_eq_of_lt hp, Nat.add_mul_div_left _ _ (by omega : 0 < 3^(r+1)),
+    Nat.div_eq_of_lt hp, Nat.zero_add, ht]
+  simp [Nat.ne_of_gt (show 0 < (3:Nat)^(r+1) by omega)]
+
+#print axioms pow4_scaled_extra_cut_iff
+end GSTCanonicalTailLTE

@@ -160,3 +160,41 @@ theorem omega_multiscale_crown :
 #print axioms omega_multiscale_crown
 
 end GSTV2
+
+/-! ## Further results -/
+
+namespace GSTV2
+
+/-- Read an arbitrary partition of the digit stream. A zero-width
+observation is permitted and consumes no information. -/
+def partitionMass (t N : Nat) : List Nat → Nat
+  | [] => 0
+  | k :: ks => omegaPast t N k + partitionMass (t+k) (N/3^k) ks
+
+theorem partition_exact (ks : List Nat) (t N : Nat) :
+    partitionMass t N ks = omegaPast t N ks.sum := by
+  induction ks generalizing t N with
+  | nil => simp [partitionMass, omegaPast]
+  | cons k ks ih =>
+    rw [partitionMass, ih, List.sum_cons, omega_past_add_exact]
+
+/-- Equality for every input detects the total observed width exactly.
+A single trit at the smaller cut separates unequal partitions. -/
+theorem partitions_equivalent_iff (ks ls : List Nat) :
+    (∀ N, partitionMass 0 N ks = partitionMass 0 N ls) ↔ ks.sum = ls.sum := by
+  simp only [partition_exact, omega_past_closed]
+  constructor
+  · intro h
+    have sep (a b : Nat) (hab : a < b) :
+        3^(0+1) * (3^a % 3^a) ≠ (3^(0+1) * (3^a % 3^b) : Nat) := by
+      have hp : 0 < (3:Nat)^a := Nat.pow_pos (by decide)
+      rw [Nat.mod_self, Nat.mod_eq_of_lt (Nat.pow_lt_pow_right (by decide : 1 < 3) hab)]
+      omega
+    rcases Nat.lt_trichotomy ks.sum ls.sum with hl|he|hg
+    · exact False.elim (sep _ _ hl (h _))
+    · exact he
+    · exact False.elim (sep _ _ hg (h _).symm)
+  · intro h N; rw [h]
+
+#print axioms partitions_equivalent_iff
+end GSTV2

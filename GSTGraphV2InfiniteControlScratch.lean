@@ -572,3 +572,57 @@ theorem gst_handwritten_two_regime_infinite_controlS
           a d path nonzero
 
 end GSTInfiniteV2
+
+/-! ## Further results -/
+
+namespace GSTInfiniteV2
+
+/-- Cost 24 per trit. A charge is admissible if every non-gate step pays
+for its trit. Only the four physical states enter the comparison. -/
+def AdmissibleCharge (u : Nat → Nat) : Prop :=
+  ∀ C d, C < 4 → d < 3 → GSTBadPairS C d →
+    24*d + u C ≤ 3 * u (gstStepCarryS C d)
+
+def leastCharge : Nat → Nat
+  | 0 => 5
+  | 1 => 12
+  | 2 => 15
+  | _ => 21
+
+theorem leastCharge_exact (C d : Nat) (hc : C < 4) (hd : d < 3) :
+    GSTBadPairS C d ↔ 24*d + leastCharge C ≤ 3 * leastCharge (gstStepCarryS C d) := by
+  interval_cases C <;> interval_cases d <;>
+    simp [GSTBadPairS, GSTHappyPairS, gstStepCarryS, leastCharge]
+
+/-- The 1-loop, the 2–3 cycle and the edge 2→0 certify componentwise
+optimality. This argument also works for charges scaled by any factor. -/
+theorem leastCharge_optimal (u : Nat → Nat) (s : Nat)
+    (h : ∀ C d, C < 4 → d < 3 → GSTBadPairS C d →
+      24*d*s + u C ≤ 3 * u (gstStepCarryS C d)) :
+    ∀ C, C < 4 → leastCharge C * s ≤ u C := by
+  have h11 := h 1 1 (by decide) (by decide) (by simp [GSTBadPairS, GSTHappyPairS])
+  have h22 := h 2 2 (by decide) (by decide) (by simp [GSTBadPairS, GSTHappyPairS])
+  have h31 := h 3 1 (by decide) (by decide) (by simp [GSTBadPairS, GSTHappyPairS])
+  have h20 := h 2 0 (by decide) (by decide) (by simp [GSTBadPairS, GSTHappyPairS])
+  simp [gstStepCarryS] at h11 h22 h31 h20
+  intro C hC
+  interval_cases C <;> simp only [leastCharge] <;> omega
+
+theorem leastCharge_prefix (D X K : Nat) (hD : D < 4)
+    (hbad : ∀ j, j < K → GSTBadPairS (gstAffineCarryS D X j) (gstDigitS X j)) :
+    24*(X % 3^K) + leastCharge D ≤ 3^K * leastCharge (gstAffineCarryS D X K) := by
+  induction K with
+  | zero => simp [gstAffineCarryS, Nat.mod_one]
+  | succ K ih =>
+    have h := (leastCharge_exact _ (gstDigitS X K) (gstAffineCarryS_lt_four D X K hD)
+      (Nat.mod_lt _ (by decide : 0 < 3))).mp (hbad K (by omega))
+    rw [gst_prefix_residue_succ_exactS, gstAffineCarryS_forward_exact_all, Nat.pow_succ]
+    have hprev := ih (fun j hj => hbad j (by omega))
+    have hs := Nat.mul_le_mul_left (3^K) h
+    rw [Nat.mul_add, ← Nat.mul_assoc (3^K) 3] at hs
+    rw [Nat.mul_add, show 24 * (3^K * gstDigitS X K) = 3^K * (24*gstDigitS X K) by ac_rfl]
+    omega
+
+#print axioms leastCharge_optimal
+#print axioms leastCharge_prefix
+end GSTInfiniteV2

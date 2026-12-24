@@ -136,3 +136,29 @@ theorem canonical_tail_happy_iff
 #print axioms prefix_slice_navigationAbove_iff
 
 end GSTCanonicalTailStateIso
+
+/-! ## Further results -/
+
+namespace GSTCanonicalTailStateIso
+
+/-- Any prefix, including all three nonzero seeds. -/
+theorem prefix_slice_all_seeds (b P tail q : Nat) (hp : P < 3^b) :
+    carry4 (P + 3^b*tail) (b+q) = (4*P/3^b + 4*(tail%3^q))/3^q := by
+  unfold carry4
+  rw [Nat.pow_add, prefix_deep_mod_exact b P tail q hp, ← Nat.div_div_eq_div_mul,
+    Nat.mul_add, Nat.mul_left_comm 4 (3^b), Nat.add_mul_div_left _ _ (Nat.pow_pos (by decide))]
+
+/-- Two prefixes of possibly different lengths induce the same entire
+carry response exactly when their initial carries agree. -/
+theorem prefix_response_iff (b c P Q : Nat) (hp : P < 3^b) (hq : Q < 3^c) :
+    (∀ t j, carry4 (P+3^b*t) (b+j) = carry4 (Q+3^c*t) (c+j)) ↔
+      4*P/3^b = 4*Q/3^c := by
+  constructor
+  · intro h
+    simpa only [carry4, Nat.mod_eq_of_lt hp, Nat.mod_eq_of_lt hq,
+      Nat.pow_zero, Nat.mod_one, Nat.mul_zero, Nat.add_zero, Nat.div_one] using h 0 0
+  · intro h t j
+    rw [prefix_slice_all_seeds b P t j hp, prefix_slice_all_seeds c Q t j hq, h]
+
+#print axioms prefix_response_iff
+end GSTCanonicalTailStateIso

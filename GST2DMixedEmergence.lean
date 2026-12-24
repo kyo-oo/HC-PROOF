@@ -241,3 +241,37 @@ theorem mixed_rectangle_emergence
 #print axioms mixed_rectangle_emergence
 
 end GST2DMixedEmergence
+
+/-! ## Further results -/
+
+namespace GST2DMixedEmergence
+
+/-- A density alone has collisions. Adding just the outgoing carry
+separates the twelve physical cells. -/
+theorem mixed_decode (c e d f : Nat) (hc : c < 4) (he : e < 4) (hd : d < 3) (hf : f < 3)
+    (hm : mixedDensity c d = mixedDensity e f) (hn : nextCarry c d = nextCarry e f) :
+    c = e ∧ d = f := by
+  have table : ∀ a b : Fin 4, ∀ i j : Fin 3,
+      mixedDensity a i = mixedDensity b j → nextCarry a i = nextCarry b j →
+      a.val = b.val ∧ i.val = j.val := by decide
+  exact table ⟨c,hc⟩ ⟨e,he⟩ ⟨d,hd⟩ ⟨f,hf⟩ hm hn
+
+/-- Backward reconstruction does not need the bottom seed or any
+of the intermediate carries. -/
+theorem mixed_column_rigidity (c e d f : Nat → Nat) (k : Nat) (hk : c k = e k)
+    (h : ∀ i, i < k → c i < 4 ∧ e i < 4 ∧ d i < 3 ∧ f i < 3 ∧
+      nextCarry (c i) (d i) = c (i+1) ∧ nextCarry (e i) (f i) = e (i+1) ∧
+      mixedDensity (c i) (d i) = mixedDensity (e i) (f i)) :
+    ∀ i, i < k → c i = e i ∧ d i = f i := by
+  induction k with
+  | zero => intro i hi; omega
+  | succ k ih =>
+    obtain ⟨hc,he,hd,hf,ha,hb,hm⟩ := h k (by omega)
+    have last := mixed_decode _ _ _ _ hc he hd hf hm (ha.trans (hk.trans hb.symm))
+    intro i hi
+    by_cases eq : i = k
+    · exact eq.symm ▸ last
+    · exact ih last.1 (fun j hj => h j (by omega)) i (by omega)
+
+#print axioms mixed_column_rigidity
+end GST2DMixedEmergence
