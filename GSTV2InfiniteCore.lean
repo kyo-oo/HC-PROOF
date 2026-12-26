@@ -198,3 +198,29 @@ theorem partitions_equivalent_iff (ks ls : List Nat) :
 
 #print axioms partitions_equivalent_iff
 end GSTV2
+
+namespace GSTV2
+/-- Uniform control of a tree of variable cumulative widths. If all
+exceptional valuations are excluded by a previous half-depth cut,
+one first obtains a uniform linear upper bound. -/
+theorem pruned_width_bound (U : Nat → Nat) (a c : Nat)
+    (start : U 0 ≤ c)
+    (recur : ∀ n, 0 < n → ∃ j, 2*j ≤ n ∧ U n ≤ a*n+c+U j) :
+    ∀ n, U n ≤ (2*a+2*c)*n+c := by
+  intro n
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    by_cases h : n=0
+    · subst n; simpa using start
+    obtain ⟨j,hj,b⟩ := recur n (by omega)
+    have t := ih j (by omega)
+    have u := Nat.mul_le_mul_left (a+c) hj
+    have v := Nat.mul_le_mul_left c (show 1 ≤ n by omega)
+    have f : (2*a+2*c)*j ≤ (a+c)*n := by
+      rw [show (2*a+2*c)*j=(a+c)*(2*j) by grind]
+      exact u
+    have e : (2*a+2*c)*n=2*(a*n+c*n) := by grind
+    rw [Nat.add_mul a c n] at f
+    omega
+#print axioms pruned_width_bound
+end GSTV2

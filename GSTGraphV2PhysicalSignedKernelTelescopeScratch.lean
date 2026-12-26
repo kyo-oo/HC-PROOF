@@ -173,3 +173,28 @@ theorem signedKernelTwice_boundary_iff (R p L : Nat) :
 
 #print axioms signedKernelTwice_boundary_iff
 end GSTPhysicalKernel
+
+namespace GSTPhysicalKernel
+/-- Quantitative incidence law. For a binary indicator trace of twos,
+the exact number of 11 pairs minus 00 pairs is determined by the
+occupancy, length and two boundary bits. -/
+def incidences : Nat → List Nat → Nat
+  | _, [] => 0
+  | b, c::cs => b*c + incidences c cs
+
+theorem complementary_incidence (b : Nat) (cs : List Nat)
+    (hb : b ≤ 1) (hc : ∀ x ∈ cs, x ≤ 1) :
+    incidences b cs + cs.length + cs.getLastD b =
+    incidences (1-b) (cs.map (fun x => 1-x)) + b + 2*cs.sum := by
+  induction cs generalizing b with
+  | nil => simp [incidences]
+  | cons c cs ih =>
+    have he := hc c (by simp)
+    have t := ih c he (fun x h => hc x (List.mem_cons_of_mem _ h))
+    have w : (c::cs).getLastD b = cs.getLastD c := by cases cs <;> rfl
+    rw [incidences,List.map_cons,incidences,List.length_cons,List.sum_cons,w]
+    have r : b*c+1=(1-b)*(1-c)+b+c := by
+      rcases show b=0 ∨ b=1 by omega with rfl|rfl <;> simp <;> omega
+    omega
+#print axioms complementary_incidence
+end GSTPhysicalKernel

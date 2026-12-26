@@ -277,3 +277,45 @@ theorem balanced_orbit_iff (charge : Nat → Int) (step : Nat → Nat → Nat)
 
 #print axioms balanced_orbit_iff
 end GSTGraphV2CoupledUFlux
+
+namespace GSTGraphV2CoupledUFlux
+/-- The infinite-balance rigidity is stable under bounded defects.
+The starting value controls the duration of the transient. -/
+theorem bounded_defect_rigidity (P : Nat → Int) (B : Nat)
+    (h : ∀ i, (3*P (i+1) - P i).natAbs ≤ B) :
+    ∀ i, 2*(P ((P 0).natAbs+i)).natAbs ≤ B := by
+  have decay (n : Nat) : 2*(P n).natAbs ≤ B ∨ (P n).natAbs+n ≤ (P 0).natAbs := by
+    induction n with
+    | zero => omega
+    | succ n ih =>
+      have := h n
+      omega
+  intro i
+  have := decay ((P 0).natAbs+i)
+  omega
+/-- The error left after n steps is controlled at scale 3^n. -/
+theorem quantitative_relaxation (P : Nat → Int) (B : Nat)
+    (h : ∀ i, (3*P (i+1) - P i).natAbs ≤ B) (n : Nat) :
+    3^n * (2*(P n).natAbs) + B ≤ 2*(P 0).natAbs + 3^n*B := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have s := h n
+    have b : 3*(2*(P (n+1)).natAbs) ≤ 2*(P n).natAbs + 2*B := by omega
+    have u := Nat.mul_le_mul_left (3^n) b
+    rw [← Nat.mul_assoc, Nat.mul_add, Nat.mul_left_comm (3^n) 2 B] at u
+    rw [Nat.pow_succ, Nat.mul_right_comm (3^n) 3 B]
+    omega
+
+theorem after_transient (P : Nat → Int) (B : Nat)
+    (h : ∀ i, (3*P (i+1) - P i).natAbs ≤ B) (n : Nat)
+    (large : 2*(P 0).natAbs < 3^n) : 2*(P n).natAbs ≤ B := by
+  have e := quantitative_relaxation P B h n
+  apply Nat.le_of_not_lt
+  intro b
+  have u := Nat.mul_le_mul_left (3^n) b
+  rw [Nat.mul_succ] at u
+  omega
+#print axioms after_transient
+#print axioms bounded_defect_rigidity
+end GSTGraphV2CoupledUFlux

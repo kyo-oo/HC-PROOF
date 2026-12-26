@@ -626,3 +626,35 @@ theorem leastCharge_prefix (D X K : Nat) (hD : D < 4)
 #print axioms leastCharge_optimal
 #print axioms leastCharge_prefix
 end GSTInfiniteV2
+
+namespace GSTInfiniteV2
+/-- The 2,3 carry cycle attains the charge ceiling exactly at every
+even length. The digits read from the low end are 1,2,1,2,... . -/
+def sharpWord : Nat → Nat
+  | 0 => 0
+  | n+1 => 7+9*sharpWord n
+
+theorem sharp_cycle (n : Nat) :
+    24*sharpWord n + 21 = 21*3^(2*n) ∧
+    ∀ i, i < 2*n →
+      let c := if i%2=0 then 3 else 2
+      let d := sharpWord n / 3^i % 3
+      ¬ (d=2 ∧ (c=0 ∨ c=3)) ∧ (c+4*d)/3 = if i%2=0 then 2 else 3 := by
+  induction n with
+  | zero => simp [sharpWord]
+  | succ n ih =>
+    constructor
+    · rw [sharpWord,Nat.mul_succ,Nat.pow_add]
+      have := ih.1
+      omega
+    · rintro (_|(_|i)) hi
+      · simp [sharpWord]; omega
+      · simp [sharpWord]; omega
+      · have e := ih.2 i (by omega)
+        have t : sharpWord (n+1) / 3^(i+2) = sharpWord n / 3^i := by
+          rw [show 3^(i+2) = 9*3^i by rw [Nat.pow_add,Nat.mul_comm],
+            ← Nat.div_div_eq_div_mul,sharpWord, show (7+9*sharpWord n)/9=sharpWord n by omega]
+        simp only [t,show (i+2)%2=i%2 by omega]
+        exact e
+#print axioms sharp_cycle
+end GSTInfiniteV2
