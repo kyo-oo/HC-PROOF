@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - 'integration/gst-hodge-proof-spine'
+      - 'research/gst-s-field-dot'
     paths:
       - '**/*.lean'
       - 'GSTHodgeProof*.lean'
@@ -89,6 +90,19 @@ jobs:
           if grep -nE 'error:|sorryAx|declaration uses .sorry.' gst-proof-spine.log; then
             exit 1
           fi
+      - name: Build all S-field research modules and check for placeholder proofs
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build GSTCardinalChargeDescent GSTLineOneSupplyDischarge GSTProjectivePrimeBound \
+            GSTIncidenceFold GSTIncidenceIntegral GSTIncidenceTransfer GSTIncidenceThreeEdges \
+            GSTPermanentDivision GSTPermanentDivisionLanding GSTPermanentDivisionOriginal GSTPermanentDivisionWave \
+            GSTReserveReturn GSTSpectralReturn GSTSConstructionField GSTSPhysical GSTSScalar \
+            GSTSWave GSTSClosedBirth GSTSFixedWord GSTSNullCollision GSTSNullPacket \
+            GSTSNullRulings GSTSBlind GSTSCopy GSTSJetDescent 2>&1 | tee gst-s-research.log
+          if grep -nE 'error:|sorryAx|declaration uses .sorry.' gst-s-research.log; then
+            exit 1
+          fi
       - name: Save successful GST build cache
         if: success()
         uses: actions/cache/save@v4
@@ -102,4 +116,5 @@ jobs:
           path: |
             gst-proof-spine.log
             gst-source-diagnostics.log
+            gst-s-research.log
           if-no-files-found: ignore
