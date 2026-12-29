@@ -5,7 +5,9 @@ public import Mathlib.Algebra.Group.Hom.Basic
 public import Mathlib.Tactic.Abel
 
 /-!
-Closed S packets on the graph of isolated crossings. Rows are transport
+Incidence-balanced packets on the graph of isolated crossings.
+Here boundary denotes the reference execution. A separate physical
+boundary and incidence check is implemented in GSTSPhysicalRepair. Rows are transport
 routes, columns are reserve channels. The incoming states are retained
 in the full read and removed only by taking the four signed events.
 -/
@@ -71,7 +73,7 @@ theorem exact_return (hn : ∀ i a, out (F i a) = R i (cl a))
   simp only [square, target, map_add, map_neg, sub_eq_add_neg, neg_add_rev]
   abel
 
-/-- Every actual word acting on a raw source admits a closed packet.
+/-- Every actual word acting on a raw source admits an incidence-balanced packet.
 Use two genuinely shifted rows and columns. No inverse class map.
 The offsets L and a are arbitrary. -/
 def rows (L D : A →+ B) : Bool → A →+ B

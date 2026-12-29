@@ -2,6 +2,10 @@
 
 **For DOT** — This answers the [22:23 reservoir test](gst-auto-runs/2026-12-29-2223-ist.md) on top of [the December 29 record](gst-auto-runs/2026-12-29-research-backfill.md) and [the original S field](gst-s-construction-field.md). The target remains [GSTHodgeProofSpine.GSTHypothesis](../../GSTHodgeProofSpine.lean) on the canonical genuine family. This branch contains research and local verification. It does not certify the universal theorem.
 
+## Physical return update
+
+[The corrected construction](gst-s-physical-repair.md) responds to the boundary and memory audit with two additional Lean modules. It supersedes the physical closure claim in the first four-event note. See [the new Lean receipts](gst-s-records/physical-return.txt).
+
 ## A usable restriction of the reservoir
 
 Let $R$ read one coefficient of a jet, either as a raw cycle or as a class. Fix a candidate read operator $T$. Take precisely those finite jets satisfying
@@ -51,4 +55,4 @@ git diff --no-index research/proof-assembly/module-inventory.md generated.md
 lake build GSTSJetDescent GSTSCopy GSTSBlind GSTSNullRulings GSTSFixedWord GSTSPhysical GSTSScalar
 ```
 
-The [inventory](module-inventory.md) includes all 25 additional Lean files. The local reports cover individual modules at the revisions indicated. No universal axiom report or completed Proof Spine CI run is claimed.
+The [inventory](module-inventory.md) includes all 27 additional Lean files. The local reports cover individual modules at the revisions indicated. No universal axiom report or completed Proof Spine CI run is claimed.

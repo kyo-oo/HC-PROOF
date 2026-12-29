@@ -35,6 +35,54 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  physical-return:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check proof entry points and import registry
+        run: |
+          python3 scripts/gst-proof/import-map.py
+          python3 scripts/gst-proof/import-map.py --format inventory > /tmp/gst-module-inventory.md
+          diff -u research/proof-assembly/module-inventory.md /tmp/gst-module-inventory.md
+      - name: Restore pinned Lean toolchain
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.elan
+          key: hc-lean-toolchain-Linux-quadric-points-gate
+          restore-keys: hc-lean-toolchain-Linux-
+      - name: Install pinned Lean and fetch matching Mathlib cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -x "$HOME/.elan/bin/lake" ]; then
+            curl -fsSL --retry 3 https://github.com/leanprover/elan/releases/download/v4.2.4/elan-x86_64-unknown-linux-gnu.tar.gz |
+              tar xz -C "$RUNNER_TEMP" elan-init
+            "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+      - name: Verify the S controller and continuous four-pulse return
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build GSTSPhysicalRepair GSTSContinuousReturn GSTSBlind GSTSCopy GSTSJetDescent GSTSNullRulings GSTSPhysical GSTSScalar GSTSFixedWord 2>&1 | tee s-build.log
+          for mod in GSTSPhysicalRepair GSTSContinuousReturn; do
+            lake env lean "$mod.lean" 2>&1 | tee -a s-axioms.log
+          done
+          if grep -nE 'error:|sorryAx|declaration uses .sorry.' s-build.log s-axioms.log; then
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s-physical-return
+          path: |
+            s-build.log
+            s-axioms.log
+          if-no-files-found: ignore
+
   proof:
     runs-on: ubuntu-24.04
     timeout-minutes: 300
@@ -99,7 +147,7 @@ jobs:
             GSTPermanentDivision GSTPermanentDivisionLanding GSTPermanentDivisionOriginal GSTPermanentDivisionWave \
             GSTReserveReturn GSTSpectralReturn GSTSConstructionField GSTSPhysical GSTSScalar \
             GSTSWave GSTSClosedBirth GSTSFixedWord GSTSNullCollision GSTSNullPacket \
-            GSTSNullRulings GSTSBlind GSTSCopy GSTSJetDescent 2>&1 | tee gst-s-research.log
+            GSTSNullRulings GSTSBlind GSTSCopy GSTSJetDescent GSTSPhysicalRepair GSTSContinuousReturn 2>&1 | tee gst-s-research.log
           if grep -nE 'error:|sorryAx|declaration uses .sorry.' gst-s-research.log; then
             exit 1
           fi

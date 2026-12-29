@@ -28,6 +28,7 @@ roots = [
   "GSTProjectivePrimeBound",
   "GSTReserveReturn",
   "GSTSpectralReturn",
+  "GSTSPhysicalRepair", "GSTSContinuousReturn",
   "GSTSBlind",
   "GSTSCopy", "GSTSJetDescent",
   "GSTSConstructionField", "GSTSPhysical", "GSTSScalar", "GSTSWave", "GSTSClosedBirth", "GSTSFixedWord",

@@ -1,0 +1,10 @@
+Lean v4.33.0-rc2, local module checks.
+'GSTPermanentDivision.S.construct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTPermanentDivision.S.receipt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTPermanentDivision.S.exact_debit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTPermanentDivision.S.charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTPermanentDivision.S.boundary_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTPermanentDivision.S.tick' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTPermanentDivision.S.safe_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTPermanentDivision.S.all_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTPermanentDivision.S.full_read' depends on axioms: [propext, Classical.choice, Quot.sound]
