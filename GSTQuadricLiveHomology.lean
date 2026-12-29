@@ -221,12 +221,9 @@ theorem quadHeadPad_head (m : ℕ) (u : Fin (m + 1) → ℂ) (i : Fin (m + 1)) :
     quadHeadPad m u (quadHead m i) = u i := by
   show (if h : ((quadHead m i : ℕ)) ≤ m then u ⟨((quadHead m i : ℕ)), by omega⟩ else 0) = u i
   rw [dif_pos (quadHead_le m i)]
-  -- W31-R9 (:223 kill): the second rewrite asked kabstract to abstract
-  -- `↑(quadHead m i)` under the membership proof's dependent type — the
-  -- documented cure is closing by the Fin equality OUTSIDE the rewrite:
-  -- `Fin.val_inj.mpr (quadHead_val m i) : quadHead m i = i` and the goal
-  -- `u ⟨↑(quadHead m i), ⋯⟩ = u i` is closed by congrArg through Fin.eta.
-  exact congrArg u (Fin.val_inj.mpr (quadHead_val m i))
+  -- Compare the two indices in Fin (m + 1) after the dependent branch reduces.
+  apply congrArg u
+  exact Fin.ext (quadHead_val m i)
 
 /-- The head padding is nonzero for a nonzero function. -/
 theorem quadHeadPad_ne_zero (m : ℕ) {u : Fin (m + 1) → ℂ} (hu : u ≠ 0) :
@@ -333,7 +330,9 @@ theorem quadRulingASectionPt_continuous (m : ℕ) :
       -- the dependent membership proof (implicit-transparency ill-typedness,
       -- the CI note's own diagnosis); simp's dependency strategies can.
       simp only [dif_pos hj]
-      exact continuous_subtype_val.comp (continuous_apply _)
+      let i : Fin (m + 1) := ⟨j.val, Nat.lt_succ_of_le hj⟩
+      have heval : Continuous (fun w : Fin (m + 1) → ℂ => w i) := continuous_apply i
+      exact heval.comp continuous_subtype_val
     · show Continuous (fun u : QuadricProjectiveCone m =>
         (if h : (j : ℕ) ≤ m then u.val ⟨(j : ℕ), by omega⟩ else 0))
       simp only [dif_neg hj]
@@ -351,7 +350,9 @@ theorem quadRulingBSectionPt_continuous (m : ℕ) :
     · show Continuous (fun u : QuadricProjectiveCone m =>
         (if m < (j : ℕ) then u.val ⟨(j : ℕ) - (m + 1), by omega⟩ else 0))
       simp only [if_pos hj]
-      exact continuous_subtype_val.comp (continuous_apply _)
+      let i : Fin (m + 1) := ⟨j.val - (m + 1), by omega⟩
+      have heval : Continuous (fun w : Fin (m + 1) → ℂ => w i) := continuous_apply i
+      exact heval.comp continuous_subtype_val
     · show Continuous (fun u : QuadricProjectiveCone m =>
         (if m < (j : ℕ) then u.val ⟨(j : ℕ) - (m + 1), by omega⟩ else 0))
       simp only [if_neg hj]
@@ -690,13 +691,10 @@ theorem quadHeadRatio_pos_iff (m : ℕ) (x : quadricCone m) :
       show (if (j : ℕ) ≤ m then x.val j else 0) = 0
       by_cases hj : (j : ℕ) ≤ m
       · rw [if_pos hj]
-        -- W31-R9 (:680 kill): the head index must be INLINE — a `have`
-        -- index is opaque, so `Fin.ext (quadHead_val m i)`'s `↑i` cannot
-        -- be read back as `↑j`; the inline literal iota-reduces.
-        have hjj : (quadHead m (⟨(j : ℕ), hj⟩ : Fin (m + 1)) : Fin (2 * m + 2)) = j :=
-          Fin.val_inj.mpr (quadHead_val m ⟨(j : ℕ), hj⟩)
+        let i : Fin (m + 1) := ⟨j.val, Nat.lt_succ_of_le hj⟩
+        have hjj : quadHead m i = j := Fin.ext (quadHead_val m i)
         rw [← hjj]
-        exact (quadCoordMass_eq_zero _).mp (hall ⟨(j : ℕ), hj⟩ (Finset.mem_univ _))
+        exact (quadCoordMass_eq_zero _).mp (hall i (Finset.mem_univ i))
       · rw [if_neg hj]
     exact hzero
 
@@ -761,7 +759,7 @@ theorem quadTailRatio_pos_iff (m : ℕ) (x : quadricCone m) :
         -- its index directly (the pointwise form, no membership arg).
         have hmem : (m + 1) + ((j : ℕ) - (m + 1)) < 2 * m + 2 := by omega
         have hjj : (Fin.mk ((m + 1) + ((j : ℕ) - (m + 1))) hmem : Fin (2 * m + 2)) = j := by
-          apply Fin.val_inj.mpr
+          apply Fin.ext
           show ((m + 1) + ((j : ℕ) - (m + 1))) = (j : ℕ)
           omega
         rw [← hjj]
@@ -1022,12 +1020,9 @@ theorem quadHeadPad_restrict (m : ℕ) (x : quadricCone m) :
     = quadHeadPart m x.val j
   by_cases hj : (j : ℕ) ≤ m
   · rw [dif_pos hj]
-    -- W31-R9 (:990/:991 kill): the head index INLINE — the opaque `have i`
-    -- made both `Fin.ext`'s argument and the `show` un-elaborable.
-    have hcast : (quadHead m (⟨(j : ℕ), hj⟩ : Fin (m + 1)) : Fin (2 * m + 2)) = j :=
-      Fin.val_inj.mpr (quadHead_val m ⟨(j : ℕ), hj⟩)
-    show quadHeadPart m x.val (quadHead m ⟨(j : ℕ), hj⟩) = quadHeadPart m x.val j
-    rw [hcast]
+    let i : Fin (m + 1) := ⟨j.val, Nat.lt_succ_of_le hj⟩
+    have hcast : quadHead m i = j := Fin.ext (quadHead_val m i)
+    exact congrArg (quadHeadPart m x.val) hcast
   · rw [dif_neg hj]
     show (0 : ℂ) = (if (j : ℕ) ≤ m then x.val j else 0)
     rw [if_neg hj]
@@ -1048,7 +1043,7 @@ theorem quadHeadRestrict_ne_zero (m : ℕ) {w : Fin (2 * m + 2) → ℂ}
     rw [show quadHeadRestrict m w = (0 : Fin (m + 1) → ℂ) from hzero]; rfl
   have hread' : w (quadHead m (⟨(j : ℕ), by omega⟩ : Fin (m + 1))) = (0 : ℂ) := hread
   have hcast : (quadHead m (⟨(j : ℕ), by omega⟩ : Fin (m + 1)) : Fin (2 * m + 2)) = j :=
-    Fin.val_inj.mpr (quadHead_val m ⟨(j : ℕ), by omega⟩)
+    Fin.ext (quadHead_val m ⟨(j : ℕ), by omega⟩)
   rw [hcast] at hread'
   exact hj hread'
 
@@ -1090,17 +1085,7 @@ theorem quadSlidePath_source_eq (m : ℕ) (x : quadricCone m)
       = ⟨quadHeadPart m x.val,
         quadIsHead m (quadHeadPart_supported m x.val), hx⟩ :=
     Subtype.ext (quadHeadPad_restrict m x)
-  calc Quotient.mk (quadricConeSetoid m)
-      (⟨quadHeadPart m x.val, quadIsHead m (quadHeadPart_supported m x.val), hx⟩ : quadricCone m)
-      = Quotient.mk (quadricConeSetoid m)
-        (quadRulingASectionPt m ⟨quadHeadRestrict m (quadHeadPart m x.val),
-          quadHeadRestrict_ne_zero m (quadHeadPart_supported m x.val) hx⟩) :=
-        congrArg (Quotient.mk (quadricConeSetoid m)) hpt.symm
-    _ = quadRulingASection m (Quotient.mk (quadProjectiveConeSetoid m)
-        ⟨quadHeadRestrict m (quadHeadPart m x.val),
-          quadHeadRestrict_ne_zero m (quadHeadPart_supported m x.val) hx⟩) :=
-        (quadRulingASection_mk m ⟨quadHeadRestrict m (quadHeadPart m x.val),
-          quadHeadRestrict_ne_zero m (quadHeadPart_supported m x.val) hx⟩).symm
+  rw [quadRulingASection_mk, hpt]
 
 /-! ## §5 The gates + the reduction (the weight trichotomy) -/
 

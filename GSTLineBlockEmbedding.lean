@@ -123,19 +123,9 @@ theorem aeval_isHomogeneous_of_one {σ₁ σ₂ : Type*}
   rw [aeval_monomial_eq φ e (MvPolynomial.coeff e t)]
   -- the support-sum bookkeeping: Finsupp.weight is the support sum
   have hsum : (∑ k ∈ e.support, 1 * e k) = n := by
-    have h1 : Finsupp.weight 1 e = ∑ k ∈ e.support, 1 * e k := by
-      -- W31-R4b (the hang kill, third strike): the pin's OWN certified
-      -- unfold (MvPolynomial_Homogeneous.lean:361-363, the finSuccEquiv
-      -- twin's own chain) — `Finsupp.weight_apply` + the scalar melt,
-      -- TWO lemmas: no weight/lsum/sum equation-chain (the corpse's
-      -- chain + Finsupp.sum hung CI runs 50815404527 and 50826377469
-      -- by equation-lemma ping-pong), no definitional show (the R4
-      -- defuse's show-defeq hung run 50831098046 — a divergence in the
-      -- Finsupp.sum delta-unification).  The pin twin consumes the same
-      -- `weight_apply` + `Pi.one_apply` + `smul_eq_mul` + `mul_one`
-      -- family and is kernel-green at this exact pin.
-      simp only [Finsupp.weight_apply, smul_eq_mul]
-    rw [← h1]; exact hwen
+    simp only [one_mul]
+    rw [← Finsupp.degree_apply, Finsupp.degree_eq_weight_one]
+    exact hwen
   -- the product of the degree-`e k` factors is homogeneous of degree n
   have hprod : IsHomogeneous (∏ k ∈ e.support, (φ k) ^ e k) n := by
     have h := IsHomogeneous.prod (e.support) (fun k => (φ k) ^ e k)
@@ -720,21 +710,12 @@ theorem lineBlockEmbedding_image (M : ℕ) (c : Fin M)
       rw [lineGenericPoint_asIdeal]; exact honline
     have hle : x.1 ≤ (lineGenericPoint M c) :=
       (le_iff_ideal M x.1 (lineGenericPoint M c)).mpr hgen
-    have hne : x.1 ≠ (lineGenericPoint M c) := by
-      intro heq
-      have h1 : Order.coheight x.1 =
-          Order.coheight (lineGenericPoint M c) := by
-        rw [heq]
-      rw [x.2, lineGenericPoint_coheight] at h1
-      simp at h1
-    -- R9-R11a (run 323 :720 kill): the carrier's `LT` is the specialization
-    -- preorder's OWN `lt` (`fun x y => y ⤳ x ∧ ¬x ⤳ y`, Topology/Defs/Filter),
-    -- NOT `≤ ∧ ≠` — the second slot demands `¬(x.1 ⤳ lineGenericPoint)`, i.e.
-    -- `¬(lineGenericPoint ≤ x.1)`; closed by the T0 antisymmetry of the
-    -- specialization order against `hle` and the coheight mismatch `hne`.
+    -- Reverse specialization would force coheight one to be at most zero.
     have hne' : ¬((lineGenericPoint M c) ≤ x.1) := by
       intro hle'
-      exact hne (le_antisym hle hle')
+      have h1 := Order.coheight_anti hle'
+      rw [x.2, lineGenericPoint_coheight] at h1
+      simp at h1
     have hlt : x.1 < (lineGenericPoint M c) := ⟨hle, hne'⟩
     have hcomp : lineComponentOf M x =
         ⟨lineGenericPoint M c, lineGenericPoint_coheight M c⟩ :=

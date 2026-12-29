@@ -130,6 +130,23 @@ jobs:
             hc-lean-incremental-Linux-proof-spine-
             hc-lean-incremental-Linux-quadric-points-gate-
             hc-lean-incremental-Linux-
+      - name: Check previously failing Lean modules before their dependents
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build GSTLineBlockEmbedding GSTDisconnectedSupply GSTG0BFiniteLine \
+            GSTQuadricLiveHomology GSTConstructibleHCRegistry GSTCanonicalOrbitLawsSiblings \
+            GSTMonogenicStrata GSTCardinalDefectTermination GSTSevenAxisExoticComposition \
+            GSTG0BFinitePointGate GSTG0BTwelvePointGate 2>&1 | tee gst-repairs.log
+          if grep -nE 'error:|sorryAx|declaration uses .sorry.' gst-repairs.log; then
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gst-repair-log
+          path: gst-repairs.log
+          if-no-files-found: ignore
       - name: Build GST implication, transport and receipts; audit axioms
         shell: bash
         run: |
