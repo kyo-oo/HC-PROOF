@@ -206,7 +206,7 @@ immersion, hence injective on points, hence each left fiber is a subsingleton. -
 theorem blockPairCorrespondence_leftFiber_finite (M : ℕ) [NeZero M] (c c' : Fin M)
     (x : (finiteLineWorld M).X) :
     ({z : (blockPairCorrespondence M c c').carrier |
-        (blockPairCorrespondence M c c').intoProduct ≫
+        ((blockPairCorrespondence M c c').intoProduct ≫
           fst (finiteLineWorld M)) z = x} : Set
         (blockPairCorrespondence M c c').carrier).Finite :=
   (blockPairCorrespondence M c c').leftFiber_finite x

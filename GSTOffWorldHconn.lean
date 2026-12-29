@@ -300,7 +300,7 @@ analytification of `projectiveWorld n` carries complex points
 reached through the two-delta `g0A_analytification_unconditional =
 analytificationOfGate theProjectivePointsGate` bridge). -/
 theorem hconn_projectiveWorld_nonempty (n : ℕ) :
-    Nonempty ↥(g0A_analytification_unconditional (projectiveWorld n)).space) :=
+    Nonempty ↥(g0A_analytification_unconditional (projectiveWorld n)).space :=
   GSTG0GateDischargeGAGA.analytificationOfGate_nonempty
     theProjectivePointsGate (projectiveWorld n)
     (GSTAmbientWeightZeroAugmentation.ambientComplexPoint_nonempty n)
