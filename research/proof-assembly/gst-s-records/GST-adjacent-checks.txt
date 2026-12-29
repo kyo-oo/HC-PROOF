@@ -1,0 +1,46 @@
+Local revision a1572266e275643234a156ba4b80e44e174b4fe1
+GitHub base ded34934bebe77465211c96f8dd44721aa745bd8
+Toolchain leanprover/lean4:v4.33.0-rc2
+Patch replay reproduced the committed Git tree.
+Import registry and regenerated module inventory passed.
+Four local Lean compilations. No full dependency build or GitHub Actions claim.
+The geometric arguments in the note are separate from the checked algebra.
+
+GSTIncidenceFold.lean   Git blob 27df3d617c7f7c679f0437393699500ac3d84371
+'GSTIncidenceFold.jump' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTIncidenceFold.unique_sheet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTIncidenceFold.neutral_sheet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTIncidenceFold.interior_cancels' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+
+GSTIncidenceIntegral.lean   Git blob 670c5cde01ad09c2279ef07f1df4fb1b4914b334
+'GSTIncidenceFold.neutral_only' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTIncidenceFold.integral_multiplicity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTIncidenceFold.integral_return' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTIncidenceFold.exposed_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+
+GSTIncidenceThreeEdges.lean   Git blob a9bd2c9ccf2cf4fbc0167ab459c1570d2583e4b8
+'GSTIncidenceFold.three_edges' depends on axioms: [propext, Quot.sound]
+'GSTIncidenceFold.one_graph_coefficients' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+
+GSTIncidenceTransfer.lean   Git blob bc50d4303079248600300f7c938b41599cd0ce95
+'GSTIncidenceFold.simultaneous_weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTIncidenceFold.centered_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTIncidenceFold.transfer_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTIncidenceFold.arbitrary_coefficients' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTIncidenceFold.exposed_vertex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTIncidenceFold.boundary_vertex' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Exact enumeration tests
+identity matrix 2 4 3 9
+identity matrix 3 4 3 9
+identity matrix 4 8 3 9
+identity matrix 5 8 3 9
+identity matrix 2 4 9 81
+identity matrix 3 4 9 81
+total integral entries 198
+wrap at four edges and four labels [(0, 0, 2)]
+subset traces 492
+graph orbits reconstructed 2197

@@ -1,0 +1,28 @@
+Local commit 2a5ba896e6c10d0281f6861d7cb0fa7b5847fad1
+Base ded34934bebe77465211c96f8dd44721aa745bd8
+Toolchain leanprover/lean4:v4.33.0-rc2
+Patch replay on base reproduces tree fe0bc70b303ef35b7ae4a9128531927fae07c4c4
+Import map and regenerated inventory comparison passed
+Three checked files and their SHA256 hashes
+GSTPermanentDivision.lean B4380AE526D3DC98DBF9E333A3F8D25E3E3AB9AF5E75E67F54725E7AC33E6912
+GSTPermanentDivisionWave.lean DA1F0C367C51152B5C4C1758C6D487280A3A0BC757316DD3EF84EB3A8CC6D6E4
+GSTPermanentDivisionLanding.lean 24C17E4E79FD92B7BCB436A44CD0C96B4677AF4501DE3012A67C409EE68DCA2A
+'GSTPermanentDivision.navigate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTPermanentDivision.Landing.invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTPermanentDivision.Landing.cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTPermanentDivision.Landing.rigid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTPermanentDivision.Landing.exact_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTPermanentDivision.Landing.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTPermanentDivision.integral_packet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTPermanentDivision.Run.wire' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTPermanentDivision.Wired.wave' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTPermanentDivision.Wired.stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTPermanentDivision.Wired.jet_lands' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTPermanentDivision.termination_or_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTPermanentDivision.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTPermanentDivision.source_wave' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTPermanentDivision.all_channels' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+GSTPermanentDivisionOriginal.lean could not be checked. Import failure follows.
+GSTPermanentDivisionOriginal.lean:1:0: error: unknown module prefix 'GSTPermanentGeometryReserve'
+No full CI run or universal theorem.

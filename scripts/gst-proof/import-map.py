@@ -27,6 +27,25 @@ LANES = {
     "persistent D-fold wave": "GSTPersistentDFold",
     "persistent D-fold graph": "GSTPersistentDFoldGraph",
     "permanent geometry reserve": "GSTPermanentGeometryReserve",
+    "S construction field": "GSTSConstructionField",
+    "S physical observation": "GSTSPhysical",
+    "S rational arithmetic": "GSTSScalar",
+    "S ordered fold": "GSTSWave",
+    "S closed birth": "GSTSClosedBirth",
+    "S fixed word": "GSTSFixedWord",
+    "S null collision": "GSTSNullCollision",
+    "S null packet": "GSTSNullPacket",
+    "S blind": "GSTSBlind",
+    "S jet descent": "GSTSJetDescent",
+    "S copy": "GSTSCopy",
+    "permanent division": "GSTPermanentDivisionOriginal",
+    "adjacent sheet equations": "GSTIncidenceFold",
+    "adjacent sheet integral coefficients": "GSTIncidenceIntegral",
+    "adjacent sheet rational transfer": "GSTIncidenceTransfer",
+    "adjacent sheet three edges": "GSTIncidenceThreeEdges",
+    "satellite reserve return": "GSTReserveReturn",
+    "spectral quadric return": "GSTSpectralReturn",
+    "S null rulings": "GSTSNullRulings",
     "permanent Hilbert return": "GSTPersistentHilbertReturn",
     "bounded atomic family return": "GSTHilbertFamilyReturn",
     "cardinal ternary capacity": "GSTCardinalTernaryCapacity",
@@ -98,7 +117,10 @@ ACTIVE = {
     "Weil degree-dual arithmetic", "original-X forward graph",
     "invariant seed frontier", "native worldtrace source return", "native worldtrace orbit landing",
 }
-DIAGNOSTICS = {"permanent geometry reserve", "persistent D-fold wave", "persistent D-fold graph", "native curvature path", "relative Gram trace", "effective Chow budget", "calibration cancellation",
+DIAGNOSTICS = {"S jet descent", "S blind", "S copy", "permanent division", "adjacent sheet equations", "adjacent sheet integral coefficients", "adjacent sheet rational transfer", "adjacent sheet three edges", "satellite reserve return", "spectral quadric return",
+               "S construction field", "S physical observation", "S rational arithmetic", "S ordered fold", "S closed birth", "S fixed word",
+               "S null collision", "S null packet", "S null rulings",
+               "permanent geometry reserve", "persistent D-fold wave", "persistent D-fold graph", "native curvature path", "relative Gram trace", "effective Chow budget", "calibration cancellation",
                "local excess branch", "Weil seed discriminator",
                "codimension-one readout", "concentration budget", "middle Chow support",
                "middle telescoping", "special cut defect", "collision recursion", "strict fiber padding", "owner matching wave birth", "owner affine quotient wave", "owner nonabelian reserve", "owner tagged strict return", "owner subgroup wave fusion", "owner worldtrace subgroup fusion", "owner numerical visible fold", "owner residual defect amplification", "owner odd tensor majority", "owner numerical stage2g", "owner graded defect amplification", "owner visible algebraic orbit", "owner exotic gluing", "owner exotic trace arc", "persistent D-fold core", "persistent D-fold graph core", "owner exotic N-hole", "owner exotic persistent wave", "owner exotic mixed receipt", "owner exotic navigation", "owner exotic graph wave", "owner exotic pair collision", "owner exotic stage2g", "owner exotic jet trace", "owner exotic observable seam", "owner exotic observable graph", "owner exotic seam path", "owner graph suspension", "owner observable stage2g", "owner primitive collision", "owner partition collision", "owner cyclotomic collision", "owner affine graph wave", "owner prime jet collision", "owner prime residual reserve", "owner prime native batch", "owner chamber winding", "owner original geometry subspace", "owner compressed primitive chamber", "owner Bott support landing"}
@@ -187,7 +209,7 @@ def main():
         for n in sorted(graph):
             role = "active" if n in active else "diagnostic" if n in diagnostics else "research/archive"
             history = ", ".join(x for x in sorted(legacy) if n in legacy[x]) or "—"
-            path = files[n].relative_to(ROOT)
+            path = files[n].relative_to(ROOT).as_posix()
             print(f"| [{n}](../../{path}) | {role} | {history} | {len(graph[n])} | {registered[n]} |")
     elif args.format == "dot":
         print('digraph GST {\n  rankdir=LR;')
