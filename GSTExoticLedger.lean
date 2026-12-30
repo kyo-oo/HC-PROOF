@@ -180,6 +180,8 @@ open GSTArbitraryChargeLayer
 
 namespace GSTExoticLedger
 
+universe u
+
 /-! ## §0 The site — the owner's navigation-gated N-hole chart
 
 D-1's substrate: the owner's navigation read `receipt (gateMatrix s κ)` and
@@ -343,7 +345,7 @@ theorem defect_return_surjective (s : GSTNCohomology.NShape) (κ : Fin s.holes �
 theorem defect_return_inverse (s : GSTNCohomology.NShape) (κ : Fin s.holes → ℚ)
     (n : ℕ) (L : Finset (Fin (n + 1) → ZMod 3))
     (χ : Fin s.holes ≃ {x // x ∈ L}) (y : GSTNCohomologyV3.HoleCoordinates s) :
-    (LinearMap.id - GSTExoticDefectOperator.defectOperator s κ)
+    ((LinearMap.id : Module.End ℚ (GSTNCohomologyV3.HoleCoordinates s)) - GSTExoticDefectOperator.defectOperator s κ)
         (∑ j ∈ Finset.range (L.card + 1),
           (GSTExoticDefectOperator.defectOperator s κ ^ j) y) = y :=
   GSTExoticDefectOperator.defect_return_inverse s κ n L χ y
@@ -373,7 +375,7 @@ theorem defect_charges_vanish (s : GSTNCohomology.NShape) (κ : Fin s.holes → 
 theorem chart_holes (s : GSTNCohomology.NShape) (κ : Fin s.holes → ℚ)
     (n : ℕ) (L : Finset (Fin (n + 1) → ZMod 3))
     (χ : Fin s.holes ≃ {x // x ∈ L}) : s.holes = L.card :=
-  GSTExoticDefectOperator.chart_holes s κ n L χ
+  GSTExoticDefectOperator.chart_holes s n L χ
 
 /-- **D-11 row — the budget is the producer's output**: from any surplus
 label population, a finite budget `L` with receipt `3 ^ n < L.card` is
@@ -587,7 +589,7 @@ theorem reserve_ne_top_of_extinguished (s : GSTNCohomology.NShape)
   have hmem : (fun _ : Fin s.holes => (1 : ℚ))
       ∈ GSTExoticDefectOperator.navigationReserve s κ := by
     rw [htop]
-    exact Submodule.mem_top _
+    exact True.intro
   have hz := reserve_extinguished_zero s κ i hi hmem
   exact one_ne_zero hz
 
@@ -638,9 +640,9 @@ any world supplies it. -/
 theorem defect_nilpotent_of_chart_data (s : GSTNCohomology.NShape)
     (κ : Fin s.holes → ℚ)
     (hdata : ∃ (n : ℕ) (L : Finset (Fin (n + 1) → ZMod 3)),
-      Fin s.holes ≃ {x // x ∈ L}) :
+      Nonempty (Fin s.holes ≃ {x // x ∈ L})) :
     IsNilpotent (GSTExoticDefectOperator.defectOperator s κ) := by
-  obtain ⟨n, L, χ⟩ := hdata
+  obtain ⟨n, L, ⟨χ⟩⟩ := hdata
   exact GSTExoticDefectOperator.defect_nilpotent s κ n L χ
 
 /-- **FATE LAW 9 — THE TELESCOPE'S FATE AT δ, CONJUNCT-WISE**: at δ's site,
@@ -838,8 +840,8 @@ consumer of the original consumes the corrected unchanged
 (`GSTCorpusCorrections.positiveWeightChargeConditionNonvanishing_implies`). -/
 theorem positiveWeightChargeConditionNonvanishing_implies
     (V : SmoothProjectiveComplexScheme) (p ell : ℕ)
-    (h : GSTCorpusCorrections.PositiveWeightChargeConditionNonvanishing V p ell) :
-    PositiveWeightChargeCondition V p ell :=
+    (h : GSTCorpusCorrections.PositiveWeightChargeConditionNonvanishing.{u} V p ell) :
+    PositiveWeightChargeCondition.{u} V p ell :=
   GSTCorpusCorrections.positiveWeightChargeConditionNonvanishing_implies V p ell h
 
 /-- **D-10 row — the corrected witness's charge is NONZERO**: the vacuity
@@ -847,7 +849,7 @@ route of the original condition is closed in the corrected statement
 (`GSTCorpusCorrections.charge_of_nonvanishing_ne_zero`). -/
 theorem charge_of_nonvanishing_ne_zero
     (V : SmoothProjectiveComplexScheme) (p ell : ℕ)
-    (h : GSTCorpusCorrections.PositiveWeightChargeConditionNonvanishing V p ell) :
+    (h : GSTCorpusCorrections.PositiveWeightChargeConditionNonvanishing.{u} V p ell) :
     ∃ T : Type u, ∃ instT : AddCommGroup T,
       ∃ delta : (GSTNativeCodimensionCyclePresentation.CodimensionPoint V.X p →₀ ZMod ell) →+ T,
         (∀ t : T, (ell : ℤ) • t = 0) ∧ delta ≠ 0 :=

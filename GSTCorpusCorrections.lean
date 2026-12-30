@@ -341,13 +341,15 @@ theorem zero_charge_witness (V : SmoothProjectiveComplexScheme) (p ell : ℕ) :
 /-- **`PositiveWeightChargeCondition` IS VACUOUS (AUDIT-W4-I REPAIR ORDER R3).**
 The landed condition (`GSTArbitraryChargeLayer.lean:177-182`) holds at EVERY
 world, EVERY weight, EVERY modulus — satisfied by the zero charge on the read
-space.  The condition isolates NOTHING: a detection law consuming it without a
+space, or the trivial group at any universe.   The condition isolates NOTHING: a detection law consuming it without a
 nonvanishing conjunct detects nothing (the vanishing world
 `deltaVanish_extract` in disguise). -/
 theorem positiveWeightChargeCondition_zero_satisfiable
     (V : SmoothProjectiveComplexScheme) (p ell : ℕ) :
-    PositiveWeightChargeCondition.{0} V p ell :=
-  zero_charge_witness V p ell
+    PositiveWeightChargeCondition.{u} V p ell := by
+  let T := ULift.{u} (ZMod 1)
+  exact ⟨T, inferInstance, (0 : (CodimensionPoint V.X p →₀ ZMod ell) →+ T),
+    fun _ => Subsingleton.elim _ _, fun _ => rfl⟩
 
 /-- **THE CORRECTED REFERENCE SHAPE (the nonvanishing conjunct IN THE
 STATEMENT).**  The same existential as `PositiveWeightChargeCondition`, with

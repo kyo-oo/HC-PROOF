@@ -462,8 +462,8 @@ theorem pairScheduleRoute_hodge_gate (M : ℕ) [NeZero M]
 
       erw [pairEdge_hodgeMap_pointClass M ω hω rows (sched 0) (sched 1) k]
       by_cases hk : k = sched 0
-      · simp only [if_pos hk,one_smul]
-      · simp only [if_neg hk,zero_smul]
+      · simp only [if_pos hk,one_smul] <;> rfl
+      · simp only [if_neg hk,zero_smul] <;> rfl
   | succ n ih =>
       simp only [pairScheduleRoute,Route.hodge] at ih ⊢
 
@@ -478,10 +478,10 @@ theorem pairScheduleRoute_hodge_gate (M : ℕ) [NeZero M]
       by_cases hk : k = sched 0
       · simp only [if_pos hk, one_smul,
           pairEdge_hodgeMap_pointClass M ω hω rows (sched (n + 1)) (sched (n + 1 + 1)) (sched (n + 1)),
-          if_pos rfl,zero_smul]
+          ite_true,zero_smul] <;> first | rfl | erw [one_smul]
       · simp only [if_neg hk,
           pairEdge_hodgeMap_pointClass M ω hω rows (sched (n + 1)) (sched (n + 1 + 1)) (sched (n + 1)),
-          if_pos rfl,zero_smul]
+          ite_true,zero_smul] <;> first | rfl | erw [zero_smul]
 
 /-- **THE NAVIGATION SQUARE AT THE CHART, ALL DEPTHS** — the owner's own
 `Route.canonical_square` (GSTCardinalConnectedNavigation.lean:71)

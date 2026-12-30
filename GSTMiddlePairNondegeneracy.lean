@@ -376,7 +376,7 @@ theorem quadSwapChainHom_closed (m : ℕ) {n : ℕ} (hn : 1 ≤ n)
     ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) n).g
       (quadSwapChainHom m n z) = 0 := by
   have h := quadSwapChainHom_cycle m hn z
-  rw [← h, hz, map_zero]
+  erw [← h, hz, map_zero]
 
 /-- **THE CHAIN-LEVEL SQUARE LAW** — the pushforward applied twice is the
 identity at every degree: the morphism square law
@@ -455,8 +455,8 @@ theorem sigmaPair_eigenCycles_closed (m : ℕ) {n : ℕ}
     ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) n).g (zA + zB) = 0 ∧
     ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) n).g (zA - zB) = 0 := by
   constructor
-  · rw [map_add, hzA, hzB, add_zero]
-  · rw [map_sub, hzA, hzB, sub_zero]
+  · erw [map_add, hzA, hzB, add_zero]
+  · erw [map_sub, hzA, hzB, sub_zero]
 
 /-- **THE PAIR LAW SPLITS INTO THE TWO EIGEN LAWS** — the trivial half of
 the equivalence: a multiple of `zA ± zB` is a pair-combination
@@ -483,7 +483,7 @@ theorem sigma_pair_eigengates_of_pairLaw (m : ℕ)
     exact (hpair r r w (by rw [← smul_add]; exact hw)).1
   · intro r w hw
     exact (hpair r (-r) w (by
-      rw [neg_smul, ← sub_eq_add_neg, ← smul_sub]; exact hw)).2
+      rw [neg_smul, ← sub_eq_add_neg, ← smul_sub]; exact hw)).1
 
 /-- **THE σ-PUSH — THE PAIR LAW FROM THE TWO EIGEN LAWS.**  At a σ-conjugate
 pair, a boundary relation `f w = r • zA + s • zB` pushes through the
@@ -513,7 +513,7 @@ theorem sigma_pairLaw_of_eigengates (m : ℕ) [NeZero m]
     (hw : ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f w =
       r • zA + s • zB) :
     r = 0 ∧ s = 0 := by
-  have hn : 1 ≤ 2 * m := by omega
+  have hn : 1 ≤ 2 * m := by have hm := Nat.pos_of_neZero m; omega
   -- the pushed relation: the involution exchanges the coefficients
   have hpush : ModuleCat.Hom.hom
       (chainShortComplex (quadricSpace m) (2 * m)).f
@@ -528,13 +528,13 @@ theorem sigma_pairLaw_of_eigengates (m : ℕ) [NeZero m]
     -- BOTH `(r+s) • zA` and `(r+s) • zB` unpack (different instantiations —
     -- one `rw` per instantiation, the `kabstract` law); then the two sides are
     -- the same four `abel` atoms
-    rw [map_add, hw, hpush, smul_add, add_smul, add_smul]
+    erw [map_add, hw, hpush, smul_add, add_smul, add_smul]
     abel
   -- the odd reading kills r - s
   have hOdd : r - s = 0 := by
     refine hO (r - s)
       (w - quadSwapChainHom m ((ComplexShape.down ℕ).prev (2 * m)) w) ?_
-    rw [map_sub, hw, hpush, sub_smul, smul_sub, smul_sub]
+    erw [map_sub, hw, hpush, sub_smul, smul_sub, smul_sub]
     abel
   -- both coefficients die over ℚ
   have hr : r = 0 := by
@@ -646,14 +646,15 @@ theorem separator_of_nonboundary {X : TopCat} {n : ℕ}
       (ModuleCat.Hom.hom (chainShortComplex X n).f) := by
     intro hin
     obtain ⟨w, hw⟩ := hin
-    exact absurd (hzE 1 w (by rw [hw, one_smul])) (by norm_num)
+    exact absurd (hzE 1 w (by erw [hw, one_smul])) (by norm_num)
   obtain ⟨ell, hell0, hellz⟩ := exists_linearFunctional_separating_submodule
     (LinearMap.range (ModuleCat.Hom.hom (chainShortComplex X n).f)) zE hznm
   refine ⟨(ell zE)⁻¹ • ell, ?_, ?_⟩
   · intro w
     have h0 : ell (ModuleCat.Hom.hom (chainShortComplex X n).f w) = 0 :=
       hell0 _ (LinearMap.mem_range_self _ w)
-    simp only [LinearMap.smul_apply, h0, smul_zero]
+    change (ell zE)⁻¹ * ell (ModuleCat.Hom.hom (chainShortComplex X n).f w) = 0
+    rw [h0,mul_zero]
   · -- the scaled separator reads 1 on the cycle (ML-2's own calc, verbatim,
     -- `GSTNonzeroCohomologyOfHomology.lean:250-253`)
     have h1 : (ell zE)⁻¹ * ell zE = 1 := inv_mul_cancel₀ hellz
@@ -683,7 +684,7 @@ theorem even_separator_pullback (m : ℕ) [NeZero m]
         (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f w)
           = 0) ∧
       (φ.comp (quadSwapChainHom m (2 * m))) (zA + zB) = 1 := by
-  have hn : 1 ≤ 2 * m := by omega
+  have hn : 1 ≤ 2 * m := by have hm := Nat.pos_of_neZero m; omega
   constructor
   · intro w
     have hbr := quadSwapChainHom_boundary m hn w
@@ -717,7 +718,7 @@ theorem odd_separator_pullback (m : ℕ) [NeZero m]
         (ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) (2 * m)).f w)
           = 0) ∧
       (φ.comp (quadSwapChainHom m (2 * m))) (zA - zB) = -1 := by
-  have hn : 1 ≤ 2 * m := by omega
+  have hn : 1 ≤ 2 * m := by have hm := Nat.pos_of_neZero m; omega
   constructor
   · intro w
     have hbr := quadSwapChainHom_boundary m hn w
@@ -764,14 +765,14 @@ theorem eigen_separator_iff (m : ℕ) [NeZero m]
     obtain ⟨hE, hO⟩ := h
     obtain ⟨φE, hEvan, hE1⟩ := separator_of_nonboundary hE
     obtain ⟨φO, hOvan, hO1⟩ := separator_of_nonboundary hO
-    obtain ⟨hEpull, _⟩ := even_separator_pullback m hswA hswB φE hEvan hE1
+    obtain ⟨_, hEpull⟩ := even_separator_pullback m hswA hswB φE hEvan hE1
     obtain ⟨_, hOpull⟩ := odd_separator_pullback m hswA hswB φO hOvan hO1
-    exact ⟨φE, φO, ⟨hEvan, hOvan⟩, hE1, hO1, hEpull, hOpull⟩
+    exact ⟨φE, φO, fun w => ⟨hEvan w, hOvan w⟩, hE1, hO1, hEpull, hOpull⟩
   · intro h
-    obtain ⟨φE, φO, ⟨hEvan, hOvan⟩, hE1, hO1, _, _⟩ := h
+    obtain ⟨φE, φO, hvan, hE1, hO1, _, _⟩ := h
     constructor
-    · exact nonboundary_of_separator φE hEvan hE1
-    · exact nonboundary_of_separator φO hOvan hO1
+    · exact nonboundary_of_separator φE (fun w => (hvan w).1) hE1
+    · exact nonboundary_of_separator φO (fun w => (hvan w).2) hO1
 
 /-! ## §5 The eigenbasis receipts (the hyperbolic-plane coordinates) -/
 

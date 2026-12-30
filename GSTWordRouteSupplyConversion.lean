@@ -172,6 +172,7 @@ open GSTLiveChartCollapse
 open GSTCardinalMixedRadixCapacity
 open GSTUniversalGenuineClosure
 
+open GSTFiniteLineCapacityChart
 namespace GSTWordRouteSupplyConversion
 
 /-! ## §0 The conversion instrument (any chart, the weapon's own spelling) -/
@@ -296,13 +297,15 @@ theorem endWordSpan_le_wordSupplySpan
     GSTCompositionDFoldEscape.endWordSpan F d ≤
     GSTCompositionDFoldGeneralization.WordSupplySpan V H p := by
   apply Submodule.span_le.mpr
-  rintro L ⟨W, _, rfl⟩
+  rintro L ⟨W, hlen, rfl⟩
+  clear hlen
   refine Submodule.subset_span ⟨W.map R, ?_⟩
   induction W with
   | nil => rfl
   | cons i W ih =>
-    rw [GSTCompositionDFoldGeneralization.word_cons F i W, hF i, ih]
-    rfl
+    rw [List.map_cons, GSTCompositionDFoldGeneralization.word_cons F i W, hF i]
+    change ((R i).1.hodgeOperator (R i).2).comp (hodgeLetterWord V H p (W.map R)) = _
+    rw [ih]
 
 /-- **THE CORE CONVERSION LAW (the D-fold escape's letter families).**  Where
 the word-route composite letters are realized — the family `F` realized by
@@ -388,14 +391,14 @@ theorem there with no weight split: whatever the word route lands at any
 weight crosses into the weapon's supply row. -/
 theorem projective_mem_tgrSupplySpan_of_wordRoute (n p : ℕ)
     {L : Module.End ℚ (ClassicalHodgeFiber
-      (GSTGraphLetterLiaisonModelWorlds.projectiveWorld n)
+      (GSTProjectiveHodgeBigrading.projectiveWorld n)
       (GSTGraphLetterLiaisonModelWorlds.projectivePureDatum n) p)}
     (hword : L ∈ GSTCompositionDFoldGeneralization.WordSupplySpan
-      (GSTGraphLetterLiaisonModelWorlds.projectiveWorld n)
+      (GSTProjectiveHodgeBigrading.projectiveWorld n)
       (GSTGraphLetterLiaisonModelWorlds.projectivePureDatum n) p) :
     L ∈ Submodule.span ℚ (Set.range (fun r :
       {r : RealizedFiniteClosedCorrespondence
-          (GSTGraphLetterLiaisonModelWorlds.projectiveWorld n)
+          (GSTProjectiveHodgeBigrading.projectiveWorld n)
           (GSTGraphLetterLiaisonModelWorlds.projectivePureDatum n) p //
         r.HodgeCompatible} =>
         r.1.hodgeOperator r.2)) :=

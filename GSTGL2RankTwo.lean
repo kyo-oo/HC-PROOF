@@ -275,10 +275,10 @@ theorem quadricDatum_middleRange (m : ℕ) [NeZero m] (A : AnalytificationData (
       LinearMap.range ((quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass m) := by
   have hA : (quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass m Z_A = α := by
     rw [quadricDatum_cycleClass_middle m A κ α β Z Z_A Z_B hZne hZAB hswap]
-    exact quadricMiddleCycleClassC_seedA m A α β Z_A Z_B hZAB hswap
+    exact GSTQuadricRulingWordRouteC.quadricMiddleCycleClassC_seedA m A α β Z_A Z_B hZAB hswap
   have hB : (quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass m Z_B = β := by
     rw [quadricDatum_cycleClass_middle m A κ α β Z Z_A Z_B hZne hZAB hswap]
-    exact quadricMiddleCycleClassC_seedB m A α β Z_A Z_B hZAB hswap
+    exact GSTQuadricRulingWordRouteC.quadricMiddleCycleClassC_seedB m A α β Z_A Z_B hZAB hswap
   rw [quadricDatum_middleFiber m A κ α β Z Z_A Z_B hZne hZAB hswap]
   refine Submodule.span_le.mpr ?_
   rintro _ ⟨i, rfl⟩

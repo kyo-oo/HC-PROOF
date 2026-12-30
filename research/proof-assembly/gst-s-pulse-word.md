@@ -170,3 +170,38 @@ is permitted in both lists. The search ranges over the actual cycle
 carrier before applying the class map. Theorem joint_certificate uses
 the same shortened seed in the final certificate. Whether a full
 read exists on a given chart remains a geometric question.
+
+## Spending the exact budgets
+
+[DOT's latest audit](https://github.com/kyo-oo/HC-PROOF/commit/9f4db26)
+suggested restricting the search to the top layer. The proof in
+[GSTSExactSearch](../../GSTSExactSearch.lean) uses the earlier S grid
+instead of a new interpolation input. For a homogeneous read of degree n
+take a successful short list. In positive degree it has length k > 0.
+Fix one of its entries a. Translate every bank entry b to b-a and test
+the function x ↦ f(x+n a). Every short list of these differences lifts
+to a list of length exactly n by filling the unused slots with a.
+
+If all full lists fail, the original grid proof kills that translated
+function on the entire difference span. Evaluate at (n/k) times the
+short sum minus n a. Homogeneity now contradicts the successful short
+read. At degree zero the empty list suffices. Apply this first to the
+seed and then the operator. Theorem exact_joint removes every smaller
+size from both searches. Each sum ignores the ordering of its entries.
+
+## Testing the actual boundary at every tick
+
+[GSTSPhysicalWord](../../GSTSPhysicalWord.lean) adds the physical test
+to the actual correspondence list. Each bank operator must have a word
+preserving both the Hodge fiber and the kernel of B on native cycles.
+Appending those lists adds both actions. Thus the finite search returns
+one fixed word whose native orbit is closed at every step, starting
+from the exact-length sum of closed native seeds. No postprocessing map
+is inserted between the geometric ticks.
+
+The degree control in degree_obstruction is independent of the search.
+If a measured charge is already a functional of the class, a nonzero
+reading survives every class-preserving repair. This separates DOT's
+movable probe payments from a degree charge. The physical search
+requires admissible entries and a nonzero period read on their spans.
+It does not certify those geometric inputs on every original scheme.

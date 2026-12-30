@@ -496,6 +496,16 @@ theorem canonical_capacityDichotomy_of_channelGrading
   · exact Or.inl hsub
   · exact Or.inr (canonical_capacity_row_of_finiteness inp V q hb)
 
+def Reaches (s : NShape) (alpha : Fin s.holes → W) : Prop :=
+  ∀ x : W, ∃ c : HoleCoordinates s, targetCurvatureLinear s alpha c = x
+
+def Faithful (s : NShape) (alpha : Fin s.holes → W) : Prop :=
+  ∀ c : HoleCoordinates s, targetCurvatureLinear s alpha c = 0 → ∀ i, c i = 0
+
+theorem finite_of_supply (s : NShape) (alpha : Fin s.holes → W)
+    (hsur : Reaches s alpha) (hind : Faithful s alpha) : FiniteDimensional ℚ W :=
+  finiteDimensional_of_channelGrading ⟨s, ⟨channelSupplyGrading s alpha hsur hind⟩⟩
+
 /-- **THE FIBER-LEVEL C-1 FROM A V3 SUPPLY AT THE CHART.**  At ANY chart
 of ANY Hodge datum, a V3 channel supply at the fiber (explicit channels,
 supply, Kronecker) discharges the C-1 packet disjunction there, through
@@ -505,16 +515,16 @@ GSTC1Finiteness drop lineage this module is the engine for. -/
 theorem fiber_c1_of_channelSupply {V : SmoothProjectiveComplexScheme}
     {H : HodgeBigradedBettiData V} {p : Nat}
     (s : NShape) (alpha : Fin s.holes → ClassicalHodgeFiber V H p)
-    (hsur : ∀ x : ClassicalHodgeFiber V H p,
-      ∃ c : HoleCoordinates s, targetCurvatureLinear (W := ClassicalHodgeFiber V H p) s alpha c = x)
-    (hind : ∀ c : HoleCoordinates s, targetCurvatureLinear (W := ClassicalHodgeFiber V H p) s alpha c = 0 →
-      ∀ i, c i = 0) :
+    (hsur : Reaches (W := ClassicalHodgeFiber V H p) s alpha)
+    (hind : Faithful (W := ClassicalHodgeFiber V H p) s alpha) :
+
+
     Subsingleton (ClassicalHodgeFiber V H p) ∨
       ∃ d : Nat, Nonempty (Module.Basis (Fin (d + 1)) ℚ
         (ClassicalHodgeFiber V H p)) :=
   fiber_c1_of_finite_fiber
-    (finiteDimensional_of_channelGrading
-      ⟨s, ⟨channelSupplyGrading (W := ClassicalHodgeFiber V H p) s alpha hsur hind⟩⟩)
+    (finite_of_supply (W := ClassicalHodgeFiber V H p) s alpha hsur hind)
+
 
 /-- **THE PER-WORLD CANONICAL ROW FROM THE PER-WORLD CHANNEL LAW.**  The
 E06 substrate's per-world reduction

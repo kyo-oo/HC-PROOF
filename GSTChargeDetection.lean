@@ -568,9 +568,10 @@ conjunct is refuted at every `ell ≠ 0` and carries no content at `ell = 0`. -/
 theorem fiber_charge_nonvanishing_of_zero_modulus {B : Type u} [AddCommGroup B]
     (hnontriv : ∃ b : B, b ≠ 0) :
     ∃ (T : Type u) (_ : AddCommGroup T), ∃ delta : B →+ T,
-      (∀ t : T, (0 : ℤ) • t = 0) ∧ delta ≠ 0 :=
-  ⟨B, inferInstance, AddMonoidHom.id B, fun t => zero_zsmul t,
-    fun h0 => hnontriv.2 (DFunLike.congr_fun h0 hnontriv.1)⟩
+      (∀ t : T, (0 : ℤ) • t = 0) ∧ delta ≠ 0 := by
+  obtain ⟨b, hb⟩ := hnontriv
+  exact ⟨B, inferInstance, AddMonoidHom.id B, fun t => zero_zsmul t,
+    fun h0 => hb (DFunLike.congr_fun h0 b)⟩
 
 /-! ## §4 The armed law at the landed δ (the owner's chart) -/
 
@@ -604,11 +605,11 @@ theorem defectOperator_ne_zero_of_live (s : GSTNCohomology.NShape)
     GSTExoticDefectOperator.defectOperator s κ ≠ 0 := by
   obtain ⟨i, h, hκi, hκj⟩ := hlive
   intro h0
-  have hcj : (fun k : Fin s.holes => if k = ⟨(i : ℕ) + 1, h⟩ then (1 : ℚ) else 0)
-      ⟨(i : ℕ) + 1, h⟩ = 1 := if_pos rfl
+
+
   have hval : GSTExoticDefectOperator.defectOperator s κ
       (fun k : Fin s.holes => if k = ⟨(i : ℕ) + 1, h⟩ then (1 : ℚ) else 0) i ≠ 0 := by
-    rw [GSTExoticDefectOperator.defectOperator_apply, dif_pos h, hcj, mul_one]
+    rw [GSTExoticDefectOperator.defectOperator_apply, dif_pos h, if_pos rfl, mul_one]
     exact mul_ne_zero hκi hκj
   rw [h0, LinearMap.zero_apply] at hval
   exact absurd rfl hval

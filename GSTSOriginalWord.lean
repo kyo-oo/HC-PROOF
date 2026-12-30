@@ -123,20 +123,16 @@ theorem global_original (a : codimensionCycles V.X p)
 
 open GSTClassicalHodgeGeometricPeriodDeterminant GSTClassicalHodgeGeometricMatrixRankLanding
 
-/-- At the independently measured dimension, the finite unit-weight
-test returns a cyclic certificate in the original hypothesis type.
-The test is on the rational span. No realized word is supplied. -/
-theorem global_cyclic_with_seed [FiniteDimensional ℚ (ClassicalHodgeFiber V H p)]
-    (a : codimensionCycles V.X p)
-    (ha : H.cycleClass p a ∈ rationalHodgeSubspace (H.hodgeBigrading p))
+theorem cyclic_read [FiniteDimensional ℚ (ClassicalHodgeFiber V H p)]
+    (C : RealizedCorrespondenceKrylovCertificate V H p)
     (read : Fin (Module.finrank ℚ (ClassicalHodgeFiber V H p)) →
       RationalSingularCohomology H.analytification (2*p) →ₗ[ℚ] ℚ)
-    (S : Set (Module.End ℚ (RationalSingularCohomology H.analytification (2*p))))
-    (hs : ∀ A ∈ S, licensed H p A)
-    (hit : ∃ A ∈ Submodule.span ℚ S, Global.receipt (H.cycleClass p a) read A ≠ 0) :
-    ∃ C : RealizedCorrespondenceKrylovCertificate V H p, C.seedCycle = a ∧ C.IsKrylovCyclic := by
+    (ok : Global.receipt (H.cycleClass p C.seedCycle) read
+      (realizedWordPair C.word).cohomologyOperator ≠ 0) :
+    C.IsKrylovCyclic := by
   classical
-  obtain ⟨w,C,_,_,seed,_,ok⟩ := (global_original H p a ha read S hs).mp hit
+  let a := C.seedCycle
+  have seed : C.seedCycle = a := rfl
   let d := Module.finrank ℚ (ClassicalHodgeFiber V H p)
   let b := Module.finBasis ℚ (ClassicalHodgeFiber V H p)
   let z : Fin d → ClassicalHodgeFiber V H p := fun j => C.hodgeOrbit j.val
@@ -161,7 +157,7 @@ theorem global_cyclic_with_seed [FiniteDimensional ℚ (ClassicalHodgeFiber V H 
   let M := geometricCoordinateMatrix b z
   have hu : IsUnit M.det :=
     isUnit_iff_ne_zero.mpr (coordinate_det_ne_zero_of_period_det_ne_zero b z q hdet)
-  refine ⟨C,seed,top_unique ?_⟩
+  refine top_unique ?_
   intro x _
   have e := geometric_matrix_right_inverse_reconstructs b z M⁻¹
     (Matrix.mul_nonsing_inv M hu) x
@@ -169,6 +165,24 @@ theorem global_cyclic_with_seed [FiniteDimensional ℚ (ClassicalHodgeFiber V H 
   apply Submodule.sum_mem
   intro j _
   exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨j.val,rfl⟩)
+
+/-- At the independently measured dimension, the finite unit-weight
+test returns a cyclic certificate in the original hypothesis type.
+The test is on the rational span. No realized word is supplied. -/
+theorem global_cyclic_with_seed [FiniteDimensional ℚ (ClassicalHodgeFiber V H p)]
+    (a : codimensionCycles V.X p)
+    (ha : H.cycleClass p a ∈ rationalHodgeSubspace (H.hodgeBigrading p))
+    (read : Fin (Module.finrank ℚ (ClassicalHodgeFiber V H p)) →
+      RationalSingularCohomology H.analytification (2*p) →ₗ[ℚ] ℚ)
+    (S : Set (Module.End ℚ (RationalSingularCohomology H.analytification (2*p))))
+    (hs : ∀ A ∈ S, licensed H p A)
+    (hit : ∃ A ∈ Submodule.span ℚ S, Global.receipt (H.cycleClass p a) read A ≠ 0) :
+    ∃ C : RealizedCorrespondenceKrylovCertificate V H p, C.seedCycle = a ∧ C.IsKrylovCyclic := by
+  classical
+  obtain ⟨w,C,_,_,seed,_,ok⟩ := (global_original H p a ha read S hs).mp hit
+  refine ⟨C,seed,cyclic_read H p C read ?_⟩
+  rw [seed]
+  exact ok
 
 theorem global_cyclic [FiniteDimensional ℚ (ClassicalHodgeFiber V H p)]
     (a : codimensionCycles V.X p)
