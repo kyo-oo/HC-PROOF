@@ -164,7 +164,8 @@ theorem shiftLetter_sum_apply {n : ℕ} (b : Module.Basis (Fin (n + 1)) ℚ B)
       have hklt := k.isLt
       have hne : ¬ ((⟨j.val, Nat.lt_succ_of_lt j.isLt⟩ : Fin (n + 1)) = k) := by
         intro hcon
-        exact hj (Fin.ext (congrArg Fin.val hcon))
+        have e : j.val = k.val := congrArg (fun x : Fin (n+1) => x.val) hcon
+        exact hj (Fin.ext e)
       rw [shiftLetter_apply, if_neg hne]
     · intro hcon
       exact absurd (Finset.mem_univ _) hcon
