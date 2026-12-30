@@ -89,9 +89,8 @@ theorem basis_coord_dual (b : Module.Basis (Fin 2) ℚ B) (i j : Fin 2) :
 theorem fold_two_eq (b : Module.Basis (Fin 2) ℚ B) : successorFold 1 b b.coord = foldLetter b := by
   apply LinearMap.ext
   intro x
-  have hidx : (⟨(0 : ℕ) + 1, by decide⟩ : Fin (1 + 1)) = (1 : Fin (1 + 1)) := rfl
   rw [successorFold_apply, Fin.sum_univ_two, dif_pos (by decide : (0 : Fin (1 + 1)).val + 1 < 1 + 1),
-    dif_neg (by decide : ¬ (1 : Fin (1 + 1)).val + 1 < 1 + 1), hidx]
+    dif_neg (by decide : ¬ (1 : Fin (1 + 1)).val + 1 < 1 + 1)]
   show b.coord 0 x • b 1 + b.coord 1 x • (0 : B) = b.coord 0 x • b 1
   rw [smul_zero, add_zero]
 
