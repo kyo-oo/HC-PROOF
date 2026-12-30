@@ -404,8 +404,8 @@ theorem blockPairSection_imageIdeal_ne_bot (M : ℕ) [NeZero M] (c c' : Fin M)
   have hpt : ξ.1 = lineGenericPoint M c :=
     eq_lineGenericPoint_of_le M c ξ.1 (le_of_eq hker)
   have h1 : Order.coheight ξ.1 = Order.coheight (lineGenericPoint M c) := by
-    rw [hpt]
-  rw [ξ.2, lineGenericPoint_coheight] at h1
+    exact congrArg (fun x : finiteLineScheme M => Order.coheight x) hpt
+  erw [ξ.2, lineGenericPoint_coheight] at h1
   simp at h1
 
 /-! ## §8 The right leg sits strictly below the write line's generic point -/
@@ -421,8 +421,8 @@ theorem blockPairSection_right_lt_generic (M : ℕ) [NeZero M] (c c' : Fin M)
     (hc : lineIndexOfGeneric M (lineComponentOf M ξ) = c) :
     (blockPairCorrespondence M c c').right (blockPairSection M c c' ξ) <
       lineGenericPoint M c' := by
-  refine ⟨(le_iff_ideal M _ _).mpr ?_, ?_⟩
-  · rw [blockPairCorrespondence_right M c c',
+  refine lt_of_le_of_ne ((le_iff_ideal M _ _).mpr ?_) ?_
+  · erw [blockPairCorrespondence_right M c c',
       lineBlockEmbedding_apply_ideal M c' (blockPairSection M c c' ξ),
       HomogeneousIdeal.toIdeal_comap, lineGenericPoint_asIdeal M c']
     exact lineGenericIdeal_le_comap M c'
@@ -430,8 +430,8 @@ theorem blockPairSection_right_lt_generic (M : ℕ) [NeZero M] (c c' : Fin M)
   · intro heq
     have hcongr := congrArg ProjectiveSpectrum.asHomogeneousIdeal heq
     have htoI := congrArg HomogeneousIdeal.toIdeal hcongr
-    rw [lineGenericPoint_asIdeal] at htoI
-    rw [blockPairCorrespondence_right M c c',
+    erw [lineGenericPoint_asIdeal] at htoI
+    erw [blockPairCorrespondence_right M c c',
       lineBlockEmbedding_apply_ideal M c' (blockPairSection M c c' ξ),
       HomogeneousIdeal.toIdeal_comap] at htoI
     have hbot := (blockProjQuotAt_comap_eq_ker M c'
@@ -493,7 +493,7 @@ theorem blockPairSection_coheight_of_primePair (M : ℕ) [NeZero M] (c c' : Fin 
         (blockPairSection M c c' ξ)).asHomogeneousIdeal.toIdeal =
         Ideal.comap (blockProjQuotAt M c').toRingHom
           (blockPairSection M c c' ξ).asHomogeneousIdeal.toIdeal := by
-      rw [blockPairCorrespondence_right M c c',
+      erw [blockPairCorrespondence_right M c c',
         lineBlockEmbedding_apply_ideal M c' (blockPairSection M c c' ξ),
         HomogeneousIdeal.toIdeal_comap]
     have hlower : (1 : ℕ∞) ≤
@@ -558,7 +558,7 @@ theorem blockPairSection_coheight_of_primePair (M : ℕ) [NeZero M] (c c' : Fin 
           exact HomogeneousIdeal.toIdeal_map (blockProjGradedHom M c)
         have hgen := lineComponentOf_ideal_le M ξ c hc
         have hmemvar : ∀ a : Fin 2,
-            lineQuotientMap M (MvPolynomial.X (blockInclFamily M c a)) ∈
+            lineQuotientMap M (blockInclFamily M c a) ∈
             ξ.1.asHomogeneousIdeal.toIdeal := by
           intro a
           have hv : (MvPolynomial.X a : MvPolynomial (Fin 2) ℂ) ∈
@@ -653,7 +653,7 @@ theorem blockPairSection_line_of_primePair (M : ℕ) [NeZero M] (c c' : Fin M)
           blockPairSection_coheight_of_primePair M c c' ξ hpair⟩ =
         ⟨lineGenericPoint M c', lineGenericPoint_coheight M c'⟩ :=
       (lineComponentOf_unique M _ _ hlt).symm
-    rw [hcomp]
+    erw [hcomp]
     exact lineIndexOfGeneric_lineGenericPoint M c'
   · have hsub : (⟨(blockPairCorrespondence M c c').right (blockPairSection M c c' ξ),
         blockPairSection_coheight_of_primePair M c c' ξ hpair⟩ :
@@ -665,7 +665,7 @@ theorem blockPairSection_line_of_primePair (M : ℕ) [NeZero M] (c c' : Fin M)
         ⟨lineClosedPointAt M c', lineClosedPointAt_coheight M c'⟩ =
         ⟨lineGenericPoint M c', lineGenericPoint_coheight M c'⟩ :=
       (lineComponentOf_unique M _ _ (lineClosedPointAt_lt M c')).symm
-    rw [hcomp]
+    erw [hcomp]
     exact lineIndexOfGeneric_lineGenericPoint M c'
 
 /-! ## §12 The rows at the pinned leg order -/
