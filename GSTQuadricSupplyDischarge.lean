@@ -19,8 +19,8 @@ the quadric ruling-letter correspondence — proving that the diagonal-and-swap 
 (the corpus's realized swap letter plus the two ruling projectors) cannot supply it.
 -/
 
-set_option maxHeartbeats 100000000
-set_option maxRecDepth 1000000
+set_option maxHeartbeats 900000
+set_option maxRecDepth 6000
 noncomputable section
 
 open scoped BigOperators
@@ -183,6 +183,7 @@ theorem finite_world_identity_supply (N : ℕ) :
       ∑ i : Fin N, fiberDiagProjector N i := by
     apply LinearMap.ext
     intro x
+    symm
     apply Subtype.ext
     rw [LinearMap.sum_apply]
     show (((∑ i : Fin N, fiberDiagProjector N i x : ClassicalHodgeFiber (finitePointWorld N) (finitePointHodgeData N) 0) :
@@ -194,7 +195,9 @@ theorem finite_world_identity_supply (N : ℕ) :
     have hs : ∀ i : Fin N, (rationalHodgeSubspace ((finitePointHodgeData N).hodgeBigrading 0)).subtype
         (fiberDiagProjector N i x) = matrixUnitOp N i i x.1 := fun i => rfl
     rw [Finset.sum_congr rfl (fun i _ => hs i)]
-    exact (LinearMap.sum_apply _ _ _).trans (diagonal_letters_id N x.1)
+    have hd := diagonal_letters_id N x.1
+    rw [LinearMap.sum_apply] at hd
+    exact hd
   rw [hsum]
   exact Submodule.sum_mem _ fun i _ => finite_world_diagLetter_supply N i
 
@@ -277,9 +280,9 @@ def quadricDatum : HodgeBigradedBettiData (quadricWorld m) := quadricHodgeDataC 
 
 /-- **THE QUADRIC RULING BASIS**: the middle fiber is the span of the two ruling classes
 (`quadricHodgeDataC_middleFiber`). -/
-noncomputable def quadricRulingBasis : Module.Basis (Fin 2) ℚ (ClassicalHodgeFiber (quadricWorld m) quadricDatum m) :=
-  rulingBasis (V := quadricWorld m) (H := quadricDatum) (p := m) α β hαβ
-    (quadricHodgeDataC_middleFiber m A κ α β Z Z_A Z_B hZne hZAB hswap).symm
+noncomputable def quadricRulingBasis : Module.Basis (Fin 2) ℚ (ClassicalHodgeFiber (quadricWorld m) (quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap) m) :=
+  rulingBasis (V := quadricWorld m) (H := (quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap)) (p := m) α β hαβ
+    (quadricHodgeDataC_middleFiber m A κ α β Z Z_A Z_B hZne hZAB hswap)
 
 /-- **THE QUADRIC SWAP LETTER IS HODGE-COMPATIBLE** — the ruling-swap realized
 correspondence of Route C (the involution's graph with the middle swap operator) preserves
@@ -312,7 +315,7 @@ self-paired ruling correspondence).  The corpus realizes only the swap
 (`quadricRulingSwapLetterC`); no ruling-letter or ruling-projector correspondence exists
 in GSTQuadricSeeds / GSTQuadricRulingAction / GSTQuadricCarrierGrowth. -/
 def QuadricRulingLetterSupply : Prop :=
-  ∃ R : RealizedFiniteClosedCorrespondence (quadricWorld m) quadricDatum m, ∃ hR : R.HodgeCompatible,
+  ∃ R : RealizedFiniteClosedCorrespondence (quadricWorld m) (quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap) m, ∃ hR : R.HodgeCompatible,
     R.hodgeOperator hR = foldLetter (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap)
 
 /-- **THE QUADRIC SUPPLY REDUCTION (positive half).**  The ruling letter realized ⟹
@@ -321,7 +324,7 @@ the residual's SUPPLY conjunct at the quadric middle chart, at the quadric rulin
 theorem quadric_supply_of_rulingLetter (h : QuadricRulingLetterSupply m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) :
     successorFold 1 (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap)
         (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap).coord ∈
-      SupplySpan (quadricWorld m) quadricDatum m := by
+      SupplySpan (quadricWorld m) (quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap) m := by
   rw [fold_two_eq]
   exact SupplySpan_of_letter _ _ _ h
 
@@ -333,19 +336,19 @@ theorem quadric_foldLetter_not_mem_diagSwap_span :
       Submodule.span ℚ (Set.range (![diagLetter (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) 0,
         diagLetter (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) 1,
         swapLetter (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap)] :
-        Fin 3 → Module.End ℚ (ClassicalHodgeFiber (quadricWorld m) quadricDatum m))) :=
+        Fin 3 → Module.End ℚ (ClassicalHodgeFiber (quadricWorld m) (quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap) m))) :=
   foldLetter_not_mem_diagSwap_span _
 
 /-- **THE QUADRIC KÜNNETH ROW.**  If the two ruling projectors are realized, the identity
 is in the quadric supply span (`diagLetter_sum_eq_id`): the projector identity
 decomposition is NOT the missing piece — the off-diagonal ruling letter is. -/
 theorem quadric_identity_supply_of_projectors
-    (h0 : ∃ R : RealizedFiniteClosedCorrespondence (quadricWorld m) quadricDatum m, ∃ hR : R.HodgeCompatible,
+    (h0 : ∃ R : RealizedFiniteClosedCorrespondence (quadricWorld m) (quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap) m, ∃ hR : R.HodgeCompatible,
       R.hodgeOperator hR = diagLetter (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) 0)
-    (h1 : ∃ R : RealizedFiniteClosedCorrespondence (quadricWorld m) quadricDatum m, ∃ hR : R.HodgeCompatible,
+    (h1 : ∃ R : RealizedFiniteClosedCorrespondence (quadricWorld m) (quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap) m, ∃ hR : R.HodgeCompatible,
       R.hodgeOperator hR = diagLetter (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) 1) :
-    (LinearMap.id : Module.End ℚ (ClassicalHodgeFiber (quadricWorld m) quadricDatum m)) ∈
-      SupplySpan (quadricWorld m) quadricDatum m := by
+    (LinearMap.id : Module.End ℚ (ClassicalHodgeFiber (quadricWorld m) (quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap) m)) ∈
+      SupplySpan (quadricWorld m) (quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap) m := by
   have e0 := SupplySpan_of_letter _ _ _ h0
   have e1 := SupplySpan_of_letter _ _ _ h1
   rw [← diagLetter_sum_eq_id (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap)]

@@ -103,6 +103,8 @@ open GSTBlockPairCorrespondenceAbstract
 
 namespace GSTBlockPairCorrespondence
 
+attribute [local instance] MvPolynomial.gradedAlgebra
+
 /-! ## §1 The constants triangle of the block retraction -/
 
 /-- **THE BLOCK RETRACTION FIXES THE CONSTANTS** — the degree-zero
@@ -187,8 +189,9 @@ GAP-B `prod.lift` of the design sketch (`GSTFiniteLineShiftSupply.lean`
 two over-base squares of §2. -/
 theorem blockPairCorrespondence_intoProduct (M : ℕ) [NeZero M] (c c' : Fin M) :
     (blockPairCorrespondence M c c').intoProduct =
-      pullback.lift (lineBlockEmbedding M c) (lineBlockEmbedding M c')
-        (by rw [lineBlockEmbedding_over_base M c, lineBlockEmbedding_over_base M c']) :=
+      pairMap (projectiveSpaceToBase 1) (finiteLineWorld M).structureMap
+        (lineBlockEmbedding M c) (lineBlockEmbedding M c')
+        (lineBlockEmbedding_over_base M c) (lineBlockEmbedding_over_base M c') :=
   rfl
 
 /-- **R3 — THE INTO-MAP IS A CLOSED IMMERSION.**  The structure field,
@@ -265,8 +268,9 @@ finite left fibers.  One application of the abstract
 (GSTBlockPairCorrespondenceAbstract.lean:453-463). -/
 theorem blockPair_intoProduct_isCorrespondence (M : ℕ) [NeZero M] (c c' : Fin M) :
     ∃ into : Proj (ProjectiveGrading 1) ⟶ selfProduct (finiteLineWorld M),
-      into = pullback.lift (lineBlockEmbedding M c) (lineBlockEmbedding M c')
-        (by rw [lineBlockEmbedding_over_base M c, lineBlockEmbedding_over_base M c']) ∧
+      into = pairMap (projectiveSpaceToBase 1) (finiteLineWorld M).structureMap
+        (lineBlockEmbedding M c) (lineBlockEmbedding M c')
+        (lineBlockEmbedding_over_base M c) (lineBlockEmbedding_over_base M c') ∧
       IsClosedImmersion into ∧
       ∀ x : (finiteLineWorld M).X,
         ({z : Proj (ProjectiveGrading 1) | (into ≫ fst (finiteLineWorld M)) z = x} :
