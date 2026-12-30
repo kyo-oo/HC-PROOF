@@ -220,14 +220,17 @@ noncomputable def projOneGenericPoint : ProjectiveSpectrum (ProjectiveGrading 1)
     exact Ideal.bot_prime
   not_irrelevant_le := by
     intro hle
-    have hmem : (MvPolynomial.X (⟨0, by omega⟩ : Fin 2)) ∈
-        (HomogeneousIdeal.irrelevant (ProjectiveGrading 1)).toIdeal :=
-      HomogeneousIdeal.mem_irrelevant_of_mem (ProjectiveGrading 1) zero_lt_one
-        ((mem_homogeneousSubmodule _ _).mpr (isHomogeneous_X ℂ ⟨0, by omega⟩))
-    have hzero : (MvPolynomial.X (⟨0, by omega⟩ : Fin 2)) ∈
-        (⊥ : HomogeneousIdeal (ProjectiveGrading 1)).toIdeal := hle hmem
+    have hIT : (HomogeneousIdeal.irrelevant (ProjectiveGrading 1)).toIdeal ≤
+        (⊥ : HomogeneousIdeal (ProjectiveGrading 1)).toIdeal := hle
+    have hx : (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) ℂ) ∈
+        (ProjectiveGrading 1) 1 :=
+      (MvPolynomial.mem_homogeneousSubmodule _ _).mpr (MvPolynomial.isHomogeneous_X ℂ _)
+    have hzero : (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) ℂ) ∈
+        (⊥ : HomogeneousIdeal (ProjectiveGrading 1)).toIdeal :=
+      hIT (HomogeneousIdeal.mem_irrelevant_of_mem (ProjectiveGrading 1)
+        (x := (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) ℂ)) (by decide : (0 : ℕ) < 1) hx)
     rw [HomogeneousIdeal.toIdeal_bot, Submodule.mem_bot] at hzero
-    exact MvPolynomial.X_ne_zero hzero
+    exact MvPolynomial.X_ne_zero (s := (0 : Fin 2)) hzero
 
 /-- **THE BLOCK EMBEDDING'S IDEAL ACTION** (the L1 twin of
 `finiteLineCycle_apply_ideal`, GSTFiniteLineCycleCorrespondenceAction.lean:164-168):
