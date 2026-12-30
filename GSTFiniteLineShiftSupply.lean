@@ -85,8 +85,8 @@ closers that discharge at default transparency).  §4 is comment-only (gaps).
 No `sorry`, no `admit`, no new axioms anywhere in this file.
 -/
 
-set_option maxHeartbeats 100000000
-set_option maxRecDepth 1000000
+set_option maxHeartbeats 900000
+set_option maxRecDepth 6000
 noncomputable section
 
 open scoped BigOperators
@@ -94,7 +94,7 @@ open AlgebraicGeometry
 open GSTProjectiveOverC
 open GSTGeometricRealizationStage2D GSTGeometricRealizationStage2F GSTGeometricRealizationStage2G
 open GSTClassicalHodgeFiberedCosmology GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra
-open GSTSphereUnionComponents
+open GSTSingularCohomologyMaps GSTSphereUnionComponents
 open GSTPersistentHilbertReturn
 open GSTFiniteLineRing GSTFiniteLineWorldCarrier GSTFiniteLineOverBase
 open GSTFiniteLineHonestHodgeData GSTFiniteLineAnalytification
@@ -159,8 +159,6 @@ theorem shiftLetter_sum_apply {n : ℕ} (b : Module.Basis (Fin (n + 1)) ℚ B)
     · rw [shiftLetter_apply, if_pos (rfl :
         (⟨(⟨k.val, hk'⟩ : Fin n).val, Nat.lt_succ_of_lt (⟨k.val, hk'⟩ : Fin n).isLt⟩ :
             Fin (n + 1)) = k)]
-      -- both indices are `⟨k.val + 1, _⟩` up to iota + proof irrelevance
-      rfl
     · intro j _ hj
       have hjlt := j.isLt
       have hklt := k.isLt
@@ -293,7 +291,7 @@ theorem coUnit_basis {n : ℕ} (b : Module.Basis (Fin n) ℚ B) (j : Fin n) :
   rw [coUnit_apply, Finset.sum_eq_single j]
   · rw [Module.Basis.repr_self, Finsupp.single_apply, if_pos rfl]
   · intro i _ hij
-    rw [Module.Basis.repr_self, Finsupp.single_apply, if_neg hij]
+    simp [Module.Basis.repr_self, Finsupp.single_apply, hij, Ne.symm hij]
   · intro hcon
     exact absurd (Finset.mem_univ _) hcon
 
