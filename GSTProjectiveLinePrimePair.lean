@@ -105,7 +105,8 @@ theorem prime_le_span_X_one {I : Ideal (MvPolynomial (Fin 2) ℂ)}
   by_cases hX1 : (X ⟨1, by omega⟩ : MvPolynomial (Fin 2) ℂ) ∈ I
   · -- the dichotomy blade: the generator is in, so the span is below.
     refine Or.inr (le_antisymm hle ?_)
-    exact Ideal.span_singleton_le_iff_mem.mpr hX1
+    rw [Ideal.span_le]
+    simpa using hX1
   · -- THE DESCENT (corpus body, `GSTFiniteLinePointAlgebra.lean:1113-1179`).
     refine Or.inl ?_
     -- THE DEGREE-SHIFT RECEIPT (verbatim :1113-1144): multiplying by the

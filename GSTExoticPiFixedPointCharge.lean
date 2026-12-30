@@ -92,7 +92,7 @@ trivially on it. -/
 theorem piFixed_mem_iff (c : HoleCoordinates s) (i : Fin s.holes) :
     i ∈ piFixedPoints s κ c ↔
       defectOperator s κ (navigationRead s κ c) i = 0 := by
-  rw [piFixedPoints, Finset.mem_filter, Finset.mem_univ, true_and,
+  simp only [piFixedPoints, Finset.mem_filter, Finset.mem_univ, true_and,
     satelliteRead_apply]
   constructor
   · intro h
@@ -107,7 +107,7 @@ idiom (`GSTExoticDefectOperator.extinguish_mem_ker`, line 338). -/
 theorem satellite_fixed_iff_ker (b : HoleCoordinates s) :
     satelliteRead (defectOperator s κ) b = b ↔
       b ∈ LinearMap.ker (defectOperator s κ) := by
-  rw [LinearMap.mem_ker, satelliteRead_apply]
+  rw [LinearMap.mem_ker, satelliteRead, LinearMap.sub_apply, LinearMap.id_apply]
   constructor
   · intro h
     funext i
@@ -124,7 +124,7 @@ theorem satellite_fixed_iff_ker (b : HoleCoordinates s) :
 theorem defectSupport_mem_iff (c : HoleCoordinates s) (i : Fin s.holes) :
     i ∈ defectSupport s κ c ↔
       defectOperator s κ (navigationRead s κ c) i ≠ 0 := by
-  rw [defectSupport, Finset.mem_filter, Finset.mem_univ, true_and]
+  simp only [defectSupport, Finset.mem_filter, Finset.mem_univ, true_and]
 
 /-- **THE COUNT DETECTS THE DEFECT'S VANISHING**: the support card is
 zero exactly when the defect annihilates the navigated state. -/
@@ -167,11 +167,11 @@ theorem exoticPiCharge_ledger (c : HoleCoordinates s) :
     by_cases hq : defectOperator s κ (navigationRead s κ c) i ≠ 0
     · have hp : ¬ (satelliteRead (defectOperator s κ) (navigationRead s κ c) i
           = navigationRead s κ c i) :=
-        fun h => hq ((piFixed_mem_iff s κ c i).mp h)
+        fun h => hq (sub_eq_self.mp ((satelliteRead_apply s _ _ i).symm.trans h))
       simp [hp, hq]
     · have hp : satelliteRead (defectOperator s κ) (navigationRead s κ c) i
           = navigationRead s κ c i :=
-        (piFixed_mem_iff s κ c i).mpr (not_ne_iff.mp hq)
+        by rw [satelliteRead_apply, not_ne_iff.mp hq, sub_zero]
       simp [hp, hq]
   calc exoticPiCharge s κ c + defectSupportCard s κ c
       = (Finset.univ.filter (fun i : Fin s.holes =>
@@ -209,7 +209,7 @@ theorem exoticPiCharge_ledger (c : HoleCoordinates s) :
     _ = s.holes := by
           simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin,
             nsmul_eq_mul]
-          omega
+          simp
 
 /-- **THE FULL-CHARGE DETECTION LAW**: the exotic Π charge is total
 exactly when the defect operator annihilates the navigated state. -/
@@ -262,7 +262,8 @@ theorem exoticPiCharge_of_waveIndex_zero (c : HoleCoordinates s)
     · exfalso
       have h2 : (i : ℕ) + 1 ≤ liveCutoff (navigationRead s κ c) := by
         unfold liveCutoff
-        exact Finset.le_sup (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩)
+        have hm : i ∈ (Finset.univ : Finset (Fin s.holes)).filter (fun j => navigationRead s κ c j ≠ 0) := Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩
+        exact Finset.le_sup (f := fun j : Fin s.holes => j.val + 1) hm
       omega
   have hz : defectOperator s κ (navigationRead s κ c) = 0 := by
     rw [hν0, map_zero]
@@ -280,13 +281,13 @@ theorem defectSupport_iff (c : HoleCoordinates s) (i : Fin s.holes) :
   rw [defectSupport_mem_iff, defectOperator_apply]
   constructor
   · intro hne
-    obtain ⟨hκi, hif⟩ := mul_ne_zero.mp hne
+    obtain ⟨hκi, hif⟩ := mul_ne_zero_iff.mp hne
     by_cases h : (i : ℕ) + 1 < s.holes
     · simp only [dif_pos h] at hif
-      obtain ⟨hκ2, hν2⟩ := mul_ne_zero.mp hif
+      obtain ⟨hκ2, hν2⟩ := mul_ne_zero_iff.mp hif
       have hc2 : c ⟨(i : ℕ) + 1, h⟩ ≠ 0 := by
         rw [navigationRead_apply] at hν2
-        exact (mul_ne_zero.mp hν2).2
+        exact (mul_ne_zero_iff.mp hν2).2
       exact ⟨hκi, h, hκ2, hc2⟩
     · simp only [dif_neg h] at hif
       exact absurd rfl hif

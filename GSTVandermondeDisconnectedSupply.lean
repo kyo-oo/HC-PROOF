@@ -176,7 +176,8 @@ noncomputable def componentClassFiber (N : ℕ) [NeZero N] (i : Fin N) :
     ClassicalHodgeFiber (finitePointWorld N) (finitePointHodgeData N) 0 :=
   ⟨finitePointComponentClass N i,
     by
-      erw [rationalHodgeSubspace_eq_top_of_degree_zero (finitePointHodgeData N)]
+      change finitePointComponentClass N i ∈ rationalHodgeSubspace ((finitePointHodgeData N).hodgeBigrading 0)
+      rw [rationalHodgeSubspace_eq_top_of_degree_zero (finitePointHodgeData N)]
       exact Submodule.mem_top⟩
 
 /-- The component fiber class's underlying class (definitional). -/
@@ -282,7 +283,7 @@ theorem component_projector_seed_span_eq_top (N : ℕ) [NeZero N] :
         (augmentationSeedFiber N)) = ⊤ := by
   apply Submodule.eq_top_iff'.mpr
   intro x
-  have hx1 : x.1 ∈ Submodule.span ℚ
+  have hx1 : (x.1 : RationalSingularCohomology (finitePointAnalytification N) 0) ∈ Submodule.span ℚ
       (Set.range fun i : Fin N => finitePointComponentClass N i) := by
     rw [component_class_span_eq_top N]
     exact Submodule.mem_top
@@ -382,9 +383,11 @@ theorem projectorWord_op_eq_letterSum (N : ℕ) [NeZero N] (q : Fin N → ℚ) :
     erw [LinearMap.sum_apply]
     rw [Finset.sum_eq_single j]
     · erw [LinearMap.smul_apply, componentProjectorLetter_op_self N j]
+      rfl
     · intro i _ hij
       erw [LinearMap.smul_apply,
-        componentProjectorLetter_op_ne N i j (fun hcon => hij hcon.symm), smul_zero]
+        componentProjectorLetter_op_ne N i j hij, smul_zero]
+      <;> rfl
     · intro hcon
       exact absurd (Finset.mem_univ j) hcon
   apply Module.Basis.ext (finitePointComponentBasis N)
@@ -441,7 +444,8 @@ theorem projectorFold_eq_letterSum (N : ℕ) [NeZero N] (q : Fin N → ℚ) :
   refine LinearMap.ext fun alpha => ?_
   apply Subtype.ext
   rw [hopval alpha, LinearMap.sum_apply]
-  erw [Finset.sum_congr rfl fun i _ => hsmul i alpha]
+  simp only [LinearMap.smul_apply]
+  rw [fiber_sum_val N q (fun i => (componentProjectorLetter N i).hodgeOperator (componentProjectorLetter_hodgeCompatible N i) alpha)]
   erw [projectorWord_op_eq_letterSum N q, LinearMap.sum_apply]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [LinearMap.smul_apply, hletval i alpha]

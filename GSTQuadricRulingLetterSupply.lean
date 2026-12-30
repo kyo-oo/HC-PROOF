@@ -534,7 +534,7 @@ variable (m : ℕ) [NeZero m] (A : AnalytificationData (quadricWorld m))
   (Z : ∀ p : ℕ, codimensionCycles (quadricWorld m).X p) (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
   (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
   (hZAB : LinearIndependent ℚ (![Z_A, Z_B] : Fin 2 → codimensionCycles (quadricWorld m).X m))
-  (hswap : QuadricRulingSeedSwap m Z_A Z_B)
+  (hswap : GSTQuadricRulingWordRouteC.QuadricRulingSeedSwap m Z_A Z_B)
 
 /-- **THE E₁₀ GATE — THE RULING LETTER'S POINT-CLASS SQUARE.**  A genuine finite
 closed correspondence of the quadric world realizing the fold operator on

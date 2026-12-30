@@ -422,9 +422,9 @@ spine interface does not see). -/
 noncomputable def ArbitraryGysinData.ofKernelStable (D : ArbitraryBCInputs)
     (K : ArbitraryPushforwardKernelStable D) : ArbitraryGysinData D where
   cohomologyPushforward := fun V A p f =>
-    ambientOperator (smoothProjectiveNativePushforward V f p) (K V A p f)
+    ambientOperator (H := arbitraryDatum D V A) (smoothProjectiveNativePushforward V f p) (K V A p f)
   naturality := fun V A p f Z =>
-    (cycleClass_ambientOperator (smoothProjectiveNativePushforward V f p)
+    (cycleClass_ambientOperator (H := arbitraryDatum D V A) (smoothProjectiveNativePushforward V f p)
       (K V A p f) Z).symm
 
 /-- **THE GATE IMPLIES THE OBSTRUCTION.**  Every functoriality square forces
@@ -470,9 +470,9 @@ the identification of the manufactured operator with cup-the-hyperplane. -/
 noncomputable def ArbitraryLefschetzData.ofKernelStable (D : ArbitraryBCInputs)
     (K : ArbitraryPrincipalCutKernelStable D) : ArbitraryLefschetzData D where
   cup := fun V A p =>
-    gradedAmbientOperator (successorNativeOperator V p) (K V A p)
+    gradedAmbientOperator (H := arbitraryDatum D V A) (successorNativeOperator V p) (K V A p)
   lefschetz := fun V A p Z =>
-    (cycleClass_gradedAmbientOperator (successorNativeOperator V p)
+    (cycleClass_gradedAmbientOperator (H := arbitraryDatum D V A) (successorNativeOperator V p)
       (K V A p) Z).symm
 
 /-- **THE GATE IMPLIES THE OBSTRUCTION.**  Every graded pair with the native

@@ -291,7 +291,7 @@ theorem quadricLiveDatum_cycleClass_seedA (m : ℕ) [NeZero m]
       (quadricRulingSeeds_independent m G5)
       (GSTQuadricRulingWordRouteC.quadricRulingSeedSwap_of_pointSwap m G5
         (GSTQuadricRulingPointSwap.quadricRulingPointSwap m))]
-    exact quadricMiddleCycleClassC_seedA m (quadricAnalytificationUnconditional m)
+    exact GSTQuadricRulingWordRouteC.quadricMiddleCycleClassC_seedA m (quadricAnalytificationUnconditional m)
       α β (quadricRulingSeedA m G5) (quadricRulingSeedB m G5)
       (quadricRulingSeeds_independent m G5)
       (GSTQuadricRulingWordRouteC.quadricRulingSeedSwap_of_pointSwap m G5
@@ -323,7 +323,7 @@ theorem quadricLiveDatum_cycleClass_seedB (m : ℕ) [NeZero m]
       (quadricRulingSeeds_independent m G5)
       (GSTQuadricRulingWordRouteC.quadricRulingSeedSwap_of_pointSwap m G5
         (GSTQuadricRulingPointSwap.quadricRulingPointSwap m))]
-    exact quadricMiddleCycleClassC_seedB m (quadricAnalytificationUnconditional m)
+    exact GSTQuadricRulingWordRouteC.quadricMiddleCycleClassC_seedB m (quadricAnalytificationUnconditional m)
       α β (quadricRulingSeedA m G5) (quadricRulingSeedB m G5)
       (quadricRulingSeeds_independent m G5)
       (GSTQuadricRulingWordRouteC.quadricRulingSeedSwap_of_pointSwap m G5
@@ -373,9 +373,11 @@ theorem quadricMiddleClasses_algebraic (m : ℕ) [NeZero m]
     quadricLiveDatum_cycleClass_seedA m G3 α β G5 Z hZne,
     quadricLiveDatum_cycleClass_seedB m G3 α β G5 Z hZne, ?_, ?_⟩
   · rw [hspanm]
-    exact Submodule.subset_span ⟨(0 : Fin 2), rfl⟩
+    apply Submodule.subset_span
+    exact ⟨(0 : Fin 2), rfl⟩
   · rw [hspanm]
-    exact Submodule.subset_span ⟨(1 : Fin 2), rfl⟩
+    apply Submodule.subset_span
+    exact ⟨(1 : Fin 2), rfl⟩
 
 /-! ## §8 The cell/Lefschetz ledger: the strictly-high rows ride the low rows -/
 

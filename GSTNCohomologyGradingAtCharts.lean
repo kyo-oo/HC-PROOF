@@ -84,7 +84,7 @@ noncomputable section
 
 open scoped BigOperators
 open AlgebraicGeometry
-open GSTProjectiveOverC
+open GSTProjectiveOverC GSTSingularCohomologyMaps
 open GSTGeometricRealizationStage2F GSTGeometricRealizationStage2G
 open GSTClassicalHodgeFiberedCosmology
 open GSTClassicalHodgeRankFreeArsenalIrreducibility
@@ -171,7 +171,7 @@ tower coordinate `i` itself (`towerHoleCoefficients`,
 waves/GSTNCohomologyV3.lean:65-67). -/
 theorem chart_towerHoleCoefficients (R k : ℕ) :
     towerHoleCoefficients R (chartShape k)
-      = fun i => waveIIAmplitude R (i : ℕ) := rfl
+      = fun i => (waveIIAmplitude R (i : ℕ) : ℚ) := rfl
 
 /-- **THE CHART NAVIGATION LAWS (the owner's V3 gates at the chart shape).**
 The all-on gate preserves every graded amplitude; the all-off gate
@@ -191,7 +191,7 @@ theorem chart_navigationGatedHoleBasis_reconstruct (k : ℕ)
     (κ : Fin (chartShape k).holes → ℚ)
     (v : HoleCoordinates (chartShape k)) (j : Fin (chartShape k).holes) :
     (∑ i : Fin (chartShape k).holes,
-      v i * navigationGatedHoles (chartShape k)
+      v i * navigationGatedHoles (chartShape k) κ
         (independentHoleBasis (chartShape k) i) j) =
       κ j * v j :=
   navigationGatedHoleBasis_reconstruct (chartShape k) κ v j
@@ -360,7 +360,8 @@ theorem navigationGatedChart_add {d : Nat}
         + navigationGatedHoles (chartShape (d + 1)) κ (gradingEquiv b y) := by
     funext i
     simp [navigationGatedHoles, map_add, mul_add, Pi.add_apply]
-  simp [navigationGatedChart, h, map_add]
+  unfold navigationGatedChart
+  rw [h, map_add]
 
 /-- The gated chart operator obeys the scalar law. -/
 theorem navigationGatedChart_smul {d : Nat}
@@ -374,7 +375,8 @@ theorem navigationGatedChart_smul {d : Nat}
     funext i
     simp only [navigationGatedHoles, map_smul, Pi.smul_apply, smul_eq_mul]
     ring
-  simp [navigationGatedChart, h, map_smul]
+  unfold navigationGatedChart
+  rw [h, map_smul]
 
 /-- The all-on navigation constant is the identity at the chart (the
 owner's `navigationGatedHoles_one`, V3 :488-492, through the grading). -/
@@ -533,7 +535,7 @@ theorem canonical_channels_algebraic_of_identification
     (hid : canonicalGenuineFamilyOf inp V = H')
     (hcell : HCCellClosed V H' p) :
     ∀ i : Fin (d + 1),
-      b i ∈ AlgebraicHodgeSubspace V (canonicalGenuineFamilyOf inp V) p := by
+      (hid.symm ▸ b i : ClassicalHodgeFiber V (canonicalGenuineFamilyOf inp V) p) ∈ AlgebraicHodgeSubspace V (canonicalGenuineFamilyOf inp V) p := by
   subst hid
   exact (hcCellClosed_iff_all_channels_algebraic b).mp hcell
 

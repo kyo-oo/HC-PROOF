@@ -163,7 +163,7 @@ theorem sphereCycle_two_involution :
   show (Sigma.mk (β := fun _ : Fin 2 => unitSphereType)
       (cyclicSucc 2 (cyclicSucc 2 z.1)) z.2) = z
   rw [cyclicSucc_two z.1]
-  rfl
+
 
 /-! ## §1 The two sheets at the chart datum -/
 
@@ -308,9 +308,9 @@ theorem lineDoubleCover_rotationLetter_two_involution
     (ω : singularCohomologyOf (TopCat.of unitSphereType) 2) :
     (lineDoubleCover_rotationLetter 2 ω).cohomologyOperator.comp
       (lineDoubleCover_rotationLetter 2 ω).cohomologyOperator = LinearMap.id := by
-  show (cohomologyPullbackOf (sphereCycle 2) 2).comp
-      (cohomologyPullbackOf (sphereCycle 2) 2) = LinearMap.id from by
-    rw [← cohomologyPullbackOf_comp (sphereCycle 2) (sphereCycle 2) 2,
+  change (cohomologyPullbackOf (sphereCycle 2) 2).comp
+      (cohomologyPullbackOf (sphereCycle 2) 2) = LinearMap.id
+  rw [← cohomologyPullbackOf_comp (sphereCycle 2) (sphereCycle 2) 2,
       sphereCycle_two_involution, cohomologyPullbackOf_id]
 
 /-- **THE DOUBLE-COVER OPERATOR LEDGER (abstract, the strike twin)** — for
@@ -331,7 +331,7 @@ theorem one_plus_involution_two_mul {BQ : Type} [AddCommGroup BQ] [Module ℚ BQ
   have hτx : τ (τ x) = x := by
     have h1 := congrArg (fun f : Module.End ℚ BQ => f x) hτ
     simpa using h1
-  have e1 : (LinearMap.id + τ) x = x + τ x := rfl
+  have e1 : ((LinearMap.id : Module.End ℚ BQ) + τ) x = x + τ x := rfl
   rw [e1]
   show (x + τ x) + τ (x + τ x) = (2 : ℚ) • (x + τ x)
   rw [LinearMap.map_add, hτx]

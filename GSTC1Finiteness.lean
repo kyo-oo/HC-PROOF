@@ -486,7 +486,7 @@ theorem canonicalC1_at_projectiveWorld_weight_zero (n : ℕ)
 /-- **THE MIDDLE WEIGHT.**  The assembled quadric datum's middle-weight
 fiber is the two-ruling span (`quadricHodgeData_middleFiber`,
 `GSTQuadricHodgeData.lean:995-1013`) — a span of a `Fin 2` family, hence
-finite-dimensional (pinned `FiniteDimensional.span_of_finite` +
+finite-dimensional (pinned `FiniteDimensional.span_of_finite ℚ` +
 `Set.finite_range`), hence dead or finitely based by §2. -/
 theorem quadricDatum_c1_middle_weight (m : ℕ) [NeZero m]
     (A : AnalytificationData (GSTQuadricWorld.quadricWorld m))
@@ -505,13 +505,13 @@ theorem quadricDatum_c1_middle_weight (m : ℕ) [NeZero m]
   refine fiber_c1_of_finite_fiber ?_
   rw [GSTQuadricHodgeData.quadricHodgeData_middleFiber
     m A κ α β Z Z_A Z_B hZne hZAB hswap]
-  exact FiniteDimensional.span_of_finite
+  exact FiniteDimensional.span_of_finite ℚ
     (Set.finite_range (![α, β] : Fin 2 → RationalSingularCohomology A (2 * m)))
 
 /-- **THE LIVE WEIGHTS.**  At every live weight `0 < p ≤ 2m`, `p ≠ m`, the
 fiber is the hyperplane singleton span (`quadricHodgeData_liveFiber`,
 `GSTQuadricHodgeData.lean:1018-1035`) — one-dimensional's worth of span,
-finite by the pinned `FiniteDimensional.span_of_finite` +
+finite by the pinned `FiniteDimensional.span_of_finite ℚ` +
 `Set.finite_singleton`. -/
 theorem quadricDatum_c1_live_weight (m : ℕ) [NeZero m]
     (A : AnalytificationData (GSTQuadricWorld.quadricWorld m))
@@ -531,7 +531,7 @@ theorem quadricDatum_c1_live_weight (m : ℕ) [NeZero m]
   refine fiber_c1_of_finite_fiber ?_
   rw [GSTQuadricHodgeData.quadricHodgeData_liveFiber
     m A κ α β Z Z_A Z_B hZne hZAB hswap p hp0 hple hpm]
-  exact FiniteDimensional.span_of_finite (Set.finite_singleton (κ p))
+  exact FiniteDimensional.span_of_finite ℚ (Set.finite_singleton (κ p))
 
 /-- **THE WEIGHT-`0` ROW (the monogenic gate).**  Under the quadric
 front's own weight-`0` plug-in gate — the monogenic `H⁰` of
@@ -558,7 +558,7 @@ theorem quadricDatum_c1_weight_zero (m : ℕ) [NeZero m]
     ∃ d : Nat, Nonempty (Module.Basis (Fin (d + 1)) ℚ
       (ClassicalHodgeFiber (GSTQuadricWorld.quadricWorld m)
         (GSTQuadricHodgeData.quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) 0)) := by
-  have fmap : ℚ →ₗ[ℚ] RationalSingularCohomology A 0 :=
+  let fmap : ℚ →ₗ[ℚ] RationalSingularCohomology A 0 :=
     { toFun := fun r => r • κ 0
       map_add' := by
         intro r s
@@ -571,10 +571,12 @@ theorem quadricDatum_c1_weight_zero (m : ℕ) [NeZero m]
     FiniteDimensional.of_surjective fmap (fun x => by
       obtain ⟨r, hr⟩ := hmono₀ x
       exact ⟨r, hr.symm⟩)
-  exact fiber_c1_of_finite_fiber
-    (FiniteDimensional.finiteDimensional_submodule
-      (ClassicalHodgeFiber (GSTQuadricWorld.quadricWorld m)
-        (GSTQuadricHodgeData.quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap) 0))
+  refine fiber_c1_of_finite_fiber ?_
+  letI : FiniteDimensional ℚ (RationalSingularCohomology (GSTQuadricHodgeData.quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap).analytification (2*0)) := hfd
+  infer_instance
+
+
+
 
 /-- **THE QUADRIC DATUM SHEET — EVERY WEIGHT, EVERY `m ≥ 1`.**  The Betti
 face of the quadric front's TAUTOLOGICAL stratum, at the assembled datum
@@ -607,7 +609,7 @@ theorem quadricDatum_c1_allWeights (m : ℕ) [NeZero m]
     · exact Or.inl (GSTQuadricHodgeData.quadricHodgeData_deadFiber
         m A κ α β Z Z_A Z_B hZne hZAB hswap p hp2m)
     · by_cases hpm : p = m
-      · subst hpm
+      · subst p
         exact quadricDatum_c1_middle_weight m A κ α β Z hZne Z_A Z_B hZAB hswap
       · exact quadricDatum_c1_live_weight m A κ α β Z hZne Z_A Z_B hZAB hswap p
           (by omega) (by omega) hpm
