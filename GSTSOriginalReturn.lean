@@ -70,13 +70,20 @@ correspondence word has been found for that pair. -/
 theorem original_fixed_fold (k : Chart) (H : HodgeBigradedBettiData k.1)
     {I J K : Type*} [AddCommGroup K] [Module ℚ K]
     (B : codimensionCycles k.1.X k.2 →ₗ[ℚ] K)
-    (q : I → K →ₗ[ℚ] ℚ) (s : Finset I) (sep : Separates q s)
+    (q : I → K →ₗ[ℚ] ℚ) (s : Finset I)
+    (sep : ∀ a, (∀ i ∈ s, q i (B a) = 0) → B a = 0)
     (p : J → RationalSingularCohomology H.analytification (2*k.2) →ₗ[ℚ] ℚ)
-    (t : Finset J) (det : Separates p t) :
+    (t : Finset J)
+    (det : ∀ a, B a = 0 →
+      (∀ i ∈ t, p i (H.cycleClass k.2 a) = 0) → H.cycleClass k.2 a = 0) :
     ∃ (n : ℕ) (C : CycleClassOperatorPair k.1 H k.2)
       (a : codimensionCycles k.1.X k.2),
       n ≤ t.card ∧ B a = 0 ∧ (∀ y, B (C.cycleOperator y) = 0) ∧
       C.cycleOperator^[n] a = 0 ∧
+      (∀ i < n, C.cohomologyOperator^[i] (H.cycleClass k.2 a) ≠ 0) ∧
+      (∀ m : ℕ, n ≤ m+1 →
+        (∀ y, C.cycleOperator^[m+1] y = 0) ∧
+        (∀ x, C.cohomologyOperator^[m+1] x = 0)) ∧
       ∀ P : Submodule ℚ (RationalSingularCohomology H.analytification (2*k.2)),
         (∀ i < n, C.cohomologyOperator^[i] (H.cycleClass k.2 a) ∈ P) ↔
         ∀ b, B b = 0 → H.cycleClass k.2 b ∈ P := by
@@ -88,11 +95,11 @@ theorem original_fixed_fold (k : Chart) (H : HodgeBigradedBettiData k.1)
   have present : Function.Surjective G :=
     fun Z => ⟨presentationOfNativeCycle k.1.X k.2 Z,
       realize_presentationOfNativeCycle k.1.X k.2 Z⟩
-  obtain ⟨n,N,T,a,hc,ha,hb,hn,hz,hp⟩ :=
+  obtain ⟨n,N,T,a,hc,ha,hb,hn,hz,hl,hd,hp⟩ :=
     native_orbit G present B (H.cycleClass k.2) q s sep p t det
   have natural : (H.cycleClass k.2).comp N = T.comp (H.cycleClass k.2) :=
     LinearMap.ext hn
-  exact ⟨n,⟨N,T,natural⟩,a,hc,ha,hb,hz,hp⟩
+  exact ⟨n,⟨N,T,natural⟩,a,hc,ha,hb,hz,hl,hd,hp⟩
 
 #print axioms original_fixed_fold
 end GSTPermanentDivision.S

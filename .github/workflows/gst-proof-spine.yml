@@ -121,7 +121,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          lake build GSTNativeSourceDiagnosticsLib 2>&1 | tee gst-source-diagnostics.log | awk '/^error:|^Build completed|^✖|^info: GSTS(ReverseFold|OriginalReturn)/ {print; fflush()}'
+          lake build GSTNativeSourceDiagnosticsLib 2>&1 | tee gst-source-diagnostics.log | awk '/^error:|^Build completed|^✖|^info: GSTS(ReverseFold|OriginalReturn|InputAudit)/ {print; fflush()}'
           if grep -nE 'error:|sorryAx|declaration uses .sorry.' gst-source-diagnostics.log; then
             exit 1
           fi
@@ -142,7 +142,7 @@ jobs:
           lake build GSTSOriginalReturn GSTSInputAudit GSTLineBlockEmbedding GSTDisconnectedSupply GSTG0BFiniteLine \
             GSTQuadricLiveHomology GSTConstructibleHCRegistry GSTCanonicalOrbitLawsSiblings \
             GSTMonogenicStrata GSTCardinalDefectTermination GSTSevenAxisExoticComposition \
-            GSTG0BFinitePointGate GSTG0BTwelvePointGate 2>&1 | tee gst-repairs.log | awk '/^error:|^Build completed|^✖|^info: GSTS(ReverseFold|OriginalReturn)/ {print; fflush()}'
+            GSTG0BFinitePointGate GSTG0BTwelvePointGate 2>&1 | tee gst-repairs.log | awk '/^error:|^Build completed|^✖|^info: GSTS(ReverseFold|OriginalReturn|InputAudit)/ {print; fflush()}'
           if grep -nE 'error:|sorryAx|declaration uses .sorry.' gst-repairs.log; then
             exit 1
           fi
@@ -157,6 +157,36 @@ jobs:
         with:
           path: .lake/build
           key: gst-checked-prereqs-${{ github.ref_name }}-${{ github.sha }}
+      - name: Record an early checkpoint for the finite-line dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          (
+            while sleep 60; do
+              date -u
+              free -m
+              df -h .
+              ps -C lean -o pid,etime,rss,pcpu,args | cut -c 1-320 || true
+            done
+          ) > gst-line-progress.log &
+          monitor=$!
+          trap 'kill "$monitor" 2>/dev/null || true' EXIT
+          status=0
+          timeout --kill-after=30s 8m lake build GSTLineOneSupplyDischarge > gst-line-checkpoint.log 2>&1 || status=$?
+          tail -n 30 gst-line-checkpoint.log
+          # A checkpoint deadline leaves the full mandatory build below.
+          if grep -nE 'error:|sorryAx|declaration uses .sorry.' gst-line-checkpoint.log; then
+            exit 1
+          fi
+          if [[ "$status" != 0 && "$status" != 124 ]]; then exit "$status"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gst-line-checkpoint
+          path: |
+            gst-line-checkpoint.log
+            gst-line-progress.log
+          if-no-files-found: ignore
       - name: Build all S-field research modules and check for placeholder proofs
         shell: bash
         run: |
@@ -210,7 +240,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          lake build GSTHodgeProofSpineLib GSTTriangularOrbitLib GSTHodgeProofReceiptsLib GSTHodgeOneSidedOrbitBridgeLib GSTHodgeWeilForwardOrbitLib GSTHodgeOrbitFrontierLib GSTCampaignSupportLawsLib 2>&1 | tee gst-proof-spine.log | awk '/^error:|^Build completed|^✖|^info: GSTS(ReverseFold|OriginalReturn)/ {print; fflush()}'
+          lake build GSTHodgeProofSpineLib GSTTriangularOrbitLib GSTHodgeProofReceiptsLib GSTHodgeOneSidedOrbitBridgeLib GSTHodgeWeilForwardOrbitLib GSTHodgeOrbitFrontierLib GSTCampaignSupportLawsLib 2>&1 | tee gst-proof-spine.log | awk '/^error:|^Build completed|^✖|^info: GSTS(ReverseFold|OriginalReturn|InputAudit)/ {print; fflush()}'
           if grep -nE 'error:|sorryAx|declaration uses .sorry.' gst-proof-spine.log; then
             exit 1
           fi
