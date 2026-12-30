@@ -1,0 +1,94 @@
+import GSTSPulseWord
+import GSTHodgeOrbitFrontier
+
+/-! Apply the pulse construction to the entire alphabet of actual
+finite closed correspondences on one scheme. -/
+
+noncomputable section
+open AlgebraicGeometry GSTProjectiveOverC GSTGeometricRealizationStage2D
+open GSTGeometricRealizationStage2F GSTGeometricRealizationStage2G
+open GSTClassicalHodgeFiberedCosmology GSTClassicalHodgeRankFreeArsenalIrreducibility
+open GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra
+open GSTClassicalHodgeRealizedCorrespondenceKrylovFinale GSTHodgeProofSpine
+
+namespace GSTPermanentDivision.S
+
+variable {V : SmoothProjectiveComplexScheme} (H : HodgeBigradedBettiData V) (p : ℕ)
+
+def licensed (A : Module.End ℚ (RationalSingularCohomology H.analytification (2*p))) : Prop :=
+  (∃ W : RealizedCorrespondenceWord V H p, (realizedWordPair W).cohomologyOperator = A) ∧
+  ∀ y ∈ rationalHodgeSubspace (H.hodgeBigrading p),
+    A y ∈ rationalHodgeSubspace (H.hodgeBigrading p)
+
+theorem licensed_zero : licensed H p 0 := ⟨⟨[],rfl⟩,fun _ _ => Submodule.zero_mem _⟩
+theorem licensed_join : ∀ A B, licensed H p A → licensed H p B → ∀ q : ℚ,
+      licensed H p (A + q • B) := by
+    rintro A B ⟨⟨U,rfl⟩,hu⟩ ⟨⟨W,rfl⟩,hw⟩ q
+    constructor
+    · refine ⟨U ++ scaleRealizedWord q W,?_⟩
+      rw [realizedWordPair_append_cohomology, scaleRealizedWord_cohomology]
+    · intro y hy
+      exact Submodule.add_mem _ (hu y hy) (Submodule.smul_mem _ q (hw y hy))
+
+/-- Each request can use a different genuine word. A successful run
+constructs a single certificate with the original seed. Failure singles
+out one link that every order-respecting word misses. -/
+theorem original_word (a : codimensionCycles V.X p)
+    (ha : H.cycleClass p a ∈ rationalHodgeSubspace (H.hodgeBigrading p))
+    (x : ℕ → RationalSingularCohomology H.analytification (2*p))
+    (hx : x 0 = H.cycleClass p a) (m : ℕ) :
+    (∃ i < m, ∀ A, licensed H p A → respects x m A → A (x i) ∈ past x i) ∨
+    ∃ C : RealizedCorrespondenceKrylovCertificate V H p,
+      C.seedCycle = a ∧
+      respects x m (realizedWordPair C.word).cohomologyOperator ∧
+      (∀ i < m, (realizedWordPair C.word).cohomologyOperator (x i) ∉ past x i) ∧
+      ∀ i ≤ m, x i ∈ Submodule.span ℚ (Set.range (fun j => (C.hodgeOrbit j).1)) := by
+  rcases one_word x m (licensed H p) (licensed_zero H p) (licensed_join H p) with dead | ⟨A,⟨⟨W,rfl⟩,hw⟩,r,live⟩
+  · exact Or.inl dead
+  let C : RealizedCorrespondenceKrylovCertificate V H p :=
+    ⟨W,fun y => hw _ y.2,a,ha⟩
+  let P := Submodule.span ℚ (Set.range (fun j => (C.hodgeOrbit j).1))
+  refine Or.inr ⟨C,rfl,r,live,advance r live P ?_ ?_⟩
+  · rw [hx]
+    exact Submodule.subset_span ⟨0,rfl⟩
+  · have h : P ≤ P.comap (realizedWordPair W).cohomologyOperator := by
+      apply Submodule.span_le.mpr
+      rintro _ ⟨j,rfl⟩
+      change (C.hodgeOrbit (j+1)).1 ∈ P
+      exact Submodule.subset_span ⟨j+1,rfl⟩
+    exact fun _ hy => h hy
+
+/-- Grow the order from the full geometric alphabet on V. Every new
+pulse has an actual native representative and leaves the earlier pulses.
+The final word is fixed for the entire orbit. -/
+theorem grow_original (a : codimensionCycles V.X p)
+    (ha : H.cycleClass p a ∈ rationalHodgeSubspace (H.hodgeBigrading p))
+    (budget : ℕ) :
+    ∃ (n : ℕ) (x : ℕ → RationalSingularCohomology H.analytification (2*p))
+      (C : RealizedCorrespondenceKrylovCertificate V H p),
+      n ≤ budget ∧ x 0 = H.cycleClass p a ∧ C.seedCycle = a ∧
+      respects x n (realizedWordPair C.word).cohomologyOperator ∧
+      (∀ i < n, x (i+1) ∉ past x i) ∧
+      (∀ i ≤ n, x i ∈ Submodule.span ℚ (Set.range (fun j => (C.hodgeOrbit j).1))) ∧
+      (∀ i ≤ n, ∃ Z, H.cycleClass p Z = x i) ∧
+      (n = budget ∨ ∀ B, licensed H p B → respects x n B → B (x n) ∈ past x n) := by
+  obtain ⟨n,x,A,hn,hx,ha',r,l,stop⟩ :=
+    grow (H.cycleClass p a) (licensed H p) (licensed_zero H p) (licensed_join H p) budget
+  rcases original_word H p a ha x hx n with ⟨i,hi,dead⟩ | ⟨C,hC,rc,_,span⟩
+  · exact False.elim (l i hi (dead A ha' r))
+  refine ⟨n,x,C,hn,hx,hC,rc,?_,span,?_,stop⟩
+  · intro i hi he
+    obtain ⟨q,hq⟩ := r i hi
+    apply l i hi
+    simpa only [sub_add_cancel] using (past x i).add_mem hq ((past x i).smul_mem q he)
+  · have src : Submodule.span ℚ (Set.range (fun j => (C.hodgeOrbit j).1)) ≤
+        LinearMap.range (H.cycleClass p) := by
+      apply Submodule.span_le.mpr
+      rintro _ ⟨j,rfl⟩
+      exact ⟨C.nativeOrbit j,C.nativeOrbit_cycleClass j⟩
+    exact fun i hi => src (span i hi)
+
+#print axioms grow_original
+#print axioms original_word
+end GSTPermanentDivision.S
+end

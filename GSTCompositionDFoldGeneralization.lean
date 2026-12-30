@@ -353,6 +353,7 @@ theorem pairProgram_response_mem (H : HodgeBigradedBettiData V) (p : ℕ) (I D :
   refine Submodule.span_le.mpr ?_
     ((response_mem_composedWordSpan (pairProgram H p I D pairs sources) schedule n).1)
   rintro x ⟨wd, rfl⟩
+  dsimp only
   rw [pairProgram_foldWord]
   exact Submodule.subset_span ⟨wd, rfl⟩
 
@@ -405,6 +406,7 @@ theorem pairProgram_responseClass_mem (H : HodgeBigradedBettiData V) (p : ℕ) (
   induction h using Submodule.span_induction with
   | mem y hy =>
     obtain ⟨wd, rfl⟩ := hy
+    dsimp only
     rw [pairProgram_foldWord]
     show ((H.cycleClass p).comp (composedWord pairs wd.1).cycleOperator).comp
         ((pairProgram H p I D pairs sources).birth wd.2) ∈ _

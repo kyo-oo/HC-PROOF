@@ -477,6 +477,7 @@ theorem blockPairShiftOperator_comp (M : ℕ) [NeZero M]
       blockPairReadFunctional_apply M ω hω c d',
       if_pos (by rw [h]), smul_smul, mul_one,
       blockPairShiftOperator_apply M ω hω d c' v]
+    rfl
   · rw [if_neg h]
     have e1 : (blockPairShiftOperator M ω hω c c').comp
         (blockPairShiftOperator M ω hω d d') v =
@@ -487,6 +488,7 @@ theorem blockPairShiftOperator_comp (M : ℕ) [NeZero M]
       blockPairShiftOperator_apply M ω hω c c',
       blockPairReadFunctional_apply M ω hω c d',
       if_neg (fun hcon => h hcon.symm), smul_smul, mul_zero, zero_smul]
+    rfl
 
 /-- **THE ABSORBING-PAIR DISCHARGE AT THE FULL BLOCK-PAIR FAMILY.**  Given
 the GAP-B pair-geometry family at EVERY leg pair `(a, a')` (the

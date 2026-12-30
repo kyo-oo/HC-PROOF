@@ -574,7 +574,7 @@ theorem canonical_liaisonAt_of_pureIdentification (inp : ClassicalG0Inputs)
     rw [hbigm p]
     exact hpure p
   rw [htop]
-    exact Set.mem_univ _
+  exact True.intro
 
 /-- **GL-1 AT ℙⁿ, CANONICAL FORM — `hA` AND `hbig` ALONE, EVERY WEIGHT.**
 Under the analytification identification (the G0-A row at the world) and the

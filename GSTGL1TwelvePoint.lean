@@ -524,7 +524,7 @@ theorem pointPairLetter_hodgeOperator_eq (r c : Fin 12) :
       (0 : RationalSingularCohomology twelvePointHodgeData.analytification 0) := rfl
   by_cases hic : i = c
   · rw [if_pos hic, hci, matrixUnitOp_ptClass_eq r c i hic.symm]
-    rfl
+    exact hcr.trans (congrArg Subtype.val (twelvePointClassBasis_apply r).symm)
   · rw [if_neg hic, hci, matrixUnitOp_ptClass_eq_zero r c i (fun h => hic h.symm),
       hz]
 
@@ -764,7 +764,7 @@ theorem twelvePoint_chartHodge :
         (GSTTwelvePointFoldWord.twelvePointPt i)) = x
   erw [twelvePointHodgeData_cycleClass_zero, map_sum]
   apply twelvePointCohomologyIso.injective
-  rw [map_sum]
+  erw [map_sum]
   have hpt : ∀ i : Fin 12, twelvePointCohomologyIso
       (zeroCycleClass (codimensionPointCycle twelvePointWorld.X 0
         (GSTTwelvePointFoldWord.twelvePointPt i))) = Pi.single i (1 : ℚ) :=
@@ -783,10 +783,10 @@ theorem twelvePoint_chartHodge :
           twelvePointCohomologyIso
             (zeroCycleClass (codimensionPointCycle twelvePointWorld.X 0
               (GSTTwelvePointFoldWord.twelvePointPt i))) :=
-          Finset.sum_congr rfl fun i _ => by rw [map_smul, map_smul]
+          Finset.sum_congr rfl fun i _ => by erw [map_smul, map_smul]
     _ = ∑ i : Fin 12, twelvePointCohomologyIso x i •
           Pi.single i (1 : ℚ) :=
-          Finset.sum_congr rfl fun i _ => by rw [hpt i]
+          Finset.sum_congr rfl fun i _ => by erw [hpt i]
     _ = twelvePointCohomologyIso x := hfin
 
 /-- **THE LIVE CAPACITY CHART AT THE TWELVE-POINT WORLD'S LIVE WEIGHT.**

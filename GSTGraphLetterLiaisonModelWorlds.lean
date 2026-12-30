@@ -900,7 +900,7 @@ theorem canonical_liaisonAt_of_pureIdentification (inp : ClassicalG0Inputs)
     rw [hbigm p]
     exact hpure p
   rw [htop]
-    exact Set.mem_univ _
+  exact True.intro
 
 /-! ### The per-world canonical rows (the seam carried, never hidden) -/
 

@@ -448,7 +448,8 @@ theorem modelWorld_point_orbitRow (M : ℕ) [NeZero M]
       (modelWorldFamily M ω n κ m Q (finitePointWorld (M + 1))) := by
   have hval : modelWorldFamily M ω n κ m Q (finitePointWorld (M + 1))
       = castDatum rfl (finitePointHodgeData (M + 1)) := by
-    simp only [modelWorldFamily, dif_pos rfl]
+    unfold modelWorldFamily
+    rw [dif_pos (show finitePointWorld (M + 1) = finitePointWorld (M + 1) from rfl)]
   rw [hval, castDatum_rfl]
   exact finitePoint_orbitLaw_via_capacity M
 

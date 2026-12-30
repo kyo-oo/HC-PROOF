@@ -198,9 +198,7 @@ census.  Route: the window's `Fintype` is the product `Fintype`
 B03 `:166`). -/
 theorem worldCell_census (A B : ℕ) :
     Fintype.card (WorldCell A B) = A * B := by
-  haveI : Fintype (WorldCell A B) :=
-    inferInstanceAs (Fintype (Fin A × Fin B))
-  show Fintype.card (Fin A × Fin B) = A * B
+  change Fintype.card (Fin A × Fin B) = A * B
   rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
 
 /-- **THE BIGRADED CHANNEL ADDRESS.**  The (degree, charge) address is
@@ -311,7 +309,7 @@ theorem chartGrading_of_census {V : SmoothProjectiveComplexScheme}
       ≃ₗ[ℚ] HoleCoordinates s) := by
   obtain ⟨d, hce, hb⟩ := h
   obtain ⟨b⟩ := hb
-  refine ⟨chartShape (d + 1), ?_, gradingEquiv b⟩
+  refine ⟨chartShape (d + 1), ?_, ⟨gradingEquiv b⟩⟩
   rw [chartShape_holes, hce]
 
 /-- **THE CENSUS PACKET AT THE RECORD'S OWN FAMILY.**  The census row at

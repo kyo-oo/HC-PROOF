@@ -219,7 +219,7 @@ theorem powerOrbit_vanish (T : Module.End ℚ M) (z : M) (N : ℕ)
     ∀ j : ℕ, (T ^ (N + j)) z = 0 := by
   intro j
   induction j with
-  | zero => rw [Nat.add_zero, hN]
+  | zero => rw [Nat.add_zero, hN]; rfl
   | succ j ih =>
       have hstep : (T ^ (N + j + 1)) z = T ((T ^ (N + j)) z) := by
         rw [pow_succ', Module.End.mul_apply]
