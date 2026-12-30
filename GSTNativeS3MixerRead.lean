@@ -26,4 +26,30 @@ theorem orbit_left_inverse :
   fin_cases i <;> fin_cases j <;>
     norm_num [orbitMinor, scaledInverse, Matrix.mul_apply, Fin.sum_univ_succ]
 
+
+def mixer : Matrix (Fin 6) (Fin 6) ℚ :=
+  !![0,14,10,10,0,0;
+     14,0,0,0,10,10;
+     10,0,0,0,13,11;
+     10,0,0,0,11,13;
+     0,10,13,11,0,0;
+     0,10,11,13,0,0]
+
+def orbit : Fin 5 → Fin 6 → ℚ :=
+  !![-1,0,1,0,0,0;
+     10,-14,-10,-10,13,11;
+     -396,380,390,386,-380,-380;
+     13080,-13144,-13080,-13080,13116,13108;
+     -445616,445360,445496,445480,-445360,-445360]
+
+theorem orbit_step (k : Fin 4) :
+    mixer.mulVec (orbit k.castSucc) = orbit k.succ := by
+  funext i
+  fin_cases k <;> fin_cases i <;>
+    norm_num [mixer, orbit, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
+
+theorem orbit_minor_entry (i j : Fin 5) :
+    orbitMinor i j = orbit j i.succ := by
+  fin_cases i <;> fin_cases j <;> norm_num [orbitMinor, orbit]
+
 end GSTNativeS3MixerRead
