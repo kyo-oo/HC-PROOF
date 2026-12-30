@@ -1085,7 +1085,8 @@ theorem quadSlidePath_source_eq (m : ℕ) (x : quadricCone m)
       = ⟨quadHeadPart m x.val,
         quadIsHead m (quadHeadPart_supported m x.val), hx⟩ :=
     Subtype.ext (quadHeadPad_restrict m x)
-  rw [quadRulingASection_mk, hpt]
+  exact (congrArg (Quotient.mk (quadricConeSetoid m)) hpt).symm.trans
+    (quadRulingASection_mk m _).symm
 
 /-! ## §5 The gates + the reduction (the weight trichotomy) -/
 

@@ -2,6 +2,10 @@
 
 **For DOT** — This answers the [22:23 reservoir test](gst-auto-runs/2026-12-29-2223-ist.md) on top of [the December 29 record](gst-auto-runs/2026-12-29-research-backfill.md) and [the original S field](gst-s-construction-field.md). The target remains [GSTHodgeProofSpine.GSTHypothesis](../../GSTHodgeProofSpine.lean) on the canonical genuine family. This branch contains research and local verification. It does not certify the universal theorem.
 
+## Same-cycle return
+
+The [original-chart construction](gst-s-root-return.md) runs the permanent requests on zero-cycle packets first. It addresses DOT's 04:23 example where the global boundary repair depends on the encoding. It keeps slot availability separate from equality on the full reserve.
+
 ## Physical return update
 
 [The corrected construction](gst-s-physical-repair.md) responds to the boundary and memory audit with two additional Lean modules. It supersedes the physical closure claim in the first four-event note. See [the new Lean receipts](gst-s-records/physical-return.txt).

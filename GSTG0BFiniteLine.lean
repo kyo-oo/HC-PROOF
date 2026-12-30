@@ -554,42 +554,13 @@ theorem finiteLine_pureDatum_chartHodge_one_of_spanTop (M : ℕ) [NeZero M]
   refine (pureG0BDatum_chartHodgeStatement_iff (finiteLineWorld M) A 1
     (finiteLineHodgeDataHonest M A hspace ω).cycleClass).mpr ?_
   intro x
-  -- R9-R11a (run 323 :562/:563 kill): the iff's binder gives
-  -- `x : RationalSingularCohomology A (2 * 1)` — the Stage-2F spelling —
-  -- while the span seam below lives at the raw-space family's spelling
-  -- (`finiteLinePointClass : Fin M → singularCohomologyOf A.space 2`), and
-  -- the `mem_top`/`mem_span_range_iff_exists_fun` elaborations demand the
-  -- Module-class at the Stage-2F carrier, where synthesis hits the
-  -- span-seam instance diamond.  The wave-57 structure bridges
-  -- (`GSTAmbientLineChartLaw.lean:103-116`, via the rfl bridge
-  -- `GSTSingularCohomologyMaps.singularCohomologyOf_eq`) provide both
-  -- classes LOCALLY through the raw instances — no diamond, no synthesis
-  -- against the chart-carrier spelling.
-  haveI hacg : AddCommGroup (RationalSingularCohomology A (2 * 1)) :=
-    inferInstanceAs (AddCommGroup (singularCohomologyOf A.space 2))
-  haveI hmod : Module ℚ (RationalSingularCohomology A (2 * 1)) :=
-    inferInstanceAs (Module ℚ (singularCohomologyOf A.space 2))
-  -- (run 323 :526/:530 kill) the named-ascension discipline (the green twin
-  -- `exists_decomp_of_fiber_eq`'s architecture,
-  -- `GSTFiniteLinePrimitiveXSource.lean:143-156, :217-221`): the span
-  -- membership is elaborated ONCE, as its own `have`, at the set side's own
-  -- spelling — so the iff-pattern's postponed Module-class binders are
-  -- ASSIGNED from the named hypothesis' frozen type instead of synthesized
-  -- at the arg position against the chart-carrier spelling.
-  have hmem : x ∈ Submodule.span ℚ
-      (Set.range (finiteLinePointClass M (finiteLineWorld M) A hspace ω)) := by
-    rw [hspan]
-    exact Submodule.mem_top
-  obtain ⟨q, hq⟩ := (Submodule.mem_span_range_iff_exists_fun ℚ).mp hmem
-  refine ⟨∑ i, q i • finiteLineSourceOne M i, ?_⟩
-  show (finiteLineHodgeDataHonest M A hspace ω).cycleClass 1
-      (∑ i, q i • finiteLineSourceOne M i) = x
-  rw [map_sum]
-  simp only [map_smul]
-  rw [← hq]
-  exact Finset.sum_congr rfl fun i _ => by
-    rw [finiteLineSourceOne_class M A hspace ω i]
-    rfl
+  -- Use the existing native compiler at its own fiber.
+  have hall := (finiteLineG0BField_fiber_one M A hspace ω).trans hspan
+  have hmem : x ∈ rationalHodgeSubspace (finiteLineG0BField M A hspace ω 1) := by
+    rw [hall]
+    trivial
+  exact ⟨finiteLineSourceCompilerOne M A hspace ω x hmem,
+    finiteLineSourceCompilerOne_correct M A hspace ω x hmem⟩
 
 /-! ## Receipts (the kernel verdict is the arbiter) -/
 

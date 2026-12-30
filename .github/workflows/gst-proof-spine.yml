@@ -67,8 +67,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          lake build GSTSPhysicalRepair GSTSContinuousReturn GSTSBlind GSTSCopy GSTSJetDescent GSTSNullRulings GSTSPhysical GSTSScalar GSTSFixedWord 2>&1 | tee s-build.log
-          for mod in GSTSPhysicalRepair GSTSContinuousReturn; do
+          lake build GSTSRootReturn GSTSPhysicalRepair GSTSContinuousReturn GSTSBlind GSTSCopy GSTSJetDescent GSTSNullRulings GSTSPhysical GSTSScalar GSTSFixedWord 2>&1 | tee s-build.log
+          for mod in GSTSRootReturn GSTSPhysicalRepair GSTSContinuousReturn; do
             lake env lean "$mod.lean" 2>&1 | tee -a s-axioms.log
           done
           if grep -nE 'error:|sorryAx|declaration uses .sorry.' s-build.log s-axioms.log; then
@@ -134,7 +134,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          lake build GSTLineBlockEmbedding GSTDisconnectedSupply GSTG0BFiniteLine \
+          lake build GSTSOriginalReturn GSTLineBlockEmbedding GSTDisconnectedSupply GSTG0BFiniteLine \
             GSTQuadricLiveHomology GSTConstructibleHCRegistry GSTCanonicalOrbitLawsSiblings \
             GSTMonogenicStrata GSTCardinalDefectTermination GSTSevenAxisExoticComposition \
             GSTG0BFinitePointGate GSTG0BTwelvePointGate 2>&1 | tee gst-repairs.log
@@ -164,7 +164,7 @@ jobs:
             GSTPermanentDivision GSTPermanentDivisionLanding GSTPermanentDivisionOriginal GSTPermanentDivisionWave \
             GSTReserveReturn GSTSpectralReturn GSTSConstructionField GSTSPhysical GSTSScalar \
             GSTSWave GSTSClosedBirth GSTSFixedWord GSTSNullCollision GSTSNullPacket \
-            GSTSNullRulings GSTSBlind GSTSCopy GSTSJetDescent GSTSPhysicalRepair GSTSContinuousReturn 2>&1 | tee gst-s-research.log
+            GSTSNullRulings GSTSBlind GSTSCopy GSTSJetDescent GSTSPhysicalRepair GSTSContinuousReturn GSTSRootReturn GSTSOriginalReturn 2>&1 | tee gst-s-research.log
           if grep -nE 'error:|sorryAx|declaration uses .sorry.' gst-s-research.log; then
             exit 1
           fi

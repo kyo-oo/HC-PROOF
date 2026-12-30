@@ -35,6 +35,8 @@ LANES = {
     "S fixed word": "GSTSFixedWord",
     "S null collision": "GSTSNullCollision",
     "S null packet": "GSTSNullPacket",
+    "S root return": "GSTSRootReturn",
+    "S original return": "GSTSOriginalReturn",
     "S physical repair": "GSTSPhysicalRepair",
     "S continuous return": "GSTSContinuousReturn",
     "S blind": "GSTSBlind",
@@ -119,7 +121,7 @@ ACTIVE = {
     "Weil degree-dual arithmetic", "original-X forward graph",
     "invariant seed frontier", "native worldtrace source return", "native worldtrace orbit landing",
 }
-DIAGNOSTICS = {"S physical repair", "S continuous return", "S jet descent", "S blind", "S copy", "permanent division", "adjacent sheet equations", "adjacent sheet integral coefficients", "adjacent sheet rational transfer", "adjacent sheet three edges", "satellite reserve return", "spectral quadric return",
+DIAGNOSTICS = {"S root return", "S original return", "S physical repair", "S continuous return", "S jet descent", "S blind", "S copy", "permanent division", "adjacent sheet equations", "adjacent sheet integral coefficients", "adjacent sheet rational transfer", "adjacent sheet three edges", "satellite reserve return", "spectral quadric return",
                "S construction field", "S physical observation", "S rational arithmetic", "S ordered fold", "S closed birth", "S fixed word",
                "S null collision", "S null packet", "S null rulings",
                "permanent geometry reserve", "persistent D-fold wave", "persistent D-fold graph", "native curvature path", "relative Gram trace", "effective Chow budget", "calibration cancellation",

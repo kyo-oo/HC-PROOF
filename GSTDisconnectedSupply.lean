@@ -857,7 +857,7 @@ theorem augmentation_seed_not_generator (N : ℕ) [NeZero N]
   have hz1 := congrFun hchain j
   simp only [Pi.single_apply, Pi.smul_apply, smul_eq_mul, mul_one] at hz0 hz1
   rw [if_neg (fun h => hj h)] at hz0
-  rw [if_pos rfl] at hz1
+  rw [if_pos True.intro] at hz1
   exact zero_ne_one (hz1.trans hz0.symm).symm
 
 /-- The fence at the canonical second component (the `π₀ ≥ 2` form). -/

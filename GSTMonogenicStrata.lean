@@ -333,6 +333,7 @@ theorem weight_zero_spanning_collapse (inp : ClassicalG0Inputs)
   rw [hw, Finset.sum_eq_single_of_mem c (Finset.mem_univ c)
     (fun d _ hd => absurd (Subsingleton.elim d c) hd),
     canonicalGenuineFamilyOf_cycleClass inp V 0]
+  rfl
 
 /-- **THE GREEN WEIGHT-`0` SINGLE-CARRIER ROW IS THE `p = 0` INSTANCE OF THE
 STRATUM PRODUCER.** From the corpus's own weight-`0` spanning hypothesis
