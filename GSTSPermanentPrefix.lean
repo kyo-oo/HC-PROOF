@@ -46,7 +46,7 @@ theorem permanent_prefix (bank : ℕ → Set A) (read : A → H)
       rw [defect_apply,sub_eq_zero] at e
       exact hx e.symm
     obtain ⟨i,hi⟩ := not_forall.mp live
-    obtain ⟨hi,ne⟩ := _root_.not_imp.mp hi
+    obtain ⟨hi,ne⟩ := Classical.not_imp.mp hi
     refine ⟨i,hi,ne,fun n a ha => ?_⟩
     rw [defect_apply,every n a ha,sub_self,map_zero]
 

@@ -27,9 +27,9 @@ theorem join_equation {K : Type*} [CommRing K] {ι : Type*} [Fintype ι]
     (d : ℕ) (x₁ x₂ t s phase : K) (y : ι → K)
     (hx : x₁ ^ d + x₂ ^ d = t ^ d)
     (hy : (∑ i, y i ^ d) = s ^ d)
-    (hλ : phase ^ d = -1) :
+    (hphase : phase ^ d = -1) :
     (s * x₁) ^ d + (s * x₂) ^ d + ∑ i, ((phase * t) * y i) ^ d = 0 := by
-  rw [sum_pow_scale, mul_pow s x₁, mul_pow s x₂, mul_pow phase t, hy, hλ]
+  rw [sum_pow_scale, mul_pow s x₁, mul_pow s x₂, mul_pow phase t, hy, hphase]
   linear_combination (s ^ d) * hx
 
 /-- The canceled chart t=r, s=r*v is valid even at r=0. -/
@@ -37,9 +37,9 @@ theorem join_chart_t {K : Type*} [CommRing K] {ι : Type*} [Fintype ι]
     (d : ℕ) (x₁ x₂ r v phase : K) (y : ι → K)
     (hx : x₁ ^ d + x₂ ^ d = r ^ d)
     (hy : (∑ i, y i ^ d) = (r * v) ^ d)
-    (hλ : phase ^ d = -1) :
+    (hphase : phase ^ d = -1) :
     (v * x₁) ^ d + (v * x₂) ^ d + ∑ i, (phase * y i) ^ d = 0 := by
-  rw [sum_pow_scale, mul_pow v x₁, mul_pow v x₂, hy, hλ, mul_pow r v]
+  rw [sum_pow_scale, mul_pow v x₁, mul_pow v x₂, hy, hphase, mul_pow r v]
   linear_combination (v ^ d) * hx
 
 /-- The canceled chart t=r*u, s=r is valid even at r=0. -/
@@ -47,17 +47,17 @@ theorem join_chart_s {K : Type*} [CommRing K] {ι : Type*} [Fintype ι]
     (d : ℕ) (x₁ x₂ r u phase : K) (y : ι → K)
     (hx : x₁ ^ d + x₂ ^ d = (r * u) ^ d)
     (hy : (∑ i, y i ^ d) = r ^ d)
-    (hλ : phase ^ d = -1) :
+    (hphase : phase ^ d = -1) :
     x₁ ^ d + x₂ ^ d + ∑ i, ((phase * u) * y i) ^ d = 0 := by
-  rw [sum_pow_scale, mul_pow phase u, hy, hλ, hx, mul_pow r u]
+  rw [sum_pow_scale, mul_pow phase u, hy, hphase, hx, mul_pow r u]
   ring
 
 /-- Nonvanishing of the first canceled chart on its genuine coordinate patch. -/
 theorem join_chart_t_nonzero {K : Type*} [Field K] {ι : Type*}
-    (phase : K) (y : ι → K) (hλ : phase ≠ 0) (hy : ∃ i, y i ≠ 0) :
+    (phase : K) (y : ι → K) (hphase : phase ≠ 0) (hy : ∃ i, y i ≠ 0) :
     ∃ i, phase * y i ≠ 0 := by
   obtain ⟨i, hi⟩ := hy
-  exact ⟨i, mul_ne_zero hλ hi⟩
+  exact ⟨i, mul_ne_zero hphase hi⟩
 
 /-- Noncomplementary pair admits a nonzero glue residue; character sums add d. -/
 theorem split_residue (d a b R : ℕ)

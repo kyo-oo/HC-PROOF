@@ -242,3 +242,17 @@ from DOT's integration commits 6f22461, 7c3f5ce and 6a3a31f.
 The join phase identifier and the free-index list proof were adjusted
 after the first CI run. The join equations alone do not construct
 the cycle-class comparison on the projective image.
+
+## Counting the join before projecting its graph
+
+[Ordinary Fermat fiber](../../GSTNativeFermatFiber.lean) takes the
+target in homogeneous coordinates with S = x₁ᵈ + x₂ᵈ ≠ 0. On t=s=1
+pick r with rᵈ = 1/S. Every d-th root of unity w gives a normalized
+source pair by multiplying the first block by rw and the second by
+rw divided by the join phase. The first block recovers rw since at
+least one coordinate is nonzero. Conversely, any common scale a
+mapping such a pair to this target satisfies aᵈ = 1/S, so w = a/r.
+This counts the entire normalized fiber, including all six preimages
+for d=6. The overlap equation also holds at the exceptional parameter
+r=0. Properness, the exceptional cohomology and the pushforward of
+the fundamental class require additional geometric work.
