@@ -142,7 +142,7 @@ noncomputable section
 
 open AlgebraicGeometry
 open GSTProjectiveOverC
-open GSTGeometricRealizationStage2F
+open GSTGeometricRealizationStage2F GSTGeometricRealizationStage2G
 open GSTSphereUnionComponents
 open GSTFinitePointWorldCarrier
 open GSTFinitePointAnalytification
@@ -523,11 +523,7 @@ the E06 substrate's own engine `fiber_c1_of_finite_fiber`
 GSTC1Finiteness drop lineage this module is the engine for. -/
 theorem fiber_c1_of_channelSupply {V : SmoothProjectiveComplexScheme}
     {H : HodgeBigradedBettiData V} {p : Nat} :
-    FromChannelSupply ↥(ClassicalHodgeFiber V H p)
-
-
-
-
+    FromChannelSupply (↥(ClassicalHodgeFiber V H p))
       (Subsingleton (ClassicalHodgeFiber V H p) ∨
       ∃ d : Nat, Nonempty (Module.Basis (Fin (d + 1)) ℚ
           (ClassicalHodgeFiber V H p))) :=
