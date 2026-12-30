@@ -464,7 +464,8 @@ theorem finitePoint_anyDatum_certificate (N : ℕ) [NeZero N]
     (p : ℕ) (hp : 0 < p) :
     SubsingletonCertificate (finitePointWorld N) D p :=
   certificate_of_cohomology_subsingleton
-    (by rw [hA]
+    (by
+      rw [hA]
       exact GSTFinitePointCohomology.finitePointCohomology_subsingleton N
         (2 * p) (by omega))
 
@@ -498,7 +499,8 @@ theorem twelvePoint_anyDatum_certificate
     (p : ℕ) (hp : 0 < p) :
     SubsingletonCertificate twelvePointWorld D p :=
   certificate_of_cohomology_subsingleton
-    (by rw [hA]
+    (by
+      rw [hA]
       exact GSTTwelvePointCohomology.twelvePointCohomology_subsingleton
         (2 * p) (by omega))
 
@@ -666,7 +668,7 @@ theorem emptyCarrier_weightZero_certificate
       HodgeBigrading (RationalSingularCohomology A (2 * p)) (2 * p))
     [IsEmpty ↥A.space] :
     SubsingletonCertificate V
-      (GSTOffWorldWeightZero.arbitraryZeroChartDatum V A hbig) 0 :=
+      (GSTG0CArbitraryWorld.arbitraryZeroChartDatum V A hbig) 0 :=
   GSTOffWorldWeightZero.fiber_subsingleton_of_isEmpty_space A hbig
 
 /-! ## §4 The fence (the registry's boundary, named, never faked) -/
@@ -712,7 +714,7 @@ theorem familyRecord_orbitLaw
         C.IsKrylovCyclic)
     (V : SmoothProjectiveComplexScheme) :
     NativeGSTSingleFoldOrbitLaw V (data V) :=
-  orbitLaw_of_deadCutoffRecord (rec.cutoff V) rec.dead (hcerts V)
+  orbitLaw_of_deadCutoffRecord (rec.cutoff V) (rec.dead V) (hcerts V)
 
 /-- **THE ORBIT-ROUTE COMPOSITION.**  The record plus live certificates at
 the weights below the cutoffs yield the FULL universal GST hypothesis —
@@ -737,7 +739,7 @@ disjunct-I is EXACTLY the record's dead row at every dead chart — the
 registry is the weapon's dead half, constructed. -/
 theorem weapon_GSTHypothesis_of_familyRecord_and_liveRows
     {S : Type*} (data : GSTHodgeProofSpine.HodgeDataFamily) (q : ℕ)
-    [Fact (Nat.Prime q)] (J : NegligibleWorlds S)
+    [Fact (Nat.Prime q)] (J : GSTHilbertFamilyReturn.NegligibleWorlds S)
     (rec : SubsingletonFamilyRecord data)
     (hlive : ∀ (V : SmoothProjectiveComplexScheme) (p : ℕ),
       p ≤ rec.cutoff V →

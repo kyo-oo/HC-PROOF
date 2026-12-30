@@ -254,7 +254,7 @@ theorem quadricDatum_cycleClass_middle (m : ℕ) [NeZero m] (A : Analytification
     (hZAB : LinearIndependent ℚ (![Z_A, Z_B] : Fin 2 → codimensionCycles (quadricWorld m).X m))
     (hswap : GSTQuadricRulingWordRouteC.QuadricRulingSeedSwap m Z_A Z_B) :
     (quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass m
-      = quadricMiddleCycleClassC m A α β Z_A Z_B hZAB hswap :=
+      = GSTQuadricRulingWordRouteC.quadricMiddleCycleClassC m A α β Z_A Z_B hZAB hswap :=
   quadricHodgeDataC_cycleClass_middle m A κ α β Z Z_A Z_B hZne hZAB hswap
 
 /-- **THE MIDDLE ALGEBRAIC-RANGE ENGINE INPUT.**  The middle fiber lies
@@ -283,8 +283,8 @@ theorem quadricDatum_middleRange (m : ℕ) [NeZero m] (A : AnalytificationData (
   refine Submodule.span_le.mpr ?_
   rintro _ ⟨i, rfl⟩
   fin_cases i
-  · exact LinearMap.mem_range.mpr ⟨Z_A, hA⟩
-  · exact LinearMap.mem_range.mpr ⟨Z_B, hB⟩
+  · exact ⟨Z_A, hA⟩
+  · exact ⟨Z_B, hB⟩
 
 /-- **THE LIVE FIBER RECEIPT AT THE GATE'S DATUM** — the raw-spelling twin of
 `quadricHodgeData_liveFiber` (GSTQuadricHodgeData.lean:1018) at the GL-2
@@ -324,7 +324,7 @@ theorem quadricDatum_liveRange (m : ℕ) [NeZero m] (A : AnalytificationData (qu
   have hmem : κ p ∈ LinearMap.range
       ((quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass p) := by
     rw [hcl]
-    exact LinearMap.mem_range.mpr ⟨Z p,
+    exact ⟨Z p,
       quadricWeightCycleClass_seed m A κ Z hZne p hple hpm⟩
   rw [quadricDatum_liveFiber m A κ α β Z Z_A Z_B hZne hZAB hswap p hp0 hple hpm]
   exact Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hmem)
@@ -463,8 +463,8 @@ theorem quadricMiddle_iff_rulingLetterSupply (m : ℕ) [NeZero m]
   constructor
   · intro h j
     obtain ⟨R, hR, hRop⟩ := h
-    exact ⟨R, hR, (shiftLetter_eq_foldLetter
-      (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) j).symm.trans hRop⟩
+    exact ⟨R, hR, hRop.trans (shiftLetter_eq_foldLetter
+      (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) j).symm⟩
   · intro h
     obtain ⟨R, hR, hRop⟩ := h (0 : Fin 1)
     exact ⟨R, hR, hRop.trans (shiftLetter_eq_foldLetter
@@ -718,7 +718,7 @@ noncomputable def twelvePointFiberEquiv :
       rationalHodgeSubspace (twelvePointHodgeData.hodgeBigrading 0)
     rw [GSTFinitePointHodgeData.rationalHodgeSubspace_eq_top_of_degree_zero
       twelvePointHodgeData]
-    exact Submodule.mem_top⟩
+    exact True.intro⟩
   map_add' := by
     intro g k
     apply Subtype.ext

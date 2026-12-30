@@ -506,15 +506,15 @@ theorem fiber_c1_of_channelSupply {V : SmoothProjectiveComplexScheme}
     {H : HodgeBigradedBettiData V} {p : Nat}
     (s : NShape) (alpha : Fin s.holes → ClassicalHodgeFiber V H p)
     (hsur : ∀ x : ClassicalHodgeFiber V H p,
-      ∃ c : HoleCoordinates s, targetCurvatureLinear s alpha c = x)
-    (hind : ∀ c : HoleCoordinates s, targetCurvatureLinear s alpha c = 0 →
+      ∃ c : HoleCoordinates s, targetCurvatureLinear (W := ClassicalHodgeFiber V H p) s alpha c = x)
+    (hind : ∀ c : HoleCoordinates s, targetCurvatureLinear (W := ClassicalHodgeFiber V H p) s alpha c = 0 →
       ∀ i, c i = 0) :
     Subsingleton (ClassicalHodgeFiber V H p) ∨
       ∃ d : Nat, Nonempty (Module.Basis (Fin (d + 1)) ℚ
         (ClassicalHodgeFiber V H p)) :=
   fiber_c1_of_finite_fiber
     (finiteDimensional_of_channelGrading
-      ⟨s, ⟨channelSupplyGrading s alpha hsur hind⟩⟩)
+      ⟨s, ⟨channelSupplyGrading (W := ClassicalHodgeFiber V H p) s alpha hsur hind⟩⟩)
 
 /-- **THE PER-WORLD CANONICAL ROW FROM THE PER-WORLD CHANNEL LAW.**  The
 E06 substrate's per-world reduction
@@ -615,9 +615,9 @@ theorem channelGrading_of_isNilpotent_orbitSupply (T : Module.End ℚ W)
       ∀ i, c i = 0) :
     ∃ s : NShape, Nonempty (W ≃ₗ[ℚ] HoleCoordinates s) := by
   obtain ⟨n, hn⟩ := hnil
-  exact ⟨chartShape n, channelSupplyGrading (chartShape n)
+  exact ⟨chartShape n, ⟨channelSupplyGrading (chartShape n)
     (fun i => (T ^ (i : ℕ)) z)
-    (orbitSupply_of_nilpotent_saturation T z n hn hcyc) (hind n hn)⟩
+    (orbitSupply_of_nilpotent_saturation T z n hn hcyc) (hind n hn)⟩⟩
 
 /-- **THE ORBIT CUTOFF FORCES FINITENESS — THE LAW-SYNTHESIS ROUTE.**  A
 saturated nilpotent orbit with the prefix-Kronecker leg makes the module
@@ -683,9 +683,9 @@ theorem channelGradingAt_of_nilpotent_orbitSupply
         (fun i => (T ^ (i : ℕ)) z) c = 0 →
       ∀ i, c i = 0) :
     ChannelGradingAt inp V p :=
-  ⟨chartShape n, channelSupplyGrading (chartShape n)
+  ⟨chartShape n, ⟨channelSupplyGrading (chartShape n)
     (fun i => (T ^ (i : ℕ)) z)
-    (orbitSupply_of_nilpotent_saturation T z n hn hcyc) hind⟩
+    (orbitSupply_of_nilpotent_saturation T z n hn hcyc) hind⟩⟩
 
 /-! ## §7 The model-world sheet — the mill at the corpus channel isos -/
 

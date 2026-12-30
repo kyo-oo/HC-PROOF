@@ -372,8 +372,10 @@ theorem realizedWord_rationalCombination (V : SmoothProjectiveComplexScheme)
     wordHodgeCompatible_append V H p _ _
       (wordHodgeCompatible_scaleWord V H p c₁ W₁ h₁)
       (wordHodgeCompatible_scaleWord V H p c₂ W₂ h₂),
-    by rw [wordHodgeOperator_append, wordHodgeOperator_scaleWord,
-      wordHodgeOperator_scaleWord]⟩
+    by rw [wordHodgeOperator_append V H p _ _ (wordHodgeCompatible_scaleWord V H p c₁ W₁ h₁)
+        (wordHodgeCompatible_scaleWord V H p c₂ W₂ h₂),
+      wordHodgeOperator_scaleWord V H p c₁ W₁ h₁,
+      wordHodgeOperator_scaleWord V H p c₂ W₂ h₂]⟩
 
 /-! ## §3 The quadric rows (the ruling word factory at the Route C datum) -/
 
@@ -451,7 +453,8 @@ theorem quadricIdentityWord_fiberOperator :
           (H := quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap) (p := m))) =
     (LinearMap.id : Module.End ℚ (ClassicalHodgeFiber (quadricWorld m)
         (quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap) m)) := by
-  rw [wordHodgeOperator_oneLetterWord]
+  rw [wordHodgeOperator_oneLetterWord _ _ _ _ (diagonalRealized_hodgeCompatible (V := quadricWorld m)
+    (H := quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap) (p := m))]
   apply LinearMap.ext
   intro γ
   apply Subtype.ext
@@ -668,7 +671,7 @@ theorem quadricWordFactory_saturation
           (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) 1]
       exact (diagLetter_sum_eq_id
         (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap)).symm
-    dsimp only
+    change chartMatrixUnit (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) 0 0 ∈ _
     rw [show chartMatrixUnit
           (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) 0 0 =
         (LinearMap.id : Module.End ℚ (ClassicalHodgeFiber (quadricWorld m)

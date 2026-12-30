@@ -381,7 +381,7 @@ the corrected condition onto its charge content: the vacuity route of the
 original condition (the zero charge) is closed in the corrected statement. -/
 theorem charge_of_nonvanishing_ne_zero
     (V : SmoothProjectiveComplexScheme) (p ell : ℕ)
-    (h : PositiveWeightChargeConditionNonvanishing V p ell) :
+    (h : PositiveWeightChargeConditionNonvanishing.{u} V p ell) :
     ∃ T : Type u, ∃ instT : AddCommGroup T,
       ∃ delta : (CodimensionPoint V.X p →₀ ZMod ell) →+ T,
         (∀ t : T, (ell : ℤ) • t = 0) ∧ delta ≠ 0 := by

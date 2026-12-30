@@ -441,7 +441,8 @@ theorem lineZeroPairLetter_hodgeOperator_eq_chartMatrixUnit (M : ℕ) [NeZero M]
     have hic : ¬ ((⟨i.val, lineCastUp_val_lt M i⟩ : Fin M) =
         ⟨k.val, lineCastUp_val_lt M k⟩) := by
       intro hcon
-      exact hik (Fin.ext (congrArg Fin.val hcon))
+      have he := congrArg (fun z : Fin M => z.val) hcon
+      exact hik (Fin.ext he)
     apply Subtype.ext
     show lineZeroShiftOperator M ⟨k.val, lineCastUp_val_lt M k⟩
         ⟨j.val, lineCastUp_val_lt M j⟩ (lineZeroBasis M ω i).1 = _

@@ -330,7 +330,7 @@ theorem rotPow_basis_cyclic (M : ℕ) [NeZero M]
         ⟨(k.val + (M - 0)) % M, Nat.mod_lt _ (Nat.pos_of_neZero M)⟩⟩
       have hM0 : M - 0 = M := by omega
       have hmod : (k.val + (M - 0)) % M = k.val := by
-        rw [hM0, Nat.add_mod_right, Nat.mod_eq_of_lt (show k.val < M by omega)]
+        rw [hM0, Nat.add_mod_right, Nat.mod_eq_of_lt (lineCastUp_val_lt M k)]
       exact congrArg b (Fin.ext hmod.symm)
   | succ m ih =>
       intro hm k

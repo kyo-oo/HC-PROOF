@@ -391,7 +391,7 @@ theorem projective_hbig_pureDatum_of_purity (n : ℕ) (inp : ClassicalG0Inputs)
     ∀ q : ℕ, inp.hodgeBigrading (projectiveWorld n) q =
       hodgeBigradingAlong (projectivePureDatum n) hA q :=
   projective_hbig_of_purity n inp (projectivePureDatum n)
-    (projectivePureDatum_analytification n) (fun q => by rw [hodgeBigradingAlong_rfl]; exact projectivePureDatum_hodgeBigrading n q) hA hpure
+    (projectivePureDatum_analytification n) (fun q => by rw [hodgeBigradingAlong_rfl]) hA hpure
 
 /-- **PJ-PURITY AT THE AMBIENT GENUINE DATUM.**  The G0-C-carrying twin:
 the same row at `ambientGenuineDatum n D'`
@@ -407,7 +407,7 @@ theorem projective_hbig_ambientDatum_of_purity (n : ℕ) (inp : ClassicalG0Input
     ∀ q : ℕ, inp.hodgeBigrading (projectiveWorld n) q =
       hodgeBigradingAlong (ambientGenuineDatum n D') hA q :=
   projective_hbig_of_purity n inp (ambientGenuineDatum n D')
-    (ambientGenuineDatum_analytification n D') (fun q => by rw [hodgeBigradingAlong_rfl]; exact ambientGenuineDatum_hodgeBigrading n D' q) hA hpure
+    (ambientGenuineDatum_analytification n D') (fun q => by rw [hodgeBigradingAlong_rfl]) hA hpure
 
 /-- **THE FL-SHAPE AT ℙⁿ: PJ-PURITY BELOW THE CUTOFF + PJ-VANISH ABOVE.**
 The transported composite: weight `0` free (the one-slot rigidity); `1 ≤ p ≤ n`
@@ -453,7 +453,7 @@ theorem projective_hbig_pureDatum_of_gates (n : ℕ) (inp : ClassicalG0Inputs)
       hodgeBigradingAlong (projectivePureDatum n) hA q :=
   projective_hbig_of_gates n inp (projectivePureDatum n)
     (projectivePureDatum_analytification n)
-    (fun q => by rw [hodgeBigradingAlong_rfl]; exact projectivePureDatum_hodgeBigrading n q) hA hpure B
+    (fun q => by rw [hodgeBigradingAlong_rfl]) hA hpure B
 
 /-- **THE GATE COMPOSITE AT THE AMBIENT GENUINE DATUM.** -/
 theorem projective_hbig_ambientDatum_of_gates (n : ℕ) (inp : ClassicalG0Inputs)
@@ -467,7 +467,7 @@ theorem projective_hbig_ambientDatum_of_gates (n : ℕ) (inp : ClassicalG0Inputs
       hodgeBigradingAlong (ambientGenuineDatum n D') hA q :=
   projective_hbig_of_gates n inp (ambientGenuineDatum n D')
     (ambientGenuineDatum_analytification n D')
-    (fun q => by rw [hodgeBigradingAlong_rfl]; exact ambientGenuineDatum_hodgeBigrading n D' q) hA hpure B
+    (fun q => by rw [hodgeBigradingAlong_rfl]) hA hpure B
 
 /-! ## §4 The packaging payoffs (the seam consumed where it was a premise) -/
 

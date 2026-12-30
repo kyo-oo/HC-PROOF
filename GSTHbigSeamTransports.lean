@@ -272,7 +272,7 @@ theorem projective_hbig_of_purePPIdentification (n : ℕ) (inp : ClassicalG0Inpu
     (hA : inp.analytification (projectiveWorld n) = projectiveWorldAnalytification n)
     (hid : ∀ q : ℕ, inp.hodgeBigrading (projectiveWorld n) q =
       purePPBigrading
-        (RationalSingularCohomology (inp.analytification (projectiveWorld n)) q) (2 * q))
+        (RationalSingularCohomology (inp.analytification (projectiveWorld n)) (2 * q)) q)
     (q : ℕ) :
     inp.hodgeBigrading (projectiveWorld n) q =
       GSTCanonicalOrbitLaws.hodgeBigradingAlong (projectivePureDatum n) hA q :=

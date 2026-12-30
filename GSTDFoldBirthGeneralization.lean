@@ -237,13 +237,13 @@ inductive Route : B → B → Type (max w x) where
   /-- The trivial route at one address. -/
   | nil {e : B} : Route e e
   /-- One edge, then the rest of the route. -/
-  | cons {e f g : B} (edge : Edge e f) (rest : Route f g) : Route e g
+  | cons {e f g : B} (edge : Edge (cl := cl) e f) (rest : Route f g) : Route e g
 
 /-- **THE NORMALIZED DEPTH-2 COMPOSED-WORD MINT** — the corpus's own witness
 `weight⁻¹ • nativeProjector (nativeMix source)`
 (`GSTAllNConnectedCurvatureBirth.lean:263`): the two-letter composed native
 channel applied to the seed, normalized by the live spectral weight. -/
-def edgeMint (edge : Edge e f) (seed : A) : A :=
+def edgeMint (edge : Edge (cl := cl) e f) (seed : A) : A :=
   edge.weight⁻¹ • edge.nativeProjector (edge.nativeMix seed)
 
 /-- **THE RAW DEPTH-2 WORD-CHANNEL READOUT.**  The class of the composed
@@ -252,7 +252,7 @@ word at the seed's class — by the edge's own two naturality squares — and
 the edge law reads it as `weight • f`.  This is the compose-through
 mechanism as a birth readout: the two-letter channel mints the spectral
 target, before normalization. -/
-theorem edge_wordChannel_class (edge : Edge e f) (seed : A)
+theorem edge_wordChannel_class (edge : Edge (cl := cl) e f) (seed : A)
     (hseed : cl seed = e) :
     cl (edge.nativeProjector (edge.nativeMix seed)) = edge.weight • f := by
   rw [edge.hproject, edge.hmix seed, hseed]
@@ -263,7 +263,7 @@ composed-word mint carries exactly the edge's target address: the corpus's
 one-edge source-birth law, re-derived at the structure (the same
 `map_smul`/`smul_smul`/`inv_mul_cancel₀` closing chain,
 `GSTAllNConnectedCurvatureBirth.lean:262-266`). -/
-theorem edgeMint_class (edge : Edge e f) (seed : A) (hseed : cl seed = e) :
+theorem edgeMint_class (edge : Edge (cl := cl) e f) (seed : A) (hseed : cl seed = e) :
     cl (edgeMint edge seed) = f := by
   show cl (edge.weight⁻¹ • edge.nativeProjector (edge.nativeMix seed)) = f
   rw [map_smul, edge_wordChannel_class edge seed hseed, smul_smul,
@@ -278,7 +278,7 @@ MANUFACTURES the source at the terminal address — the source-birth side of
 the same square, at every route depth (each edge a depth-2 composed word,
 the whole route a depth-`2·length` composed-word channel, scalar-normalized
 edge by edge). -/
-theorem exists_mint_of_route : ∀ {e f : B} (r : Route e f),
+theorem exists_mint_of_route : ∀ {e f : B} (r : Route (cl := cl) e f),
     ∀ (seed : A), cl seed = e → ∃ born : A, cl born = f := by
   intro e f r
   induction r with
@@ -329,7 +329,7 @@ edges are the D-fold program's fold pairs; the route is the schedule. -/
 def programEdge (P : GSTPersistentDFold.Program I D A B cl) (d₀ d₁ : D)
     (e f : B) (weight : ℚ) (hweight : weight ≠ 0)
     (hedge : (P.bettiFold d₀) ((P.bettiFold d₁) e) = weight • f) :
-    Edge e f where
+    Edge (cl := cl) e f where
   nativeProjector := P.nativeFold d₀
   nativeMix := P.nativeFold d₁
   bettiProjector := P.bettiFold d₀
@@ -510,7 +510,7 @@ theorem integralBirthLattice_le_wordBirthLattice
     (schedule : ℕ → GSTPermanentGeometryReserve.Address) (n : ℕ) :
     GSTBirthIntegralExactness.integralBirthLattice P V p ell e schedule n ≤
       wordBirthLattice P schedule e.packet n := by
-  apply Submodule.span_mono
+  apply Submodule.span_le.mpr
   rintro y ⟨k, hk, rfl⟩
   exact birth_mem_wordBirthLattice P schedule e.packet k n hk
 
@@ -665,7 +665,7 @@ certifies the step. -/
 theorem dfold_production_of_route
     (S : GSTRecursiveDFoldSource.FoldSourceState A B T) (n : ℕ)
     (seed : A) (e f : B) (hseed : cl seed = e)
-    (r : Route e f)
+    (r : Route (cl := cl) e f)
     (hmark : ∀ born : A, cl born = f → born ∈ S.P (n + 1))
     (hesc : ∀ a' ∈ S.P n, cl a' ≠ f) :
     GSTRecursiveDFoldSource.isProdStep S n := by
@@ -719,8 +719,8 @@ theorem dfold_all_depth_production
       (∀ n : ℕ, growCount S n = 0) := by
   have hall : ∀ n : ℕ, GSTRecursiveDFoldSource.isProdStep S n := by
     intro n
-    obtain ⟨j, w, c, hb, hborn, hesc⟩ := hprod n
-    exact isProdStep_of_wordMint_escape P schedule s S hS n j w c hb hborn hesc
+    obtain ⟨w, c, hb, hborn, hesc⟩ := hprod n n
+    exact isProdStep_of_wordMint_escape P schedule s S hS n n w c hb hborn hesc
   exact ⟨hall, fun n => prodCount_eq_of_all_prod S hall n,
     fun n => growCount_zero_of_all_prod S hall n⟩
 

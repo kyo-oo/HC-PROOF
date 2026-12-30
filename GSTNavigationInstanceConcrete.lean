@@ -155,6 +155,7 @@ open GSTCorrespondenceComp
 open GSTQuadricSupplyDischarge
 
 open GSTClassicalHodgeCycleOperatorNaturality
+open GSTClassicalHodgeFiniteClosedCorrespondence.FiniteClosedCorrespondence
 namespace GSTNavigationInstanceConcrete
 
 /-! ## §0 The instance-structure bridges (the wave-57 discipline, verbatim
@@ -366,7 +367,7 @@ theorem pairIncidence_iff (M : ℕ) [NeZero M] (rows : BlockChartChannelRows M)
     · rw [rows.hfiber c c' x, if_pos hx] at hmem
       have ht : t = rows.pairS c c' x := Finset.mem_singleton.mp hmem
       subst ht
-      exact ⟨hx, htr⟩
+      exact ⟨hx, htr.symm⟩
     · rw [rows.hfiber c c' x, if_neg hx] at hmem
       exact absurd hmem (Finset.notMem_empty t)
   · rintro ⟨hx, hy⟩
@@ -459,7 +460,7 @@ theorem pairScheduleRoute_hodge_gate (M : ℕ) [NeZero M]
 
 
 
-      rw [pairEdge_hodgeMap_pointClass M ω hω rows (sched 0) (sched 1) k]
+      erw [pairEdge_hodgeMap_pointClass M ω hω rows (sched 0) (sched 1) k]
       by_cases hk : k = sched 0
       · simp only [if_pos hk,one_smul]
       · simp only [if_neg hk,zero_smul]
@@ -469,7 +470,7 @@ theorem pairScheduleRoute_hodge_gate (M : ℕ) [NeZero M]
 
 
 
-      rw [ih, pairEdge_hodgeMap_smul M ω hω rows (sched (n + 1)) (sched (n + 1 + 1))
+      erw [ih, pairEdge_hodgeMap_smul M ω hω rows (sched (n + 1)) (sched (n + 1 + 1))
         (if k = sched 0 then (1 : ℚ) else 0)
         (finiteLinePointClass M (finiteLineWorld M)
           (finiteLineAnalytificationUnconditional M)
@@ -615,6 +616,7 @@ theorem pairRow_cycle (M : ℕ) [NeZero M]
     (pairRow M ω hω rows d).cycleOperator =
       (rows.pairK d.1 d.2).nativeOperator 1 := by
   have h := RealizedFiniteClosedCorrespondence.operatorPair_cycle (pairLetterRow M ω hω rows d)
+  unfold pairLetterRow at h
   rw [blockPairLetter_geometry M ω hω d.1 d.2 (rows.pairK d.1 d.2)
     (rows.pairS d.1 d.2) (rows.hfiber d.1 d.2) (rows.hcoheight d.1 d.2)
     (rows.hweight d.1 d.2) (rows.hline d.1 d.2)] at h
@@ -628,6 +630,7 @@ theorem pairRow_cohomology (M : ℕ) [NeZero M]
     (pairRow M ω hω rows d).cohomologyOperator =
       blockPairShiftOperator M ω hω d.1 d.2 := by
   have h := RealizedFiniteClosedCorrespondence.operatorPair_cohomology (pairLetterRow M ω hω rows d)
+  unfold pairLetterRow at h
   rw [blockPairLetter_cohomologyOperator M ω hω d.1 d.2 (rows.pairK d.1 d.2)
     (rows.pairS d.1 d.2) (rows.hfiber d.1 d.2) (rows.hcoheight d.1 d.2)
     (rows.hweight d.1 d.2) (rows.hline d.1 d.2)] at h
