@@ -181,7 +181,7 @@ the finiteness is the vacuum's own. -/
 theorem vacuum_holeCoordinates_finiteDimensional :
     FiniteDimensional ℚ (HoleCoordinates emptyShape) := by
   haveI : FiniteDimensional ℚ (Fin emptyShape.holes → ℚ) :=
-    FiniteDimensional.finiteDimensional_pi
+    inferInstance
   exact this
 
 /-- **THE CHART CHANNEL SPACE IS FINITE-DIMENSIONAL.**  The forged
@@ -191,10 +191,8 @@ finite-dimensional: `k` hole channels carry a `k`-dimensional Betti
 content. -/
 theorem chartShape_holeCoordinates_finiteDimensional (k : ℕ) :
     FiniteDimensional ℚ (HoleCoordinates (chartShape k)) := by
-  rw [chartShape_holeCoordinates]
-  haveI : FiniteDimensional ℚ (Fin k → ℚ) :=
-    FiniteDimensional.finiteDimensional_pi
-  exact this
+  change FiniteDimensional ℚ (Fin (chartShape k).holes → ℚ)
+  infer_instance
 
 /-- **THE CONVERSION: THE C-1 GATE BECOMES THE CHART'S `H^{2p}`
 FINITENESS.**  The packet disjunction of hypothesis C-1 — dead
@@ -348,7 +346,7 @@ theorem twelvePoint_zero_packet :
       (ClassicalHodgeFiber twelvePointWorld
         GSTTwelvePointHodgeData.twelvePointHodgeData 0)) := by
   haveI hfd : FiniteDimensional ℚ
-      (RationalSingularCohomology twelvePointAnalytification 0) :=
+      (RationalSingularCohomology GSTTwelvePointHodgeData.twelvePointHodgeData.analytification (2 * 0)) :=
     twelvePoint_cohomology_finiteDimensional 0
   haveI hfib : FiniteDimensional ℚ
       (ClassicalHodgeFiber twelvePointWorld
@@ -393,7 +391,7 @@ theorem finitePoint_zero_packet (N : ℕ) [NeZero N] :
       (ClassicalHodgeFiber (finitePointWorld N)
         (GSTFinitePointHodgeData.finitePointHodgeData N) 0)) := by
   haveI hfd : FiniteDimensional ℚ
-      (RationalSingularCohomology (finitePointAnalytification N) 0) :=
+      (RationalSingularCohomology (GSTFinitePointHodgeData.finitePointHodgeData N).analytification (2 * 0)) :=
     finitePoint_cohomology_finiteDimensional N 0
   haveI hfib : FiniteDimensional ℚ
       (ClassicalHodgeFiber (finitePointWorld N)
@@ -405,7 +403,7 @@ theorem finitePoint_zero_packet (N : ℕ) [NeZero N] :
       (p := 0) ((GSTFinitePointHodgeData.finitePointHodgeData N).hodgeBigrading 0)
       = ⊤ := by
     rw [GSTFinitePointHodgeData.finitePointHodgeData_bigrading_zero]
-    exact GSTFinitePointHodgeData.zeroFiber_eq_top
+    exact GSTFinitePointHodgeData.zeroFiber_eq_top N
   have hnt : ¬ Subsingleton
       (ClassicalHodgeFiber (finitePointWorld N)
         (GSTFinitePointHodgeData.finitePointHodgeData N) 0) :=
@@ -790,9 +788,9 @@ theorem five_carrier_c1_finiteness_census :
       (κ : ∀ q : ℕ, RationalSingularCohomology A (2 * q)),
       (hmono₀ : ∀ x : RationalSingularCohomology A 0, ∃ r : ℚ, x = r • κ 0) →
       ∀ (α β : RationalSingularCohomology A (2 * m)),
-      (Z : ∀ q : ℕ, codimensionCycles (GSTQuadricWorld.quadricWorld m).X q),
+      ∀ (Z : ∀ q : ℕ, codimensionCycles (GSTQuadricWorld.quadricWorld m).X q),
       (hZne : ∀ q : ℕ, q ≤ 2 * m → q ≠ m → Z q ≠ 0) →
-      (Z_A Z_B : codimensionCycles (GSTQuadricWorld.quadricWorld m).X m),
+      ∀ (Z_A Z_B : codimensionCycles (GSTQuadricWorld.quadricWorld m).X m),
       (hZAB : LinearIndependent ℚ ![Z_A, Z_B]) →
       (hswap : GSTQuadricHodgeData.QuadricRulingSeedSwap m Z_A Z_B) →
       ∀ q : Nat,
@@ -857,9 +855,9 @@ theorem five_carrier_c1_channel_census :
       (κ : ∀ q : ℕ, RationalSingularCohomology A (2 * q)),
       (hmono₀ : ∀ x : RationalSingularCohomology A 0, ∃ r : ℚ, x = r • κ 0) →
       ∀ (α β : RationalSingularCohomology A (2 * m)),
-      (Z : ∀ q : ℕ, codimensionCycles (GSTQuadricWorld.quadricWorld m).X q),
+      ∀ (Z : ∀ q : ℕ, codimensionCycles (GSTQuadricWorld.quadricWorld m).X q),
       (hZne : ∀ q : ℕ, q ≤ 2 * m → q ≠ m → Z q ≠ 0) →
-      (Z_A Z_B : codimensionCycles (GSTQuadricWorld.quadricWorld m).X m),
+      ∀ (Z_A Z_B : codimensionCycles (GSTQuadricWorld.quadricWorld m).X m),
       (hZAB : LinearIndependent ℚ ![Z_A, Z_B]) →
       (hswap : GSTQuadricHodgeData.QuadricRulingSeedSwap m Z_A Z_B) →
       ∀ q : Nat,

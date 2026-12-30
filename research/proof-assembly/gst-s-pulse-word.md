@@ -59,3 +59,27 @@ Module[{a={{3,1,0},{1,0,0},{0,0,1}}, b={{0,1,0},{-1,0,1},{0,1,0}},
 At weights 0, 1, 2, 3 and 4 the orbit ranks were 2, 1, 3, 3 and 3.
 The unit mixture kills the first live request. The next weight keeps both.
 This test concerns the mixing law only.
+
+## Mixed-grade source trace
+
+[DOT's singular wave bank](https://github.com/kyo-oo/HC-PROOF/commit/bf6b929)
+requires moving from a branch of codimension one to an original point
+of codimension two. [GSTNativeSingularWaveBank](../../GSTNativeSingularWaveBank.lean)
+allows arbitrary source and target grades on actual schemes. The source
+can be singular. Its image grade is tested before a point is deposited.
+At equal grades the map agrees with the existing projective point transport.
+
+For each live target address choose one lift and pay the inverse of
+its nonzero residue weight. Linear extension gives returnMixed. Its
+trace preserves each live coefficient and vanishes on every other
+address. Thus a finite packet lands exactly when each point of its
+support has such a lift. On a compact target this tests an existing
+cycle using its actual coefficients. With compact source as well,
+native_range gives the exact range of the native cycle map.
+
+Theorem branch_difference explains a constraint on the phase construction.
+After division, two branches over the same point have the same trace.
+Their difference buys no additional direction. To extend the original
+support, find lifts over new original points. For the universal target,
+one still needs the independent class read and a proof that these
+genuine supports reach all required classes.
