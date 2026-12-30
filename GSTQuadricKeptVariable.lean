@@ -177,7 +177,7 @@ theorem quadPointEval_quadIdeal_le (m : ℕ) (a : Fin (2 * m + 2)) :
   unfold quadFormSet at hr
   rw [Set.mem_singleton_iff] at hr
   subst hr
-  rw [RingHom.mem_ker]
+
   exact quadPointEval_quadricForm m a
 
 /-- **THE DESCENDED POINT EVALUATION** — the ℂ-algebra map from the quadric
@@ -233,7 +233,7 @@ theorem quadQuotientMap_X_not_mem_quadSideIdeal_eval (m : ℕ)
     exact j.2 (by rw [hja]; exact ha)
   -- but the kept variable reads 1 at e_a
   have hk := hle hmem
-  rw [RingHom.mem_ker, quadPointQuotientEval_mk_X m a a] at hk
+  erw [RingHom.mem_ker, quadPointQuotientEval_mk_X m a a] at hk
   unfold quadEvalAssign at hk
   rw [if_pos rfl] at hk
   exact one_ne_zero hk
@@ -344,7 +344,7 @@ theorem quadTruncIdeal_step_lt (m : ℕ) {k : ℕ} (hk : k ≤ 2 * m + 1) :
     show ¬ (2 * m + 1 - k < 2 * m + 2 - (k + 1))
     omega
   have hnotmem := quadTruncKeptVariable_not_mem m k ⟨2 * m + 1 - k, by omega⟩ hd
-  refine lt_of_le_not_le (quadTruncIdeal_mono m (Nat.le_succ k)) ?_
+  refine lt_of_le_not_ge (quadTruncIdeal_mono m (Nat.le_succ k)) ?_
   intro hge
   exact hnotmem (hge hmem)
 
@@ -361,7 +361,7 @@ theorem quadTruncIdeal_lt (m : ℕ) {q p : ℕ} (hqp : q < p) (hp : p ≤ 2 * m 
     show ¬ (2 * m + 2 - p < 2 * m + 2 - p)
     omega
   have hnotmem := quadTruncKeptVariable_not_mem m q ⟨2 * m + 2 - p, by omega⟩ hd
-  refine lt_of_le_not_le (quadTruncIdeal_mono m hqp.le) ?_
+  refine lt_of_le_not_ge (quadTruncIdeal_mono m hqp.le) ?_
   intro hge
   exact hnotmem (hge hmem)
 
@@ -433,7 +433,7 @@ theorem quadTruncTowerPoint_lt (m : ℕ) (QP : QuadricTruncationPrimality m)
         quadSideIdeal m (quadTruncKept m k) :=
       (quadricScheme_le_iff_ideal m _ _).mp hbad
     exact hnotmem (hge hmem)
-  refine lt_of_le_not_le ?_ hne
+  refine lt_of_le_not_ge ?_ hne
   exact (quadricScheme_le_iff_ideal m _ _).mpr
     (quadTruncIdeal_mono m (Nat.le_succ k))
 
@@ -444,7 +444,7 @@ twin, `GSTFiniteLinePointAlgebra.lean:937-941`). -/
 theorem quadTruncTowerPoint_isMax (m : ℕ) (QP : QuadricTruncationPrimality m)
     (hm : 0 < m) :
     IsMax (quadTruncTowerPoint m QP 0 hm) := by
-  intro y
+  intro y _
   exact (quadricScheme_le_iff_ideal m y (quadTruncTowerPoint m QP 0 hm)).mpr
     (quadTruncIdeal_zero_le m y.asHomogeneousIdeal.toIdeal)
 
@@ -473,7 +473,7 @@ theorem quadTruncTowerPoint_coheight_ge (m : ℕ) (QP : QuadricTruncationPrimali
         exact le_rfl
     | succ k ih =>
         intro hk
-        have hprev := ih (Nat.le_of_succ_le_succ hk)
+        have hprev := ih (Nat.le_of_succ_le hk)
         have hlt : quadTruncTowerPoint m QP (k + 1) (by omega) <
             quadTruncTowerPoint m QP k (by omega) :=
           quadTruncTowerPoint_lt m QP (by omega)
@@ -497,7 +497,7 @@ theorem quadricTruncationLattice_of_coheight_le (m : ℕ)
     QuadricTruncationLattice m := by
   intro p hp
   refine ⟨quadTruncTowerPoint m QP p hp, quadTruncTowerPoint_asIdeal m QP p hp, ?_⟩
-  exact Order.le_antisymm (hup p hp) (quadTruncTowerPoint_coheight_ge m QP hp)
+  exact le_antisymm (hup p hp) (quadTruncTowerPoint_coheight_ge m QP hp)
 
 /-! ## Receipts
 

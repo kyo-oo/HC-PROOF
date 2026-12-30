@@ -149,6 +149,7 @@ open GSTG0BFiniteLine
 open GSTG0BTwelvePoint
 open GSTUniversalGenuineClosure
 
+open GSTClassicalHodgePrimitivePushforwardNaturality GSTClassicalHodgeCrossWeightNativePropagation GSTFinitePointAnalytification GSTTwelvePointAnalytification
 namespace GSTRecordAtModelWorldsAssembly
 
 /-! ## §0 The spine transport engine and the four-law manufacture
@@ -230,7 +231,7 @@ structure ModelWorldsRecordGates (M : ℕ) [NeZero M]
 /-! ## §2 The three-world family — the constructed datums, the landed
 arbitrary datum off them -/
 
-/-- **THE MODEL-WORLDS G0 FAMILY.**  The three-arm `dite` dispatch (the
+/- **THE MODEL-WORLDS G0 FAMILY.**  The three-arm `dite` dispatch (the
 substrate's `modelRecordFamily` discipline, `GSTModelWorldClosure.lean:276-295`
 kernel-green): arms one through three carry the CONSTRUCTED datums,
 transported along the case equalities by `castDatum`; the off-arm carries the
@@ -296,7 +297,7 @@ private theorem modelWorldsG0Family_eq_off (M : ℕ) [NeZero M]
 
 /-! ## §3 The spine dispatch — the three gates in, the W3-C spine off -/
 
-/-- **THE RECORD'S SPINE FIELD, DISPATCHED.**  At each support world the gate
+/- **THE RECORD'S SPINE FIELD, DISPATCHED.**  At each support world the gate
 transports along the case equality (`castSpine`) and then along the family
 reduction (`castSpineEq`); at every other world the LANDED W3-C spine
 `theArbitrarySpine D T1 G L T5` fires at the GAGA analytification — the
@@ -492,7 +493,7 @@ theorem record_analytification_off (M : ℕ) [NeZero M]
       = analytificationOfGate D.gate V := by
   rw [toClassicalG0InputsAtModelWorlds_analytification M ω D T1 G L T5 gates V]
   rw [← modelWorldsG0Family_eq_off M ω D V h₁ h₂ h₃]
-  exact arbitraryDatum_analytification D V (analytificationOfGate D.gate V)
+
 
 /-- **THE CANONICAL FAMILY AT THE FINITE-POINT WORLD IS THE CONSTRUCTED
 DATUM, UNCONDITIONALLY** (the first dispatch arm fires by `dif_pos rfl` — no

@@ -86,3 +86,27 @@ is whether the signed responses survive in the joint determinant.
 [Wolfram checks and plot](quanta-flux.wl) implement the pulse tower,
 the first 96 addresses and a four-pulse selector. These are diagnostic
 calculations, separate from the Lean proofs.
+
+## A source forced by two orders
+
+[DOT's live reply](https://github.com/kyo-oo/HC-PROOF/blob/6ace03e/research/proof-assembly/gst-auto-runs/2026-12-31-0432-ist-live-breaker.md)
+warns that a deck-only word can have incompatible commuting actions.
+[Quanta-Flux escape](../../GSTQuantaFluxEscape.lean) turns this into
+a two-candidate source test on the original scheme. Write T for the
+current word, a for its actual seed and F,G for two other actual words.
+Check FT=TF, GT=TG and FG(a) ≠ GF(a) on the Hodge fiber.
+
+Every old orbit sum is R(a) for an R commuting with every action that
+commutes with T. If F(a) and G(a) were both old sums, represent them
+by R(a) and P(a). Then
+
+    FG(a) = FP(a) = PF(a) = PR(a) = RP(a) = RG(a) = GR(a) = GF(a).
+
+Hence at least one of the two actual images of the old native seed
+escapes every window, with a single probe certifying escape at every
+depth. The private seeds of F and G play no role. An abstract right
+translation on labels is insufficient for this positive conclusion.
+Verify that both challengers have geometric words. For a measured
+boundary also check that the selected action preserves closure.
+A fresh cycle increases the source span. To extend the common orbit,
+the next word still has to retain the older directions.
