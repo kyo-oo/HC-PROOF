@@ -66,3 +66,16 @@ and an independent boundary projection for the test. The counts at
 one, two and three live links were 56, 68 and 76. All had zero boundary,
 terminal zero and the full measured closed rank. These are arithmetic
 checks only. The general result is the Lean proof.
+
+## Why the input matters
+
+[GSTSInputAudit](../../GSTSInputAudit.lean) tests the exact record quantifier.
+For any independent family keep its topology and all bigradings. Erase
+only the cycle-class maps and rebuild the spine with the repository's
+`zeroCycleClassSpine`. The fields of `ClassicalG0Inputs` still fit.
+On the twelve-point scheme take the constant-one function on components
+in weight zero. Every orbit of this erased record reads zero there.
+Evaluation at the component of the first section would give one equal
+to zero. In particular the assertion for *every* bare input record
+fails. This control says nothing against the intended fundamental-class
+map. It explains why that map must be built or identified independently.
