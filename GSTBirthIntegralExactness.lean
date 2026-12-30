@@ -279,7 +279,7 @@ def ofShadowRead {A B : Type*} [AddCommGroup A] [Module ℚ A]
   hstage := e.hstage
   hnav := by
     intro i x hx
-    exact Option.noConfusion hx
+    cases hx
   hpacket := e.hpacket
   hexotic := e.hexotic
   hwave := e.hwave
@@ -351,7 +351,7 @@ theorem extension_shadow_surjective_over_lattice {A B : Type*} [AddCommGroup A]
       ∀ (schedule : ℕ → GSTPermanentGeometryReserve.Address) (n : ℕ),
         integralBirthLattice P V p ell e' schedule n
           = integralBirthLattice P V p ell e schedule n :=
-  ⟨ofShadowRead P V p ell e 0 zero_lt_four b, rfl, rfl, fun _ _ => rfl⟩
+  ⟨ofShadowRead P V p ell e 0 GSTGeometricTargetSpace.zero_lt_four b, rfl, rfl, fun _ _ => rfl⟩
 
 /-- **THE CARRY STAYS FREE OVER THE LATTICE**: two extensions with
 IDENTICAL shadows, IDENTICAL permanent packets and IDENTICAL integral
@@ -375,7 +375,7 @@ theorem extension_carry_stays_free_over_lattice {A B : Type*} [AddCommGroup A]
       ∀ (schedule : ℕ → GSTPermanentGeometryReserve.Address) (n : ℕ),
         integralBirthLattice P V p ell e₀ schedule n
           = integralBirthLattice P V p ell e₁ schedule n := by
-  refine ⟨ofShadowRead P V p ell e 0 zero_lt_four b,
+  refine ⟨ofShadowRead P V p ell e 0 GSTGeometricTargetSpace.zero_lt_four b,
     ofShadowRead P V p ell e 1 one_lt_four b, rfl, ?_, rfl, fun _ _ => rfl⟩
   intro h
   have h01 : (0 : ℕ) = 1 := h

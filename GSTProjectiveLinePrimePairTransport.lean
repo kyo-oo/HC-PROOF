@@ -170,7 +170,7 @@ theorem prime_le_span_X_zero {I : Ideal (MvPolynomial (Fin 2) ℂ)}
       I ≤ Ideal.span {ambientRingSwap 1 (X ⟨1, by omega⟩ : MvPolynomial (Fin 2) ℂ)} →
       I = ⊥ ∨ I = Ideal.span {ambientRingSwap 1 (X ⟨1, by omega⟩ : MvPolynomial (Fin 2) ℂ)} :=
     prime_le_span_transport (ambientRingSwap 1) (X ⟨1, by omega⟩ : MvPolynomial (Fin 2) ℂ)
-      prime_le_span_X_one
+      (fun _ hp hle => prime_le_span_X_one hp hle)
   have hX : (ambientRingSwap 1) ((X ⟨1, by omega⟩ : MvPolynomial (Fin 2) ℂ)) =
       (X ⟨0, by omega⟩ : MvPolynomial (Fin 2) ℂ) :=
     ambientRingSwap_X 1 ⟨1, by omega⟩
@@ -243,7 +243,7 @@ theorem prime_le_span_linear_of_transport (a b : ℂ)
       I ≤ Ideal.span {e ((X ⟨1, by omega⟩ : MvPolynomial (Fin 2) ℂ))} →
       I = ⊥ ∨ I = Ideal.span {e ((X ⟨1, by omega⟩ : MvPolynomial (Fin 2) ℂ))} :=
     prime_le_span_transport e (X ⟨1, by omega⟩ : MvPolynomial (Fin 2) ℂ)
-      prime_le_span_X_one
+      (fun _ hp hle => prime_le_span_X_one hp hle)
   rw [he] at hdes
   exact hdes
 

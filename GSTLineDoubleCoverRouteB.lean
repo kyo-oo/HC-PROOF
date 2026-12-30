@@ -332,7 +332,7 @@ theorem one_plus_involution_two_mul {BQ : Type} [AddCommGroup BQ] [Module ℚ BQ
     have h1 := congrArg (fun f : Module.End ℚ BQ => f x) hτ
     simpa using h1
   have e1 : ((LinearMap.id : Module.End ℚ BQ) + τ) x = x + τ x := rfl
-  rw [e1]
+  rw [LinearMap.comp_apply, e1]
   show (x + τ x) + τ (x + τ x) = (2 : ℚ) • (x + τ x)
   rw [LinearMap.map_add, hτx]
   module
@@ -471,7 +471,7 @@ theorem blockPairShiftOperator_comp (M : ℕ) [NeZero M]
         (blockPairShiftOperator M ω hω d d') v =
         blockPairShiftOperator M ω hω c c'
           (blockPairShiftOperator M ω hω d d' v) := rfl
-    rw [e1, blockPairShiftOperator_apply M ω hω d d' v,
+    erw [e1, blockPairShiftOperator_apply M ω hω d d' v,
       LinearMap.map_smul,
       blockPairShiftOperator_apply M ω hω c c',
       blockPairReadFunctional_apply M ω hω c d',
@@ -482,7 +482,7 @@ theorem blockPairShiftOperator_comp (M : ℕ) [NeZero M]
         (blockPairShiftOperator M ω hω d d') v =
         blockPairShiftOperator M ω hω c c'
           (blockPairShiftOperator M ω hω d d' v) := rfl
-    rw [e1, blockPairShiftOperator_apply M ω hω d d' v,
+    erw [e1, blockPairShiftOperator_apply M ω hω d d' v,
       LinearMap.map_smul,
       blockPairShiftOperator_apply M ω hω c c',
       blockPairReadFunctional_apply M ω hω c d',

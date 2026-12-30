@@ -171,7 +171,7 @@ tower coordinate `i` itself (`towerHoleCoefficients`,
 waves/GSTNCohomologyV3.lean:65-67). -/
 theorem chart_towerHoleCoefficients (R k : ℕ) :
     towerHoleCoefficients R (chartShape k)
-      = fun i => (waveIIAmplitude R (i : ℕ) : ℚ) := rfl
+      = fun i : Fin (chartShape k).holes => (waveIIAmplitude R (i : ℕ) : ℚ) := rfl
 
 /-- **THE CHART NAVIGATION LAWS (the owner's V3 gates at the chart shape).**
 The all-on gate preserves every graded amplitude; the all-off gate

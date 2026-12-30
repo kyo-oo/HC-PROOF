@@ -262,7 +262,7 @@ theorem hodgeConjFamily_conjugateSpan_congr (V : SmoothProjectiveComplexScheme)
     (κ : HodgeConjugation (RationalSingularCohomology A (2 * p)))
     (S : Submodule ℂ (Complexification (RationalSingularCohomology A (2 * p)))) :
     conjugateSpan κ S = conjugateSpan (hodgeConjFamily V A p) S :=
-  conjugateSpan_congr (HodgeConjugation_map_unique κ _)
+  conjugateSpan_congr (HodgeConjugation_map_unique κ (hodgeConjFamily V A p)) S
 
 /-! ## §5 The consumer wiring (HB-FIL's shape manufactured from HB-CONJ) -/
 
@@ -321,7 +321,7 @@ theorem arbitraryGate_conjugateSpan_canonical (D : ArbitraryHodgeFiltrationData)
     (V : SmoothProjectiveComplexScheme) (A : AnalytificationData V) (p : ℕ)
     (S : Submodule ℂ (Complexification (RationalSingularCohomology A (2 * p)))) :
     conjugateSpan (D.gate V A p).κ S = conjugateSpan (hodgeConjFamily V A p) S :=
-  conjugateSpan_congr (HodgeConjugation_map_unique _ _)
+  conjugateSpan_congr (HodgeConjugation_map_unique _ _) S
 
 /-- **ANY GATE FAMILY'S COMPONENTS READ THROUGH THE FAMILY.**  The engine's
 component family `F^a ⊓ κ̄(F^{n-a})` at every chart is the same filtration
@@ -332,10 +332,10 @@ theorem arbitraryGateComponents_canonical (D : ArbitraryHodgeFiltrationData)
     (a : Fin (2 * p + 1)) :
     gateComponents (D.gate V A p) a =
       (D.gate V A p).F a.val ⊓
-        conjugateSpan (hodgeConjFamily V A p) (D.gate V A p).F (2 * p - a.val) := by
+        conjugateSpan (hodgeConjFamily V A p) ((D.gate V A p).F (2 * p - a.val)) := by
   change (D.gate V A p).F a.val ⊓
-      conjugateSpan (D.gate V A p).κ (D.gate V A p).F (2 * p - a.val) = _
-  rw [conjugateSpan_congr (HodgeConjugation_map_unique _ _)]
+      conjugateSpan (D.gate V A p).κ ((D.gate V A p).F (2 * p - a.val)) = _
+  rw [conjugateSpan_congr (HodgeConjugation_map_unique (D.gate V A p).κ (hodgeConjFamily V A p))]
 
 /-- **ANY GATE FAMILY'S `(p,p)`-COMPONENT READS THROUGH THE FAMILY** — the
 diagonal slot `F^p ⊓ κ̄(F^p)` at every chart, in the canonical conjugate
@@ -344,9 +344,9 @@ theorem arbitraryGate_ppComponent_canonical (D : ArbitraryHodgeFiltrationData)
     (V : SmoothProjectiveComplexScheme) (A : AnalytificationData V) (p : ℕ) :
     (hodgeBigradingOfGate (D.gate V A p)).ppComponent =
       (D.gate V A p).F p ⊓
-        conjugateSpan (hodgeConjFamily V A p) (D.gate V A p).F p := by
+        conjugateSpan (hodgeConjFamily V A p) ((D.gate V A p).F p) := by
   rw [hodgeBigradingOfGate_ppComponent,
-    conjugateSpan_congr (HodgeConjugation_map_unique _ _)]
+    conjugateSpan_congr (HodgeConjugation_map_unique (D.gate V A p).κ (hodgeConjFamily V A p))]
 
 /-- **ANY GATE FAMILY'S RATIONAL HODGE FIBER READS THROUGH THE FAMILY** — the
 fiber receipt (`rationalHodgeSubspace_ofGate`,
@@ -357,10 +357,10 @@ theorem arbitraryGate_fiber_canonical (D : ArbitraryHodgeFiltrationData)
     (V : SmoothProjectiveComplexScheme) (A : AnalytificationData V) (p : ℕ) :
     rationalHodgeSubspace (hodgeBigradingOfGate (D.gate V A p)) =
       (((D.gate V A p).F p ⊓
-          conjugateSpan (hodgeConjFamily V A p) (D.gate V A p).F p).restrictScalars ℚ).comap
+          conjugateSpan (hodgeConjFamily V A p) ((D.gate V A p).F p)).restrictScalars ℚ).comap
         (complexificationMapQ (RationalSingularCohomology A (2 * p))) := by
   rw [rationalHodgeSubspace_ofGate,
-    conjugateSpan_congr (HodgeConjugation_map_unique _ _)]
+    conjugateSpan_congr (HodgeConjugation_map_unique (D.gate V A p).κ (hodgeConjFamily V A p))]
 
 /-! ## §7 The cross-carrier transport (the naturality row) -/
 

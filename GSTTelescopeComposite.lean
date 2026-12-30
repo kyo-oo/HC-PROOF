@@ -224,8 +224,7 @@ theorem reserve_site_dichotomy :
       intro i
       by_contra h0
       have hκi : κ i = 0 := by
-        by_contra hκ
-        exact h0 hκ
+        exact h0
       exact hex ⟨i, hκi⟩
     exact Or.inl ⟨hall, reserve_eq_top_of_all_active s κ hall⟩
 

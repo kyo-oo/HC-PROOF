@@ -162,7 +162,7 @@ theorem quadricFoldOperatorOf_fold (α β : X) (f g : X →ₗ[ℚ] ℚ)
     quadricFoldOperatorOf α β f g (a • α + b • β) = a • β := by
   simp only [map_add, map_smul, RingHom.id_apply,
     quadricFoldOperatorOf_α α β f g hfa, quadricFoldOperatorOf_β α β f g hfb,
-    zero_smul, add_zero]
+    zero_smul, smul_zero, add_zero]
 
 /-- **MIDDLE-SPAN STABILITY.**  The fold operator always lands in the span of
 the pair — it only ever writes `β` (no functional reading needed). -/
@@ -199,7 +199,7 @@ theorem quadricProjOperatorOf_proj (α β : X) (f g : X →ₗ[ℚ] ℚ)
     quadricProjOperatorOf α β f g (a • α + b • β) = b • β := by
   simp only [map_add, map_smul, RingHom.id_apply,
     quadricProjOperatorOf_α α β f g hga, quadricProjOperatorOf_β α β f g hgb,
-    zero_smul, zero_add]
+    zero_smul, smul_zero, zero_add]
 
 /-- **MIDDLE-SPAN STABILITY** (it only ever writes `β`). -/
 theorem quadricProjOperatorOf_mem_span (α β : X) (f g : X →ₗ[ℚ] ℚ) (v : X) :
@@ -234,7 +234,7 @@ theorem quadricDiagOperatorOf_diag (α β : X) (f g : X →ₗ[ℚ] ℚ)
     quadricDiagOperatorOf α β f g (a • α + b • β) = a • α := by
   simp only [map_add, map_smul, RingHom.id_apply,
     quadricDiagOperatorOf_α α β f g hfa, quadricDiagOperatorOf_β α β f g hfb,
-    zero_smul, add_zero]
+    zero_smul, smul_zero, add_zero]
 
 /-- **MIDDLE-SPAN STABILITY** (it only ever writes `α`). -/
 theorem quadricDiagOperatorOf_mem_span (α β : X) (f g : X →ₗ[ℚ] ℚ) (v : X) :
@@ -258,8 +258,8 @@ theorem quadricFoldOperatorOf_eq_proj_comp_swap (α β : X) (f g : X →ₗ[ℚ]
   have hpr : quadricProjOperatorOf α β f g (quadricSwapOperatorOf α β f g v) =
       f v • β := by
     rw [quadricSwapOperatorOf_apply, quadricProjOperatorOf_apply,
-      map_add, map_smul, map_smul, hga, hgb, smul_zero, smul_one, zero_add]
-  rw [hpr, quadricFoldOperatorOf_apply]
+      map_add, map_smul, map_smul, hga, hgb, smul_zero, smul_eq_mul, mul_one, zero_add]
+  rw [LinearMap.comp_apply, hpr, quadricFoldOperatorOf_apply]
 
 end Abstract
 
@@ -759,8 +759,8 @@ theorem quadric_supplySpan_of_singleCompositeLetter
   refine quadric_supplySpan_of_singleComposite m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap
     ⟨quadricRulingLetterC m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap K hK,
       quadricRulingLetterC_hodgeCompatible m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap K hK, ?_⟩
-  rw [quadricRulingLetterC_hodgeOperator m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap K hK,
-    quadricFiberSwap_eq m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap]
+  refine (quadricRulingLetterC_hodgeOperator m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap K hK).trans ?_
+  erw [quadricFiberSwap_eq m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap]
   exact (offdiag_projcomp _).symm
 
 /-- **THE h₁ DISCHARGE** — the h₁ gate realizes the ruling projector `E_{1,1}`
@@ -834,18 +834,19 @@ theorem quadric_letterComposite_iff
           (Classical.choose (hgate)) (Classical.choose_spec (hgate)))
         (quadricRulingSwapLetterC m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) ↔
       QuadricRulingLetterRealized m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap := by
-  obtain ⟨K₁, hK₁⟩ := hgate
+  let K₁ := Classical.choose hgate
+  have hK₁ := Classical.choose_spec hgate
   have hop : (quadricProjLetterC m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap K₁ hK₁).cohomologyOperator.comp
       (quadricRulingSwapLetterC m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap).cohomologyOperator =
       quadricFoldOperator m A α β hαβ :=
     quadricFoldOperator_eq_proj_comp_swap m A α β hαβ
   constructor
   · rintro ⟨K, hK⟩
-    rw [hop] at hK
+    erw [hop] at hK
     exact ⟨K, hK⟩
   · rintro ⟨K, hK⟩
     refine ⟨K, ?_⟩
-    rw [hop]
+    erw [hop]
     exact hK
 
 end Quadric

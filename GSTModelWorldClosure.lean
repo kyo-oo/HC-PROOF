@@ -255,7 +255,7 @@ theorem castDatum_orbitLaw {A B : SmoothProjectiveComplexScheme}
 
 /-! ## §2 THE MODEL-WORLD FAMILY (a term, supported on the five worlds) -/
 
-/-- **THE MODEL-WORLD DATA FAMILY.**  One `HodgeDataFamily` whose support is
+/- **THE MODEL-WORLD DATA FAMILY.**  One `HodgeDataFamily` whose support is
 the five model worlds:
 
 * `finitePointWorld (M+1)` carries `finitePointHodgeData (M+1)`;
@@ -272,6 +272,7 @@ The dispatch is classical (`dite`); each row proof reduces the family's value
 at its world by `simp only` with the branch hypotheses in scope — the
 cascade needs no disjointness lemma between model worlds (an overlap case
 would transport the earlier world's landed law along the case equality). -/
+open GSTProjectiveHodgeBigrading
 open scoped Classical in
 noncomputable def modelWorldFamily (M : ℕ) [NeZero M]
     (ω : singularCohomologyOf (TopCat.of unitSphereType) 2)

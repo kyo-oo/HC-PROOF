@@ -819,7 +819,7 @@ private theorem hodgeBigradingAlong_melt {V : SmoothProjectiveComplexScheme}
   have h2 : GSTCanonicalOrbitLaws.hodgeBigradingAlong (⟨A, bigD, clD⟩ : HodgeBigradedBettiData V)
       (Eq.refl A) p = bigD p := GSTCanonicalOrbitLaws.hodgeBigradingAlong_rfl _ p
   rw [← h2]
-  rfl
+
 
 /-- **THE MELT BRIDGE (cycle class).**  The cycle-class twin of the melt. -/
 private theorem cycleClassAlong_melt {V : SmoothProjectiveComplexScheme}
@@ -833,7 +833,7 @@ private theorem cycleClassAlong_melt {V : SmoothProjectiveComplexScheme}
   have h2 : GSTCanonicalOrbitLaws.cycleClassAlong (⟨A, bigD, clD⟩ : HodgeBigradedBettiData V)
       (Eq.refl A) p = clD p := GSTCanonicalOrbitLaws.cycleClassAlong_rfl _ p
   rw [← h2]
-  rfl
+
 
 /-- **THE FIELD-IDENTIFICATION CONSTRUCTOR.**  The wave-11 field equations of
 the packaging seam (`canonical_orbitLaw_of_identification`'s exact premises —
@@ -900,7 +900,7 @@ theorem canonical_liaisonAt_of_pureIdentification (inp : ClassicalG0Inputs)
     rw [hbigm p]
     exact hpure p
   rw [htop]
-  exact Submodule.mem_top
+    exact Set.mem_univ _
 
 /-! ### The per-world canonical rows (the seam carried, never hidden) -/
 

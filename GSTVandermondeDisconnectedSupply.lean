@@ -178,7 +178,7 @@ noncomputable def componentClassFiber (N : ℕ) [NeZero N] (i : Fin N) :
     by
       change finitePointComponentClass N i ∈ rationalHodgeSubspace ((finitePointHodgeData N).hodgeBigrading 0)
       rw [rationalHodgeSubspace_eq_top_of_degree_zero (finitePointHodgeData N)]
-      exact Submodule.mem_top⟩
+      exact Set.mem_univ _⟩
 
 /-- The component fiber class's underlying class (definitional). -/
 theorem componentClassFiber_val (N : ℕ) [NeZero N] (i : Fin N) :
@@ -286,7 +286,7 @@ theorem component_projector_seed_span_eq_top (N : ℕ) [NeZero N] :
   have hx1 : (x.1 : RationalSingularCohomology (finitePointAnalytification N) 0) ∈ Submodule.span ℚ
       (Set.range fun i : Fin N => finitePointComponentClass N i) := by
     rw [component_class_span_eq_top N]
-    exact Submodule.mem_top
+    exact Set.mem_univ _
   have key : ∀ w : RationalSingularCohomology (finitePointAnalytification N) 0,
       w ∈ Submodule.span ℚ
         (Set.range fun i : Fin N => finitePointComponentClass N i) →

@@ -325,20 +325,9 @@ theorem matrixUnitOp_ptClass_eq (r c j : Fin 12) (h : c = j) :
     -- the same anonymous structure).
     rw [← zeroCycleClass_point r]
     exact LinearEquiv.symm_apply_apply _ _
-  calc GSTTwelvePointFoldWord.matrixUnitOp r c
-        (zeroCycleClass (codimensionPointCycle twelvePointWorld.X 0
-          (GSTTwelvePointFoldWord.twelvePointPt j)))
-      = twelvePointCohomologyIso.symm
-          (twelvePointCohomologyIso
-            (GSTTwelvePointFoldWord.matrixUnitOp r c
-              (zeroCycleClass (codimensionPointCycle twelvePointWorld.X 0
-                (GSTTwelvePointFoldWord.twelvePointPt j))))) :=
-          (LinearEquiv.symm_apply_apply _ _).symm
-    _ = twelvePointCohomologyIso.symm
-          (if c = j then Pi.single r (1 : ℚ) else 0) := by rw [h1]
-    _ = zeroCycleClass (codimensionPointCycle twelvePointWorld.X 0
-          (GSTTwelvePointFoldWord.twelvePointPt r)) := by
-          rw [if_pos h, h2]
+  rw [if_pos h] at h1
+  exact ((twelvePointCohomologyIso.symm_apply_apply _).symm.trans (congrArg twelvePointCohomologyIso.symm h1)).trans h2
+
 
 /-- The zero twin: off the column the letter operator kills the point
 class. -/
@@ -352,20 +341,9 @@ theorem matrixUnitOp_ptClass_eq_zero (r c j : Fin 12) (h : c ≠ j) :
           (GSTTwelvePointFoldWord.twelvePointPt j)))) =
       if c = j then Pi.single r (1 : ℚ) else 0 :=
     GSTTwelvePointFoldWord.matrixUnitOp_pointClass r c j
-  calc GSTTwelvePointFoldWord.matrixUnitOp r c
-        (zeroCycleClass (codimensionPointCycle twelvePointWorld.X 0
-          (GSTTwelvePointFoldWord.twelvePointPt j)))
-      = twelvePointCohomologyIso.symm
-          (twelvePointCohomologyIso
-            (GSTTwelvePointFoldWord.matrixUnitOp r c
-              (zeroCycleClass (codimensionPointCycle twelvePointWorld.X 0
-                (GSTTwelvePointFoldWord.twelvePointPt j))))) :=
-          (LinearEquiv.symm_apply_apply _ _).symm
-    _ = twelvePointCohomologyIso.symm
-          (if c = j then Pi.single r (1 : ℚ) else 0) := by rw [h1]
-    _ = 0 := by
-          rw [if_neg h]
-          exact LinearEquiv.map_zero twelvePointCohomologyIso.symm
+  rw [if_neg h] at h1
+  exact ((twelvePointCohomologyIso.symm_apply_apply _).symm.trans (congrArg twelvePointCohomologyIso.symm h1)).trans (map_zero _)
+
 
 /-- The `i`-th point class as a member of the live weight-0 fiber
 (membership by the generic degree-zero top law — the Hodge hypothesis is
@@ -546,7 +524,7 @@ theorem pointPairLetter_hodgeOperator_eq (r c : Fin 12) :
       (0 : RationalSingularCohomology twelvePointHodgeData.analytification 0) := rfl
   by_cases hic : i = c
   · rw [if_pos hic, hci, matrixUnitOp_ptClass_eq r c i hic.symm]
-    exact hcr
+    rfl
   · rw [if_neg hic, hci, matrixUnitOp_ptClass_eq_zero r c i (fun h => hic h.symm),
       hz]
 
@@ -784,7 +762,7 @@ theorem twelvePoint_chartHodge :
       twelvePointCohomologyIso x i •
       codimensionPointCycle twelvePointWorld.X 0
         (GSTTwelvePointFoldWord.twelvePointPt i)) = x
-  rw [twelvePointHodgeData_cycleClass_zero, map_sum]
+  erw [twelvePointHodgeData_cycleClass_zero, map_sum]
   apply twelvePointCohomologyIso.injective
   rw [map_sum]
   have hpt : ∀ i : Fin 12, twelvePointCohomologyIso
