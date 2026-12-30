@@ -482,6 +482,7 @@ theorem pairScheduleRoute_hodge_gate (M : ℕ) [NeZero M]
       · simp only [if_neg hk,
           pairEdge_hodgeMap_pointClass M ω hω rows (sched (n + 1)) (sched (n + 1 + 1)) (sched (n + 1)),
           ite_true,zero_smul] <;> first | rfl | erw [zero_smul]
+        all_goals rfl
 
 /-- **THE NAVIGATION SQUARE AT THE CHART, ALL DEPTHS** — the owner's own
 `Route.canonical_square` (GSTCardinalConnectedNavigation.lean:71)

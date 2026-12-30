@@ -434,7 +434,7 @@ theorem rotationComp_letter_eq_rotatedLetter (M : ℕ) [NeZero M]
         (K c (cyclicPred M c')) (s c (cyclicPred M c')) (hfiber c (cyclicPred M c'))
         (hcoheight c (cyclicPred M c')) (hweight c (cyclicPred M c'))
         (hline c (cyclicPred M c')),
-      blockPairShiftOperator_pointClass M ω hω c (cyclicPred M c') k, if_neg hkc]
+      blockPairShiftOperator_pointClass M ω hω c (cyclicPred M c') k, if_neg hkc] <;> rfl
 
 /-- **THE FAMILY OUTER ∘ ROTATION INNER — THE ROTATED-READ-LEG OPERATOR
 EQUATION.**  On the point-class family the composite `E_{c',c} ∘ ρ` is the

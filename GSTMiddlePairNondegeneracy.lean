@@ -376,7 +376,7 @@ theorem quadSwapChainHom_closed (m : ℕ) {n : ℕ} (hn : 1 ≤ n)
     ModuleCat.Hom.hom (chainShortComplex (quadricSpace m) n).g
       (quadSwapChainHom m n z) = 0 := by
   have h := quadSwapChainHom_cycle m hn z
-  erw [← h, hz, map_zero]
+  erw [← h, hz, map_zero] <;> rfl
 
 /-- **THE CHAIN-LEVEL SQUARE LAW** — the pushforward applied twice is the
 identity at every degree: the morphism square law

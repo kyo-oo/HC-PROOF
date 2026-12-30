@@ -179,6 +179,7 @@ open GSTModelWorldClosure
 -- ride this instance.
 attribute [local instance] specializationOrder
 
+open GSTSphereUnionComponents GSTProjectiveHodgeBigrading
 namespace GSTQuadricGateRecord
 
 /-! ## §1 The record — the registry of the four gates -/
@@ -460,7 +461,7 @@ theorem modelWorld_quadricArm_orbitLaw_of_record (M : ℕ) [NeZero M]
   have hval : modelWorldFamily M ω n κ m (quadricRecordDatum m R) (quadricWorld m)
       = castDatum rfl (quadricRecordDatum m R) := by
     simp only [modelWorldFamily, dif_neg h₁, dif_neg h₂, dif_neg h₃, dif_neg h₄,
-      dif_pos rfl]
+      dif_pos rfl] <;> rfl
   rw [hval, castDatum_rfl]
   exact quadricRecordDatum_orbitLaw m R
 

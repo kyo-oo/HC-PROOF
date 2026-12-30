@@ -506,6 +506,15 @@ theorem finite_of_supply (s : NShape) (alpha : Fin s.holes → W)
     (hsur : Reaches s alpha) (hind : Faithful s alpha) : FiniteDimensional ℚ W :=
   finiteDimensional_of_channelGrading ⟨s, ⟨channelSupplyGrading s alpha hsur hind⟩⟩
 
+
+/-- Package all channel arguments before specializing the carrier. -/
+abbrev FromChannelSupply (Y : Type*) [AddCommGroup Y] [Module ℚ Y] (P : Prop) : Prop :=
+  ∀ (s : NShape) (alpha : Fin s.holes → Y), Reaches s alpha → Faithful s alpha → P
+
+theorem apply_supply {P : Prop} (finish : FiniteDimensional ℚ W → P) :
+    FromChannelSupply W P :=
+  fun s alpha hsur hind => finish (finite_of_supply s alpha hsur hind)
+
 /-- **THE FIBER-LEVEL C-1 FROM A V3 SUPPLY AT THE CHART.**  At ANY chart
 of ANY Hodge datum, a V3 channel supply at the fiber (explicit channels,
 supply, Kronecker) discharges the C-1 packet disjunction there, through
@@ -513,17 +522,17 @@ the E06 substrate's own engine `fiber_c1_of_finite_fiber`
 (`GSTC1Finiteness.lean:260-272`) fed by the §3 conversion — the
 GSTC1Finiteness drop lineage this module is the engine for. -/
 theorem fiber_c1_of_channelSupply {V : SmoothProjectiveComplexScheme}
-    {H : HodgeBigradedBettiData V} {p : Nat}
-    (s : NShape) (alpha : Fin s.holes → ClassicalHodgeFiber V H p)
-    (hsur : Reaches (W := ClassicalHodgeFiber V H p) s alpha)
-    (hind : Faithful (W := ClassicalHodgeFiber V H p) s alpha) :
+    {H : HodgeBigradedBettiData V} {p : Nat} :
+    FromChannelSupply ↥(ClassicalHodgeFiber V H p)
 
 
-    Subsingleton (ClassicalHodgeFiber V H p) ∨
+
+
+      (Subsingleton (ClassicalHodgeFiber V H p) ∨
       ∃ d : Nat, Nonempty (Module.Basis (Fin (d + 1)) ℚ
-        (ClassicalHodgeFiber V H p)) :=
-  fiber_c1_of_finite_fiber
-    (finite_of_supply (W := ClassicalHodgeFiber V H p) s alpha hsur hind)
+          (ClassicalHodgeFiber V H p))) :=
+  apply_supply (W := ↥(ClassicalHodgeFiber V H p))
+    (fiber_c1_of_finite_fiber (V := V) (H := H) (p := p))
 
 
 /-- **THE PER-WORLD CANONICAL ROW FROM THE PER-WORLD CHANNEL LAW.**  The
