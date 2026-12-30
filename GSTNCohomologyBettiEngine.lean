@@ -135,7 +135,7 @@ DESIGNATED CI REPAIR POINTS (spelling seams only, no mathematical gap):
   `(Submodule.mem_span_range_iff_exists_fun ℚ).mp`.
 -/
 
-set_option maxHeartbeats 100000000
+set_option maxHeartbeats 1800000
 set_option maxRecDepth 1000000
 
 noncomputable section

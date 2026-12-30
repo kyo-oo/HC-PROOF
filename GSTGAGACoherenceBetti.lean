@@ -224,7 +224,7 @@ finiteness is bounded by a period whose exactness is the corpus's own
 kernel-checked theorem. -/
 theorem synchronizedBudget_eq_mixedPeriod (k : Nat) :
     BettiLayer k * DeRhamLayer k = MixedPeriodLayer k :=
-  HodgeDeRhamBridge.mixed_period_exact k
+  (HodgeDeRhamBridge.mixed_period_exact k).symm
 
 /-- **EVERY POPULATION FITS ITS OWN DEPTH.**  Any `n` sits under the
 synchronized budget at depth `n`: `n < 6 ^ n` (the owner's
@@ -278,7 +278,7 @@ theorem finiteDimensional_of_gagaCoherentBettiReadAt
     FiniteDimensional ℚ (RationalSingularCohomology A (2 * p)) := by
   obtain ⟨k, b, _hb, ⟨e⟩⟩ := h
   haveI : FiniteDimensional ℚ (Fin b → ℚ) :=
-    FiniteDimensional.finiteDimensional_pi
+    inferInstance
   exact LinearEquiv.finiteDimensional e.symm
 
 /-- **FINITENESS PRODUCES THE COHERENCE READ (reverse engine).**  A
@@ -298,7 +298,7 @@ theorem gagaCoherentBettiReadAt_of_finiteDimensional
   refine ⟨Module.finrank ℚ (RationalSingularCohomology A (2 * p)),
     Module.finrank ℚ (RationalSingularCohomology A (2 * p)), ?_, ?_⟩
   · exact nat_le_synchronizedBudget _
-  · exact ⟨basisCoordinateEquiv
+  · exact ⟨Module.Basis.equivFun
       (Module.finBasisOfFinrankEq ℚ (RationalSingularCohomology A (2 * p)) rfl)⟩
 
 /-- **THE SLICE EQUIVALENCE.**  The forged law's per-`(A, p)` cut is
@@ -526,7 +526,7 @@ theorem gagaCoherentBettiReadAt_projective_weight_zero (n : Nat) :
 
 /-! ## §5 Receipts (the kernel verdict is the arbiter) -/
 
-/-- The owner's GAGA absorption consumed by this module — the
+/- The owner's GAGA absorption consumed by this module — the
 comparison law, the multiplicative world layers, and the finite
 comparison isomorphism, at their `HodgeDeRhamBridge` pin lines. -/
 #check HodgeDeRhamBridge.mixed_period_exact

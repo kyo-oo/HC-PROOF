@@ -73,7 +73,7 @@ are named, carried openly.  Repo law: no local Lean — the GitHub CI lane owns
 the kernel check.
 -/
 
-set_option maxHeartbeats 100000000
+set_option maxHeartbeats 1800000
 set_option maxRecDepth 1000000
 
 noncomputable section
