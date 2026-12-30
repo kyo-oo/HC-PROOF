@@ -89,7 +89,7 @@ theorem basis_coord_dual (b : Module.Basis (Fin 2) ℚ B) (i j : Fin 2) :
 theorem fold_two_eq (b : Module.Basis (Fin 2) ℚ B) : successorFold 1 b b.coord = foldLetter b := by
   apply LinearMap.ext
   intro x
-  have hidx : (⟨(0 : ℕ) + 1, by decide : (0 : ℕ) + 1 < 1 + 1⟩ : Fin (1 + 1)) = (1 : Fin (1 + 1)) := by rfl
+  have hidx : (⟨(0 : ℕ) + 1, by decide⟩ : Fin (1 + 1)) = (1 : Fin (1 + 1)) := rfl
   rw [successorFold_apply, Fin.sum_univ_two, dif_pos (by decide : (0 : Fin (1 + 1)).val + 1 < 1 + 1),
     dif_neg (by decide : ¬ (1 : Fin (1 + 1)).val + 1 < 1 + 1), hidx]
   show b.coord 0 x • b 1 + b.coord 1 x • (0 : B) = b.coord 0 x • b 1
@@ -148,7 +148,7 @@ theorem foldLetter_not_mem_diagSwap_span (b : Module.Basis (Fin 2) ℚ B) :
   rw [LinearMap.sum_apply, Fin.sum_univ_three, LinearMap.smul_apply, LinearMap.smul_apply,
     LinearMap.smul_apply, eP0', eP1', eT0, eF0] at h0
   have h0' := congrArg (⇑(b.coord 1)) h0
-  rw [map_add, map_add, map_smul, map_smul, map_smul, map_zero, h10, h11] at h0'
+  rw [map_add, map_add, map_smul, map_smul, map_smul, map_zero (b.coord 1), h10, h11] at h0'
   exact absurd (hc2.symm.trans (show c 2 = (1 : ℚ) by simpa using h0')) zero_ne_one
 
 end Abstract
@@ -167,7 +167,7 @@ theorem finite_world_supply (M : ℕ) :
 
 /-- The diagonal letters `E_ii` are the Hodge operators of actual Hodge-compatible
 correspondences (`pointPairLetter N i i`) — in the supply span. -/
-theorem finite_world_diagLetter_supply (N : ℕ) (i : Fin N) :
+theorem finite_world_diagLetter_supply (N : ℕ) [NeZero N] (i : Fin N) :
     fiberDiagProjector N i ∈ SupplySpan (finitePointWorld N) (finitePointHodgeData N) 0 :=
   SupplySpan_letter _ _ _ ⟨pointPairLetter N i i, pointPairLetter_hodgeCompatible N i i⟩
 
@@ -176,7 +176,7 @@ of the diagonal letters (`diagonal_letters_id`, GSTSurfaceAlgebraicProjectors). 
 DIAGONAL letters supply the identity, never the nilpotent fold (that needs the
 off-diagonal letters).  Combined with `residual_supplySpan_iff` and
 `finite_world_residual_row` this is the canonical-family supply row. -/
-theorem finite_world_identity_supply (N : ℕ) :
+theorem finite_world_identity_supply (N : ℕ) [NeZero N] :
     (LinearMap.id : Module.End ℚ (ClassicalHodgeFiber (finitePointWorld N) (finitePointHodgeData N) 0)) ∈
       SupplySpan (finitePointWorld N) (finitePointHodgeData N) 0 := by
   have hsum : (LinearMap.id : Module.End ℚ (ClassicalHodgeFiber (finitePointWorld N) (finitePointHodgeData N) 0)) =
@@ -356,8 +356,6 @@ theorem quadric_identity_supply_of_projectors
 
 end Quadric
 
-end GSTQuadricSupplyDischarge
-
 /-! ## Receipts -/
 #check finite_world_supply
 #check quadric_swapLetter_eq
@@ -366,4 +364,5 @@ end GSTQuadricSupplyDischarge
 #print axioms quadric_supply_of_rulingLetter
 #print axioms quadric_foldLetter_not_mem_diagSwap_span
 
+end GSTQuadricSupplyDischarge
 end -- noncomputable section

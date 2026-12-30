@@ -118,7 +118,9 @@ theorem blockProjGradedHom_gradedZero_algebraMap (M : ℕ) (c : Fin M) :
     (gradedZeroHom (blockProjGradedHom M c)).comp
         (algebraMap ℂ (lineGrading M 0)) =
       algebraMap ℂ (ProjectiveGrading 1 0) := by
-  ext r
+  apply RingHom.ext
+  intro r
+  apply Subtype.ext
   have hb : (blockProjQuotAt M c)
       ((algebraMap ℂ (lineGrading M 0) r : lineQuotient M)) =
       ((algebraMap ℂ (ProjectiveGrading 1 0) r : MvPolynomial (Fin 2) ℂ)) := by
