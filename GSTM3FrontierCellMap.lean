@@ -85,7 +85,7 @@ an open face; every gate enters as a named hypothesis with its corpus home.
 ZERO placeholder tokens, ZERO kernel-bridging tactics, ZERO new axioms.
 -/
 
-set_option maxHeartbeats 400000000
+set_option maxHeartbeats 2100000
 set_option maxRecDepth 1000000
 
 noncomputable section
