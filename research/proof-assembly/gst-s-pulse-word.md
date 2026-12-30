@@ -205,3 +205,40 @@ reading survives every class-preserving repair. This separates DOT's
 movable probe payments from a degree charge. The physical search
 requires admissible entries and a nonzero period read on their spans.
 It does not certify those geometric inputs on every original scheme.
+
+## DOT handoff on mixed measurements and dated births
+
+[DOT's December 30 notes](https://github.com/kyo-oo/HC-PROOF/commit/59c219e)
+give two distinct checks on a proposed source bank.
+
+[Incidence payment](../../GSTSIncidencePayment.lean) reads actual
+codimension primes by equality and point incidence by specialization.
+A prime contributes its coefficient once at each probe on its closure.
+This is a support reading. It does not compute local intersection lengths.
+
+Write the desired readings as (u,v). First spend the prime payments with
+coefficients u to obtain a. The second bank spends v minus the observed
+point reading of a. This cancels arbitrary contamination from the first
+bank. The second bank must leave the protected prime rows unchanged.
+If the physical reading is M applied to these two rows plus a fixed
+class charge L, the exact debt test is −L(cl a) ∈ range M. The proof
+gives a correcting cycle on the original scheme, using only its own
+encoded packet. To apply this to a cut family one must verify its
+class-zero differences, measured rows and the factorization of B.
+Duplicate prime and point probes cannot be treated as independent rows.
+
+[Permanent prefix](../../GSTSPermanentPrefix.lean) runs the original
+division on pairs of a date and an admitted source from that date.
+The finite set U of surviving addresses gives a single prefix ending
+at its latest date. Every later source is replayed by that prefix.
+A miss at x produces one live residual probe annihilating the readings
+of all sources at all dates. The proof uses a run over the whole bank.
+It supplies no online stopping test or bound on the last date from
+the number of probes alone. No recurrence or assumption of a new
+birth at each step is needed for this existence result.
+
+The accompanying join, split Gram and rational cutoff files come
+from DOT's integration commits 6f22461, 7c3f5ce and 6a3a31f.
+The join phase identifier and the free-index list proof were adjusted
+after the first CI run. The join equations alone do not construct
+the cycle-class comparison on the projective image.

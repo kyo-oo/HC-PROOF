@@ -24,38 +24,38 @@ theorem sum_pow_scale {K : Type*} [CommRing K] {ι : Type*} [Fintype ι]
 
 /-- The actual bihomogeneous join coordinates satisfy the target equation. -/
 theorem join_equation {K : Type*} [CommRing K] {ι : Type*} [Fintype ι]
-    (d : ℕ) (x₁ x₂ t s λ₀ : K) (y : ι → K)
+    (d : ℕ) (x₁ x₂ t s phase : K) (y : ι → K)
     (hx : x₁ ^ d + x₂ ^ d = t ^ d)
     (hy : (∑ i, y i ^ d) = s ^ d)
-    (hλ : λ₀ ^ d = -1) :
-    (s * x₁) ^ d + (s * x₂) ^ d + ∑ i, ((λ₀ * t) * y i) ^ d = 0 := by
-  rw [sum_pow_scale, mul_pow s x₁, mul_pow s x₂, mul_pow λ₀ t, hy, hλ]
+    (hλ : phase ^ d = -1) :
+    (s * x₁) ^ d + (s * x₂) ^ d + ∑ i, ((phase * t) * y i) ^ d = 0 := by
+  rw [sum_pow_scale, mul_pow s x₁, mul_pow s x₂, mul_pow phase t, hy, hλ]
   linear_combination (s ^ d) * hx
 
 /-- The canceled chart t=r, s=r*v is valid even at r=0. -/
 theorem join_chart_t {K : Type*} [CommRing K] {ι : Type*} [Fintype ι]
-    (d : ℕ) (x₁ x₂ r v λ₀ : K) (y : ι → K)
+    (d : ℕ) (x₁ x₂ r v phase : K) (y : ι → K)
     (hx : x₁ ^ d + x₂ ^ d = r ^ d)
     (hy : (∑ i, y i ^ d) = (r * v) ^ d)
-    (hλ : λ₀ ^ d = -1) :
-    (v * x₁) ^ d + (v * x₂) ^ d + ∑ i, (λ₀ * y i) ^ d = 0 := by
+    (hλ : phase ^ d = -1) :
+    (v * x₁) ^ d + (v * x₂) ^ d + ∑ i, (phase * y i) ^ d = 0 := by
   rw [sum_pow_scale, mul_pow v x₁, mul_pow v x₂, hy, hλ, mul_pow r v]
   linear_combination (v ^ d) * hx
 
 /-- The canceled chart t=r*u, s=r is valid even at r=0. -/
 theorem join_chart_s {K : Type*} [CommRing K] {ι : Type*} [Fintype ι]
-    (d : ℕ) (x₁ x₂ r u λ₀ : K) (y : ι → K)
+    (d : ℕ) (x₁ x₂ r u phase : K) (y : ι → K)
     (hx : x₁ ^ d + x₂ ^ d = (r * u) ^ d)
     (hy : (∑ i, y i ^ d) = r ^ d)
-    (hλ : λ₀ ^ d = -1) :
-    x₁ ^ d + x₂ ^ d + ∑ i, ((λ₀ * u) * y i) ^ d = 0 := by
-  rw [sum_pow_scale, mul_pow λ₀ u, hy, hλ, hx, mul_pow r u]
+    (hλ : phase ^ d = -1) :
+    x₁ ^ d + x₂ ^ d + ∑ i, ((phase * u) * y i) ^ d = 0 := by
+  rw [sum_pow_scale, mul_pow phase u, hy, hλ, hx, mul_pow r u]
   ring
 
 /-- Nonvanishing of the first canceled chart on its genuine coordinate patch. -/
 theorem join_chart_t_nonzero {K : Type*} [Field K] {ι : Type*}
-    (λ₀ : K) (y : ι → K) (hλ : λ₀ ≠ 0) (hy : ∃ i, y i ≠ 0) :
-    ∃ i, λ₀ * y i ≠ 0 := by
+    (phase : K) (y : ι → K) (hλ : phase ≠ 0) (hy : ∃ i, y i ≠ 0) :
+    ∃ i, phase * y i ≠ 0 := by
   obtain ⟨i, hi⟩ := hy
   exact ⟨i, mul_ne_zero hλ hi⟩
 

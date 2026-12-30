@@ -18,7 +18,7 @@ theorem impossible_depth_budget
 /-- A word-length budget alone admits arbitrary future indices. -/
 theorem length_budget_not_prefix (k : ℕ) :
     ∃ w : List ℕ, w.length + 0 + 1 ≤ 2 ∧ k ∈ w := by
-  exact ⟨[k], by decide, by simp⟩
+  exact ⟨[k], by simp, by simp⟩
 
 def prefixWord (n : ℕ) (w : List ℕ) : Prop :=
   ∀ k ∈ w, k < n
