@@ -17,7 +17,7 @@ open Wave
 
 abbrev Score := List (ℕ × ℚ)
 def score (n : ℕ) : Score :=
-  (Encodable.decode Score (Nat.unpair n).1).getD []
+  (Encodable.decode (Nat.unpair n).1 : Option Score).getD []
 
 theorem late (l : Score) (b : ℕ) : ∃ n ≥ b, score n = l := by
   refine ⟨Nat.pair (Encodable.encode l) b,Nat.right_le_pair _ _,?_⟩
@@ -97,7 +97,7 @@ theorem sample_exact (n m : ℕ) (hm : stop n ≤ m) :
   unfold sample
   rw [replay (raw C) (fold C) (lines n) _ (pulse_at n m hm)]
   unfold lines
-  rw [translate,script_value]
+  rw [Wave.translate,script_value]
   simp [move,pol]
 
 theorem sample_class (n m : ℕ) (hm : stop n ≤ m) :
@@ -129,7 +129,8 @@ theorem mix_span {A : Type*} [AddCommGroup A] [Module ℚ A] (z : ℕ → A)
     obtain ⟨l,rfl⟩ := ix
     obtain ⟨k,rfl⟩ := iy
     exact ⟨l++k,by simp [mix]⟩
-  | smul q x _ ix =>
+  | smul q x old ix =>
+    clear old
     obtain ⟨l,rfl⟩ := ix
     refine ⟨l.map (fun e => (e.1,q*e.2)),?_⟩
     induction l with
@@ -197,7 +198,7 @@ theorem totality (data : HodgeDataFamily) :
     refine ⟨W,fun x b => all_addresses W x ?_ b⟩
     unfold RealizedCorrespondenceKrylovCertificate.IsKrylovCyclic at hw
     rw [hw]
-    exact Submodule.mem_top _
+    exact Submodule.mem_top
   · intro launch X r
     obtain ⟨W,h⟩ := launch X r
     refine ⟨W,top_unique ?_⟩
