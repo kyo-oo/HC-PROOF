@@ -135,7 +135,7 @@ tactics.  CI-only law: the kernel is the arbiter.  Designated repair
 points P1-P9 in the footer.
 -/
 
-set_option maxHeartbeats 10000000
+set_option maxHeartbeats 2400000
 set_option maxRecDepth 1000000
 
 noncomputable section
@@ -439,7 +439,7 @@ theorem quadTruncIdeal_eq_comap_map (m : ℕ) {q p : ℕ} (hqp : q ≤ p) :
     Ideal.comap (quadTruncMap m q)
       (Ideal.map (quadTruncMap m q) (quadSideIdeal m (quadTruncKept m p))) =
       quadSideIdeal m (quadTruncKept m p) := by
-  erw [Ideal.comap_map_of_surjective (quadTruncMap_surjective m q),
+  rw [Ideal.comap_map_of_surjective (quadTruncMap m q) (quadTruncMap_surjective m q),
     quadTruncMap_comap_bot m q]
   exact sup_eq_left.mpr (quadTruncIdeal_mono m hqp)
 
@@ -499,7 +499,7 @@ theorem quadricRulingIdealA_eq_comap_map (m : ℕ) {q : ℕ} (hq : q ≤ m + 1) 
     Ideal.comap (quadTruncMap m q)
       (Ideal.map (quadTruncMap m q) (quadricRulingIdealA m)) =
       quadricRulingIdealA m := by
-  erw [Ideal.comap_map_of_surjective (quadTruncMap_surjective m q),
+  rw [Ideal.comap_map_of_surjective (quadTruncMap m q) (quadTruncMap_surjective m q),
     quadTruncMap_comap_bot m q]
   exact sup_eq_left.mpr (quadTruncIdeal_le_rulingA m hq)
 
