@@ -106,7 +106,7 @@ Every Mathlib name below is pin-verified at 51e6992efd06126df61a496bebf8f49482a4
 admit, zero new axioms, zero native_decide.
 -/
 
-set_option maxHeartbeats 100000000
+set_option maxHeartbeats 2000000
 set_option maxRecDepth 1000000
 
 noncomputable section
@@ -114,7 +114,8 @@ noncomputable section
 open scoped BigOperators
 open CategoryTheory
 open AlgebraicGeometry
-open GSTProjectiveOverC
+open GSTProjectiveOverC GSTFiniteLineRing
+attribute [local instance] MvPolynomial.gradedAlgebra
 open GSTGeometricRealizationStage2D GSTGeometricRealizationStage2F GSTGeometricRealizationStage2G
 open GSTSingularCohomologyMaps
 open GSTClassicalHodgeFiberedCosmology
@@ -142,7 +143,7 @@ open GSTWeightZeroFoldSupply
 open GSTPersistentHilbertReturn
 open GSTUniversalGenuineClosure
 
-/-- The specialization order on scheme points, as the order bridge
+/- The specialization order on scheme points, as the order bridge
 `le_iff_ideal` and every coheight receipt consume it (the green corpus's own
 local instance, GSTFiniteLinePointAlgebra.lean:802). -/
 attribute [local instance] specializationOrder
@@ -156,7 +157,7 @@ index is `c` carries the `c`-th generic ideal under its point ideal: the
 ←-direction of the landed image law
 (GSTLineBlockEmbedding.lean:712-722), extracted as a named law so both the
 fiber row and the section construction consume it. -/
-theorem lineComponentOf_ideal_le (M : ℕ)
+theorem lineComponentOf_ideal_le (M : ℕ) [NeZero M]
     (ξ : CodimensionPoint (finiteLineWorld M).X 1) (c : Fin M)
     (hc : lineIndexOfGeneric M (lineComponentOf M ξ) = c) :
     lineGenericIdeal M c ≤ ξ.1.asHomogeneousIdeal.toIdeal := by
@@ -266,7 +267,7 @@ theorem lineBlockEmbedding_pointOfOnLine_left (M : ℕ) (c : Fin M)
     HomogeneousIdeal.toIdeal_comap]
   have hmap : (lineBlockEmbedding_pointOfOnLine M c x hx).asHomogeneousIdeal.toIdeal =
       Ideal.map (blockProjQuotAt M c).toRingHom x.1.asHomogeneousIdeal.toIdeal :=
-    HomogeneousIdeal.toIdeal_map _ _
+    HomogeneousIdeal.toIdeal_map (blockProjGradedHom M c)
   rw [hmap]
   exact comap_map_eq_of_le_ker M c _ hx
 
@@ -396,7 +397,7 @@ theorem blockPairSection_imageIdeal_ne_bot (M : ℕ) [NeZero M] (c c' : Fin M)
         lineBlockEmbedding_pointOfOnLine M c ξ (lineComponentOf_ideal_le M ξ c hc) :=
       dif_pos hc
     rw [hs]
-    exact HomogeneousIdeal.toIdeal_map _ _
+    exact HomogeneousIdeal.toIdeal_map (blockProjGradedHom M c)
   have hker : ξ.1.asHomogeneousIdeal.toIdeal = lineGenericIdeal M c := by
     rw [← comap_map_eq_of_le_ker M c _ (lineComponentOf_ideal_le M ξ c hc),
       ← hQmap, hbot, ← ker_blockProjQuotAt M c, RingHom.ker_eq_comap_bot]
@@ -499,7 +500,7 @@ theorem blockPairSection_coheight_of_primePair (M : ℕ) [NeZero M] (c c' : Fin 
         Order.coheight ((blockPairCorrespondence M c c').right
           (blockPairSection M c c' ξ)) := by
       have h := Order.coheight_add_one_le hlt
-      rw [lineGenericPoint_coheight M c'] at h
+      erw [lineGenericPoint_coheight M c'] at h
       simpa using h
     have hupper : Order.coheight ((blockPairCorrespondence M c c').right
         (blockPairSection M c c' ξ)) ≤ ((1 : ℕ) : ℕ∞) := by
@@ -554,7 +555,7 @@ theorem blockPairSection_coheight_of_primePair (M : ℕ) [NeZero M] (c c' : Fin 
                 (lineComponentOf_ideal_le M ξ c hc) :=
             dif_pos hc
           rw [hs]
-          exact HomogeneousIdeal.toIdeal_map _ _
+          exact HomogeneousIdeal.toIdeal_map (blockProjGradedHom M c)
         have hgen := lineComponentOf_ideal_le M ξ c hc
         have hmemvar : ∀ a : Fin 2,
             lineQuotientMap M (MvPolynomial.X (blockInclFamily M c a)) ∈
@@ -602,7 +603,7 @@ theorem blockPairSection_coheight_of_primePair (M : ℕ) [NeZero M] (c c' : Fin 
         have hwbot : w.asHomogeneousIdeal.toIdeal = lineGenericIdeal M c' := by
           rw [← comap_map_eq_of_le_ker M c' w.asHomogeneousIdeal.toIdeal hi₀,
             hW, ← ker_blockProjQuotAt M c', RingHom.ker_eq_comap_bot]
-        rw [eq_lineGenericPoint_of_le M c' w (le_of_eq hwbot),
+        erw [eq_lineGenericPoint_of_le M c' w (le_of_eq hwbot),
           lineGenericPoint_coheight]
         norm_num
       · -- the transported prime is the section's own ideal: w is the right
@@ -659,7 +660,7 @@ theorem blockPairSection_line_of_primePair (M : ℕ) [NeZero M] (c c' : Fin M)
         CodimensionPoint (finiteLineWorld M).X 1) =
         ⟨lineClosedPointAt M c', lineClosedPointAt_coheight M c'⟩ :=
       Subtype.ext (blockPairSection_right_closedPoint M c c' ξ hc)
-    rw [hsub]
+    erw [hsub]
     have hcomp : lineComponentOf M
         ⟨lineClosedPointAt M c', lineClosedPointAt_coheight M c'⟩ =
         ⟨lineGenericPoint M c', lineGenericPoint_coheight M c'⟩ :=
