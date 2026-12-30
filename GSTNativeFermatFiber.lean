@@ -82,7 +82,8 @@ theorem ordinary_fiber (d : ℕ) (hd : 0 < d) (phase x₁ x₂ : ℂ) (y : ι �
     · change (∑ i, (((r*w)/phase)*y i)^d) = 1
       have hy : (∑ i, y i ^ d) = -S := eq_neg_of_add_eq_zero_right target
       rw [sum_pow_scale,div_pow,hp,hy]
-      simpa using scale
+      rw [div_neg, div_one, neg_mul_neg]
+      exact scale
     · intro i
       change phase * (((r*w)/phase)*y i) = (r*w)*y i
       rw [← mul_assoc,mul_div_cancel₀ _ hp0]
