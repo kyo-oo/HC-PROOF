@@ -496,6 +496,7 @@ theorem blockPairSection_coheight_of_primePair (M : ℕ) [NeZero M] (c c' : Fin 
       erw [blockPairCorrespondence_right M c c',
         lineBlockEmbedding_apply_ideal M c' (blockPairSection M c c' ξ),
         HomogeneousIdeal.toIdeal_comap]
+      rfl
     have hlower : (1 : ℕ∞) ≤
         Order.coheight ((blockPairCorrespondence M c c').right
           (blockPairSection M c c' ξ)) := by
