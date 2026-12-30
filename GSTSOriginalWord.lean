@@ -1,5 +1,5 @@
 import GSTClassicalHodgeGeometricPeriodDeterminant
-import GSTSPulseGlobalMax
+import GSTSJointSearch
 import GSTHodgeOrbitFrontier
 
 /-! Apply the pulse construction to the entire alphabet of actual
@@ -126,7 +126,7 @@ open GSTClassicalHodgeGeometricPeriodDeterminant GSTClassicalHodgeGeometricMatri
 /-- At the independently measured dimension, the finite unit-weight
 test returns a cyclic certificate in the original hypothesis type.
 The test is on the rational span. No realized word is supplied. -/
-theorem global_cyclic [FiniteDimensional ℚ (ClassicalHodgeFiber V H p)]
+theorem global_cyclic_with_seed [FiniteDimensional ℚ (ClassicalHodgeFiber V H p)]
     (a : codimensionCycles V.X p)
     (ha : H.cycleClass p a ∈ rationalHodgeSubspace (H.hodgeBigrading p))
     (read : Fin (Module.finrank ℚ (ClassicalHodgeFiber V H p)) →
@@ -134,7 +134,7 @@ theorem global_cyclic [FiniteDimensional ℚ (ClassicalHodgeFiber V H p)]
     (S : Set (Module.End ℚ (RationalSingularCohomology H.analytification (2*p))))
     (hs : ∀ A ∈ S, licensed H p A)
     (hit : ∃ A ∈ Submodule.span ℚ S, Global.receipt (H.cycleClass p a) read A ≠ 0) :
-    ∃ C : RealizedCorrespondenceKrylovCertificate V H p, C.IsKrylovCyclic := by
+    ∃ C : RealizedCorrespondenceKrylovCertificate V H p, C.seedCycle = a ∧ C.IsKrylovCyclic := by
   classical
   obtain ⟨w,C,_,_,seed,_,ok⟩ := (global_original H p a ha read S hs).mp hit
   let d := Module.finrank ℚ (ClassicalHodgeFiber V H p)
@@ -161,7 +161,7 @@ theorem global_cyclic [FiniteDimensional ℚ (ClassicalHodgeFiber V H p)]
   let M := geometricCoordinateMatrix b z
   have hu : IsUnit M.det :=
     isUnit_iff_ne_zero.mpr (coordinate_det_ne_zero_of_period_det_ne_zero b z q hdet)
-  refine ⟨C,top_unique ?_⟩
+  refine ⟨C,seed,top_unique ?_⟩
   intro x _
   have e := geometric_matrix_right_inverse_reconstructs b z M⁻¹
     (Matrix.mul_nonsing_inv M hu) x
@@ -170,6 +170,43 @@ theorem global_cyclic [FiniteDimensional ℚ (ClassicalHodgeFiber V H p)]
   intro j _
   exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨j.val,rfl⟩)
 
+theorem global_cyclic [FiniteDimensional ℚ (ClassicalHodgeFiber V H p)]
+    (a : codimensionCycles V.X p)
+    (ha : H.cycleClass p a ∈ rationalHodgeSubspace (H.hodgeBigrading p))
+    (read : Fin (Module.finrank ℚ (ClassicalHodgeFiber V H p)) →
+      RationalSingularCohomology H.analytification (2*p) →ₗ[ℚ] ℚ)
+    (S : Set (Module.End ℚ (RationalSingularCohomology H.analytification (2*p))))
+    (hs : ∀ A ∈ S, licensed H p A)
+    (hit : ∃ A ∈ Submodule.span ℚ S, Global.receipt (H.cycleClass p a) read A ≠ 0) :
+    ∃ C : RealizedCorrespondenceKrylovCertificate V H p, C.IsKrylovCyclic := by
+  obtain ⟨C,_,h⟩ := global_cyclic_with_seed H p a ha read S hs hit
+  exact ⟨C,h⟩
+
+/-- Finite search in both banks. A live test from rational spans
+admits a seed made by adding at most d actual bank cycles, with no
+supplied target columns. The very same seed is used by the certificate. -/
+theorem joint_certificate [FiniteDimensional ℚ (ClassicalHodgeFiber V H p)]
+    (read : Fin (Module.finrank ℚ (ClassicalHodgeFiber V H p)) →
+      RationalSingularCohomology H.analytification (2*p) →ₗ[ℚ] ℚ)
+    (D : Set (codimensionCycles V.X p))
+    (hd : ∀ z ∈ D, H.cycleClass p z ∈ rationalHodgeSubspace (H.hodgeBigrading p))
+    (S : Set (Module.End ℚ (RationalSingularCohomology H.analytification (2*p))))
+    (hs : ∀ A ∈ S, licensed H p A)
+    (hit : ∃ z ∈ Submodule.span ℚ D, ∃ A ∈ Submodule.span ℚ S,
+      Global.receipt (H.cycleClass p z) read A ≠ 0) :
+    ∃ (v : List (codimensionCycles V.X p))
+      (C : RealizedCorrespondenceKrylovCertificate V H p),
+      v.length ≤ Module.finrank ℚ (ClassicalHodgeFiber V H p) ∧
+      (∀ a ∈ v, a ∈ D) ∧ C.seedCycle = v.sum ∧ C.IsKrylovCyclic := by
+  obtain ⟨v,w,len,good,hw,letters,ok⟩ := (Global.joint_test (H.cycleClass p) read D S).mp hit
+  have seed : H.cycleClass p v.sum ∈ rationalHodgeSubspace (H.hodgeBigrading p) := by
+    let P := (rationalHodgeSubspace (H.hodgeBigrading p)).comap (H.cycleClass p)
+    exact P.list_sum_mem (fun a ha => hd a (good a ha))
+  have test := (Global.global_test (H.cycleClass p v.sum) read S).mpr ⟨w,hw,letters,ok⟩
+  obtain ⟨C,hc,cyc⟩ := global_cyclic_with_seed H p v.sum seed read S hs test
+  exact ⟨v,C,len,good,hc,cyc⟩
+
+#print axioms joint_certificate
 #print axioms global_cyclic
 #print axioms global_original
 #print axioms grow_original

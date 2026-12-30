@@ -158,3 +158,15 @@ orbit, and returns a certificate with IsKrylovCyclic. This requires a
 nonzero read in the operator span. The global bound reduces that read
 to a finite test on a finite bank. The bound by itself cannot guarantee
 a successful read for every genuine scheme and every weight.
+
+## Searching the native seed as well
+
+[Joint search](../../GSTSJointSearch.lean) uses a second, independent
+difference budget. With the word fixed, every tick is linear in the
+native seed, so a determinant on r probes costs r differences in that
+seed. First shorten the native sum to at most r bank entries. Keeping
+this seed, shorten the word to at most r(r-1)/2 entries. Repetition
+is permitted in both lists. The search ranges over the actual cycle
+carrier before applying the class map. Theorem joint_certificate uses
+the same shortened seed in the final certificate. Whether a full
+read exists on a given chart remains a geometric question.
