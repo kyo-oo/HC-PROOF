@@ -36,6 +36,7 @@ LANES = {
     "S null collision": "GSTSNullCollision",
     "S null packet": "GSTSNullPacket",
     "S root return": "GSTSRootReturn",
+    "S reverse fold": "GSTSReverseFold",
     "S original return": "GSTSOriginalReturn",
     "S physical repair": "GSTSPhysicalRepair",
     "S continuous return": "GSTSContinuousReturn",

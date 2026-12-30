@@ -67,8 +67,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          lake build GSTSRootReturn GSTSPhysicalRepair GSTSContinuousReturn GSTSBlind GSTSCopy GSTSJetDescent GSTSNullRulings GSTSPhysical GSTSScalar GSTSFixedWord 2>&1 | tee s-build.log
-          for mod in GSTSRootReturn GSTSPhysicalRepair GSTSContinuousReturn; do
+          lake build GSTSReverseFold GSTSRootReturn GSTSPhysicalRepair GSTSContinuousReturn GSTSBlind GSTSCopy GSTSJetDescent GSTSNullRulings GSTSPhysical GSTSScalar GSTSFixedWord 2>&1 | tee s-build.log
+          for mod in GSTSReverseFold GSTSRootReturn GSTSPhysicalRepair GSTSContinuousReturn; do
             lake env lean "$mod.lean" 2>&1 | tee -a s-axioms.log
           done
           if grep -nE 'error:|sorryAx|declaration uses .sorry.' s-build.log s-axioms.log; then
@@ -86,6 +86,8 @@ jobs:
   proof:
     runs-on: ubuntu-24.04
     timeout-minutes: 300
+    env:
+      LEAN_NUM_THREADS: '2'
     steps:
       - uses: actions/checkout@v5
       - name: Check proof entry points and import registry
@@ -117,7 +119,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          lake build GSTNativeSourceDiagnosticsLib 2>&1 | tee gst-source-diagnostics.log
+          lake build GSTNativeSourceDiagnosticsLib 2>&1 | tee gst-source-diagnostics.log | awk '/^error:|^Build completed|^✖|^info: GSTS(ReverseFold|OriginalReturn)/ {print; fflush()}'
           if grep -nE 'error:|sorryAx|declaration uses .sorry.' gst-source-diagnostics.log; then
             exit 1
           fi
@@ -127,6 +129,7 @@ jobs:
           path: .lake/build
           key: hc-lean-incremental-Linux-proof-spine-${{ github.sha }}
           restore-keys: |
+            gst-checked-prereqs-${{ github.ref_name }}-
             hc-lean-incremental-Linux-proof-spine-
             hc-lean-incremental-Linux-quadric-points-gate-
             hc-lean-incremental-Linux-
@@ -137,7 +140,7 @@ jobs:
           lake build GSTSOriginalReturn GSTLineBlockEmbedding GSTDisconnectedSupply GSTG0BFiniteLine \
             GSTQuadricLiveHomology GSTConstructibleHCRegistry GSTCanonicalOrbitLawsSiblings \
             GSTMonogenicStrata GSTCardinalDefectTermination GSTSevenAxisExoticComposition \
-            GSTG0BFinitePointGate GSTG0BTwelvePointGate 2>&1 | tee gst-repairs.log
+            GSTG0BFinitePointGate GSTG0BTwelvePointGate 2>&1 | tee gst-repairs.log | awk '/^error:|^Build completed|^✖|^info: GSTS(ReverseFold|OriginalReturn)/ {print; fflush()}'
           if grep -nE 'error:|sorryAx|declaration uses .sorry.' gst-repairs.log; then
             exit 1
           fi
@@ -147,14 +150,11 @@ jobs:
           name: gst-repair-log
           path: gst-repairs.log
           if-no-files-found: ignore
-      - name: Build GST implication, transport and receipts; audit axioms
-        shell: bash
-        run: |
-          set -euo pipefail
-          lake build GSTHodgeProofSpineLib GSTTriangularOrbitLib GSTHodgeProofReceiptsLib GSTHodgeOneSidedOrbitBridgeLib GSTHodgeWeilForwardOrbitLib GSTHodgeOrbitFrontierLib GSTCampaignSupportLawsLib 2>&1 | tee gst-proof-spine.log
-          if grep -nE 'error:|sorryAx|declaration uses .sorry.' gst-proof-spine.log; then
-            exit 1
-          fi
+      - name: Cache verified prerequisites for retries on this branch
+        uses: actions/cache/save@v4
+        with:
+          path: .lake/build
+          key: gst-checked-prereqs-${{ github.ref_name }}-${{ github.sha }}
       - name: Build all S-field research modules and check for placeholder proofs
         shell: bash
         run: |
@@ -164,8 +164,52 @@ jobs:
             GSTPermanentDivision GSTPermanentDivisionLanding GSTPermanentDivisionOriginal GSTPermanentDivisionWave \
             GSTReserveReturn GSTSpectralReturn GSTSConstructionField GSTSPhysical GSTSScalar \
             GSTSWave GSTSClosedBirth GSTSFixedWord GSTSNullCollision GSTSNullPacket \
-            GSTSNullRulings GSTSBlind GSTSCopy GSTSJetDescent GSTSPhysicalRepair GSTSContinuousReturn GSTSRootReturn GSTSOriginalReturn 2>&1 | tee gst-s-research.log
+            GSTSNullRulings GSTSBlind GSTSCopy GSTSJetDescent GSTSPhysicalRepair GSTSContinuousReturn GSTSRootReturn GSTSReverseFold GSTSOriginalReturn 2>&1 | tee gst-s-research.log | awk '/^error:|^Build completed|^✖|^info: GSTS(ReverseFold|OriginalReturn)/ {print; fflush()}'
           if grep -nE 'error:|sorryAx|declaration uses .sorry.' gst-s-research.log; then
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gst-s-research
+          path: gst-s-research.log
+          if-no-files-found: ignore
+      - name: Record a bounded diagnostic pass before the complete proof build
+        shell: bash
+        run: |
+          set -euo pipefail
+          (
+            while sleep 60; do
+              date -u
+              free -m
+              df -h .
+              ps -C lean -o pid,etime,rss,pcpu,args | cut -c 1-320 || true
+            done
+          ) > gst-progress.log &
+          monitor=$!
+          trap 'kill "$monitor" 2>/dev/null || true' EXIT
+          status=0
+          timeout --kill-after=30s 12m lake build GSTHodgeProofSpineLib GSTTriangularOrbitLib GSTHodgeProofReceiptsLib GSTHodgeOneSidedOrbitBridgeLib GSTHodgeWeilForwardOrbitLib GSTHodgeOrbitFrontierLib GSTCampaignSupportLawsLib > gst-checkpoint.log 2>&1 || status=$?
+          tail -n 30 gst-checkpoint.log
+          # A checkpoint deadline leaves the full mandatory build below.
+          if grep -nE 'error:|sorryAx|declaration uses .sorry.' gst-checkpoint.log; then
+            exit 1
+          fi
+          if [[ "$status" != 0 && "$status" != 124 ]]; then exit "$status"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gst-checkpoint
+          path: |
+            gst-checkpoint.log
+            gst-progress.log
+          if-no-files-found: ignore
+      - name: Build GST implication, transport and receipts; audit axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build GSTHodgeProofSpineLib GSTTriangularOrbitLib GSTHodgeProofReceiptsLib GSTHodgeOneSidedOrbitBridgeLib GSTHodgeWeilForwardOrbitLib GSTHodgeOrbitFrontierLib GSTCampaignSupportLawsLib 2>&1 | tee gst-proof-spine.log | awk '/^error:|^Build completed|^✖|^info: GSTS(ReverseFold|OriginalReturn)/ {print; fflush()}'
+          if grep -nE 'error:|sorryAx|declaration uses .sorry.' gst-proof-spine.log; then
             exit 1
           fi
       - name: Save successful GST build cache
@@ -181,5 +225,4 @@ jobs:
           path: |
             gst-proof-spine.log
             gst-source-diagnostics.log
-            gst-s-research.log
           if-no-files-found: ignore

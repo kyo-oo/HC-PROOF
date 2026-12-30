@@ -1,5 +1,7 @@
 import GSTSRootReturn
+import GSTSReverseFold
 import GSTPermanentGeometryReserve
+import GSTClassicalHodgeCycleOperatorNaturality
 
 /-! Apply the silent-first permanent controller on the original chart.
 Only the two independently supplied read windows must separate. -/
@@ -58,5 +60,40 @@ theorem original_return (k : Chart) (H : HodgeBigradedBettiData k.1)
       exact e
 
 #print axioms original_return
+
+open GSTNativeCodimensionCyclePresentation GSTCompactNativeCyclePresentation
+open GSTClassicalHodgePointNormalForm GSTClassicalHodgeCycleOperatorNaturality
+
+/-- Each link uses only genuine codimension points in this chart.
+The output is an operator pair, with no assertion that a finite closed
+correspondence word has been found for that pair. -/
+theorem original_fixed_fold (k : Chart) (H : HodgeBigradedBettiData k.1)
+    {I J K : Type*} [AddCommGroup K] [Module ℚ K]
+    (B : codimensionCycles k.1.X k.2 →ₗ[ℚ] K)
+    (q : I → K →ₗ[ℚ] ℚ) (s : Finset I) (sep : Separates q s)
+    (p : J → RationalSingularCohomology H.analytification (2*k.2) →ₗ[ℚ] ℚ)
+    (t : Finset J) (det : Separates p t) :
+    ∃ (n : ℕ) (C : CycleClassOperatorPair k.1 H k.2)
+      (a : codimensionCycles k.1.X k.2),
+      n ≤ t.card ∧ B a = 0 ∧ (∀ y, B (C.cycleOperator y) = 0) ∧
+      C.cycleOperator^[n] a = 0 ∧
+      ∀ P : Submodule ℚ (RationalSingularCohomology H.analytification (2*k.2)),
+        (∀ i < n, C.cohomologyOperator^[i] (H.cycleClass k.2 a) ∈ P) ↔
+        ∀ b, B b = 0 → H.cycleClass k.2 b ∈ P := by
+  letI : CompactSpace k.1.X := smoothProjectiveCompactSpace k.1
+  let G : Packet (CodimensionPoint k.1.X k.2) →ₗ[ℚ] codimensionCycles k.1.X k.2 :=
+    { toFun := realizeFiniteCodimensionPresentation k.1.X k.2
+      map_add' := realizeFiniteCodimensionPresentation_add k.1.X k.2
+      map_smul' := realizeFiniteCodimensionPresentation_smul k.1.X k.2 }
+  have present : Function.Surjective G :=
+    fun Z => ⟨presentationOfNativeCycle k.1.X k.2 Z,
+      realize_presentationOfNativeCycle k.1.X k.2 Z⟩
+  obtain ⟨n,N,T,a,hc,ha,hb,hn,hz,hp⟩ :=
+    native_orbit G present B (H.cycleClass k.2) q s sep p t det
+  have natural : (H.cycleClass k.2).comp N = T.comp (H.cycleClass k.2) :=
+    LinearMap.ext hn
+  exact ⟨n,⟨N,T,natural⟩,a,hc,ha,hb,hz,hp⟩
+
+#print axioms original_fixed_fold
 end GSTPermanentDivision.S
 end
