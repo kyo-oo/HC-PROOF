@@ -163,7 +163,8 @@ theorem shiftLetter_sum_apply {n : ℕ} (b : Module.Basis (Fin (n + 1)) ℚ B)
       have hjlt := j.isLt
       have hklt := k.isLt
       have hne : ¬ ((⟨j.val, Nat.lt_succ_of_lt j.isLt⟩ : Fin (n + 1)) = k) := by
-        intro hcon; omega
+        intro hcon
+        exact hj (Fin.ext (congrArg Fin.val hcon))
       rw [shiftLetter_apply, if_neg hne]
     · intro hcon
       exact absurd (Finset.mem_univ _) hcon
@@ -172,7 +173,8 @@ theorem shiftLetter_sum_apply {n : ℕ} (b : Module.Basis (Fin (n + 1)) ℚ B)
     have hjlt := j.isLt
     have hklt := k.isLt
     have hne : ¬ ((⟨j.val, Nat.lt_succ_of_lt j.isLt⟩ : Fin (n + 1)) = k) := by
-      intro hcon; omega
+      intro hcon
+      exact hk (hcon ▸ Nat.succ_lt_succ j.isLt : k.val + 1 < n + 1)
     rw [shiftLetter_apply, if_neg hne]
 
 /-- **THE FOLD DECOMPOSITION** — the successor fold of a basis-coordinated
@@ -352,7 +354,8 @@ theorem isEcs_of_mem_composed_span {n : ℕ} (b : Module.Basis (Fin n) ℚ B)
     {T : Module.End ℚ B} (hT : T ∈ Submodule.span ℚ
       (Set.range (fun p : ι × ι => (F p.1).comp (F p.2)))) :
     IsECS b T :=
-  isEcs_of_mem_span b (fun p => isEcs_comp b (hF p.1) (hF p.2)) hT
+  isEcs_of_mem_span b (fun p : ι × ι => (F p.1).comp (F p.2))
+    (fun p => isEcs_comp b (hF p.1) (hF p.2)) hT
 
 /-- **THE FOLD AT THE FIRST BASIS VECTOR** — the successor of the first
 index exists when `n ≥ 1`, so the fold moves it one step up the basis. -/
@@ -361,7 +364,7 @@ theorem fold_apply_first {n : ℕ} (hn : 1 ≤ n) (b : Module.Basis (Fin (n + 1)
   rw [fold_apply b ⟨0, by omega⟩]
   split
   · rfl
-  next h => exact absurd (Nat.succ_lt_succ (Nat.zero_lt n)) h
+  next h => exact absurd (Nat.succ_lt_succ hn) h
 
 /-- **THE FOLD AT THE LAST BASIS VECTOR** — the last index has no successor,
 so the fold kills it. -/
@@ -397,7 +400,7 @@ theorem fold_not_mem_composed_span_of_isEcs {n : ℕ} (hn : 1 ≤ n)
     {ι : Type*} (F : ι → Module.End ℚ B) (hF : ∀ i, IsECS b (F i)) :
     successorFold n b b.coord ∉ Submodule.span ℚ
       (Set.range (fun p : ι × ι => (F p.1).comp (F p.2))) :=
-  fun hmem => fold_not_isEcs b hn (isEcs_of_mem_composed_span b F hF hmem)
+  fun hmem => fold_not_isEcs hn b (isEcs_of_mem_composed_span b F hF hmem)
 
 /-- **EVERY BASIS-ROTATING OPERATOR IS ECS** — an operator permuting the
 basis family (`T (b j) = b (σ j)`) has constant column sums `1`.  This
@@ -426,7 +429,7 @@ theorem isEcs_of_rotate {m : ℕ} (b : Module.Basis (Fin m) ℚ B)
 
 end ECS
 
-/-- **THE ROUTE-(b)/COMPOSITION-ROUTE VERDICT AT THE LINE CHART.**
+/-! **THE ROUTE-(b)/COMPOSITION-ROUTE VERDICT AT THE LINE CHART.**
 
 Instantiate `fold_not_mem_composed_span_of_isEcs` at `n = M - 1` (so
 `1 ≤ n ↔ 2 ≤ M`, the chart's non-monogenicity pin range) with `b :=
