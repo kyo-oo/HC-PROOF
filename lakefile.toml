@@ -29,7 +29,7 @@ roots = [
   "GSTReserveReturn",
   "GSTSpectralReturn",
   "GSTSRootReturn", "GSTSReverseFold", "GSTSOriginalReturn", "GSTSInputAudit",
-  "GSTSPulseWord", "GSTSPulseGlobalMax", "GSTSOriginalWord", "GSTNativeSingularWaveBank",
+  "GSTSPulseWord", "GSTSPulseGlobalMax", "GSTSOriginalWord", "GSTSLocalRepair", "GSTSLocalChart", "GSTNativeSingularWaveBank",
   "GSTSPhysicalRepair", "GSTSContinuousReturn",
   "GSTSBlind",
   "GSTSCopy", "GSTSJetDescent",

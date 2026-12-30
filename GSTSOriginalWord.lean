@@ -1,3 +1,4 @@
+import GSTClassicalHodgeGeometricPeriodDeterminant
 import GSTSPulseGlobalMax
 import GSTHodgeOrbitFrontier
 
@@ -120,6 +121,56 @@ theorem global_original (a : codimensionCycles V.X p)
   · rintro ⟨w,C,len,good,_,eq,h⟩
     exact ⟨w,len,good,by rw [← eq]; exact h⟩
 
+open GSTClassicalHodgeGeometricPeriodDeterminant GSTClassicalHodgeGeometricMatrixRankLanding
+
+/-- At the independently measured dimension, the finite unit-weight
+test returns a cyclic certificate in the original hypothesis type.
+The test is on the rational span. No realized word is supplied. -/
+theorem global_cyclic [FiniteDimensional ℚ (ClassicalHodgeFiber V H p)]
+    (a : codimensionCycles V.X p)
+    (ha : H.cycleClass p a ∈ rationalHodgeSubspace (H.hodgeBigrading p))
+    (read : Fin (Module.finrank ℚ (ClassicalHodgeFiber V H p)) →
+      RationalSingularCohomology H.analytification (2*p) →ₗ[ℚ] ℚ)
+    (S : Set (Module.End ℚ (RationalSingularCohomology H.analytification (2*p))))
+    (hs : ∀ A ∈ S, licensed H p A)
+    (hit : ∃ A ∈ Submodule.span ℚ S, Global.receipt (H.cycleClass p a) read A ≠ 0) :
+    ∃ C : RealizedCorrespondenceKrylovCertificate V H p, C.IsKrylovCyclic := by
+  classical
+  obtain ⟨w,C,_,_,seed,_,ok⟩ := (global_original H p a ha read S hs).mp hit
+  let d := Module.finrank ℚ (ClassicalHodgeFiber V H p)
+  let b := Module.finBasis ℚ (ClassicalHodgeFiber V H p)
+  let z : Fin d → ClassicalHodgeFiber V H p := fun j => C.hodgeOrbit j.val
+  let q : Fin d → ClassicalHodgeFiber V H p →ₗ[ℚ] ℚ :=
+    fun i => (read i).comp (rationalHodgeSubspace (H.hodgeBigrading p)).subtype
+  let T := (realizedWordPair C.word).cohomologyOperator
+  have tick (j : ℕ) : (C.hodgeOrbit j).1 = T^[j] (H.cycleClass p a) := by
+    induction j with
+    | zero =>
+      change H.cycleClass p C.seedCycle = H.cycleClass p a
+      rw [seed]
+    | succ j ih =>
+      rw [Function.iterate_succ_apply',← ih]
+      rfl
+  have he : periodMatrix z q = Matrix.of (fun i j : Fin d =>
+      read i (T^[j.val] (H.cycleClass p a))) := by
+    ext i j
+    exact congrArg (read i) (tick j.val)
+  have hdet : (periodMatrix z q).det ≠ 0 := by
+    rw [he]
+    exact ok
+  let M := geometricCoordinateMatrix b z
+  have hu : IsUnit M.det :=
+    isUnit_iff_ne_zero.mpr (coordinate_det_ne_zero_of_period_det_ne_zero b z q hdet)
+  refine ⟨C,top_unique ?_⟩
+  intro x _
+  have e := geometric_matrix_right_inverse_reconstructs b z M⁻¹
+    (Matrix.mul_nonsing_inv M hu) x
+  rw [← e]
+  apply Submodule.sum_mem
+  intro j _
+  exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨j.val,rfl⟩)
+
+#print axioms global_cyclic
 #print axioms global_original
 #print axioms grow_original
 #print axioms original_word

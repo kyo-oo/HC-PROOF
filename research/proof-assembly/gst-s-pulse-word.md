@@ -118,3 +118,43 @@ the actual words with repetitions. No composite outside the word type
 is introduced. Failure is specific to the supplied bank, seed and
 probes. The test does not assert that there exists a successful bank
 on every original scheme.
+
+## Same-chart payment of the original boundary
+
+[DOT's local point charge](https://github.com/kyo-oo/HC-PROOF/commit/54dda74)
+requires a payer on the original scheme. A global address on a different
+chart may have a nonzero boundary even when its local birth is zero.
+Here the payer is always a genuine native cycle of the same weight.
+
+[GSTSLocalRepair](../../GSTSLocalRepair.lean) uses a new itinerary. Take
+every native cycle whose class vanishes as a possible payment address.
+Let G sum such payments. Run permanent division on BG, testing each
+of the actual finite boundary readings. For the returned L, set
+
+    P a = a − G L B a.
+
+The reverse run gives L BG L = L, so P is idempotent. Every class is
+preserved. Two cycles of the same class give exactly the same remaining
+boundary BP. This follows because their difference is itself a valid
+payment address. In particular BP vanishes exactly on classes with
+a closed representative on this chart. This is a measured residual
+even when full payment fails.
+
+[GSTSLocalChart](../../GSTSLocalChart.lean) keeps the given measurement
+on PermanentSigma. It evaluates it only on encode k of the original
+native cycles. Every correction therefore comes from the current chart.
+For DOT's paired cuts the difference of the through and avoiding cycles
+has zero class and pays one point charge. When those two receipts hold
+for every probe, the same P closes the entire finite boundary. The
+proof does not manufacture the geometric cuts or identify a proposed
+differential form with the independently fixed cycle class.
+
+## Returning to the original orbit law
+
+Theorem global_cyclic specializes the search at the dimension of the
+independent Hodge fiber. It applies the repository's period readout
+to the fixed word, reconstructs every vector using its finite native
+orbit, and returns a certificate with IsKrylovCyclic. This requires a
+nonzero read in the operator span. The global bound reduces that read
+to a finite test on a finite bank. The bound by itself cannot guarantee
+a successful read for every genuine scheme and every weight.
