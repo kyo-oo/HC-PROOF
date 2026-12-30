@@ -136,7 +136,7 @@ theorem shearSub_zero (a b : ℂ) :
   simp only [shearSub]
   split
   · rfl
-  · next h => exact absurd rfl h
+  · next h => exact absurd True.intro h
 
 theorem shearSub_one (a b : ℂ) :
     shearSub a b (⟨1, by omega⟩ : Fin 2) =
@@ -156,7 +156,7 @@ theorem shearInvSub_zero (a b : ℂ) :
   simp only [shearInvSub]
   split
   · rfl
-  · next h => exact absurd rfl h
+  · next h => exact absurd True.intro h
 
 theorem shearInvSub_one (a b : ℂ) :
     shearInvSub a b (⟨1, by omega⟩ : Fin 2) =
@@ -176,7 +176,7 @@ theorem scaleSwapSub_zero (a : ℂ) :
   simp only [scaleSwapSub]
   split
   · rfl
-  · next h => exact absurd rfl h
+  · next h => exact absurd True.intro h
 
 theorem scaleSwapSub_one (a : ℂ) :
     scaleSwapSub a (⟨1, by omega⟩ : Fin 2) =
@@ -195,7 +195,7 @@ theorem scaleSwapInvSub_zero (a : ℂ) :
   simp only [scaleSwapInvSub]
   split
   · rfl
-  · next h => exact absurd rfl h
+  · next h => exact absurd True.intro h
 
 theorem scaleSwapInvSub_one (a : ℂ) :
     scaleSwapInvSub a (⟨1, by omega⟩ : Fin 2) =

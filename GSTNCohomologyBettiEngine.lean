@@ -264,7 +264,7 @@ instance reads it (the owner route's own §1 idiom,
 theorem holeCoordinates_finiteDimensional (s : NShape) :
     FiniteDimensional ℚ (HoleCoordinates s) := by
   haveI : FiniteDimensional ℚ (Fin s.holes → ℚ) :=
-    FiniteDimensional.finiteDimensional_pi
+    inferInstance
   exact this
 
 /-- **THE CHANNEL GRADING FORCES FINITENESS.**  A module that grades
@@ -337,7 +337,7 @@ theorem channelGradingAt_of_channelSupplyAt (inp : ClassicalG0Inputs)
     (h : ChannelSupplyAt inp V p) :
     ChannelGradingAt inp V p := by
   obtain ⟨s, alpha, hsur, hind⟩ := h
-  exact ⟨s, channelSupplyGrading s alpha hsur hind⟩
+  exact ⟨s, ⟨channelSupplyGrading s alpha hsur hind⟩⟩
 
 /-- **THE ARBITRARY-V LAW FROM PER-WORLD SUPPLY.**  A supply certificate
 at every carrier and weight produces the full frozen arbitrary-V law —
@@ -514,7 +514,7 @@ theorem fiber_c1_of_channelSupply {V : SmoothProjectiveComplexScheme}
         (ClassicalHodgeFiber V H p)) :=
   fiber_c1_of_finite_fiber
     (finiteDimensional_of_channelGrading
-      ⟨s, channelSupplyGrading s alpha hsur hind⟩)
+      ⟨s, ⟨channelSupplyGrading s alpha hsur hind⟩⟩)
 
 /-- **THE PER-WORLD CANONICAL ROW FROM THE PER-WORLD CHANNEL LAW.**  The
 E06 substrate's per-world reduction
@@ -554,7 +554,7 @@ theorem orbitSupply_of_nilpotent_saturation (T : Module.End ℚ W) (z : W)
     | succ j ih =>
         have hstep : (T ^ (n + j + 1)) z = T ((T ^ (n + j)) z) := by
           rw [pow_succ', Module.End.mul_apply]
-        rw [hstep, ih, map_zero]
+        rw [← Nat.add_assoc, hstep, ih, map_zero]
   have hsub : Set.range (fun k : ℕ => (T ^ k) z) ⊆
       (Submodule.span ℚ
         (Set.range (fun i : Fin n => (T ^ (i : ℕ)) z)) : Set W) := by
@@ -566,6 +566,7 @@ theorem orbitSupply_of_nilpotent_saturation (T : Module.End ℚ W) (z : W)
         have hk' : k = n + (k - n) := by omega
         rw [hk']
         exact horb (k - n)
+      change (T ^ k) z ∈ _
       rw [h0]
       exact Submodule.zero_mem _
   intro x
@@ -596,9 +597,9 @@ theorem channelGrading_of_nilpotent_orbitSupply (T : Module.End ℚ W)
         (fun i => (T ^ (i : ℕ)) z) c = 0 →
       ∀ i, c i = 0) :
     ∃ s : NShape, Nonempty (W ≃ₗ[ℚ] HoleCoordinates s) :=
-  ⟨chartShape n, channelSupplyGrading (chartShape n)
+  ⟨chartShape n, ⟨channelSupplyGrading (chartShape n)
     (fun i => (T ^ (i : ℕ)) z)
-    (orbitSupply_of_nilpotent_saturation T z n hn hcyc) hind⟩
+    (orbitSupply_of_nilpotent_saturation T z n hn hcyc) hind⟩⟩
 
 /-- **THE `IsNilpotent` FORM.**  The same production row with the corpus's
 nilpotence predicate (`IsNilpotent` = `∃ n, T ^ n = 0`,

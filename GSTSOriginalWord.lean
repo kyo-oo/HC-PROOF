@@ -1,4 +1,4 @@
-import GSTSPulseWord
+import GSTSPulseGlobalMax
 import GSTHodgeOrbitFrontier
 
 /-! Apply the pulse construction to the entire alphabet of actual
@@ -88,6 +88,39 @@ theorem grow_original (a : codimensionCycles V.X p)
       exact ⟨C.nativeOrbit j,C.nativeOrbit_cycleClass j⟩
     exact fun i hi => src (span i hi)
 
+/-- DOT's global search on licensed operators. The returned list gives
+one actual correspondence certificate, with the original cycle seed. -/
+theorem global_original (a : codimensionCycles V.X p)
+    (ha : H.cycleClass p a ∈ rationalHodgeSubspace (H.hodgeBigrading p))
+    {r : ℕ} (read : Fin r → RationalSingularCohomology H.analytification (2*p) →ₗ[ℚ] ℚ)
+    (S : Set (Module.End ℚ (RationalSingularCohomology H.analytification (2*p))))
+    (hs : ∀ A ∈ S, licensed H p A) :
+    (∃ A ∈ Submodule.span ℚ S, Global.receipt (H.cycleClass p a) read A ≠ 0) ↔
+    ∃ (w : List (Module.End ℚ (RationalSingularCohomology H.analytification (2*p))))
+      (C : RealizedCorrespondenceKrylovCertificate V H p),
+      w.length ≤ ∑ j : Fin r, j.val ∧ (∀ B ∈ w, B ∈ S) ∧
+      C.seedCycle = a ∧ (realizedWordPair C.word).cohomologyOperator = w.sum ∧
+      Global.receipt (H.cycleClass p a) read (realizedWordPair C.word).cohomologyOperator ≠ 0 := by
+  rw [Global.global_test]
+  have lists (w : List (Module.End ℚ (RationalSingularCohomology H.analytification (2*p))))
+      (good : ∀ B ∈ w, B ∈ S) : licensed H p w.sum := by
+    induction w with
+    | nil => exact licensed_zero H p
+    | cons B w ih =>
+      have ok := ih (fun T ht => good T (List.mem_cons_of_mem _ ht))
+      rw [List.sum_cons]
+      simpa only [one_smul] using
+        licensed_join H p B w.sum (hs B (good B (by simp))) ok 1
+  constructor
+  · rintro ⟨w,len,good,h⟩
+    obtain ⟨⟨W,eq⟩,hw⟩ := lists w good
+    let C : RealizedCorrespondenceKrylovCertificate V H p :=
+      ⟨W,fun y => by rw [eq]; exact hw _ y.2,a,ha⟩
+    exact ⟨w,C,len,good,rfl,eq,by rw [← eq] at h; exact h⟩
+  · rintro ⟨w,C,len,good,_,eq,h⟩
+    exact ⟨w,len,good,by rw [← eq]; exact h⟩
+
+#print axioms global_original
 #print axioms grow_original
 #print axioms original_word
 end GSTPermanentDivision.S

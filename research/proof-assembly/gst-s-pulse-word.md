@@ -83,3 +83,38 @@ Their difference buys no additional direction. To extend the original
 support, find lifts over new original points. For the universal target,
 one still needs the independent class read and a proof that these
 genuine supports reach all required classes.
+
+## Removing the pulse order from the word test
+
+[DOT's order counterexample](https://github.com/kyo-oo/HC-PROOF/commit/05b600a)
+has three channels. With first seed e1, A sends e1 to e2, and B sends
+both e1 and e2 to e3. Other reads vanish. Committing to e2 first
+forces B out of the admissible mixtures. The word A+B instead visits
+e1, e2+e3, e3. In Wolfram the ten nonnegative mixtures i A+j B for
+i+j at most three gave nonzero determinants exactly at (1,1), (1,2)
+and (2,1), with values 1, 2 and 4.
+
+[GSTSPulseGlobalMax](../../GSTSPulseGlobalMax.lean) removes that choice
+of order. Freeze a seed z and r independent-side probes. Test the
+determinant of their reads on z, Az, through the first r ticks.
+Theorem global_test proves that the entire rational span of an operator
+bank gives a nonzero result exactly when some list of at most
+0+1+...+(r−1) members does so. Each occurrence has coefficient one.
+Repetitions are allowed. For a finite bank these are finitely many
+tests. For an infinite bank only the length is bounded.
+
+The proof uses the pulse difference f(x+a)−f(x). Each difference
+lowers the budget by one. A read of tick j costs j differences,
+so a determinant term costs the sum of the tick indices. If all short
+lists read zero, induction annihilates the difference along each bank
+letter throughout the rational span. Subtract the value at zero
+from an arbitrary difference. This too vanishes on all shorter lists.
+Induction now makes the original read additive on the span, where
+rational linearity forces it to vanish. This proves the finite test
+without assuming that the order chosen by grow is globally optimal.
+
+For a bank of licensed correspondences, a successful list means append
+the actual words with repetitions. No composite outside the word type
+is introduced. Failure is specific to the supplied bank, seed and
+probes. The test does not assert that there exists a successful bank
+on every original scheme.

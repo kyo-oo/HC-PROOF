@@ -203,7 +203,7 @@ private theorem hodgeBigradingAlong_melt {V : SmoothProjectiveComplexScheme}
       (⟨A, bigD, clD⟩ : HodgeBigradedBettiData V) (Eq.refl A) p = bigD p :=
     GSTCanonicalOrbitLaws.hodgeBigradingAlong_rfl _ p
   rw [← h2]
-  rfl
+
 
 /-- **PURITY TRANSPORTS ALONG THE ALONG-CAST.**  The `(p,p)`-component of
 the transported bigrading reflects the datum's own purity: destruct the
@@ -240,7 +240,7 @@ theorem FL_PURITY_of_purePPIdentification {V : SmoothProjectiveComplexScheme}
     (inp : ClassicalG0Inputs) (p : ℕ)
     (hid : inp.hodgeBigrading V p =
       purePPBigrading (RationalSingularCohomology (inp.analytification V) (2 * p))
-        (2 * p)) :
+        p) :
     (inp.hodgeBigrading V p).ppComponent = ⊤ := by
   rw [hid]
   exact purePPBigrading_ppComponent _ p
@@ -272,7 +272,7 @@ theorem projective_hbig_of_purePPIdentification (n : ℕ) (inp : ClassicalG0Inpu
     (hA : inp.analytification (projectiveWorld n) = projectiveWorldAnalytification n)
     (hid : ∀ q : ℕ, inp.hodgeBigrading (projectiveWorld n) q =
       purePPBigrading
-        (RationalSingularCohomology (inp.analytification (projectiveWorld n)) (2 * q)) (2 * q))
+        (RationalSingularCohomology (inp.analytification (projectiveWorld n)) q) (2 * q))
     (q : ℕ) :
     inp.hodgeBigrading (projectiveWorld n) q =
       GSTCanonicalOrbitLaws.hodgeBigradingAlong (projectivePureDatum n) hA q :=
@@ -494,6 +494,15 @@ theorem twelvePoint_hbig_honest (inp : ClassicalG0Inputs)
 
 /-! ## §4 THE FL-SHAPE RESIDUE AT ℙⁿ — the ambient vanishing gate, named -/
 
+private theorem pure_from_along {V : SmoothProjectiveComplexScheme}
+    {A : AnalytificationData V} (D : HodgeBigradedBettiData V)
+    (h : D.analytification = A) (p : ℕ)
+    (hp : (GSTCanonicalOrbitLaws.hodgeBigradingAlong D h.symm p).ppComponent = ⊤) :
+    (D.hodgeBigrading p).ppComponent = ⊤ := by
+  subst A
+  rw [GSTCanonicalOrbitLaws.hodgeBigradingAlong_rfl] at hp
+  exact hp
+
 /-- **THE FL-SHAPE AT ℙⁿ: PURITY BELOW THE CUTOFF (DERIVED) + THE AMBIENT
 VANISHING GATE ABOVE.**  The transported composite for records whose
 pure-(p,p) identification is known only below the ℙⁿ cutoff: weights
@@ -508,15 +517,15 @@ is exactly what the all-weights identification route
 face at ℙⁿ is a TWIN ROUTE, not a prerequisite. -/
 theorem projective_hbig_of_cutoffGates (n : ℕ) (inp : ClassicalG0Inputs)
     (D : HodgeBigradedBettiData (projectiveWorld n))
-    (hDbig : ∀ q : ℕ,
-      D.hodgeBigrading q = theProjectiveHodgeBigrading.bigrading n q)
     (hDA : D.analytification = projectiveWorldAnalytification n)
+    (hDbig : ∀ q : ℕ,
+      GSTCanonicalOrbitLaws.hodgeBigradingAlong D hDA.symm q = theProjectiveHodgeBigrading.bigrading n q)
     (hA : inp.analytification (projectiveWorld n) = D.analytification)
     (hid : ∀ q : ℕ, 1 ≤ q →
       inp.hodgeBigrading (projectiveWorld n) q =
         purePPBigrading
           (RationalSingularCohomology (inp.analytification (projectiveWorld n)) (2 * q))
-          (2 * q))
+          q)
     (B : AmbientProjectiveCohomologyData) :
     ∀ q : ℕ, inp.hodgeBigrading (projectiveWorld n) q =
       GSTCanonicalOrbitLaws.hodgeBigradingAlong D hA q := by
@@ -528,6 +537,7 @@ theorem projective_hbig_of_cutoffGates (n : ℕ) (inp : ClassicalG0Inputs)
       · exact FL_PURITY_of_purePPIdentification inp (q' + 1)
           (hid (q' + 1) (by omega))
       · refine ppComponent_hodgeBigradingAlong_of_pure D hA (q' + 1) ?_
+        apply pure_from_along D hDA (q' + 1)
         rw [hDbig (q' + 1)]
         exact theProjectiveHodgeBigrading.pure n (q' + 1)
     · refine hbig_of_vanishing_at_any_world inp D hA (q' + 1) ?_
@@ -551,7 +561,7 @@ theorem canonical_projective_liaison_of_purePPIdentification
     (hid : ∀ q : ℕ, inp.hodgeBigrading (projectiveWorld n) q =
       purePPBigrading
         (RationalSingularCohomology (inp.analytification (projectiveWorld n)) (2 * q))
-        (2 * q))
+        q)
     (p : ℕ) :
     CanonicalGraphLetterHodgeLiaisonAt inp (projectiveWorld n) p :=
   canonical_projective_liaison n inp hA

@@ -168,6 +168,7 @@ open GSTWeightZeroFoldSupply
 open GSTWeaponPackaging
 open GSTLiveChartCollapse
 
+open GSTSphereUnionComponents
 namespace GSTSupplyLedgerCensus
 
 /-! ## §0 The census row form

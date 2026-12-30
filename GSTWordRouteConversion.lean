@@ -307,7 +307,7 @@ theorem supplySpan_eq_top_of_datumMatrixUnitLetters
   refine Submodule.smul_mem _ _ ?_
   obtain ⟨R, hR, hRop⟩ := h (j, k)
   rw [← hRop]
-  exact Submodule.subset_span (Set.mem_range_self ⟨R, hR⟩)
+  exact Submodule.subset_span ⟨⟨R,hR⟩,rfl⟩
 
 /-- **THE CONVERSION AT THE S-2 SPANNING FACE.**  Where the chart matrix units
 are all single letters, the word route converts: the supply span is `⊤`, the
@@ -441,7 +441,7 @@ theorem lineZeroPairLetter_hodgeOperator_eq_chartMatrixUnit (M : ℕ) [NeZero M]
     have hic : ¬ ((⟨i.val, lineCastUp_val_lt M i⟩ : Fin M) =
         ⟨k.val, lineCastUp_val_lt M k⟩) := by
       intro hcon
-      exact hik (Fin.val_inj.mp (congrArg Fin.val hcon))
+      exact hik (Fin.ext (congrArg Fin.val hcon))
     apply Subtype.ext
     show lineZeroShiftOperator M ⟨k.val, lineCastUp_val_lt M k⟩
         ⟨j.val, lineCastUp_val_lt M j⟩ (lineZeroBasis M ω i).1 = _

@@ -96,6 +96,7 @@ open GSTQuadricCompositionSupply
 open GSTCorrespondenceComp
 open GSTQuadricRulingLetterSupply
 
+open GSTClassicalHodgeCycleOperatorNaturality
 namespace GSTRulingProjectorsRealized
 
 /-! ## §1 The abstract ruling-projector laws (the letter level) -/
@@ -195,7 +196,7 @@ the ROUND-5 order names): the composite pair's cohomological operator IS the
 composite of the two cohomological operators, by `rfl` (the strike's
 `pairComp_bridge`, GSTCompositionStrike.lean:241-243, restated in full). -/
 theorem pairComp_cohomologyOperator (P Q : CycleClassOperatorPair V H p) :
-    (P.comp Q).cohomologyOperator =
+    (GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra.CycleClassOperatorPair.comp P Q).cohomologyOperator =
       P.cohomologyOperator.comp Q.cohomologyOperator := rfl
 
 /-- **THE PAIR-LEVEL FIBER TRACE** — the composite pair's action on the Hodge
@@ -227,7 +228,7 @@ variable (m : ℕ) [NeZero m] (A : AnalytificationData (quadricWorld m))
   (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
   (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
   (hZAB : LinearIndependent ℚ (![Z_A, Z_B] : Fin 2 → codimensionCycles (quadricWorld m).X m))
-  (hswap : QuadricRulingSeedSwap m Z_A Z_B)
+  (hswap : GSTQuadricRulingWordRouteC.QuadricRulingSeedSwap m Z_A Z_B)
 
 /-- **THE REALIZED FIRST RULING PROJECTOR IS A PROJECTOR.**  `P₀ = E₀₀`
 realized (`quadricDiagLetterC`, the h₀ gate's geometry with the diagonal

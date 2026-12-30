@@ -193,6 +193,7 @@ open GSTWeightZeroGateDischarge
 open GSTClassicalHodgeStage2GSemanticRigidity
 open GSTArbitraryChargeLayer
 
+open GSTProjectiveHodgeBigrading
 namespace GSTCorpusCorrections
 
 /-! ## §1 R1 — THE ZERO-CLASS-MAP REFUTATION ENGINE (the one-line witness chain) -/
@@ -333,7 +334,7 @@ theorem zero_charge_witness (V : SmoothProjectiveComplexScheme) (p ell : ℕ) :
             delta (GSTArbitraryWorldExactness.red V p ell a) = 0 :=
   ⟨CodimensionPoint V.X p →₀ ZMod ell,
     GSTArbitraryWorldExactness.readSpace_addCommGroup V p ell,
-    0,
+    { toFun := fun _ => 0, map_zero' := rfl, map_add' := fun _ _ => (zero_add _).symm },
     GSTArbitraryWorldExactness.readSpace_int_torsion V p ell,
     fun _ => rfl⟩
 
@@ -345,7 +346,7 @@ nonvanishing conjunct detects nothing (the vanishing world
 `deltaVanish_extract` in disguise). -/
 theorem positiveWeightChargeCondition_zero_satisfiable
     (V : SmoothProjectiveComplexScheme) (p ell : ℕ) :
-    PositiveWeightChargeCondition V p ell :=
+    PositiveWeightChargeCondition.{0} V p ell :=
   zero_charge_witness V p ell
 
 /-- **THE CORRECTED REFERENCE SHAPE (the nonvanishing conjunct IN THE
@@ -370,8 +371,8 @@ the converse direction is exactly the open Bockstein content the original
 condition conflates with triviality. -/
 theorem positiveWeightChargeConditionNonvanishing_implies
     (V : SmoothProjectiveComplexScheme) (p ell : ℕ)
-    (h : PositiveWeightChargeConditionNonvanishing V p ell) :
-    PositiveWeightChargeCondition V p ell := by
+    (h : PositiveWeightChargeConditionNonvanishing.{u} V p ell) :
+    PositiveWeightChargeCondition.{u} V p ell := by
   obtain ⟨T, instT, delta, hT, hzero, -⟩ := h
   exact ⟨T, instT, delta, hT, hzero⟩
 

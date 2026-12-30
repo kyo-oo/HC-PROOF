@@ -231,8 +231,8 @@ theorem response_mem_prefixBoundedWordSpan (P : GSTPersistentDFold.Program I D A
         (Submodule.add_mem _
           (prefixBoundedWordSpan_preComp P schedule n ih.1)
           (prefixBoundedWordSpan_mem_mono P schedule (by omega) ih.2))
-        (Submodule.subset_span ⟨([], n),
-          fun k hk => absurd hk (by simp), by simp, rfl⟩)
+        (Submodule.subset_span ⟨[], n,
+          by simp, by simp, rfl⟩)
     · exact prefixBoundedWordSpan_mem_mono P schedule (by omega) ih.1
 
 /-- The depth-indexed law refines the anchor's unbounded composed-word law:
@@ -319,6 +319,8 @@ theorem pairProgram_responseClass_mem_prefixBounded (H : HodgeBigradedBettiData 
     (pairProgram H p I D pairs sources) schedule n).1
   unfold prefixBoundedWordSpan at h
   show postComp (H.cycleClass p) ((pairProgram H p I D pairs sources).response schedule n).2 ∈ _
+  generalize (pairProgram H p I D pairs sources).response schedule n = u at h ⊢
+  generalize u.2 = x at h ⊢
   induction h using Submodule.span_induction with
   | mem y hy =>
     obtain ⟨w, j, hw, hlen, rfl⟩ := hy

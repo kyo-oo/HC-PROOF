@@ -190,7 +190,7 @@ theorem realizedWordSupplySpan_of_word (V : SmoothProjectiveComplexScheme)
         wordHodgeOperator V H p W hW = L) :
     L ∈ RealizedWordSupplySpan V H p := by
   obtain ⟨W, hW, rfl⟩ := h
-  exact Submodule.subset_span (Set.mem_range_self ⟨W, hW⟩)
+  exact Submodule.subset_span ⟨⟨W,hW⟩,rfl⟩
 
 /-- **THE ONE-LETTER WORD IS HODGE-COMPATIBLE WHEN ITS LETTER IS** — the §1
 packaging bridge (the letter's compatibility transfers through the one-letter
@@ -303,7 +303,7 @@ theorem wordHodgeOperator_append (V : SmoothProjectiveComplexScheme)
 
 /-- **THE WEIGHT-SCALED WORD** — the word algebra's scalar law: scaling every
 letter's weight by `c` scales the word's pair by `c`. -/
-def scaleWord {c : ℚ} {V : SmoothProjectiveComplexScheme}
+def scaleWord (c : ℚ) {V : SmoothProjectiveComplexScheme}
     {H : HodgeBigradedBettiData V} {p : Nat}
     (W : RealizedCorrespondenceWord V H p) : RealizedCorrespondenceWord V H p :=
   W.map (fun qr => (c * qr.1, qr.2))
@@ -668,6 +668,7 @@ theorem quadricWordFactory_saturation
           (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) 1]
       exact (diagLetter_sum_eq_id
         (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap)).symm
+    dsimp only
     rw [show chartMatrixUnit
           (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) 0 0 =
         (LinearMap.id : Module.End ℚ (ClassicalHodgeFiber (quadricWorld m)
