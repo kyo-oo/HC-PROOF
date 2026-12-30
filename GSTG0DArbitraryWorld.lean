@@ -48,7 +48,7 @@ import GSTG0DebtPn
 import GSTG0GateDischargeGAGA
 import GSTClassicalHodgeGeometricSpineKernelReduction
 
-set_option maxHeartbeats 400000000
+set_option maxHeartbeats 1500000
 set_option maxRecDepth 1000000
 
 noncomputable section

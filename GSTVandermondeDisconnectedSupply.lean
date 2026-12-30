@@ -176,7 +176,7 @@ noncomputable def componentClassFiber (N : ℕ) [NeZero N] (i : Fin N) :
     ClassicalHodgeFiber (finitePointWorld N) (finitePointHodgeData N) 0 :=
   ⟨finitePointComponentClass N i,
     by
-      rw [rationalHodgeSubspace_eq_top_of_degree_zero (finitePointHodgeData N)]
+      erw [rationalHodgeSubspace_eq_top_of_degree_zero (finitePointHodgeData N)]
       exact Submodule.mem_top⟩
 
 /-- The component fiber class's underlying class (definitional). -/
@@ -207,7 +207,7 @@ theorem componentProjectorLetter_op_seed (N : ℕ) [NeZero N] (i : Fin N) :
       finitePointComponentClass N i := by
     have hop : (componentProjectorLetter N i).cohomologyOperator =
         matrixUnitOp N i i := rfl
-    rw [hop, augmentation_seed_eq_sum_componentClass N, map_sum]
+    erw [hop, augmentation_seed_eq_sum_componentClass N, map_sum]
     rw [Finset.sum_eq_single i]
     · exact matrixUnitOp_ptClass_eq N i i i rfl
     · intro j _ hij
@@ -379,18 +379,18 @@ theorem projectorWord_op_eq_letterSum (N : ℕ) [NeZero N] (q : Fin N → ℚ) :
       (∑ i : Fin N, q i • (componentProjectorLetter N i).cohomologyOperator)
         (finitePointComponentClass N j) = q j • finitePointComponentClass N j := by
     intro j
-    rw [LinearMap.sum_apply]
+    erw [LinearMap.sum_apply]
     rw [Finset.sum_eq_single j]
-    · rw [LinearMap.smul_apply, componentProjectorLetter_op_self N j]
+    · erw [LinearMap.smul_apply, componentProjectorLetter_op_self N j]
     · intro i _ hij
-      rw [LinearMap.smul_apply,
+      erw [LinearMap.smul_apply,
         componentProjectorLetter_op_ne N i j (fun hcon => hij hcon.symm), smul_zero]
     · intro hcon
       exact absurd (Finset.mem_univ j) hcon
   apply Module.Basis.ext (finitePointComponentBasis N)
   intro j
   rw [finitePointComponentBasis_apply N j]
-  rw [hR j]
+  erw [hR j]
   exact hL j
 
 /-- The fiber-sum value bridge: the underlying class of a weighted fiber
@@ -441,8 +441,8 @@ theorem projectorFold_eq_letterSum (N : ℕ) [NeZero N] (q : Fin N → ℚ) :
   refine LinearMap.ext fun alpha => ?_
   apply Subtype.ext
   rw [hopval alpha, LinearMap.sum_apply]
-  rw [Finset.sum_congr rfl fun i _ => hsmul i alpha]
-  rw [projectorWord_op_eq_letterSum N q, LinearMap.sum_apply]
+  erw [Finset.sum_congr rfl fun i _ => hsmul i alpha]
+  erw [projectorWord_op_eq_letterSum N q, LinearMap.sum_apply]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [LinearMap.smul_apply, hletval i alpha]
 
@@ -476,9 +476,9 @@ theorem projectorFold_mem_supply (N : ℕ) [NeZero N] (q : Fin N → ℚ) :
           (finitePointHodgeData N) 0 // r.HodgeCompatible} =>
         r.1.hodgeOperator r.2)) := by
   rw [projectorFold_eq_letterSum N q]
-  exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span
-    (Set.mem_range_self ⟨componentProjectorLetter N i,
-      componentProjectorLetter_hodgeCompatible N i⟩))
+  refine Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ ?_
+  apply Submodule.subset_span
+  exact ⟨⟨componentProjectorLetter N i, componentProjectorLetter_hodgeCompatible N i⟩,rfl⟩
 
 /-! ## §4 The non-monogenic fence (span level) -/
 

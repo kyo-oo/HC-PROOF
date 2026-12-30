@@ -207,7 +207,7 @@ def emptyPacket : GSTPersistentDFold.Sigma GSTPermanentGeometryReserve.Address :
     (fun _ => (Option.none : GSTPermanentGeometryReserve.Address))
     (fun _ => (0 : ℚ))
 
-/-- **THE TASK-SIGNATURE EXTENSION.**  `GeometricTargetE inp P V p ell` —
+/- **THE TASK-SIGNATURE EXTENSION.**  `GeometricTargetE inp P V p ell` —
 the extension of the geometric target of the canonical family at the world
 `V`; the G0 input record is carried for interface uniformity and PROVABLY
 does not enter the space. -/
@@ -232,6 +232,9 @@ theorem geometricTargetE_input_independent {A B : Type*} [AddCommGroup A]
     (V : SmoothProjectiveComplexScheme) (p ell : ℕ) :
     GeometricTargetE inp P V p ell = GeometricTargetE inp' P V p ell :=
   rfl
+
+variable {A B : Type*} [AddCommGroup A] [Module ℚ A] [AddCommGroup B] [Module ℚ B]
+  {cl : A →ₗ[ℚ] B}
 
 /-- **THE CANONICAL ENRICHMENT WITH RESERVE**: every landed target `g`
 lifts to an extension with stage zero, the empty shape, the null exotic
@@ -260,7 +263,7 @@ def ofCoreWithResidual (P : GSTPersistentDFold.Program
   hstage := Nat.zero_le _
   hnav := by
     intro i x hx
-    exact Option.noConfusion hx
+    cases hx
   hpacket := rfl
   hexotic := by
     intro i
@@ -453,7 +456,7 @@ theorem lattice_remembered_in_reserve (P : GSTPersistentDFold.Program
     hstage := Nat.le_of_lt (GSTPermanentGeometryReserve.nat_lt_three_power shape.holes)
     hnav := by
       intro i x hx
-      exact Option.noConfusion hx
+      cases hx
     hpacket := hp.symm
     hexotic := by
       intro i

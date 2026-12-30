@@ -111,6 +111,7 @@ noncomputable section
 
 open CategoryTheory
 open AlgebraicGeometry
+open GSTGeometricRealizationStage2D GSTGeometricRealizationStage2F GSTGeometricRealizationStage2G
 open GSTQuadricWorld
 open GSTQuadricAnalytification
 open GSTSingularCohomologyMaps
@@ -149,11 +150,11 @@ theorem nontrivial_of_nonbounding_cycle (X : TopCat) (n : ℕ)
     Nontrivial ((singularChainsOf X).homology n) := by
   -- the cycle's kernel membership
   have hmem : z ∈ LinearMap.ker (ModuleCat.Hom.hom (chainShortComplex X n).g) :=
-    LinearMap.mem_ker.mpr hzc
+    hzc
   -- the iso roundtrip (ML-2's own receipts, :286-293)
   have hcomp : (chainHomologyIso X n).hom.hom.comp (chainHomologyIso X n).inv.hom =
       LinearMap.id :=
-    congrArg ModuleCat.Hom.hom (chainHomologyIso X n).hom_inv_id
+    congrArg ModuleCat.Hom.hom (chainHomologyIso X n).inv_hom_id
   have hround : (chainHomologyIso X n).hom.hom
       ((chainHomologyIso X n).inv.hom
         (Submodule.mkQ

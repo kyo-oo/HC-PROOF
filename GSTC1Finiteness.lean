@@ -157,7 +157,7 @@ DESIGNATED CI REPAIR POINTS (spelling seams only, no mathematical gap):
     A κ α β Z Z_A Z_B hZne hZAB hswap).analytification) 0) := hfd`.
 -/
 
-set_option maxHeartbeats 100000000
+set_option maxHeartbeats 1500000
 set_option maxRecDepth 1000000
 
 noncomputable section
