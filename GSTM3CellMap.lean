@@ -593,7 +593,7 @@ theorem m3CellMap_wave25_delta_coverage :
     fun n inp hA hpin => canonical_projective_weightZero_hcCellClosed_of_pin n inp hA hpin,
     fun N _ inp hA p hp => canonical_finitePoint_positiveWeight_hcCellClosed N inp hA p hp,
     fun inp hA p hp => canonical_twelvePoint_positiveWeight_hcCellClosed inp hA p hp,
-    fun B n p hp inp hA => canonical_projective_deadWeight_hcCellClosed B n p hp inp hA,
+    fun B n p inp hp hA => canonical_projective_deadWeight_hcCellClosed B n p hp inp hA,
     fun m _ G3 α β hαβ G5 QL QH p =>
       quadricResidueDatum_truncationZ_hcCellClosed m G3 α β hαβ G5 QL QH p,
     fun m _ G3 hM G5 QL QH =>

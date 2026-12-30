@@ -479,7 +479,7 @@ theorem quadTruncTowerPoint_coheight_ge (m : ℕ) (QP : QuadricTruncationPrimali
           quadTruncTowerPoint_lt m QP (by omega)
         have hone := Order.coheight_add_one_le hlt
         rw [Nat.cast_succ]
-        exact (add_le_add_right hprev 1).trans hone
+        exact (add_le_add_left hprev 1).trans hone
   exact key p (Nat.le_refl p)
 
 /-- **THE UPPER BOUND ALONE DISCHARGES GATE 2** — the packaging receipt for
@@ -497,7 +497,9 @@ theorem quadricTruncationLattice_of_coheight_le (m : ℕ)
     QuadricTruncationLattice m := by
   intro p hp
   refine ⟨quadTruncTowerPoint m QP p hp, quadTruncTowerPoint_asIdeal m QP p hp, ?_⟩
-  exact le_antisymm (hup p hp) (quadTruncTowerPoint_coheight_ge m QP hp)
+  apply le_antisymm
+  · exact hup p hp
+  · exact quadTruncTowerPoint_coheight_ge m QP hp
 
 /-! ## Receipts
 

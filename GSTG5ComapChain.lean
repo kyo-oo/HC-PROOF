@@ -752,7 +752,7 @@ theorem quadricRulingLatticeA_coheight_ge (m : ℕ) [NeZero m]
   calc ((k : ℕ) : ℕ∞) + 1 ≤
       Order.coheight (quadTruncTowerPoint (k + 1) QP k (by omega)) + 1 := by
         gcongr
-        exact htower
+
     _ ≤ Order.coheight (quadricRulingPointA (k + 1)) := hone
 
 /-- **G5-A'S FIRST CONJUNCT FIRES FROM THE UPPER BOUND ALONE** — the
