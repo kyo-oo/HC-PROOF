@@ -220,7 +220,8 @@ noncomputable def word (c a b : ℚ) : Module.End ℚ Wit :=
   c • (1 : Module.End ℚ Wit) + (a • X + b • Y)
 
 theorem word_apply (c a b : ℚ) (w : Wit) :
-    word c a b w = c • w + a • X w + b • Y w := rfl
+    word c a b w = c • w + a • X w + b • Y w := by
+  simp only [word, LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
 
 /-- Every word of the witness world is a scalar plus a square-zero letter. -/
 theorem word_sub_sq (c a b : ℚ) :
@@ -247,8 +248,9 @@ theorem witness_not_cyclic (c a b : ℚ) (z : Wit) :
     exact pow_mem_of_sub_sq _ c (word_sub_sq c a b) z n
   have hcard := finrank_span_le_card (R := ℚ)
     (Set.range (![z, word c a b z] : Fin 2 → Wit))
-  rw [Set.toFinset_card, Fintype.card_range_le, Fintype.card_fin, hle,
-    Submodule.finrank_top, Module.finrank_fin_fun] at hcard
+  have hcr : Fintype.card (Set.range (![z, word c a b z] : Fin 2 → Wit)) ≤ 2 := by
+    simpa using Fintype.card_range_le (![z, word c a b z] : Fin 2 → Wit)
+  rw [Set.toFinset_card, hle, Submodule.finrank_top, Module.finrank_fin_fun] at hcard
   omega
 
 /-- Every basis target of the witness world is reached by an honest (word, seed). -/
