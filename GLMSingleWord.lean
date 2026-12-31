@@ -323,7 +323,7 @@ theorem pow_apply_of_quadratic (W : Module.End ℚ F) (c : ℚ) (h : W * W = c �
   induction n with
   | zero => simpa using hWW
   | succ n ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, map_smul]
+      rw [pow_succ', Module.End.mul_apply, Module.End.mul_apply, ih, map_smul]
 
 /-- A word with `W * W = c • W` (a quadratic minimal polynomial) has Krylov span of rank at
 most two: its whole orbit from `z` lies in `span {z, W z}`. -/
