@@ -2428,3 +2428,46 @@ roots = ["GSTNativeSharedUnitMultijet"]
 [[lean_lib]]
 name = "GSTNativeBilinearPrimePencilLib"
 roots = ["GSTNativeBilinearPrimePencil"]
+
+
+# Native exact original-X multi-axis support creation and verified local Jacobian dependency spine.
+[[lean_lib]]
+name = "GSTNativeMultiAxisBirthLib"
+roots = [
+  "GSTNativeActualAffineBilinear",
+  "GSTNativeActualHomogeneousLength",
+  "GSTNativeActualModelJets",
+  "GSTNativeActualNormalDimension",
+  "GSTNativeActualOffBankJets",
+  "GSTNativeActualPencilEquations",
+  "GSTNativeActualPointScalar",
+  "GSTNativeActualPrimeBank",
+  "GSTNativeActualSupportJet",
+  "GSTNativeAugmentedAxisCover",
+  "GSTNativeBilinearCenterSource",
+  "GSTNativeBilinearSupportCreation",
+  "GSTNativeCommonCoefficientModel",
+  "GSTNativeCommonMaskFamily",
+  "GSTNativeGeometricPerturbBank",
+  "GSTNativeGlobalPencilEncoder",
+  "GSTNativeGlobalPerturbBank",
+  "GSTNativeHomogeneousBilinearPencil",
+  "GSTNativeHomogeneousCutGeneration",
+  "GSTNativeLocalCutGeneration",
+  "GSTNativeModelJetCertificate",
+  "GSTNativeModelTangentBasis",
+  "GSTNativeMultiaxisSupportField",
+  "GSTNativeNormalDerivationRegularity",
+  "GSTNativeNormalizedGenerator",
+  "GSTNativePaddedPencilScreen",
+  "GSTNativePencilCoefficientModel",
+  "GSTNativePencilExactSupport",
+  "GSTNativePencilPointMatrices",
+  "GSTNativePhaseSupportFamily",
+  "GSTNativePointRankScreen",
+  "GSTNativePointTangentRank",
+  "GSTNativeProjectiveScalar",
+  "GSTNativePulseCycleAssembly",
+  "GSTNativeScreenedPencilEncoder",
+  "GSTNativeSevenAxisBirth",
+]
