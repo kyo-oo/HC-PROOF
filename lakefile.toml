@@ -2390,3 +2390,8 @@ roots = [
   "GSTNativeSheafLocalJacobian",
   "GSTQuantaFluxNativeResearch"
 ]
+
+# GLM (Session 036): the single-word obligation, abstract Mathlib-only lemmas.
+[[lean_lib]]
+name = "GLMUniversal"
+roots = ["GLMSingleWord"]

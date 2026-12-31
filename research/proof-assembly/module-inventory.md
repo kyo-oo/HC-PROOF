@@ -10,9 +10,9 @@ Total modules: 1788; active cone: 228; diagnostic-only cone: 90.
 | [CardinalWorlds](../../CardinalWorlds.lean) | active | finite line, original X, quadric | 0 | 4 |
 | [CardinalWorldsPrefixClassifier](../../CardinalWorldsPrefixClassifier.lean) | research/archive | — | 2 | 1 |
 | [CardinalWorldsV2](../../CardinalWorldsV2.lean) | research/archive | — | 1 | 1 |
-| [CheckRound1123](../../CheckRound1123.lean) | research/archive | — | 29 | 0 |
 | [ComparatorSmokeChallenge](../../ComparatorSmokeChallenge.lean) | research/archive | — | 0 | 1 |
 | [ComparatorSmokeSolution](../../ComparatorSmokeSolution.lean) | research/archive | — | 0 | 1 |
+| [GLMSingleWord](../../GLMSingleWord.lean) | research/archive | — | 0 | 1 |
 | [GST2DMixedEmergence](../../GST2DMixedEmergence.lean) | active | finite line, original X, original twelve-cell, quadric | 0 | 4 |
 | [GST2DMixedEmergenceUpgrade](../../GST2DMixedEmergenceUpgrade.lean) | active | finite line, original X, quadric | 1 | 4 |
 | [GSTActualXHodgeResidualProjection](../../GSTActualXHodgeResidualProjection.lean) | research/archive | original X | 7 | 0 |
