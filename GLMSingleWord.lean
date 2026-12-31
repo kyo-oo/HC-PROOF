@@ -17,6 +17,10 @@ Mathlib is the only dependency.
   obligation is strictly stronger than "a cycle for each target".
 * `GLMSingleWord.witness_no_push`      : the abstract Quanta-Flux push fails at the witness
   world although Hodge holds there: the push is strictly stronger than the Hodge statement.
+* `GLMSingleWord.pow_mem_of_quadratic` : a word with `W² = c • W` has Krylov span of rank at
+  most two; `GLMSingleWord.smulRight_orbit_mem` specialises this to the rank-one shape
+  `v ↦ f v • β` of the owner's `quadricFoldOperatorOf` (the cohomology operator of
+  `rulingCompositePair`). That candidate word is cyclic only on fibres of rank at most two.
 * `GLMSingleWord.blind_subtraction`     : a read blind to the whole native image cannot see
   subtraction of old packets.
 -/
@@ -304,7 +308,75 @@ theorem witness_no_push :
 
 end Witness
 
-/-! ## 4. Blind reads -/
+/-! ## 4. Rank-one words: the shape of the owner's fold operator -/
+
+section RankOne
+
+variable {F : Type*} [AddCommGroup F] [Module ℚ F]
+
+/-- Pointwise form of `W * W = c • W`. -/
+theorem pow_apply_of_quadratic (W : Module.End ℚ F) (c : ℚ) (h : W * W = c • W) (z : F)
+    (n : ℕ) : (W ^ n) (W (W z)) = c • (W ^ n) (W z) := by
+  have hWW : W (W z) = c • W z := by
+    have hz := LinearMap.congr_fun h z
+    rwa [Module.End.mul_apply, LinearMap.smul_apply] at hz
+  induction n with
+  | zero => simpa using hWW
+  | succ n ih =>
+      rw [pow_succ', Module.End.mul_apply, pow_succ', Module.End.mul_apply, ih, map_smul]
+
+/-- A word with `W * W = c • W` (a quadratic minimal polynomial) has Krylov span of rank at
+most two: its whole orbit from `z` lies in `span {z, W z}`. -/
+theorem pow_mem_of_quadratic (W : Module.End ℚ F) (c : ℚ) (h : W * W = c • W) (z : F) :
+    ∀ n, (W ^ n) z ∈ Submodule.span ℚ (Set.range (![z, W z] : Fin 2 → F)) := by
+  have hz : z ∈ Submodule.span ℚ (Set.range (![z, W z] : Fin 2 → F)) := by
+    have := Submodule.subset_span (R := ℚ) (s := Set.range (![z, W z] : Fin 2 → F))
+      (Set.mem_range_self 0)
+    rwa [Matrix.cons_val_zero] at this
+  have hWz : W z ∈ Submodule.span ℚ (Set.range (![z, W z] : Fin 2 → F)) := by
+    have := Submodule.subset_span (R := ℚ) (s := Set.range (![z, W z] : Fin 2 → F))
+      (Set.mem_range_self 1)
+    rwa [Matrix.cons_val_one, Matrix.cons_val_zero] at this
+  intro n
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+      rcases n with _ | _ | k
+      · exact hz
+      · exact hWz
+      · have e : (W ^ (k + 2)) z = c • (W ^ (k + 1)) z := by
+          rw [← pow_add, Module.End.mul_apply, pow_two, Module.End.mul_apply,
+            pow_apply_of_quadratic W c h z k, pow_succ, Module.End.mul_apply]
+        rw [e]
+        exact Submodule.smul_mem _ _ (ih (k + 1) (by omega))
+
+/-- The rank-one word `v ↦ f v • β` (the shape of the owner's `quadricFoldOperatorOf`,
+GSTQuadricRulingLetterSupply.lean:139-145) satisfies `W * W = f β • W`. -/
+theorem smulRight_sq (f : F →ₗ[ℚ] ℚ) (β : F) :
+    (LinearMap.smulRight f β : Module.End ℚ F) * (LinearMap.smulRight f β : Module.End ℚ F) =
+      f β • (LinearMap.smulRight f β : Module.End ℚ F) := by
+  ext v
+  simp [LinearMap.smulRight_apply, Module.End.mul_apply, LinearMap.smul_apply, map_smul,
+    smul_smul, mul_comm]
+
+/-- **Obstruction on the candidate word.** The orbit of a rank-one word from any seed lies
+in `span {z, β}`. A rank-one word is cyclic only on fibres of dimension at most two. -/
+theorem smulRight_orbit_mem (f : F →ₗ[ℚ] ℚ) (β : F) (z : F) (n : ℕ) :
+    ((LinearMap.smulRight f β : Module.End ℚ F) ^ n) z ∈
+      Submodule.span ℚ (Set.range (![z, β] : Fin 2 → F)) := by
+  have h := pow_mem_of_quadratic (LinearMap.smulRight f β : Module.End ℚ F) (f β)
+    (smulRight_sq f β) z n
+  refine h.trans ?_
+  refine Submodule.span_le.2 (Set.range_subset_iff.2 ?_)
+  intro i
+  fin_cases i
+  · simpa using Submodule.subset_span (s := Set.range (![z, β] : Fin 2 → F))
+      (Set.mem_range_self (0 : Fin 2))
+  · simpa using Submodule.subset_span (s := Set.range (![z, β] : Fin 2 → F))
+      (Set.mem_range_self (1 : Fin 2))
+
+end RankOne
+
+/-! ## 5. Blind reads -/
 
 section Blind
 
@@ -339,5 +411,8 @@ end Blind
 #print axioms witness_no_push
 #print axioms blind_subtraction
 #print axioms sign_separation_iff
+#print axioms pow_mem_of_quadratic
+#print axioms smulRight_sq
+#print axioms smulRight_orbit_mem
 
 end GLMSingleWord
