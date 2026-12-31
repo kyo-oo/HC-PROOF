@@ -107,6 +107,37 @@ theorem numerator_first_order (d : ℕ) (c : ℕ → R) (a b invb e : R)
       selector_first_order d c (a*invb) (e*invb) he']
   ring
 
+
+/-- Unique first-order normal correction when the actual derivative is
+a unit and the defect is square-zero. -/
+theorem selector_sqzero_lift (d : ℕ) (c : ℕ → R) (x v : R)
+    (hv : difference d c x x * v = 1)
+    (hf : value d c x * value d c x = 0) :
+    ∃! e : R, e * e = 0 ∧ value d c (x+e) = 0 := by
+  let e : R := -(value d c x) * v
+  have he : e*e = 0 := by
+    change (-(value d c x)*v)*(-(value d c x)*v)=0
+    calc
+      _ = (value d c x * value d c x)*(v*v) := by ring
+      _ = 0 := by rw [hf, zero_mul]
+  have hed : e * difference d c x x = -(value d c x) := by
+    change (-(value d c x)*v)*difference d c x x = _
+    calc
+      _ = -(value d c x) * (difference d c x x * v) := by ring
+      _ = _ := by rw [hv, mul_one]
+  have hfirst := selector_first_order d c x e he
+  rw [hed] at hfirst
+  have hroot : value d c (x+e)=0 := by linear_combination hfirst
+  refine ⟨e, ⟨he,hroot⟩, ?_⟩
+  intro y hy
+  have hyfirst := selector_first_order d c x y hy.1
+  rw [hy.2] at hyfirst
+  have hyd : y*difference d c x x = -(value d c x) := by
+    linear_combination -hyfirst
+  calc
+    y = (y * difference d c x x) * v := by rw [mul_assoc, hv, mul_one]
+    _ = e := by rw [hyd]
+
 section Field
 variable {K : Type*} [Field K]
 
