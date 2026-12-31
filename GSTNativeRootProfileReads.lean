@@ -1,4 +1,8 @@
-import Mathlib
+import Mathlib.Data.Nat.Choose.Basic
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
 /-! Arithmetic receipts for literal finite root-profile parameter maps.
 Actual generic degrees, source supports and true class reads are separately
 authenticated geometry. Research draft, uncompiled. -/
