@@ -117,4 +117,18 @@ end Domain
 theorem symmetric_difference_exponent (a b : ℕ) :
     (a-b)+(b-a) = max a b - min a b := by omega
 
+
+/-- The explicit section-degree budget for a finite weighted normal bank
+is bounded by twice its weighted geometric degree plus one. -/
+theorem weighted_degree_cap {ι : Type*} (s : Finset ι) (w δ : ι → ℕ)
+    (hw : ∀ i ∈ s, 1 ≤ w i) :
+    1 + ∑ i ∈ s, (w i + 1) * δ i ≤
+      1 + 2 * (∑ i ∈ s, w i * δ i) := by
+  apply Nat.add_le_add_left
+  rw [Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro i hi
+  rw [← mul_assoc]
+  exact Nat.mul_le_mul_right _ (by have h := hw i hi; omega)
+
 end GSTNativeWeightedSupport
