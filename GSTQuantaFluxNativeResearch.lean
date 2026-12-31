@@ -284,6 +284,11 @@ import GSTNativeSimultaneousBranchDenominator
 import GSTNativeSpecializationTransport
 import GSTNativeTinyAffineAvoidance
 
+import GSTNativeComplementSubordinate
+import GSTNativeGlobalOrientationCocycle
+import GSTNativeSmallOrientationGlue
+import GSTNativeSmallSupportedCocycle
+
 /-! Unified additive compile target for the previous native research drafts.
 All imports remain independently auditable; an import is not a proof of any
 paper-level geometric obligation. Astra's actual scheduler, orbit and escape are integrated verbatim. -/
