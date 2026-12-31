@@ -56,8 +56,22 @@ import GSTSConstructionField
 import GSTSWave
 import GSTQuantaFlux
 import GSTQuantaFluxSourceWindow
+import GSTPermanentDivision
+import GSTSPhysicalRepair
+import GSTSReverseFold
+import GSTSPulseWord
+import GSTSPulseGlobalMax
+import GSTSJointSearch
+import GSTSOriginalWord
+import GSTSExactSearch
+import GSTSRootReturn
+import GSTSOriginalReturn
+import GSTSLocalRepair
+import GSTSLocalChart
+import GSTSPhysicalWord
+import GSTQuantaFluxOrbit
+import GSTQuantaFluxEscape
 
 /-! Unified additive compile target for the previous native research drafts.
 All imports remain independently auditable; an import is not a proof of any
-paper-level geometric obligation. Astra's actual scheduler is integrated; orbit and escape
-modules live on its pinned branch pending compatible integration. -/
+paper-level geometric obligation. Astra's actual scheduler, orbit and escape are integrated verbatim. -/
