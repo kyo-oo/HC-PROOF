@@ -59,7 +59,7 @@ theorem actual_unit_scalar_extinction (f:R) (h:Module.length R (R ⧸ jac (K:=K)
   maximal_scalar_length f (maximal_of_length_one f h) t
 
 section Tangent
-variable {I J : Type u} [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J]
+variable {I J : Type*} [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J]
 
 def phasePotential (x:I→R) (y:J→R) (s:K) (t:J→K) : R :=
   (∑ i,x i^2)+algebraMap K R s+∑ j,algebraMap K R (t j)*y j

@@ -2492,3 +2492,14 @@ roots = [
   "GSTNativeVerticalPhasePulse",
   "GSTNativeWeightedPrimitive",
 ]
+
+
+# Exact full relative vertical ideal, residue and fixed-seam actual read.
+[[lean_lib]]
+name = "GSTNativeRelativeVerticalLib"
+roots = [
+  "GSTNativeRelativeVertical",
+  "GSTNativeRelativeVerticalResidue",
+  "GSTNativeHomogeneousVerticalPulse",
+  "GSTNativeFixedActualSeamRead",
+]
