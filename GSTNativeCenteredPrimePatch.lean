@@ -130,7 +130,82 @@ theorem genuine_center_nonzero (P : Fin 3 → Ideal R)
       exact ((hp 2).mem_or_mem hz).elim ih (hT 2)
   exact ((hp 2).mem_or_mem hm2).elim h14 (hpow _)
 
+/-- Each of the actual generic incoming section values is independent of
+the opposite patch, modulo its true ideal power; the center retains
+the nonlinear interaction, with a common normalization T^(2d). -/
+theorem genuine_prime_interaction (P : Fin 3 → Ideal R)
+    (hp : ∀ i,(P i).IsPrime)
+    (hincomp : ∀ i j,i≠j → ¬ P j ≤ P i) (m : Nat) :
+    ∃ T f g:R,(∀ i,T∉P i) ∧ ∀ H a b:R,
+      sectionAt T f g H a b (m*m)-T^(2*(m*m))*(H+a) ∈ (P 0)^m ∧
+      sectionAt T f g H a b (m*m)-T^(2*(m*m))*(H+b) ∈ (P 1)^m ∧
+      sectionAt T f g H a b (m*m)-T^(2*(m*m))*(H+a+b+a*b) ∈ (P 2)^m := by
+  obtain ⟨T,f,g,hT,hf0,hg0,hf1,hg1,hf2,hg2⟩:=genuine_prime_patch P hp hincomp m
+  refine ⟨T,f,g,hT,fun H a b=>⟨?_,?_,?_⟩⟩
+  · have he : sectionAt T f g H a b (m*m)-T^(2*(m*m))*(H+a)=
+        a*T^(m*m)*(f-T^(m*m))+b*T^(m*m)*g+a*b*f*g := by
+      unfold sectionAt
+      rw [mul_comm 2 (m*m),pow_mul,pow_two]
+      ring
+    rw [he]
+    exact ((P 0)^m).add_mem
+      (((P 0)^m).add_mem (((P 0)^m).mul_mem_left _ hf0) (((P 0)^m).mul_mem_left _ hg0))
+      (((P 0)^m).mul_mem_left _ hg0)
+  · have he : sectionAt T f g H a b (m*m)-T^(2*(m*m))*(H+b)=
+        a*T^(m*m)*f+b*T^(m*m)*(g-T^(m*m))+a*b*g*f := by
+      unfold sectionAt
+      rw [mul_comm 2 (m*m),pow_mul,pow_two]
+      ring
+    rw [he]
+    exact ((P 1)^m).add_mem
+      (((P 1)^m).add_mem (((P 1)^m).mul_mem_left _ hf1) (((P 1)^m).mul_mem_left _ hg1))
+      (((P 1)^m).mul_mem_left _ hf1)
+  · have hfg : f*g-T^(2*(m*m)) ∈ (P 2)^m := by
+      have he : f*g-T^(2*(m*m))=(f-T^(m*m))*g+T^(m*m)*(g-T^(m*m)) := by
+        rw [mul_comm 2 (m*m),pow_mul,pow_two]
+        ring
+      rw [he]
+      exact ((P 2)^m).add_mem (((P 2)^m).mul_mem_right _ hf2) (((P 2)^m).mul_mem_left _ hg2)
+    have he : sectionAt T f g H a b (m*m)-T^(2*(m*m))*(H+a+b+a*b)=
+        a*T^(m*m)*(f-T^(m*m))+b*T^(m*m)*(g-T^(m*m))+a*b*(f*g-T^(2*(m*m))) := by
+      unfold sectionAt
+      rw [mul_comm 2 (m*m),pow_mul,pow_two]
+      ring
+    rw [he]
+    exact ((P 2)^m).add_mem
+      (((P 2)^m).add_mem (((P 2)^m).mul_mem_left _ hf2) (((P 2)^m).mul_mem_left _ hg2))
+      (((P 2)^m).mul_mem_left _ hfg)
+
+def primeSeam (P : Fin 3 → Ideal R) (m:Nat)
+    (L : R ⧸ (P 0)^m → ℚ) (Rr : R ⧸ (P 1)^m → ℚ) (base:ℚ) (f:R) : ℚ :=
+  L (Ideal.Quotient.mk ((P 0)^m) f)+ Rr (Ideal.Quotient.mk ((P 1)^m) f)+base
+
+def primeChargeContrast (charge:R→ℚ) (T f g H a b:R) (d:Nat) : ℚ :=
+  charge (sectionAt T f g H a b d)-charge (sectionAt T f g H a 0 d)-
+  charge (sectionAt T f g H 0 b d)+charge (sectionAt T f g H 0 0 d)
+
+/-- Any independent nonlinear incoming charges on the actual generic-prime
+ideal-power quotients cancel; the phase normalization is common. -/
+theorem genuine_prime_seam_cancel (P : Fin 3 → Ideal R)
+    (hp : ∀ i,(P i).IsPrime)
+    (hincomp : ∀ i j,i≠j → ¬ P j ≤ P i) (m : Nat) :
+    ∃ T f g:R,(∀ i,T∉P i) ∧ ∀ H a b:R,
+      ∀ (L:R ⧸ (P 0)^m→ℚ) (Rr:R ⧸ (P 1)^m→ℚ) (base:ℚ),
+      primeChargeContrast (primeSeam P m L Rr base) T f g H a b (m*m)=0 := by
+  obtain ⟨T,f,g,hT,h⟩:=genuine_prime_interaction P hp hincomp m
+  refine ⟨T,f,g,hT,fun H a b L Rr base=>?_⟩
+  have hL (a b:R) : Ideal.Quotient.mk ((P 0)^m) (sectionAt T f g H a b (m*m)) =
+      Ideal.Quotient.mk ((P 0)^m) (T^(2*(m*m))*(H+a)) :=
+    Ideal.Quotient.eq.mpr (h H a b).1
+  have hR (a b:R) : Ideal.Quotient.mk ((P 1)^m) (sectionAt T f g H a b (m*m)) =
+      Ideal.Quotient.mk ((P 1)^m) (T^(2*(m*m))*(H+b)) :=
+    Ideal.Quotient.eq.mpr (h H a b).2.1
+  simp only [primeChargeContrast,primeSeam,hL,hR,add_zero]
+  ring
+
 #print axioms genuine_prime_patch
 #print axioms genuine_centered_branch_birth
 #print axioms genuine_center_nonzero
+#print axioms genuine_prime_interaction
+#print axioms genuine_prime_seam_cancel
 end GSTNativeCenteredPrimePatch
