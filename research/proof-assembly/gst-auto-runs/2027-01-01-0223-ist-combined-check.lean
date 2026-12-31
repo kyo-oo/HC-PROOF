@@ -25,6 +25,8 @@ import GSTNativeTwoRulingGram
 import GSTNativeActualClosedCarrierExcision
 import GSTNativeActualClosedCarrierCocycle
 import GSTNativeActualClosedCarrierDetectorLocal
+import GSTNativeCompactCarrierHit
+
 #print axioms GSTNativeActualBinaryCoverSmallness.small_iff_carrier
 #print axioms GSTNativeActualBinaryCoverSmallness.chainGenerator_actual
 #print axioms GSTNativeActualBinaryCoverSmallness.carrier_generator_mem_range
@@ -153,3 +155,5 @@ import GSTNativeActualClosedCarrierDetectorLocal
 #print axioms GSTNativeActualClosedCarrierExcision.actualClosedChartQuotEquiv
 #print axioms GSTNativeActualClosedCarrierExcision.actualClosedChartQuotEquivZero
 #print axioms GSTNativeActualPuncturedBallRetraction.puncturedBallEquiv
+#print axioms GSTNativeCompactCarrierHit.finite_actual_carrier_bank
+#print axioms GSTNativeCompactCarrierHit.finite_bank_escape
