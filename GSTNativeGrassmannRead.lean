@@ -1,4 +1,12 @@
-import Mathlib
+import Mathlib.Data.Matrix.Diagonal
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.Data.Matrix.Basic
+import Mathlib.Data.Matrix.Mul
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Nat.Choose.Basic
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
 
 /-! Arithmetic checks for actual rank-return Grassmannian sources.
 The geometric fixed loci, class comparison, and flag tower integration are
