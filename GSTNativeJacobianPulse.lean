@@ -171,4 +171,23 @@ theorem ideals_eq_on_away_cover {S : Finset R}
       rw [h f hf]
     _ = K := (IsLocalization.ideal_eq_iInf_under_map_away hS K).symm
 
+
+/-- Verified unit and product-rule transformations on a genuine principal
+cover give equality of full global affine ideals, preserving multiplicity. -/
+theorem jacIdeal_eq_on_away_cover {S : Finset R}
+    (hS : Ideal.span (S : Set R) = ⊤) (f h : R) (g k : I → R)
+    (hlocal : ∀ s ∈ S, ∃ (u v : Localization.Away s)
+        (a : I → Localization.Away s),
+      u*v=1 ∧ algebraMap R _ h = u * algebraMap R _ f ∧
+      ∀ i, algebraMap R _ (k i) = u * algebraMap R _ (g i) + a i * algebraMap R _ f) :
+    jacIdeal h k = jacIdeal f g := by
+  apply ideals_eq_on_away_cover hS
+  intro s hs
+  obtain ⟨u,v,a,hu,hval,hrows⟩ := hlocal s hs
+  rw [map_jacIdeal, map_jacIdeal, hval]
+  have he : (fun i => algebraMap R (Localization.Away s) (k i)) =
+      fun i => u * algebraMap R (Localization.Away s) (g i) + a i * algebraMap R (Localization.Away s) f := funext hrows
+  rw [he]
+  exact unit_jacIdeal _ u v _ a hu
+
 end GSTNativeJacobianPulse
