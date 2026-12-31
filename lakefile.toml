@@ -2403,3 +2403,8 @@ roots = ["GSTNativeMixedSurviveRectangle"]
 [[lean_lib]]
 name = "GSTNativeWaveIIExteriorBirthLib"
 roots = ["GSTNativeWaveIIExteriorBirth"]
+
+# Actual centered native finite-order incoming patch interaction.
+[[lean_lib]]
+name = "GSTNativeCenteredPatchBirthLib"
+roots = ["GSTNativeMarkedFirstJet", "GSTNativeMarkedFiniteJet", "GSTNativeCenteredPatchBirth"]
