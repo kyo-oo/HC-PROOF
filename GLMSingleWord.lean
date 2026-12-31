@@ -15,6 +15,8 @@ Mathlib is the only dependency.
 * `GLMSingleWord.witness_not_cyclic`    : a world where every basis target has an honest
   (word, seed), the Hodge statement holds, and NO single word is cyclic. The common-word
   obligation is strictly stronger than "a cycle for each target".
+* `GLMSingleWord.witness_no_push`      : the abstract Quanta-Flux push fails at the witness
+  world although Hodge holds there: the push is strictly stronger than the Hodge statement.
 * `GLMSingleWord.blind_subtraction`     : a read blind to the whole native image cannot see
   subtraction of old packets.
 -/
@@ -221,7 +223,7 @@ noncomputable def word (c a b : ℚ) : Module.End ℚ Wit :=
 
 theorem word_apply (c a b : ℚ) (w : Wit) :
     word c a b w = c • w + a • X w + b • Y w := by
-  simp only [word, LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply]
+  simp only [word, LinearMap.add_apply, LinearMap.smul_apply, Module.End.one_apply, add_assoc]
 
 /-- Every word of the witness world is a scalar plus a square-zero letter. -/
 theorem word_sub_sq (c a b : ℚ) :
@@ -250,7 +252,7 @@ theorem witness_not_cyclic (c a b : ℚ) (z : Wit) :
     (Set.range (![z, word c a b z] : Fin 2 → Wit))
   have hcr : Fintype.card (Set.range (![z, word c a b z] : Fin 2 → Wit)) ≤ 2 := by
     simpa using Fintype.card_range_le (![z, word c a b z] : Fin 2 → Wit)
-  rw [Set.toFinset_card, hle, Submodule.finrank_top, Module.finrank_fin_fun] at hcard
+  rw [Set.toFinset_card, hle, finrank_top, Module.finrank_fin_fun] at hcard
   omega
 
 /-- Every basis target of the witness world is reached by an honest (word, seed). -/
@@ -265,6 +267,40 @@ theorem target_y : (word 0 0 1) (Pi.single 0 1) = Pi.single 2 1 := by
 /-- At the witness world the Hodge statement holds: every class is a cycle class. -/
 theorem witness_hodge : LinearMap.range (LinearMap.id : Wit →ₗ[ℚ] Wit) = ⊤ :=
   LinearMap.range_id
+
+/-- At the witness world no word moves the pivot `x` anywhere: the pivot is killed by both
+letters. -/
+theorem witness_push_fails (c a b : ℚ) :
+    (word c a b) (![0, 1, 0] : Wit) = c • (![0, 1, 0] : Wit) := by
+  rw [word_apply]
+  have hx : X (![0, 1, 0] : Wit) = 0 := by
+    rw [X_apply]
+    funext i
+    fin_cases i <;> simp
+  have hy : Y (![0, 1, 0] : Wit) = 0 := by
+    rw [Y_apply]
+    funext i
+    fin_cases i <;> simp
+  rw [hx, hy, smul_zero, smul_zero, add_zero, add_zero]
+
+/-- **The Quanta-Flux obstruction, abstracted.** In the witness world every word is
+licensed and every vector is a native pulse. The class `e₀` is seen by the reading
+`q = proj₀`; the pivot `x` is silent to `q` and read by `d = proj₁`; and NO word moves the
+pivot into sight of `q`. The push `∃ A, licensed ∧ quiet ∧ q (A z) ≠ 0` fails at this
+world although the Hodge statement holds there. A fresh native pulse with `q (cl Z) ≠ 0`
+exists (`Z = e₀`) but is not the image of the pivot under any word. -/
+theorem witness_no_push :
+    (LinearMap.proj 0 : Wit →ₗ[ℚ] ℚ) (![1, 0, 0] : Wit) ≠ 0 ∧
+    (LinearMap.proj 0 : Wit →ₗ[ℚ] ℚ) (![0, 1, 0] : Wit) = 0 ∧
+    (LinearMap.proj 1 : Wit →ₗ[ℚ] ℚ) (![0, 1, 0] : Wit) ≠ 0 ∧
+    ∀ c a b : ℚ, (LinearMap.proj 0 : Wit →ₗ[ℚ] ℚ)
+      ((word c a b) (![0, 1, 0] : Wit)) = 0 := by
+  refine ⟨?_, ?_, ?_, fun c a b => ?_⟩
+  · simp
+  · simp
+  · simp
+  · rw [witness_push_fails c a b]
+    simp
 
 end Witness
 
@@ -299,6 +335,8 @@ end Blind
 #print axioms pow_mem_of_sub_sq
 #print axioms witness_not_cyclic
 #print axioms witness_hodge
+#print axioms witness_push_fails
+#print axioms witness_no_push
 #print axioms blind_subtraction
 #print axioms sign_separation_iff
 
