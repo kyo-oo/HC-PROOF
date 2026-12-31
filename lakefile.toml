@@ -2576,3 +2576,18 @@ roots = [
   "GSTNativeActualCapGysin",
   "GSTNativeFiniteRootNavigation",
 ]
+
+
+[[lean_lib]]
+name = "GSTNativeJan1DualGeometrySupplementLib"
+roots = [
+  "GSTNativeFilteredConeComparison",
+  "GSTNativeDualCapFlagGrouping",
+  "GSTNativeDualFlagBlockSets",
+  "GSTNativeRelativeDiskAbsoluteBarrier",
+  "GSTNativeNormalChartOverlapHomotopy",
+  "GSTNativeNormalChartDerivativeBound",
+  "GSTNativeNonlinearComplexOrientation",
+  "GSTNativeComplexOrientationPath",
+  "GSTNativeComplexSphereOrientation",
+]
