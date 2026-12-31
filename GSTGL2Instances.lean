@@ -216,6 +216,20 @@ theorem canonicalShiftLetterSupply_iff_datum (inp : ClassicalG0Inputs)
       DatumShiftLetterSupply V (canonicalGenuineFamilyOf inp V) p n b :=
   Iff.rfl
 
+/-- **THE DATUM-LEVEL MATRIX-UNIT GATE — S-2 AT A DATUM** (the twin of W2-D's
+`CanonicalMatrixUnitLetterSupply`, GSTCanonicalGraphLetterSupply.lean:566-573,
+at a datum): every chart matrix unit `E_{j,k}` of the chart basis is the
+Hodge operator of a Hodge-compatible realized closed correspondence of the
+datum.  This is the spanning premise the BBHS assembler consumes
+(GSTHypothesisBBHSAssembler.lean:116-127). -/
+def DatumMatrixUnitLetterSupply (V : SmoothProjectiveComplexScheme)
+    (D : HodgeBigradedBettiData V) (p n : Nat)
+    (b : Module.Basis (Fin (n + 1)) ℚ (ClassicalHodgeFiber V D p)) : Prop :=
+  ∀ q : Fin (n + 1) × Fin (n + 1),
+    ∃ R : RealizedFiniteClosedCorrespondence V D p,
+    ∃ hR : R.HodgeCompatible,
+      R.hodgeOperator hR = chartMatrixUnit b q.1 q.2
+
 /-- **THE MATRIX-UNIT RECORD-SPELLING BRIDGE.**  The same bridge for the S-2
 face: W2-D's `CanonicalMatrixUnitLetterSupply`
 (GSTCanonicalGraphLetterSupply.lean:566-573) IS the datum-level gate
@@ -459,6 +473,7 @@ theorem corePointPairLetter_hodgeOperator_eq_chartMatrixUnit (M : ℕ)
     rw [hbj k,
       matrixUnitOp_ptClass_eq_zero (M+1) r c k (fun h => hkc h.symm),
       Submodule.coe_zero]
+    rfl
 
 /-- **GL-2 AT THE FINITE-POINT WORLD'S WEIGHT-0 CHART — UNCONDITIONAL.**
 Every shift letter `E_{j+1,j}` of the point-class basis is the Hodge
@@ -520,19 +535,6 @@ theorem finitePoint_shiftLetter_exists (M : ℕ) (hM : 0 < M)
           (corePointClassBasis M hbig hcl) ⟨0, hM⟩ :=
   (finitePoint_shiftLetterSupply M hbig hcl hcl0) ⟨0, hM⟩
 
-/-- **THE DATUM-LEVEL MATRIX-UNIT GATE — S-2 AT A DATUM** (the twin of W2-D's
-`CanonicalMatrixUnitLetterSupply`, GSTCanonicalGraphLetterSupply.lean:566-573,
-at a datum): every chart matrix unit `E_{j,k}` of the chart basis is the
-Hodge operator of a Hodge-compatible realized closed correspondence of the
-datum.  This is the spanning premise the BBHS assembler consumes
-(GSTHypothesisBBHSAssembler.lean:116-127). -/
-def DatumMatrixUnitLetterSupply (V : SmoothProjectiveComplexScheme)
-    (D : HodgeBigradedBettiData V) (p n : Nat)
-    (b : Module.Basis (Fin (n + 1)) ℚ (ClassicalHodgeFiber V D p)) : Prop :=
-  ∀ q : Fin (n + 1) × Fin (n + 1),
-    ∃ R : RealizedFiniteClosedCorrespondence V D p,
-    ∃ hR : R.HodgeCompatible,
-      R.hodgeOperator hR = chartMatrixUnit b q.1 q.2
 
 /-- **THE S-2 SPANNING FACE AT A DATUM.**  Matrix-unit letter supply ⇒ the
 supply span is the FULL endomorphism algebra: every endomorphism is the
@@ -552,7 +554,7 @@ theorem datum_supplySpan_eq_top_of_matrixUnitLetters
   refine Submodule.smul_mem _ _ ?_
   obtain ⟨R, hR, hRop⟩ := hunits (j, k)
   rw [← hRop]
-  exact Submodule.subset_span (Set.mem_range_self ⟨R, hR⟩)
+  exact Submodule.subset_span ⟨⟨R,hR⟩,rfl⟩
 
 /-- **THE MATRIX-UNIT SUPPLY AT THE FINITE-POINT CHART — UNCONDITIONAL.**
 The landed point-pair letters realize EVERY chart matrix unit `E_{j,k}` at

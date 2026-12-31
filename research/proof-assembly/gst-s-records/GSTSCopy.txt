@@ -1,0 +1,4 @@
+'GSTSConstructionField.Copy.composition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTSConstructionField.Copy.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTSConstructionField.Copy.cancel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTSConstructionField.Copy.matrix_unit' depends on axioms: [propext, Classical.choice, Quot.sound]

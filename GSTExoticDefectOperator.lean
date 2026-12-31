@@ -133,7 +133,9 @@ theorem liveCutoff_navigation_le (c : HoleCoordinates s) :
   have hci : c i ≠ 0 := by
     intro h0
     exact hi (by rw [navigationRead_apply, h0, mul_zero])
-  exact Finset.le_sup (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hci⟩)
+  have hmem : i ∈ (Finset.univ : Finset (Fin s.holes)).filter (fun j => c j ≠ 0) :=
+    Finset.mem_filter.mpr ⟨Finset.mem_univ i, hci⟩
+  exact Finset.le_sup (f := fun j : Fin s.holes => j.val + 1) hmem
 
 /-- **THE CUTOFF IS BOUNDED BY THE CHANNEL COUNT** (the finite-chart law the
 budget bound of §3 composes with). -/
@@ -202,8 +204,7 @@ theorem defect_waveIndex_bounded (n : ℕ) (L : Finset (Fin (n + 1) → ZMod 3))
     (defectOperator_cardinalWaveDefect s κ).waveIndex c ≤ L.card := by
   have h1 : liveCutoff (navigationRead s κ c) ≤ s.holes :=
     liveCutoff_le_card (navigationRead s κ c)
-  rw [chart_holes s n L χ] at h1
-  exact h1
+  exact h1.trans_eq (chart_holes s n L χ)
 
 /-- **THE NILPOTENCE LAW FIRES**: bounded wave index ⟹ δ is nilpotent, through
 `GSTCardinalDefectTermination.defect_nilpotent_of_bounded_index` — the
@@ -255,7 +256,7 @@ theorem defect_return_surjective (n : ℕ) (L : Finset (Fin (n + 1) → ZMod 3))
 (`GSTOwnerExoticGluing.finite_jet_telescoping` at the nilpotence index). -/
 theorem defect_return_inverse (n : ℕ) (L : Finset (Fin (n + 1) → ZMod 3))
     (χ : Fin s.holes ≃ {x // x ∈ L}) (y : HoleCoordinates s) :
-    (LinearMap.id - defectOperator s κ)
+    ((LinearMap.id : HoleCoordinates s →ₗ[ℚ] HoleCoordinates s) - defectOperator s κ)
         (∑ j ∈ Finset.range (L.card + 1), (defectOperator s κ ^ j) y) = y := by
   have h0 : (defectOperator s κ ^ (L.card + 1)) y = 0 := defect_iterates_vanish s κ n L χ y
   have ht := finite_jet_telescoping (defectOperator s κ) (L.card + 1) y
@@ -359,8 +360,8 @@ theorem gluing_decomposition (y : HoleCoordinates s) :
 reserve (`hF` of `GSTOwnerExoticGluing.residual_rank_le_interface`). -/
 theorem defect_gluing_F (y : HoleCoordinates s) :
     activePart s κ y - defectOperator s κ y ∈ navigationReserve s κ :=
-  (navigationReserve s κ).add_mem (activePart_mem_navigationReserve s κ y)
-    ((navigationReserve s κ).neg_mem (defect_mem_navigationReserve s κ y))
+  (navigationReserve s κ).sub_mem (activePart_mem_navigationReserve s κ y)
+    (defect_mem_navigationReserve s κ y)
 
 /-- **δ IS THE OWNER'S GLUING DEFECT** in the exact `hglue` shape of
 `GSTOwnerExoticGluing`: `y - E y = F y + B (C y)` with `E := δ`, the reserve

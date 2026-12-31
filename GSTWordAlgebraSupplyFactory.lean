@@ -190,7 +190,7 @@ theorem realizedWordSupplySpan_of_word (V : SmoothProjectiveComplexScheme)
         wordHodgeOperator V H p W hW = L) :
     L ∈ RealizedWordSupplySpan V H p := by
   obtain ⟨W, hW, rfl⟩ := h
-  exact Submodule.subset_span (Set.mem_range_self ⟨W, hW⟩)
+  exact Submodule.subset_span ⟨⟨W,hW⟩,rfl⟩
 
 /-- **THE ONE-LETTER WORD IS HODGE-COMPATIBLE WHEN ITS LETTER IS** — the §1
 packaging bridge (the letter's compatibility transfers through the one-letter
@@ -303,7 +303,7 @@ theorem wordHodgeOperator_append (V : SmoothProjectiveComplexScheme)
 
 /-- **THE WEIGHT-SCALED WORD** — the word algebra's scalar law: scaling every
 letter's weight by `c` scales the word's pair by `c`. -/
-def scaleWord {c : ℚ} {V : SmoothProjectiveComplexScheme}
+def scaleWord (c : ℚ) {V : SmoothProjectiveComplexScheme}
     {H : HodgeBigradedBettiData V} {p : Nat}
     (W : RealizedCorrespondenceWord V H p) : RealizedCorrespondenceWord V H p :=
   W.map (fun qr => (c * qr.1, qr.2))
@@ -372,8 +372,10 @@ theorem realizedWord_rationalCombination (V : SmoothProjectiveComplexScheme)
     wordHodgeCompatible_append V H p _ _
       (wordHodgeCompatible_scaleWord V H p c₁ W₁ h₁)
       (wordHodgeCompatible_scaleWord V H p c₂ W₂ h₂),
-    by rw [wordHodgeOperator_append, wordHodgeOperator_scaleWord,
-      wordHodgeOperator_scaleWord]⟩
+    by rw [wordHodgeOperator_append V H p _ _ (wordHodgeCompatible_scaleWord V H p c₁ W₁ h₁)
+        (wordHodgeCompatible_scaleWord V H p c₂ W₂ h₂),
+      wordHodgeOperator_scaleWord V H p c₁ W₁ h₁,
+      wordHodgeOperator_scaleWord V H p c₂ W₂ h₂]⟩
 
 /-! ## §3 The quadric rows (the ruling word factory at the Route C datum) -/
 
@@ -451,7 +453,8 @@ theorem quadricIdentityWord_fiberOperator :
           (H := quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap) (p := m))) =
     (LinearMap.id : Module.End ℚ (ClassicalHodgeFiber (quadricWorld m)
         (quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap) m)) := by
-  rw [wordHodgeOperator_oneLetterWord]
+  rw [wordHodgeOperator_oneLetterWord _ _ _ _ (diagonalRealized_hodgeCompatible (V := quadricWorld m)
+    (H := quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap) (p := m))]
   apply LinearMap.ext
   intro γ
   apply Subtype.ext
@@ -668,6 +671,7 @@ theorem quadricWordFactory_saturation
           (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) 1]
       exact (diagLetter_sum_eq_id
         (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap)).symm
+    change chartMatrixUnit (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) 0 0 ∈ _
     rw [show chartMatrixUnit
           (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) 0 0 =
         (LinearMap.id : Module.End ℚ (ClassicalHodgeFiber (quadricWorld m)

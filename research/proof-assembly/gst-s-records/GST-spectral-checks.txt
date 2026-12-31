@@ -1,0 +1,25 @@
+Local revision 13d52541e863550b422e8e3897ab5ef853b92962
+GitHub base ded34934bebe77465211c96f8dd44721aa745bd8
+Toolchain leanprover/lean4:v4.33.0-rc2
+Patch replay reproduced the committed tree from the GitHub base, including the adjacent sheets files.
+Import registry and regenerated module inventory passed.
+Two new local Lean checks follow. The geometry is a paper argument. No full Lean build or GitHub CI run is claimed.
+
+GSTReserveReturn.lean   Git blob b4589b1a2b84885db8112d600dcec6aa3cfe2708
+'GSTReserveReturn.waves_fit' depends on axioms: [propext, Quot.sound]
+'GSTReserveReturn.live_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTReserveReturn.batch_rigidity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTReserveReturn.terminate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTReserveReturn.last_survives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTReserveReturn.physical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTReserveReturn.return_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTReserveReturn.charge_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTReserveReturn.carried' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GSTReserveReturn.detected' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+
+GSTSpectralReturn.lean   Git blob c0e0ef56168fc0abde2d735c178b520e200dfae4
+'GSTSpectralReturn.exact_error' depends on axioms: [propext, Quot.sound]
+'GSTSpectralReturn.over_quadric' depends on axioms: [propext, Quot.sound]
+'GSTSpectralReturn.selected_cut' depends on axioms: [propext, Quot.sound]
+'GSTSpectralReturn.split_spectral_module' depends on axioms: [propext]

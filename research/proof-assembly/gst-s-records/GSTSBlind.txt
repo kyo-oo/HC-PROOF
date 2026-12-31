@@ -1,0 +1,2 @@
+'GSTSConstructionField.Blind.blind' depends on axioms: [propext, Quot.sound]
+'GSTSConstructionField.Blind.split_wire' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,6 @@
+'GSTSConstructionField.Jet.shift' depends on axioms: [Quot.sound]
+'GSTSConstructionField.Jet.termination' does not depend on any axioms
+'GSTSConstructionField.Jet.maximal' depends on axioms: [Quot.sound]
+'GSTSConstructionField.Jet.stable_read' depends on axioms: [Quot.sound]
+'GSTSConstructionField.Jet.generate' does not depend on any axioms
+'GSTSConstructionField.Jet.no_finite_read' does not depend on any axioms

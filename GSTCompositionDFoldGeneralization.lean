@@ -193,8 +193,8 @@ theorem composedWordSpan_comp_nativeFold (P : GSTPersistentDFold.Program I D A B
     obtain ⟨wd, rfl⟩ := hy
     exact Submodule.subset_span ⟨(d :: wd.1, wd.2), rfl⟩
   | zero => rw [h0]; exact Submodule.zero_mem _
-  | add x y _ _ hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
-  | smul q x _ hx => rw [map_smul]; exact Submodule.smul_mem _ q hx
+  | add x y _ _ hx hy => rw [LinearMap.comp_add]; exact Submodule.add_mem _ hx hy
+  | smul q x _ hx => rw [LinearMap.comp_smul]; exact Submodule.smul_mem _ q hx
 
 /-- **THE D-FOLD COMPOSED-WORD LAW (abstract).**  At ANY program, both memory
 components of the response at depth `n` are rational combinations of composed
@@ -212,9 +212,9 @@ theorem response_mem_composedWordSpan (P : GSTPersistentDFold.Program I D A B cl
     · show (P.nativeFold (schedule n)).comp (P.response schedule n).2 +
         (P.response schedule n).1 + P.birth (schedule n) ∈ composedWordSpan P
       exact Submodule.add_mem _
-        (Submodule.add_mem _ (composedWordSpan_comp_nativeFold P (schedule n) ih.2) ih.1)
+        (Submodule.add_mem _ (composedWordSpan_comp_nativeFold P (schedule n) ih.1) ih.2)
         (Submodule.subset_span ⟨([], schedule n), rfl⟩)
-    · exact ih.2
+    · exact ih.1
 
 /-- Pointwise reading of a span of packet-maps: evaluation at a packet is linear
 and sends generators to generators. -/
@@ -243,7 +243,7 @@ theorem response_terminal_mem (P : GSTPersistentDFold.Program I D A B cl)
     (fun wd : List D × D => (foldWord P wd.1).comp (P.birth wd.2)) s
     (fun wd : List D × D => foldWord P wd.1 (P.birth wd.2 s))
     (fun wd => rfl)
-    ((response_mem_composedWordSpan P schedule n).2)
+    ((response_mem_composedWordSpan P schedule n).1)
 
 end Program
 
@@ -269,13 +269,13 @@ is the outermost.  This is a PAIR, never a geometric composite: no
 def composedWord (pairs : D → CycleClassOperatorPair V H p) :
     List D → CycleClassOperatorPair V H p
   | [] => pairId V H p
-  | d :: w => (pairs d).comp (composedWord pairs w)
+  | d :: w => GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra.CycleClassOperatorPair.comp (pairs d) (composedWord pairs w)
 
 theorem composedWord_nil (pairs : D → CycleClassOperatorPair V H p) :
     composedWord pairs [] = pairId V H p := rfl
 
 theorem composedWord_cons (pairs : D → CycleClassOperatorPair V H p) (d : D) (w : List D) :
-    composedWord pairs (d :: w) = (pairs d).comp (composedWord pairs w) := rfl
+    composedWord pairs (d :: w) = GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra.CycleClassOperatorPair.comp (pairs d) (composedWord pairs w) := rfl
 
 /-- The native action of a composed pair-word is the composed word of the letters'
 native actions. -/
@@ -351,8 +351,9 @@ theorem pairProgram_response_mem (H : HodgeBigradedBettiData V) (p : ℕ) (I D :
     ((pairProgram H p I D pairs sources).response schedule n).2 ∈
       pairWordSpan H p I D pairs sources := by
   refine Submodule.span_le.mpr ?_
-    ((response_mem_composedWordSpan (pairProgram H p I D pairs sources) schedule n).2)
+    ((response_mem_composedWordSpan (pairProgram H p I D pairs sources) schedule n).1)
   rintro x ⟨wd, rfl⟩
+  dsimp only
   rw [pairProgram_foldWord]
   exact Submodule.subset_span ⟨wd, rfl⟩
 
@@ -397,12 +398,15 @@ theorem pairProgram_responseClass_mem (H : HodgeBigradedBettiData V) (p : ℕ) (
     (sources : D → I → codimensionCycles V.X p) (schedule : ℕ → D) (n : ℕ) :
     (pairProgram H p I D pairs sources).responseClass schedule n ∈
       pairWordClassSpan H p I D pairs sources := by
-  have h := ((response_mem_composedWordSpan (pairProgram H p I D pairs sources) schedule n).2)
+  have h := ((response_mem_composedWordSpan (pairProgram H p I D pairs sources) schedule n).1)
   unfold composedWordSpan at h
   show postComp (H.cycleClass p) ((pairProgram H p I D pairs sources).response schedule n).2 ∈ _
+  generalize (pairProgram H p I D pairs sources).response schedule n = u at h ⊢
+  generalize u.2 = x at h ⊢
   induction h using Submodule.span_induction with
   | mem y hy =>
     obtain ⟨wd, rfl⟩ := hy
+    dsimp only
     rw [pairProgram_foldWord]
     show ((H.cycleClass p).comp (composedWord pairs wd.1).cycleOperator).comp
         ((pairProgram H p I D pairs sources).birth wd.2) ∈ _
@@ -471,7 +475,7 @@ def WordSupplySpan (V : SmoothProjectiveComplexScheme) (H : HodgeBigradedBettiDa
 
 theorem hodgeLetterWord_single (V : SmoothProjectiveComplexScheme) (H : HodgeBigradedBettiData V)
     (p : ℕ) (r : HodgeLetter V H p) :
-    hodgeLetterWord V H p [r] = r.1.hodgeOperator r.2 := word_single _
+    hodgeLetterWord V H p [r] = r.1.hodgeOperator r.2 := word_single _ r
 
 theorem hodgeLetterWord_pair (V : SmoothProjectiveComplexScheme) (H : HodgeBigradedBettiData V)
     (p : ℕ) (r₁ r₂ : HodgeLetter V H p) :
@@ -559,7 +563,7 @@ theorem fold_not_mem_wordSpan_of_isEcs {n : ℕ} (hn : 1 ≤ n)
     (b : Module.Basis (Fin (n + 1)) ℚ B) {ι : Type*} (F : ι → Module.End ℚ B)
     (hF : ∀ i, IsECS b (F i)) :
     successorFold n b b.coord ∉ Submodule.span ℚ (Set.range (word F)) :=
-  fun hmem => fold_not_isEcs b hn (isEcs_of_mem_span b (word F) (isEcs_word b F hF) hmem)
+  fun hmem => fold_not_isEcs hn b (isEcs_of_mem_span b (word F) (isEcs_word b F hF) hmem)
 
 /-- **THE FIBER FORM.**  If every Hodge-compatible letter of the chart is ECS at a
 basis of the Hodge fiber, the successor fold is in NO word span of letters — the

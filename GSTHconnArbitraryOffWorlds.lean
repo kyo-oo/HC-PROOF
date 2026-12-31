@@ -505,7 +505,7 @@ theorem modelWorldAugmented_GSTHypothesis_of_connOrGroupGate (M : ℕ) [NeZero M
         simp only [modelWorldFamilyAugmented, dif_neg h₁, dif_neg h₂, dif_neg h₃,
           dif_neg h₄, dif_neg h₅]
       rw [hval]
-      exact offWorldDatumAugmented_weightZero_cyclic_of_connOrGroupGate V
+      exact offWorldDatumAugmented_weightZero_cyclic_of_conn_or_groupGate V
         (hfront V h₁ h₂ h₃ h₄ h₅)
     · have hval : modelWorldFamilyAugmented M ω n κ m Q V
           = offWorldDatumAugmented V := by

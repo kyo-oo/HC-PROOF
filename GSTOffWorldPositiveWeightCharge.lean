@@ -253,8 +253,8 @@ theorem offWorld_positiveWeightChargeConditionNonvanishing_refuted
     (V : SmoothProjectiveComplexScheme) (p ell : ℕ) :
     ¬ GSTCorpusCorrections.PositiveWeightChargeConditionNonvanishing V p ell := by
   rintro ⟨T, instT, delta, hT, hzero, hne⟩
-  haveI : AddCommGroup T := instT
-  exact hne (offWorld_positiveWeight_charge_zero_forced V p ell delta hzero)
+  letI : AddCommGroup T := instT
+  exact hne (@offWorld_positiveWeight_charge_zero_forced V p ell T instT delta hzero)
 
 /-- **THE PROGRAM CLOSED BOTH WAYS (the R3 stamp, mirrored at the off-world).**
 The vacuous condition holds at every world/weight/modulus (the landed

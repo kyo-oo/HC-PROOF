@@ -160,7 +160,8 @@ theorem lineOne_fold_supply_of_shiftLetterSupply (M : ℕ) [NeZero M]
     intro j
     obtain ⟨R, hR, hRop⟩ := hletters j
     rw [← hRop]
-    exact Submodule.subset_span (Set.mem_range_self ⟨R, hR⟩)
+    apply Submodule.subset_span
+    exact ⟨⟨R, hR⟩, rfl⟩
   exact fold_mem_of_shift_letters (lineOneBasis M ω hω)
     (Submodule.span ℚ (Set.range (fun r :
       {r : RealizedFiniteClosedCorrespondence (finiteLineWorld M)
@@ -253,7 +254,8 @@ theorem lineOne_fold_supply_of_singleLetter (M : ℕ) [NeZero M]
             (lineDatum M ω) 1 // r.HodgeCompatible} =>
           r.1.hodgeOperator r.2)) := by
   rw [← hRop]
-  exact Submodule.subset_span (Set.mem_range_self ⟨R, hR⟩)
+  apply Submodule.subset_span
+  exact ⟨⟨R, hR⟩, rfl⟩
 
 /-! ## §6 The composed route (the composition strike's span crossing) -/
 

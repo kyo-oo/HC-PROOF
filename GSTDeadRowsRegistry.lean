@@ -136,6 +136,7 @@ open GSTQuadricWorld
 -- inert (the wave-23 double-open discipline of `GSTConstructibleHCRegistry`
 -- :113/:118, same two namespaces).
 
+open GSTClassicalHodgeRankFreeArsenalIrreducibility
 namespace GSTDeadRowsRegistry
 
 /-! ## §0 The row form
@@ -620,8 +621,8 @@ theorem dead_rows_coverage :
     (∀ (p : Nat), 0 < p →
         DeadRow twelvePointWorld twelvePointHodgeData p) :=
   ⟨fun V H hV p => emptyChart_deadRow hV H p,
-    fun M ω q => finiteLine_deadRow_of_stash M ω q,
-    fun N p hp => finitePoint_deadRow N p hp,
+    fun M _ ω q => finiteLine_deadRow_of_stash M ω q,
+    fun N _ p hp => finitePoint_deadRow N p hp,
     fun p hp => twelvePoint_deadRow p hp⟩
 
 /-! ## Receipts (the kernel verdict is the arbiter) -/

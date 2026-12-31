@@ -306,6 +306,7 @@ noncomputable def lineConjQ : ℂ →ₗ[ℚ] ℂ where
     have hreal : lineConjC (algebraMap ℚ ℂ r) = algebraMap ℚ ℂ r :=
       lineConjC_algebraMap r
     rw [Algebra.smul_def, lineConjC_mul, hreal, ← Algebra.smul_def]
+    rfl
 
 @[simp]
 theorem lineConjQ_apply (z : ℂ) : lineConjQ z = lineConjC z :=
@@ -484,7 +485,7 @@ noncomputable def lineOneStepGate (VQ : Type) [AddCommGroup VQ]
     rcases b with _ | q
     · have ha0 : a = 0 := by omega
       rw [ha0, lineOneStepSteps_zero]
-      exact le_top
+
     · rw [lineOneStepSteps_pos (q + 1) (by omega)]
       exact bot_le
   F_zero := lineOneStepSteps_zero VQ
@@ -561,7 +562,7 @@ noncomputable def lineTwoStepGate (VQ : Type) [AddCommGroup VQ]
     · have hb1 : b ≤ 1 := by omega
       have ha1 : a ≤ 1 := by omega
       rw [lineTwoStepSteps_le_one ha1, lineTwoStepSteps_le_one hb1]
-      exact le_top
+
   F_zero := lineTwoStepSteps_le_one (by omega)
   F_top := lineTwoStepSteps_two_le (by omega)
   disj := by

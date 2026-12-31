@@ -854,7 +854,7 @@ twin, restated so the spine receipt below can name the cast equation). -/
 private theorem family_eq_point :
     castDatum rfl (finitePointHodgeData (M + 1))
       = modelWorldsG0Family M ω D (finitePointWorld (M + 1)) := by
-  simp only [modelWorldsG0Family,
+  rw [modelWorldsG0Family,
     dif_pos (rfl : finitePointWorld (M + 1) = finitePointWorld (M + 1))]
 
 /-- The family-equality melt at the line world (the C05 private-lemma twin,
@@ -864,7 +864,7 @@ private theorem family_eq_line (h₁ : finiteLineWorld M ≠ finitePointWorld (M
         (finiteLineAnalytificationUnconditional M)
         (finiteLineAnalytificationUnconditional_space M) ω)
       = modelWorldsG0Family M ω D (finiteLineWorld M) := by
-  simp only [modelWorldsG0Family, dif_neg h₁,
+  rw [modelWorldsG0Family, dif_neg h₁,
     dif_pos (rfl : finiteLineWorld M = finiteLineWorld M)]
 
 /-- The family-equality melt at the twelve-point world (the C05
@@ -873,7 +873,7 @@ private theorem family_eq_twelve (h₁ : twelvePointWorld ≠ finitePointWorld (
     (h₂ : twelvePointWorld ≠ finiteLineWorld M) :
     castDatum rfl twelvePointHodgeData
       = modelWorldsG0Family M ω D twelvePointWorld := by
-  simp only [modelWorldsG0Family, dif_neg h₁, dif_neg h₂,
+  rw [modelWorldsG0Family, dif_neg h₁, dif_neg h₂,
     dif_pos (rfl : twelvePointWorld = twelvePointWorld)]
 
 /-- **THE RECORD'S SPINE FIELD AT THE FINITE-POINT WORLD IS THE GATE'S
@@ -887,7 +887,7 @@ theorem record_spine_point (gates : ModelWorldsRecordGates M ω) :
       = castSpineEq (family_eq_point M ω D) (castSpine rfl gates.pointSpine) := by
   rw [toClassicalG0InputsAtModelWorlds_spine M ω D T1 G L T5 gates
     (finitePointWorld (M + 1))]
-  simp only [modelWorldsG0Spine,
+  rw [modelWorldsG0Spine,
     dif_pos (rfl : finitePointWorld (M + 1) = finitePointWorld (M + 1))]
 
 /-- **THE RECORD'S SPINE FIELD AT THE FINITE-LINE WORLD IS THE GATE'S
@@ -900,7 +900,7 @@ theorem record_spine_line (gates : ModelWorldsRecordGates M ω)
       = castSpineEq (family_eq_line M ω D h₁) (castSpine rfl gates.lineSpine) := by
   rw [toClassicalG0InputsAtModelWorlds_spine M ω D T1 G L T5 gates
     (finiteLineWorld M)]
-  simp only [modelWorldsG0Spine, dif_neg h₁,
+  rw [modelWorldsG0Spine, dif_neg h₁,
     dif_pos (rfl : finiteLineWorld M = finiteLineWorld M)]
 
 /-- **THE RECORD'S SPINE FIELD AT THE TWELVE-POINT WORLD IS THE GATE'S
@@ -914,7 +914,7 @@ theorem record_spine_twelve (gates : ModelWorldsRecordGates M ω)
       = castSpineEq (family_eq_twelve M ω D h₁ h₂) (castSpine rfl gates.twelveSpine) := by
   rw [toClassicalG0InputsAtModelWorlds_spine M ω D T1 G L T5 gates
     twelvePointWorld]
-  simp only [modelWorldsG0Spine, dif_neg h₁, dif_neg h₂,
+  rw [modelWorldsG0Spine, dif_neg h₁, dif_neg h₂,
     dif_pos (rfl : twelvePointWorld = twelvePointWorld)]
 
 /-- **THE POINT-WORLD SPINE RECEIPT AT THE MANUFACTURED BATTERY** — the

@@ -318,7 +318,7 @@ theorem pointCycleProgram_birth {V : SmoothProjectiveComplexScheme}
 theorem pointCycleProgram_response {V : SmoothProjectiveComplexScheme}
     (p : ℕ) {C : Type*} [AddCommGroup C] [Module ℚ C]
     (cl : codimensionCycles V.X p →ₗ[ℚ] C) (x : CodimensionPoint V.X p) :
-    (pointCycleProgram p cl).response (fun _ => ()) 1 |>.2
+    ((pointCycleProgram p cl).response (fun _ => ()) 1).2
         (Finsupp.single x (1 : ℚ)) =
       codimensionPointCycle V.X p x := by
   rw [response_one_birth, pointCycleProgram_birth]

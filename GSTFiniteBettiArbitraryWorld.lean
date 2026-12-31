@@ -223,7 +223,7 @@ own §1 idiom, `GSTC1FinitenessOwnerRoute.lean:181-185`). -/
 theorem holeCoordinates_finiteDimensional (s : NShape) :
     FiniteDimensional ℚ (HoleCoordinates s) := by
   haveI : FiniteDimensional ℚ (Fin s.holes → ℚ) :=
-    FiniteDimensional.finiteDimensional_pi
+    inferInstance
   exact this
 
 /-- **THE CHANNEL GRADING FORCES FINITENESS.**  A module that grades
@@ -253,8 +253,8 @@ theorem channelGrading_of_finiteDimensional {M : Type*}
     ∃ s : NShape, Nonempty (M ≃ₗ[ℚ] HoleCoordinates s) := by
   haveI := hfd
   exact ⟨bettiShape (Module.finrank ℚ M),
-    GSTMathlibFiniteBasis.basisCoordinateEquiv
-      (Module.finBasisOfFinrankEq ℚ M rfl)⟩
+    ⟨GSTMathlibFiniteBasis.basisCoordinateEquiv
+      (Module.finBasisOfFinrankEq ℚ M rfl)⟩⟩
 
 /-- **THE CONVERSION IFF.**  Channel grading and finite dimensionality
 are the same statement at every module — the owner's population shape
@@ -357,8 +357,8 @@ theorem arbitraryWorldChannelGrading_iff_finiteBettiNumbers
     (inp : ClassicalG0Inputs) :
     ArbitraryWorldChannelGrading inp ↔
       FiniteBettiNumbersOfSmoothProjectiveCarrier inp :=
-  ⟨finiteBettiNumbersOfSmoothProjectiveCarrier_of_channelGrading,
-    channelGrading_of_finiteBettiNumbersOfSmoothProjectiveCarrier⟩
+  ⟨finiteBettiNumbersOfSmoothProjectiveCarrier_of_channelGrading inp,
+    channelGrading_of_finiteBettiNumbersOfSmoothProjectiveCarrier inp⟩
 
 /-! ## §3 The deliveries — the forged law feeds every M2 consumer -/
 
@@ -603,7 +603,7 @@ theorem finiteDimensional_of_nilpotent_krylovCutoff {M : Type*}
   have horb : ∀ j : ℕ, (T ^ (n + j)) z = 0 := by
     intro j
     induction j with
-    | zero => rw [Nat.add_zero, hn]
+    | zero => rw [Nat.add_zero, hn]; rfl
     | succ j ih =>
         show (T ^ (n + j + 1)) z = 0
         have hstep : (T ^ (n + j + 1)) z = T ((T ^ (n + j)) z) := by
@@ -620,6 +620,7 @@ theorem finiteDimensional_of_nilpotent_krylovCutoff {M : Type*}
         have hk' : k = n + (k - n) := by omega
         rw [hk']
         exact horb (k - n)
+      change (T ^ k) z ∈ _
       rw [h0]
       exact Submodule.zero_mem _
   have hle : Submodule.span ℚ (Set.range (fun k : ℕ => (T ^ k) z)) ≤
@@ -634,7 +635,7 @@ theorem finiteDimensional_of_nilpotent_krylovCutoff {M : Type*}
   haveI hfdspan : FiniteDimensional ℚ
       ↥(Submodule.span ℚ
         (Set.range (fun k : Fin n => (T ^ (k : ℕ)) z))) :=
-    FiniteDimensional.span_of_finite
+    FiniteDimensional.span_of_finite ℚ
       (Set.finite_range (fun k : Fin n => (T ^ (k : ℕ)) z))
   haveI hfdtop : FiniteDimensional ℚ ↥(⊤ : Submodule ℚ M) := by
     rw [show (⊤ : Submodule ℚ M) =

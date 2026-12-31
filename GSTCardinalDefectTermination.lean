@@ -134,6 +134,12 @@ def successorFold (k : ℕ) : (Fin k → ℚ) →ₗ[ℚ] (Fin k → ℚ) where
 def liveCutoff {k : ℕ} (x : Fin k → ℚ) : ℕ :=
   ((Finset.univ : Finset (Fin k)).filter (fun i => x i ≠ 0)).sup (fun i => (i : ℕ) + 1)
 
+private theorem liveCutoff_ge_of_ne_zero {k : ℕ} (x : Fin k → ℚ)
+    (i : Fin k) (hi : x i ≠ 0) : (i : ℕ) + 1 ≤ liveCutoff x := by
+  have hmem : i ∈ (Finset.univ : Finset (Fin k)).filter (fun j => x j ≠ 0) :=
+    Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩
+  exact Finset.le_sup (f := fun j : Fin k => (j : ℕ) + 1) hmem
+
 /-- **THE FOLD STRICTLY LOWERS THE CUTOFF** while any label is live. -/
 theorem liveCutoff_successorFold_lt {k : ℕ} (x : Fin k → ℚ) (hx : 0 < liveCutoff x) :
     liveCutoff (successorFold k x) < liveCutoff x := by
@@ -145,9 +151,8 @@ theorem liveCutoff_successorFold_lt {k : ℕ} (x : Fin k → ℚ) (hx : 0 < live
     · have hxj : x ⟨(j : ℕ) + 1, hj'⟩ ≠ 0 := by
         simp only [successorFold, LinearMap.coe_mk, AddHom.coe_mk, dif_pos hj'] at hj
         exact hj
-      have h2 : (j : ℕ) + 1 + 1 ≤ liveCutoff x := by
-        unfold liveCutoff
-        exact Finset.le_sup (Finset.mem_filter.mpr ⟨Finset.mem_univ ⟨(j : ℕ) + 1, hj'⟩, hxj⟩)
+      have h2 : (j : ℕ) + 1 + 1 ≤ liveCutoff x :=
+        liveCutoff_ge_of_ne_zero x ⟨(j : ℕ) + 1, hj'⟩ hxj
       show (j : ℕ) + 1 ≤ liveCutoff x - 1
       omega
     · simp only [successorFold, LinearMap.coe_mk, AddHom.coe_mk, dif_neg hj'] at hj
@@ -172,9 +177,7 @@ def successorFold_cardinalWaveDefect (k : ℕ) :
       by_cases hxi : x i = 0
       · exact hxi
       · exfalso
-        have h2 : (i : ℕ) + 1 ≤ liveCutoff x := by
-          unfold liveCutoff
-          exact Finset.le_sup (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hxi⟩)
+        have h2 := liveCutoff_ge_of_ne_zero x i hxi
         omega
     rw [hx0, map_zero]
   recurrence := fun x hx => liveCutoff_successorFold_lt x hx

@@ -161,7 +161,7 @@ theorem finrank_le_of_span_range_eq_top {N : ℕ} (v : Fin N → M)
     (hspan : Submodule.span ℚ (Set.range v) = ⊤) :
     Module.finrank ℚ M ≤ N := by
   haveI : FiniteDimensional ℚ (Fin N → ℚ) :=
-    FiniteDimensional.finiteDimensional_pi
+    inferInstance
   have hle := LinearMap.finrank_le_finrank_of_surjective (packMap_surjective v hspan)
   rw [Module.finrank_pi] at hle
   simpa using hle
@@ -175,7 +175,7 @@ theorem finiteDimensional_of_span_range_eq_top {N : ℕ} (v : Fin N → M)
     (hspan : Submodule.span ℚ (Set.range v) = ⊤) :
     FiniteDimensional ℚ M := by
   haveI hfdspan : FiniteDimensional ℚ ↥(Submodule.span ℚ (Set.range v)) :=
-    FiniteDimensional.span_of_finite (Set.finite_range v)
+    FiniteDimensional.span_of_finite ℚ (Set.finite_range v)
   haveI hfdtop : FiniteDimensional ℚ ↥(⊤ : Submodule ℚ M) := by
     rw [show (⊤ : Submodule ℚ M) = Submodule.span ℚ (Set.range v) from hspan.symm]
     exact hfdspan
@@ -219,11 +219,11 @@ theorem powerOrbit_vanish (T : Module.End ℚ M) (z : M) (N : ℕ)
     ∀ j : ℕ, (T ^ (N + j)) z = 0 := by
   intro j
   induction j with
-  | zero => rw [Nat.zero_add, hN]
+  | zero => rw [Nat.add_zero, hN]; rfl
   | succ j ih =>
       have hstep : (T ^ (N + j + 1)) z = T ((T ^ (N + j)) z) := by
         rw [pow_succ', Module.End.mul_apply]
-      rw [hstep, ih, map_zero]
+      rw [← Nat.add_assoc, hstep, ih, map_zero]
 
 /-- The forced wave's span IS the closed power orbit's span — the
 corpus's own change of basis (`forcedWave_span_eq_orbit`,
@@ -231,7 +231,7 @@ corpus's own change of basis (`forcedWave_span_eq_orbit`,
 theorem waveSpan_eq_powerOrbitSpan (T : Module.End ℚ M) (z : M) :
     Submodule.span ℚ (Set.range (forcedWave T z)) =
       Submodule.span ℚ (Set.range fun k : ℕ => (T ^ k) z) :=
-  forcedWave_span_eq_orbit T z (fun k => (T ^ k) z) powerOrbit_zero
+  forcedWave_span_eq_orbit T z (fun k => (T ^ k) z) (powerOrbit_zero T z)
     (fun k => powerOrbit_succ T z k)
 
 /-- **THE NILPOTENT PREFIX COLLAPSE.** At index budget `N` the entire
@@ -253,6 +253,7 @@ theorem waveSpan_eq_prefix_of_nilpotent (T : Module.End ℚ M) (z : M)
       have h0 : (T ^ k) z = 0 := by
         rw [hk']
         exact powerOrbit_vanish T z N hN (k - N)
+      change (T ^ k) z ∈ _
       rw [h0]
       exact Submodule.zero_mem _
   apply le_antisymm
@@ -553,7 +554,7 @@ which BOTH the C-1 disjunction and the explicit Betti bound flow
 (§3's crown).  The prime-radix reading is fixed by the consuming
 theorems (`[Fact (Nat.Prime q)]`). -/
 def CapacityChartAt (V : SmoothProjectiveComplexScheme)
-    (H : HodgeBigradedBettiData V) (p q : ℕ) : Prop :=
+    (H : HodgeBigradedBettiData V) (p q : ℕ) [NeZero q] : Prop :=
   Subsingleton (ClassicalHodgeFiber V H p) ∨
     ∃ (n r : ℕ) (b : Module.Basis (Fin (n + 1)) ℚ
         (ClassicalHodgeFiber V H p))
@@ -567,7 +568,7 @@ capacity leg yielding the gate's own basis witness directly: the
 frozen C-1 shape (`Subsingleton ∨ ∃ d, Nonempty (Basis (Fin (d+1)))`)
 with zero drift. -/
 theorem c1_of_capacityChartAt (V : SmoothProjectiveComplexScheme)
-    (H : HodgeBigradedBettiData V) (p q : ℕ)
+    (H : HodgeBigradedBettiData V) (p q : ℕ) [NeZero q]
     (h : CapacityChartAt V H p q) :
     Subsingleton (ClassicalHodgeFiber V H p) ∨
       ∃ d : Nat, Nonempty (Module.Basis (Fin (d + 1)) ℚ
@@ -631,15 +632,16 @@ theorem capacityChartAt_of_subsingleton_or_rank_one
     (h : Subsingleton (ClassicalHodgeFiber V H p) ∨
       Nonempty (Module.Basis (Fin (0 + 1)) ℚ (ClassicalHodgeFiber V H p))) :
     CapacityChartAt V H p q := by
-  rcases h with hsub | ⟨b⟩
+  rcases h with hsub | hb
   · exact Or.inl hsub
-  · exact capacityChartAt_of_rank_one V H p q b
+  · obtain ⟨b⟩ := hb
+    exact capacityChartAt_of_rank_one V H p q b
 
 /-- **THE ARBITRARY-V LAW, FAMILY FORM.** The M2 debt carried in the
 capacity language at every chart of the canonical genuine family: every
 carrier, every weight, dead or capacity-certified. -/
 def ArbitraryWorldCapacityBettiBound (inp : ClassicalG0Inputs)
-    (q : ℕ) : Prop :=
+    (q : ℕ) [NeZero q] : Prop :=
   ∀ (V : SmoothProjectiveComplexScheme) (p : Nat),
     CapacityChartAt V (canonicalGenuineFamilyOf inp V) p q
 
@@ -650,7 +652,7 @@ R-OFF-LIVE residue) at every carrier and weight: the dead charts by
 the left leg, the capacity-certified charts by the gate's own basis
 witness. -/
 theorem canonical_fiber_finiteness_of_arbitraryWorldCapacityBettiBound
-    (inp : ClassicalG0Inputs) (q : ℕ)
+    (inp : ClassicalG0Inputs) (q : ℕ) [NeZero q]
     (h : ArbitraryWorldCapacityBettiBound inp q) :
     canonical_fiber_finiteness inp := by
   have hslice : canonical_fiber_finiteness inp ↔

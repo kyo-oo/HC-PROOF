@@ -519,7 +519,7 @@ noncomputable def offWorldSpineR2 (V : SmoothProjectiveComplexScheme)
 
 /-! ## §4 The record's datum family and the spine dispatch -/
 
-/-- **THE MODEL-RECORD FAMILY.**  The five-arm `dite` dispatch of the landed
+/- **THE MODEL-RECORD FAMILY.**  The five-arm `dite` dispatch of the landed
 anchor family (`modelWorldFamily`, `GSTModelWorldClosure.lean:250-270`) —
 arms one through five are the anchor's own (the constructed datums,
 transported along the case equalities by `castDatum`) — with the off-arm
@@ -617,7 +617,7 @@ private theorem modelRecordFamily_eq_off (M : ℕ) [NeZero M]
   simp only [modelRecordFamily, dif_neg h₁, dif_neg h₂, dif_neg h₃, dif_neg h₄,
     dif_neg h₅]
 
-/-- **THE RECORD'S SPINE FIELD, DISPATCHED.**  At each support world the
+/- **THE RECORD'S SPINE FIELD, DISPATCHED.**  At each support world the
 gate transports along the case equality (`castSpine`) and then along the
 family reduction (`castSpineEq`); at every other world the §3 construction
 fires on the one off-world gate.  The dispatch's branches match the datum
@@ -718,7 +718,7 @@ theorem toModelRecordInputs_point (M : ℕ) [NeZero M]
   rw [← modelRecordFamily_eq_point M ω n κ m Q (finitePointWorld (M + 1)) rfl]
   exact castDatum_rfl (finitePointHodgeData (M + 1))
 
-/-- **THE DISJOINTNESS SEAM, NAMED.**  The later arms' value receipts below
+/- **THE DISJOINTNESS SEAM, NAMED.**  The later arms' value receipts below
 consume the `dite` cascade's negative conditions as EXPLICIT inputs: the
 model worlds' pairwise disjointness is a named seam of the assembly (the
 anchor family's design keeps it unnamed — its terminal theorem never needs

@@ -193,6 +193,7 @@ open GSTWeightZeroGateDischarge
 open GSTClassicalHodgeStage2GSemanticRigidity
 open GSTArbitraryChargeLayer
 
+open GSTProjectiveHodgeBigrading
 namespace GSTCorpusCorrections
 
 /-! ## §1 R1 — THE ZERO-CLASS-MAP REFUTATION ENGINE (the one-line witness chain) -/
@@ -333,20 +334,22 @@ theorem zero_charge_witness (V : SmoothProjectiveComplexScheme) (p ell : ℕ) :
             delta (GSTArbitraryWorldExactness.red V p ell a) = 0 :=
   ⟨CodimensionPoint V.X p →₀ ZMod ell,
     GSTArbitraryWorldExactness.readSpace_addCommGroup V p ell,
-    0,
+    { toFun := fun _ => 0, map_zero' := rfl, map_add' := fun _ _ => (zero_add _).symm },
     GSTArbitraryWorldExactness.readSpace_int_torsion V p ell,
     fun _ => rfl⟩
 
 /-- **`PositiveWeightChargeCondition` IS VACUOUS (AUDIT-W4-I REPAIR ORDER R3).**
 The landed condition (`GSTArbitraryChargeLayer.lean:177-182`) holds at EVERY
 world, EVERY weight, EVERY modulus — satisfied by the zero charge on the read
-space.  The condition isolates NOTHING: a detection law consuming it without a
+space, or the trivial group at any universe.   The condition isolates NOTHING: a detection law consuming it without a
 nonvanishing conjunct detects nothing (the vanishing world
 `deltaVanish_extract` in disguise). -/
 theorem positiveWeightChargeCondition_zero_satisfiable
     (V : SmoothProjectiveComplexScheme) (p ell : ℕ) :
-    PositiveWeightChargeCondition V p ell :=
-  zero_charge_witness V p ell
+    PositiveWeightChargeCondition.{u} V p ell := by
+  let T := ULift.{u} (ZMod 1)
+  exact ⟨T, inferInstance, (0 : (CodimensionPoint V.X p →₀ ZMod ell) →+ T),
+    fun _ => Subsingleton.elim _ _, fun _ => rfl⟩
 
 /-- **THE CORRECTED REFERENCE SHAPE (the nonvanishing conjunct IN THE
 STATEMENT).**  The same existential as `PositiveWeightChargeCondition`, with
@@ -370,8 +373,8 @@ the converse direction is exactly the open Bockstein content the original
 condition conflates with triviality. -/
 theorem positiveWeightChargeConditionNonvanishing_implies
     (V : SmoothProjectiveComplexScheme) (p ell : ℕ)
-    (h : PositiveWeightChargeConditionNonvanishing V p ell) :
-    PositiveWeightChargeCondition V p ell := by
+    (h : PositiveWeightChargeConditionNonvanishing.{u} V p ell) :
+    PositiveWeightChargeCondition.{u} V p ell := by
   obtain ⟨T, instT, delta, hT, hzero, -⟩ := h
   exact ⟨T, instT, delta, hT, hzero⟩
 
@@ -380,7 +383,7 @@ the corrected condition onto its charge content: the vacuity route of the
 original condition (the zero charge) is closed in the corrected statement. -/
 theorem charge_of_nonvanishing_ne_zero
     (V : SmoothProjectiveComplexScheme) (p ell : ℕ)
-    (h : PositiveWeightChargeConditionNonvanishing V p ell) :
+    (h : PositiveWeightChargeConditionNonvanishing.{u} V p ell) :
     ∃ T : Type u, ∃ instT : AddCommGroup T,
       ∃ delta : (CodimensionPoint V.X p →₀ ZMod ell) →+ T,
         (∀ t : T, (ell : ℤ) • t = 0) ∧ delta ≠ 0 := by

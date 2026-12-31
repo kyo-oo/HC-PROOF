@@ -197,6 +197,8 @@ open GSTLiveChartCollapse
 
 namespace GSTSupplyLedger
 
+universe u
+
 /-! ## §0 The ledger row form
 
 The registry's single landed form: the C-2(iii) fold-supply membership at one
@@ -805,7 +807,7 @@ be instantiated (the family-level receipt:
 cited in §7). -/
 theorem offWorldDatum_not_orbitLaw (V : SmoothProjectiveComplexScheme)
     (hne : Nonempty ↥(g0A_analytification_unconditional V).space) :
-    ¬ NativeGSTSingleFoldOrbitLaw V (GSTOffWorldWeightZero.offWorldDatum V) :=
+    ¬ NativeGSTSingleFoldOrbitLaw V (GSTModelWorldClosure.offWorldDatum V) :=
   GSTOffWorldWeightZero.offWorldDatum_not_orbitLaw V hne
 
 /-! ## §5 THE CARRY-LAW FAMILY (G5-9's row — the non-tension branch)
@@ -824,7 +826,7 @@ antisymmetric charge, invariant or not. -/
 theorem canceller_pair_uncharged {Λ T : Type} [AddCommGroup Λ] [AddCommGroup T]
     (σ : Λ →+ Λ) (delta : Λ →+ T) (h : ChargeAntisymmetry σ delta) (x : Λ) :
     delta (x + σ x) = 0 :=
-  GSTCancellerAntisymmetry.canceller_pair_uncharged σ delta h x
+  _root_.canceller_pair_uncharged σ delta h x
 
 /-- **S-15 — THE TENSION THEOREM (the branch's boundary).**  Antisymmetry
 AND invariance under the same involution coexist only when the charge
@@ -837,7 +839,7 @@ theorem antisymmetry_vs_invariance_tension {Λ T : Type} [AddCommGroup Λ] [AddC
     (hinv : ∀ x, delta (σ x) = delta x)
     (htwo : ∀ t : T, (2 : ℤ) • t = 0 → t = 0) :
     delta = 0 :=
-  GSTCancellerAntisymmetry.antisymmetry_vs_invariance_tension σ delta hanti hinv htwo
+  _root_.antisymmetry_vs_invariance_tension σ delta hanti hinv htwo
 
 /-- **S-15 — THE NON-TENSION ESCAPE (NEW LAW, minted here: the tension
 theorem + the nonvanishing stamp, law-synthesis).**  An ANTISYMMETRIC,
@@ -857,7 +859,7 @@ theorem carry_nonTension_escape {Λ T : Type} [AddCommGroup Λ] [AddCommGroup T]
     (htwo : ∀ t : T, (2 : ℤ) • t = 0 → t = 0)
     (hne : delta ≠ 0) :
     ¬ ∀ x, delta (σ x) = delta x :=
-  fun hinv => hne (GSTCancellerAntisymmetry.antisymmetry_vs_invariance_tension
+  fun hinv => hne (_root_.antisymmetry_vs_invariance_tension
     σ delta hanti hinv htwo)
 
 /-- **S-15 instance — THE ANTISYMMETRY AT THE QUADRIC (weight zero).**  The
@@ -947,8 +949,8 @@ consumer of the original consumes the corrected unchanged
 :371-374). -/
 theorem positiveWeightChargeConditionNonvanishing_implies
     (V : SmoothProjectiveComplexScheme) (p ell : ℕ)
-    (h : GSTCorpusCorrections.PositiveWeightChargeConditionNonvanishing V p ell) :
-    PositiveWeightChargeCondition V p ell :=
+    (h : GSTCorpusCorrections.PositiveWeightChargeConditionNonvanishing.{u} V p ell) :
+    PositiveWeightChargeCondition.{u} V p ell :=
   GSTCorpusCorrections.positiveWeightChargeConditionNonvanishing_implies V p ell h
 
 /-! ## §6 THE CONSUMERS (what a supply row buys)

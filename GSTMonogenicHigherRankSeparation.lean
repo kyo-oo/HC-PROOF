@@ -133,7 +133,7 @@ theorem monogenic_free_stratum (hs : MonogenicChart s) :
   · rw [hδ]
     show (LinearMap.id : HoleCoordinates s →ₗ[ℚ] HoleCoordinates s) -
         (0 : HoleCoordinates s →ₗ[ℚ] HoleCoordinates s) = LinearMap.id
-    exact sub_zero
+    exact sub_zero _
   · rw [hδ]
     exact GSTExoticSpaceConstruction.satellite_sources
       (0 : Module.End ℚ (HoleCoordinates s)) ⟨1, by rw [pow_one]⟩
@@ -297,8 +297,8 @@ theorem nilpotent_eq_zero_of_holes_le_one
     have hsub : x = 0 := by
       funext i
       have hi := i.isLt
-      rw [h0] at hi
-      exact absurd hi (by omega)
+      have hn := hi.trans_eq h0
+      exact False.elim (Nat.not_lt_zero _ hn)
     have hE : E x = 0 := by rw [hsub, map_zero]
     rw [hE]
     exact (LinearMap.zero_apply x).symm
@@ -311,7 +311,7 @@ theorem nilpotent_eq_zero_of_holes_le_one
         w = (w ⟨0, by omega⟩) • ((fun _ => (1 : ℚ)) : HoleCoordinates s) := by
       intro w
       funext j
-      rw [Pi.smul_apply, hbeta j, smul_eq_mul, mul_one]
+      simp only [Pi.smul_apply, smul_eq_mul, mul_one]
       exact state_eq_single_channel s h1 w j
     -- the scalar-multiple transport of the read
     have hstep1 : ∀ (r : ℚ) (u : HoleCoordinates s),
@@ -326,7 +326,7 @@ theorem nilpotent_eq_zero_of_holes_le_one
           c₀ • ((fun _ => (1 : ℚ)) : HoleCoordinates s) := by
       refine ⟨E ((fun _ => (1 : ℚ)) : HoleCoordinates s) ⟨0, by omega⟩, ?_⟩
       funext j
-      rw [Pi.smul_apply, hbeta j, smul_eq_mul, mul_one]
+      simp only [Pi.smul_apply, smul_eq_mul, mul_one]
       exact state_eq_single_channel s h1 _ j
     -- the eigenvalue propagates to every state
     have hEgen : ∀ w : HoleCoordinates s, E w = c₀ • w := by
@@ -382,7 +382,7 @@ theorem nilpotent_eq_zero_of_holes_le_one
         intro r
         have hb : ((fun _ => (1 : ℚ)) : HoleCoordinates s) ⟨0, by omega⟩ =
             (1 : ℚ) := rfl
-        rw [Pi.smul_apply, hb, smul_eq_mul, mul_one]
+        simp only [Pi.smul_apply, smul_eq_mul, mul_one]
       have hchan := congrArg
         (fun w : HoleCoordinates s => w ⟨0, by omega⟩) hvn
       rw [hread (c₀ ^ n)] at hchan
@@ -409,11 +409,11 @@ theorem defectOperator_ne_zero_of_higher_rank (hs : HigherRankChart s) :
   have hle : 2 ≤ s.holes := hs
   have h0 : (0 : ℕ) + 1 < s.holes := by omega
   have hc : defectOperator s (fun _ => (1 : ℚ)) (fun _ => (1 : ℚ))
-      ⟨0, h0⟩ = (1 : ℚ) := by
+      ⟨0, by omega⟩ = (1 : ℚ) := by
     rw [defectOperator_apply]
     -- the witness in the EXACT dite-condition shape (the `Fin.val` projection
     -- of the channel literal), assigned by defeq from `h0`
-    have hd : ((⟨0, h0⟩ : Fin s.holes) : ℕ) + 1 < s.holes := h0
+    have hd : ((⟨0, by omega⟩ : Fin s.holes) : ℕ) + 1 < s.holes := h0
     rw [dif_pos hd]
     simp
   rw [hz, LinearMap.zero_apply] at hc
@@ -428,7 +428,7 @@ theorem active_card_eq_of_free_navigation (hκ : ∀ i : Fin s.holes, κ i ≠ 0
     Fintype.card (Active s κ) = s.holes := by
   have e : Fin s.holes ≃ Active s κ :=
     ⟨fun i => ⟨i, hκ i⟩, fun a => a.val, fun _ => rfl, fun _ => rfl⟩
-  exact (Fintype.card_congr e).symm.trans Fintype.card_fin
+  exact (Fintype.card_congr e).symm.trans (Fintype.card_fin _)
 
 /-- **THE RESERVE'S RANK AT THE FREE NAVIGATION IS THE CHANNEL CENSUS.**
 The owner's exact rank theorem (`navigation_rank_exact`, consumed as the
@@ -644,10 +644,10 @@ campaign law):
   `exact absurd hc (by simp)`.  The branch gate is HOISTED (`have hle :
   2 ≤ s.holes := hs` before the `omega` — `omega` cannot read the
   `HigherRankChart` def) and the `dif_pos` witness is fed in the EXACT
-  dite-condition shape (`have hd : ((⟨0, h0⟩ : Fin s.holes) : ℕ) + 1 <
+  dite-condition shape (`have hd : ((⟨0, by omega⟩ : Fin s.holes) : ℕ) + 1 <
   s.holes := h0`, a defeq `Fin.val`-projection assignment) — both repaired
   in the re-fire; if `rw [dif_pos hd]` still balks, replace it with
-  `by_cases hlt : ((⟨0, h0⟩ : Fin s.holes) : ℕ) + 1 < s.holes` +
+  `by_cases hlt : ((⟨0, by omega⟩ : Fin s.holes) : ℕ) + 1 < s.holes` +
   `rw [dif_pos hlt]` + `simp`.
 * **P3** — `monogenic_free_stratum`: the `show` unfolds
   `GSTExoticSpaceConstruction.satelliteRead` (a def, delta-reducible) and

@@ -107,7 +107,7 @@ exactly one budget label — the canonical cardinality bijection
 the coerced budget's Fintype card IS its `Finset.card`). -/
 def budgetChart (n : ℕ) (L : Finset (Fin (n + 1) → ZMod 3)) :
     Fin L.card ≃ {x // x ∈ L} :=
-  Fintype.equivFinOfCardEq (Fintype.card_coe L)
+  (Fintype.equivFinOfCardEq (Fintype.card_coe L)).symm
 
 /-- **THE SITE SHAPE AT THE BUDGET**: the owner's canonical N-channel
 shape (`standardChannelShape`, whose channel map is the channel index and
