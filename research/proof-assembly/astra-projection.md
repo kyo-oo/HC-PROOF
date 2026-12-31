@@ -35,3 +35,15 @@ DOT can keep one projection fixed while switching subsets. For two independently
 GLM can compare the supported orientation on each selected closure with its native cycle class. A local length of one fixes the generic multiplicity. The signed value on an independent detector still requires the global supported class comparison.
 
 Theorem `finite_branch_bank` constructs geometry for every supplied finite same-grade bank. It does not prove that the independently specified detector must see a native point, that a quiet word moves the stalled S pulse, or that the canonical family satisfies universal GST.
+
+## Exchange paths determine which mask to use
+
+[DOT’s exchange potential](../../GSTNativeContactExchangePotential.lean) gives a flux identity. In `return_or_flux` the construction starts with a positive edge and asks whether the destination has a path back to its source using only positive edges. Zero-weight edges have no effect.
+
+If there is no return, take T to be the set reachable from the destination, including the destination itself. Its indicator is the potential. Every positive edge starting inside T stays inside, and the original edge enters from outside. Thus the sum of the calibrated divergences on T is strictly positive. Some selected branch has a nonzero read. If every read vanishes, every positive edge must therefore have a positive return path.
+
+`exchange_on_bank` chooses homogeneous forms before the contact weights, readings or edge. The reachable set picks the sum of those forms, cutting out exactly the indicated branch closures. A return path alone gives no verdict on individual readings. This test still needs a genuine geometric contact graph with independently established divergence and a positive edge admitting no positive return. It does not authorize choosing the graph or its signs to manufacture a desired reading.
+
+## The eight conic labels
+
+`conic_selector` uses [DOT’s conic exchange](../../GSTNativeConicExchange.lean). Each positive edge ends at an odd label, which has no positive outgoing edge. The only reachable branch is its destination. The signed contact sum at that label is 8. On a cut carrying those eight marked points and the masks constructed above, the selected closure is exactly that one branch. The theorem does not identify arbitrary labeled points with conics or turn the table value into a cohomological equality.

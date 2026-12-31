@@ -2405,6 +2405,8 @@ roots = [
   "GSTNativeActualSimultaneousSharpCut",
   "GSTNativeAllGradeBranchSelector",
   "GSTNativeBasepointFreeExtension",
+  "GSTNativeConicExchange",
+  "GSTNativeContactExchangePotential",
   "GSTNativeFiniteProjectionLicense",
   "GSTNativeGlobalPerturbBank",
   "GSTNativeGlobalProperCutAvoidance",
@@ -2422,5 +2424,6 @@ roots = [
   "GSTNativeProperFamily",
   "GSTNativeScaledHomogeneousMap",
   "GSTNativeSimultaneousSharpBank",
-  "GSTNativeSupportIncidenceNavigation"
+  "GSTNativeSupportIncidenceNavigation",
+  "GSTNativeSymmetricConic"
 ]

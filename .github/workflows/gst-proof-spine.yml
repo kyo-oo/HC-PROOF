@@ -32,7 +32,8 @@ permissions:
 
 concurrency:
   group: gst-proof-spine-${{ github.ref }}
-  cancel-in-progress: true
+  # Let the first full research build finish and populate its branch cache.
+  cancel-in-progress: ${{ github.ref_name != 'research/gst-astra-projection' }}
 
 jobs:
   proof:

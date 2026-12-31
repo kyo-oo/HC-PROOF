@@ -1,3 +1,5 @@
+import GSTNativeConicExchange
+import GSTNativeContactExchangePotential
 import GSTNativeNonreducedMaskSaturation
 import GSTNativeProjectionEquationBank
 import GSTNativeActualFiniteProjection
@@ -414,4 +416,171 @@ theorem finite_branch_bank {B : Type*} [Fintype B] [DecidableEq B]
 #print axioms unit_coordinate
 #print axioms finite_branch_bank
 end Original
+
+section Exchange
+open GSTNativeContactExchangePotential
+variable {B E : Type*} [Fintype B] [Fintype E] [DecidableEq B]
+  (src dst : E → B) (w : E → ℚ)
+
+/-- Only edges carrying positive contact weight can transport a return. -/
+def returnsTo (b c : B) : Prop :=
+  Relation.ReflTransGen (fun i j => ∃ e, src e = i ∧ dst e = j ∧ 0 < w e) b c
+
+/-- The endpoint supplies the selector. No potential is given. If all
+component reads vanish, every positive edge must have a positive return. -/
+theorem return_or_flux (e₀ : E) (hw : ∀ e, 0 ≤ w e) (hw₀ : 0 < w e₀)
+    (D : ℚ) (m q : B → ℚ)
+    (cal : ∀ b, divg src dst w b = D * m b * q b) :
+    returnsTo src dst w (dst e₀) (src e₀) ∨
+    ∃ T : Finset B,
+      (∀ b, b ∈ T ↔ returnsTo src dst w (dst e₀) b) ∧
+      0 < ∑ b ∈ T, D * m b * q b ∧ ∃ b ∈ T, q b ≠ 0 := by
+  classical
+  by_cases ret : returnsTo src dst w (dst e₀) (src e₀)
+  · exact Or.inl ret
+  right
+  let T := Finset.univ.filter (returnsTo src dst w (dst e₀))
+  have reach (b : B) : b ∈ T ↔ returnsTo src dst w (dst e₀) b := by
+    simp only [T, Finset.mem_filter, Finset.mem_univ, true_and]
+  have hd : dst e₀ ∈ T := (reach _).mpr Relation.ReflTransGen.refl
+  have hs : src e₀ ∉ T := fun h => ret ((reach _).mp h)
+  let L : B → ℚ := fun i => if i ∈ T then 1 else 0
+  have flow (e : E) : 0 ≤ w e * (L (dst e) - L (src e)) := by
+    rcases (hw e).eq_or_lt with he | he
+    · rw [← he,zero_mul]
+    apply mul_nonneg (hw e)
+    by_cases hi : src e ∈ T
+    · have hj : dst e ∈ T :=
+        (reach _).mpr (Relation.ReflTransGen.tail ((reach _).mp hi) ⟨e,rfl,rfl,he⟩)
+      simp [L,hi,hj]
+    by_cases hj : dst e ∈ T <;> simp [L,hi,hj]
+  have strict : 0 < w e₀ * (L (dst e₀) - L (src e₀)) := by
+    simpa [L,hd,hs] using hw₀
+  have pos : 0 < ∑ e, w e * (L (dst e) - L (src e)) :=
+    Finset.sum_pos' (fun e _ => flow e) ⟨e₀,Finset.mem_univ _,strict⟩
+  rw [← potential_flux src dst w L] at pos
+  have total : 0 < ∑ b ∈ T, D * m b * q b := by
+    have eq : (∑ b, L b * divg src dst w b) = ∑ b ∈ T, D * m b * q b := by
+      calc
+        _ = ∑ b ∈ T, L b * divg src dst w b := by
+          symm
+          apply Finset.sum_subset (Finset.subset_univ _)
+          intro b _ hb
+          simp [L,hb]
+        _ = _ := by
+          apply Finset.sum_congr rfl
+          intro b hb
+          simp [L,hb,cal b]
+    rw [eq] at pos
+    exact pos
+  refine ⟨T,reach,total,?_⟩
+  by_contra! dead
+  exact (ne_of_gt total) (Finset.sum_eq_zero fun b hb => by rw [dead b hb,mul_zero])
+
+variable {X : Scheme.{u}} (e : X ⟶ Proj (grade (σ:=σ) (K:=K))) [IsClosedImmersion e]
+
+/-- Use the actual bank masks with DOT's contact divergence. One set of
+homogeneous forms works for all calibrated ledgers and all starting edges.
+Calibration and absence of a return are separate geometric checks. -/
+theorem exchange_on_bank {ι : Type*} (a : MvPolynomial σ K) (ha : a.IsHomogeneous 1)
+    (x : B → X) (hx : ∀ b, x b ∈ embeddedU X e a)
+    (N : ℕ) (G : ι → MvPolynomial σ K) (hG : ∀ i,(G i).IsHomogeneous N)
+    (hc : ∀ b, x b ∈ globalCut e G)
+    (mask : Masks (cutIdeal e a ha N G hG) (fun b => chartPrime
+      ((Proj.isAffineOpen_basicOpen _ _ ha zero_lt_one).preimage e) ⟨x b,hx b⟩)) :
+    ∃ D₀ : ℕ, ∀ D ≥ D₀,
+      ∃ H : B → MvPolynomial σ K, (∀ b, (H b).IsHomogeneous D) ∧
+        ∀ (s t : E → B) (weights : E → ℚ) (e₀ : E),
+        (∀ l, 0 ≤ weights l) → 0 < weights e₀ →
+        ∀ (den : ℚ) (mult read : B → ℚ),
+        (∀ b, divg s t weights b = den * mult b * read b) →
+        returnsTo s t weights (t e₀) (s e₀) ∨
+        ∃ T : Finset B,
+          (∀ b, b ∈ T ↔ returnsTo s t weights (t e₀) b) ∧
+          closure {y : X | y ∈ globalCut e G ∧ y ∈ embeddedU X e a ∧
+            (∑ b ∈ T, H b) ∉ (e y).asHomogeneousIdeal} =
+            (⋃ b ∈ T, closure ({x b} : Set X)) ∧
+          0 < ∑ b ∈ T, den * mult b * read b ∧ ∃ b ∈ T, read b ≠ 0 := by
+  obtain ⟨d,make⟩ := homogeneous_masks e a ha x hx N G hG hc mask
+  refine ⟨d,?_⟩
+  intro D hD
+  obtain ⟨H,hH,selectH⟩ := make D hD
+  refine ⟨H,hH,?_⟩
+  intro s t weights e₀ hw hpos den mult read cal
+  rcases return_or_flux s t weights e₀ hw hpos den mult read cal with ret | ⟨T,r,h,moved⟩
+  · exact Or.inl ret
+  exact Or.inr ⟨T,r,selectH T,h,moved⟩
+
+#print axioms return_or_flux
+#print axioms exchange_on_bank
+end Exchange
+
+
+section Conic
+open GSTNativeContactExchangePotential GSTNativeConicExchange GSTNativeSymmetricConic
+
+/-- The conic application uses DOT's actual signed contact table.
+The class comparison on the original scheme is a separate question. -/
+def signedContact (a : Pattern) : ℚ := ∑ b : Pattern, contact a b * parity b
+
+theorem conic_reach (a b : Pattern)
+    (h : returnsTo (Prod.fst : Edge → Pattern) Prod.snd weight a b) :
+    reaches a b := by
+  unfold returnsTo at h
+  induction h with
+  | refl => exact Relation.ReflTransGen.refl
+  | tail _ edge ih =>
+    obtain ⟨⟨i,j⟩,rfl,rfl,hij⟩ := edge
+    exact Relation.ReflTransGen.tail ih hij
+
+theorem conic_calibration (b : Pattern) :
+    divg (Prod.fst : Edge → Pattern) Prod.snd weight b =
+      (3/4:ℚ) * 1 * signedContact b := by
+  rw [mul_one]
+  exact conic_divergence b
+
+/-- A single family of masks for all positive edges. The signed value
+is computed from the contact table, independently of the mask choice. -/
+theorem conic_selector {X : Scheme.{u}} (e : X ⟶ Proj (grade (σ:=σ) (K:=K)))
+    [IsClosedImmersion e] {ι : Type*} (a : MvPolynomial σ K) (ha : a.IsHomogeneous 1)
+    (x : Pattern → X) (hx : ∀ b, x b ∈ embeddedU X e a)
+    (N : ℕ) (G : ι → MvPolynomial σ K) (hG : ∀ i,(G i).IsHomogeneous N)
+    (hc : ∀ b, x b ∈ globalCut e G)
+    (mask : Masks (cutIdeal e a ha N G hG) (fun b => chartPrime
+      ((Proj.isAffineOpen_basicOpen _ _ ha zero_lt_one).preimage e) ⟨x b,hx b⟩)) :
+    ∃ D₀ : ℕ, ∀ D ≥ D₀,
+      ∃ H : Pattern → MvPolynomial σ K, (∀ b, (H b).IsHomogeneous D) ∧
+        ∀ l : Edge, 0 < weight l →
+          signedContact l.2 = 8 ∧
+          closure {y : X | y ∈ globalCut e G ∧ y ∈ embeddedU X e a ∧
+            H l.2 ∉ (e y).asHomogeneousIdeal} = closure ({x l.2} : Set X) := by
+  obtain ⟨d,h⟩ := exchange_on_bank (E:=Edge) e a ha x hx N G hG hc mask
+  refine ⟨d,?_⟩
+  intro D hD
+  obtain ⟨H,hH,applyH⟩ := h D hD
+  refine ⟨H,hH,?_⟩
+  intro l hl
+  rcases applyH Prod.fst Prod.snd weight l weight_nonnegative hl (3/4)
+      (fun _ => 1) signedContact conic_calibration with back | ⟨T,reach,cut,_,_⟩
+  · exact False.elim (positive_no_return l hl (conic_reach _ _ back))
+  have odd := (positive_orient l hl).2
+  have single : T = {l.2} := by
+    ext b
+    rw [Finset.mem_singleton,reach]
+    constructor
+    · intro hr
+      exact no_return_from_odd l.2 b odd (conic_reach _ _ hr)
+    · rintro rfl
+      exact Relation.ReflTransGen.refl
+  constructor
+  · rw [signedContact,conic_signed_row,odd]
+    norm_num
+  · rw [single] at cut
+    simpa using cut
+
+#print axioms conic_reach
+#print axioms conic_calibration
+#print axioms conic_selector
+end Conic
+
 end GSTAstraProjection
