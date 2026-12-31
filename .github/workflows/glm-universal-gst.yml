@@ -6,6 +6,8 @@ on:
       - glm53/universal-gst-word
     paths:
       - 'GLM*.lean'
+      - 'GLMProposed/**'
+      - 'research/glm/**'
       - 'lakefile.toml'
       - '.github/workflows/glm-universal-gst.yml'
   workflow_dispatch:
