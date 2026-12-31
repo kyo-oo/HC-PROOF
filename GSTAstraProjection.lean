@@ -55,9 +55,11 @@ theorem pull_ratio (i : τ) :
       exact ⟨m,(map_pow _ _ _).symm⟩
     apply_fun IsLocalization.map (Loc a) (substitution F) hp at e
     rw [map_mul,IsLocalization.map_eq,IsLocalization.map_eq] at e
-    unfold s scaledAway
-    rw [val_scaledMap]
-    exact e
+    have ev : (s (ratio _ (isHomogeneous_X K k) i)).val =
+        IsLocalization.map (Loc a) (substitution F) hp (ratio _ (isHomogeneous_X K k) i).val :=
+      val_scaledMap (𝒜:=grade) (ℬ:=grade) N (substitution F)
+        (fun h => substitution_scaled N F hF h) hp (ratio _ (isHomogeneous_X K k) i)
+    exact (congrArg (fun z : Loc a => algebraMap _ (Loc a) a * z) ev).trans e
   have he := congrArg g eq
   rw [map_mul,hg,hg] at he
   change r (F k) * g (s (ratio _ (isHomogeneous_X K k) i)).val = r (F i)
@@ -175,9 +177,9 @@ theorem clear_prime (J P : Ideal R) [P.IsPrime]
     exact (hm i).1 hi
   intro v hv
   have hv' : v ∈ Submodule.span R (s : Set R) := by
-    change v ∈ Ideal.span (s : Set R)
     rw [hs]
     exact hv
+  clear hv
   induction hv' using Submodule.span_induction with
   | mem w hw =>
     let i : ↥s := ⟨w,hw⟩
@@ -240,6 +242,83 @@ theorem exact_masks {B : Type*} (J : Ideal R) (P : B → Ideal R)
 #print axioms exact_masks
 end Masks
 
+
+section Global
+variable {X : Scheme.{u}} (e : X ⟶ Proj (grade (σ:=σ) (K:=K))) [IsClosedImmersion e]
+  (a : MvPolynomial σ K) (ha : a.IsHomogeneous 1)
+
+/-- Homogenize the one-step selectors simultaneously. The original cut
+and these polynomials are fixed before choosing any subset. Closure is
+taken in X, so the selected components extend outside the affine axis. -/
+theorem homogeneous_masks {B ι : Type*} [Fintype B]
+    (x : B → X) (hx : ∀ b, x b ∈ embeddedU X e a)
+    (N : ℕ) (G : ι → MvPolynomial σ K) (hG : ∀ i,(G i).IsHomogeneous N)
+    (hc : ∀ b, x b ∈ globalCut e G)
+    (mask : Masks (cutIdeal e a ha N G hG) (fun b => chartPrime
+      ((Proj.isAffineOpen_basicOpen _ _ ha zero_lt_one).preimage e) ⟨x b,hx b⟩)) :
+    ∃ D₀ : ℕ, ∀ D ≥ D₀,
+      ∃ H : B → MvPolynomial σ K, (∀ b, (H b).IsHomogeneous D) ∧
+        ∀ T : Finset B,
+          closure {y : X | y ∈ globalCut e G ∧ y ∈ embeddedU X e a ∧
+            (∑ b ∈ T, H b) ∉ (e y).asHomogeneousIdeal} =
+          ⋃ b ∈ T, closure ({x b} : Set X) := by
+  classical
+  let U := embeddedU X e a
+  let hU : IsAffineOpen U := (Proj.isAffineOpen_basicOpen _ _ ha zero_lt_one).preimage e
+  let P := fun b => chartPrime hU ⟨x b,hx b⟩
+  let J := cutIdeal e a ha N G hG
+  obtain ⟨u,hu⟩ := mask
+  obtain ⟨D₀,liftH⟩ := actual_homogeneous_family e a ha u
+  refine ⟨D₀,?_⟩
+  intro D hD
+  obtain ⟨H,hH,values⟩ := liftH D hD
+  refine ⟨H,hH,?_⟩
+  intro T
+  have hsum : (∑ b ∈ T, H b).IsHomogeneous D := by
+    apply MvPolynomial.IsHomogeneous.sum
+    exact fun b _ => hH b
+  have eval_sum : actualFrac X e a ha D (∑ b ∈ T, H b) hsum = ∑ b ∈ T,u b := by
+    rw [actualFrac,← chartEval_homogeneous a ha D _ hsum,map_sum,map_sum]
+    apply Finset.sum_congr rfl
+    intro b _
+    rw [chartEval_homogeneous a ha D _ (hH b)]
+    exact values b
+  have test (y : X) (hy : y ∈ U) :
+      (∑ b ∈ T, u b) ∈ chartPrime hU ⟨y,hy⟩ ↔
+      (∑ b ∈ T, H b) ∈ (e y).asHomogeneousIdeal := by
+    rw [← eval_sum]
+    exact GSTNativeNormalizedGenerator.actual_frac_mem_prime_iff X e a ha hU y hy D _ hsum
+  apply le_antisymm
+  · apply closure_minimal _ (isClosed_biUnion_finset (fun _ _ => isClosed_closure))
+    rintro y ⟨hy,hyU,havoid⟩
+    let Q := chartPrime hU ⟨y,hyU⟩
+    have le : J ≤ Q := (globalCut_chart_iff e a ha N G hG ⟨y,hyU⟩).mp hy
+    have someLive : ∃ i ∈ T, u i ∉ Q := by
+      by_contra! dead
+      exact havoid ((test y hyU).mp (Submodule.sum_mem Q dead))
+    obtain ⟨i,hi,hunit⟩ := someLive
+    have hle : P i ≤ Q := by
+      intro v hv
+      have hprod : u i * v ∈ J := by
+        simpa only [Finset.sum_singleton] using
+          ((hu {i}).2.1 v).mpr (by simpa using hv)
+      exact ((show Q.IsPrime from inferInstance).mem_or_mem (le hprod)).resolve_left hunit
+    have sp := (PrimeSpectrum.le_iff_specializes (hU.primeIdealOf ⟨x i,hx i⟩)
+      (hU.primeIdealOf ⟨y,hyU⟩)).mp hle
+    have rel : x i ⤳ y := by
+      simpa only [hU.fromSpec_primeIdealOf] using sp.map hU.fromSpec.continuous
+    exact Set.mem_iUnion.mpr ⟨i,Set.mem_iUnion.mpr ⟨hi,specializes_iff_mem_closure.mp rel⟩⟩
+  · apply Set.iUnion_subset
+    intro b
+    apply Set.iUnion_subset
+    intro hb
+    apply closure_mono
+    exact Set.singleton_subset_iff.mpr ⟨hc b,hx b,
+      fun h => ((hu T).1 b).mpr hb ((test (x b) (hx b)).mpr h)⟩
+
+#print axioms homogeneous_masks
+end Global
+
 section Original
 open GSTNativeProperCutStep GSTNativeActualMixedBranchBank
 open GSTNativeActualProperSimultaneousCut GSTNativeBasepointFreeExtension
@@ -271,7 +350,13 @@ theorem finite_branch_bank {B : Type*} [Fintype B] [DecidableEq B]
           (fun y : Y => π y) ⁻¹' ProjectiveSpectrum.zeroLocus (targetGrade (τ:=Fin (n+1)) (K:=L))
             (Set.range (fun i => MvPolynomial.X (R:=L) (j i))) = globalCut m G ∧
           (∀ y ∈ mixedBank (supportIdeal m G), Order.coheight y = p) ∧
-          Masks J Q ∧
+          (Masks J Q ∧
+          (∃ D₀ : ℕ, ∀ D ≥ D₀,
+            ∃ H : B → MvPolynomial S L, (∀ b, (H b).IsHomogeneous D) ∧
+              ∀ T : Finset B,
+                closure {y : Y | y ∈ globalCut m G ∧ y ∈ embeddedU Y m a ∧
+                  (∑ b ∈ T, H b) ∉ (m y).asHomogeneousIdeal} =
+                ⋃ b ∈ T, closure ({x b} : Set Y))) ∧
           ∀ b, (∃ hxs : x b ∈ globalCut m G,
               (⟨x b,hxs⟩ : globalCut m G) ∈ genericPoints (globalCut m G)) ∧
             Q b ∈ J.minimalPrimes ∧
@@ -305,11 +390,16 @@ theorem finite_branch_bank {B : Type*} [Fintype B] [DecidableEq B]
     letI : IsNoetherianRing Γ(Y,U) :=
       (GSTNativeSchemeLocalUnitPulse.nativeAffineScalar_properties f U hU).2
     letI : ∀ b, (Q b).IsPrime := fun b => (branches b).2.1.1.1
-    apply exact_masks (cutIdeal m a ha N G hG) Q
-      (fun b => (branches b).2.1.1.2) _ (fun b => (branches b).2.2.1)
-    intro i l hil
-    exact chartPrime_incomparable hU ⟨x i,hmem i⟩ ⟨x l,hmem l⟩ (hgrade i) (hgrade l)
-      (fun h => hil (hx (congrArg Subtype.val h)))
+    have masks : Masks (cutIdeal m a ha N G hG) Q := by
+      apply exact_masks (cutIdeal m a ha N G hG) Q
+        (fun b => (branches b).2.1.1.2) _ (fun b => (branches b).2.2.1)
+      intro i l hil
+      exact chartPrime_incomparable hU ⟨x i,hmem i⟩ ⟨x l,hmem l⟩ (hgrade i) (hgrade l)
+        (fun h => hil (hx (congrArg Subtype.val h)))
+    have hc (b : B) : x b ∈ globalCut m G := by
+      obtain ⟨h,_⟩ := (branches b).1
+      exact h
+    exact ⟨masks,homogeneous_masks m a ha x hmem N G hG hc masks⟩
   intro b
   let hU := (Proj.isAffineOpen_basicOpen _ _ ha zero_lt_one).preimage m
   let Q := chartPrime hU ⟨x b,hmem b⟩
