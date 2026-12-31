@@ -2524,3 +2524,22 @@ roots = [
   "GSTNativeSingularFiniteProjection",
   "GSTNativeSupportIncidenceNavigation",
 ]
+
+
+[[lean_lib]]
+name = "GSTNativeJan1DualFlagBarrierLib"
+roots = [
+  "GSTNativeFiniteEnvelopeSelection",
+  "GSTNativeDetectorBarrier",
+  "GSTNativeCriticalResidueCorrection",
+  "GSTNativeTailoredRootFracture",
+  "GSTNativeSharedSeamRead",
+  "GSTNativeDualFlagOrientation",
+  "GSTNativeDualBlockComponentQuotient",
+  "GSTNativeWeightedOverlapCore",
+  "GSTNativeCanonicalDiskClass",
+  "GSTNativeCriticalBarrierExtraction",
+  "GSTNativeActualCapPort",
+  "GSTNativeNormalizedDiskExistence",
+  "GSTNativeNormalClassUniqueness",
+]
