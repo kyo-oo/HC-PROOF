@@ -382,6 +382,21 @@ theorem smulRight_span_le (f : F →ₗ[ℚ] ℚ) (β : F) (z : F) :
     exact Submodule.smul_mem _ _ (Submodule.subset_span (R := ℚ)
       (s := Set.range (![z, β] : Fin 2 → F)) (Set.mem_range_self (1 : Fin 2)))
 
+/-- A rank-one word is cyclic on `F` only if `finrank F ≤ 2`. -/
+theorem finrank_le_two_of_cyclic_smulRight [FiniteDimensional ℚ F] (f : F →ₗ[ℚ] ℚ) (β : F)
+    (z : F) (hcyc : Submodule.span ℚ (Set.range
+      (fun n => ((LinearMap.smulRight f β : Module.End ℚ F) ^ n) z)) = ⊤) :
+    Module.finrank ℚ F ≤ 2 := by
+  have h := smulRight_span_le (F := F) f β z
+  rw [hcyc] at h
+  have h2 := Submodule.finrank_mono (R := ℚ) h
+  rw [finrank_top ℚ F] at h2
+  have hcard := finrank_span_le_card (R := ℚ) (Set.range (![z, β] : Fin 2 → F))
+  have hcr : Fintype.card (Set.range (![z, β] : Fin 2 → F)) ≤ 2 := by
+    simpa using Fintype.card_range_le (![z, β] : Fin 2 → F)
+  rw [Set.toFinset_card] at hcard
+  omega
+
 end RankOne
 
 /-! ## 5. Blind reads -/
@@ -423,5 +438,6 @@ end Blind
 #print axioms smulRight_sq
 #print axioms span_le_of_quadratic
 #print axioms smulRight_span_le
+#print axioms finrank_le_two_of_cyclic_smulRight
 
 end GLMSingleWord

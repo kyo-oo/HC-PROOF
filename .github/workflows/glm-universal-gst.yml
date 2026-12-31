@@ -76,3 +76,61 @@ jobs:
             glm-universal-lean.log
             glm-universal-axioms.log
           retention-days: 14
+
+  verify-glm-ruling-fold:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v5
+      - name: Restore pinned Lean toolchain
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.elan
+          key: hc-lean-toolchain-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}
+      - name: Install pinned Lean and Mathlib cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -x "$HOME/.elan/bin/lake" ]; then
+            curl -sSf https://raw.githubusercontent.com/elan-init/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.33.0-rc2 || curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.33.0-rc2
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+      - name: Check proof entry points and import registry
+        run: |
+          python3 scripts/gst-proof/import-map.py
+      - name: Kernel compile the repo-typed ruling-fold instantiation
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          if lake build GLMRulingFold > glm-ruling-fold-lean.log 2>&1; then
+            echo 'LEAN PASSED: GLM ruling-fold instantiation'
+          else
+            echo 'LEAN FAILED: GLM ruling-fold instantiation'
+            grep -nE 'error:|sorryAx|✖' glm-ruling-fold-lean.log | tail -n 120 || true
+            exit 1
+          fi
+          if grep -nE 'error:|sorryAx|declaration uses .sorry' glm-ruling-fold-lean.log; then
+            echo 'FORBIDDEN TOKEN IN BUILD LOG'
+            exit 1
+          fi
+      - name: Print axioms of the ruling-fold theorems
+        shell: bash
+        run: |
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake env lean GLMRulingFold.lean > glm-ruling-fold-axioms.log 2>&1 || { tail -n 60 glm-ruling-fold-axioms.log; exit 1; }
+          cat glm-ruling-fold-axioms.log
+          if grep -nE 'sorryAx' glm-ruling-fold-axioms.log; then
+            echo 'FORBIDDEN: sorryAx in axiom printout'
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: glm-ruling-fold-lean-logs
+          path: |
+            glm-ruling-fold-lean.log
+            glm-ruling-fold-axioms.log
+          retention-days: 14
