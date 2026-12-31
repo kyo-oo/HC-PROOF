@@ -93,4 +93,40 @@ theorem all_complementary_pairs_midpoint {ι : Type*} (a : ι → ℕ)
   · have h₄ := h u i hu
     omega
 
+
+theorem join_chart_overlap {K : Type*} [CommRing K] {ι : Type*}
+    (u v x₁ x₂ phase : K) (y : ι → K) (huv : u*v=1) :
+    u*(v*x₁)=x₁ ∧ u*(v*x₂)=x₂ ∧
+    (∀ i, u*(phase*y i)=(phase*u)*y i) := by
+  refine ⟨?_,?_,?_⟩
+  · rw [← mul_assoc, huv, one_mul]
+  · rw [← mul_assoc, huv, one_mul]
+  · intro i
+    ring
+
+theorem all_complementary_pairs_double {ι : Type*} (d : ℕ) (a : ι → ℕ)
+    (i j k : ι) (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k)
+    (h : ∀ u v : ι, u ≠ v → a u + a v = d) : ∀ u, 2*a u=d := by
+  have h₁ := h i j hij
+  have h₂ := h i k hik
+  have h₃ := h j k hjk
+  have hi : 2*a i=d := by omega
+  intro u
+  by_cases hu : u=i
+  · rw [hu]; exact hi
+  · have h₄ := h u i hu
+    omega
+
+theorem odd_degree_has_split {ι : Type*} (d : ℕ) (a : ι → ℕ)
+    (i j k : ι) (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k)
+    (hd : d%2=1) : ∃ u v : ι, u ≠ v ∧ a u+a v≠d := by
+  classical
+  by_contra hn
+  have h : ∀ u v : ι, u ≠ v → a u+a v=d := by
+    intro u v huv
+    by_contra hne
+    exact hn ⟨u,v,huv,hne⟩
+  have hi := all_complementary_pairs_double d a i j k hij hik hjk h i
+  omega
+
 end GSTNativeFermatJoin
