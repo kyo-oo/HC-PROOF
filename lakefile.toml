@@ -2295,5 +2295,8 @@ roots = [
   "GSTNativeWeightedSeamBank",
   "GSTNativeWeightedSupport",
   "GSTQuantaFluxSourceLaw",
+  "GSTNativeAxisLength",
+  "GSTNativeBoxLength",
+  "GSTNativeJacobianLength",
   "GSTQuantaFluxNativeResearch"
 ]
