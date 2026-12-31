@@ -2408,3 +2408,7 @@ roots = ["GSTNativeWaveIIExteriorBirth"]
 [[lean_lib]]
 name = "GSTNativeCenteredPatchBirthLib"
 roots = ["GSTNativeMarkedFirstJet", "GSTNativeMarkedFiniteJet", "GSTNativeCenteredPatchBirth"]
+
+[[lean_lib]]
+name = "GSTNativeCenteredPatchSeamLib"
+roots = ["GSTNativeCenteredPatchSeam"]
