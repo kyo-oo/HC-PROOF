@@ -71,6 +71,26 @@ import GSTSLocalChart
 import GSTSPhysicalWord
 import GSTQuantaFluxOrbit
 import GSTQuantaFluxEscape
+import GSTNativeFiniteJetDescent
+import GSTNativeBoxNilpotence
+import GSTNativeNilpotentSelector
+import GSTNativeHessianUnitPulse
+import GSTNativeTranscendentalJetScreen
+import GSTNativeCoherentIdealPulse
+import GSTNativeForcedCellSupport
+import GSTNativeCompletedJetJacobian
+import GSTNativePivotMinorIdeal
+import GSTNativeLocalHessianPulse
+import GSTNativeTranscendentalParameterBank
+import GSTNativeUnitJetBank
+import GSTNativeActualLength
+import GSTNativeCoherentBankPulse
+import GSTNativeResidueRootLift
+import GSTNativeCriticalValueMask
+import GSTNativeCoherentBankStalk
+import GSTNativeAffineDerivationJets
+import GSTNativePointFieldJets
+import GSTNativeUniformJetScreen
 
 /-! Unified additive compile target for the previous native research drafts.
 All imports remain independently auditable; an import is not a proof of any
