@@ -387,6 +387,7 @@ theorem finrank_le_two_of_cyclic_smulRight [FiniteDimensional ℚ F] (f : F →�
     (z : F) (hcyc : Submodule.span ℚ (Set.range
       (fun n => ((LinearMap.smulRight f β : Module.End ℚ F) ^ n) z)) = ⊤) :
     Module.finrank ℚ F ≤ 2 := by
+  classical
   have h := smulRight_span_le (F := F) f β z
   rw [hcyc] at h
   have h2 := Submodule.finrank_mono (R := ℚ) h
