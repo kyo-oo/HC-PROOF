@@ -36,7 +36,7 @@ Total modules: 1652; active cone: 228; diagnostic-only cone: 90.
 | [GSTArbitraryWorldExactness](../../GSTArbitraryWorldExactness.lean) | research/archive | — | 2 | 1 |
 | [GSTArbitraryWorldReturnLaw](../../GSTArbitraryWorldReturnLaw.lean) | research/archive | — | 3 | 2 |
 | [GSTAssemblyIntegration](../../GSTAssemblyIntegration.lean) | research/archive | — | 5 | 1 |
-| [GSTAstraProjection](../../GSTAstraProjection.lean) | research/archive | — | 2 | 1 |
+| [GSTAstraProjection](../../GSTAstraProjection.lean) | research/archive | — | 3 | 1 |
 | [GSTBettiFinitenessGate](../../GSTBettiFinitenessGate.lean) | research/archive | — | 2 | 1 |
 | [GSTBirthFiltrationExact](../../GSTBirthFiltrationExact.lean) | research/archive | — | 12 | 2 |
 | [GSTBirthIntegralExactness](../../GSTBirthIntegralExactness.lean) | research/archive | — | 2 | 2 |
@@ -1082,7 +1082,7 @@ Total modules: 1652; active cone: 228; diagnostic-only cone: 90.
 | [GSTNativeNilpotentSelector](../../GSTNativeNilpotentSelector.lean) | research/archive | — | 1 | 1 |
 | [GSTNativeNonCISplitReads](../../GSTNativeNonCISplitReads.lean) | research/archive | — | 0 | 1 |
 | [GSTNativeNonproperBranchSelector](../../GSTNativeNonproperBranchSelector.lean) | research/archive | — | 1 | 0 |
-| [GSTNativeNonreducedMaskSaturation](../../GSTNativeNonreducedMaskSaturation.lean) | research/archive | — | 0 | 0 |
+| [GSTNativeNonreducedMaskSaturation](../../GSTNativeNonreducedMaskSaturation.lean) | research/archive | — | 0 | 1 |
 | [GSTNativeNormalDerivationRegularity](../../GSTNativeNormalDerivationRegularity.lean) | research/archive | — | 0 | 1 |
 | [GSTNativeNormalParameters](../../GSTNativeNormalParameters.lean) | research/archive | — | 0 | 1 |
 | [GSTNativeNormalQuadraticPulse](../../GSTNativeNormalQuadraticPulse.lean) | research/archive | — | 1 | 1 |

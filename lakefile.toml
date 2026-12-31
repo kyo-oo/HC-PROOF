@@ -2411,6 +2411,7 @@ roots = [
   "GSTNativeHomogeneousCutGeneration",
   "GSTNativeIncidenceBranchBank",
   "GSTNativeLocalCutGeneration",
+  "GSTNativeNonreducedMaskSaturation",
   "GSTNativeNormalDerivationRegularity",
   "GSTNativeNormalizedGenerator",
   "GSTNativeOrdinaryCutGrade",
