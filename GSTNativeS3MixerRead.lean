@@ -1,4 +1,12 @@
-import Mathlib
+import Mathlib.Data.Matrix.Diagonal
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.Data.Matrix.Basic
+import Mathlib.Data.Matrix.Mul
+import Mathlib.Data.Rat.Defs
+import Mathlib.Data.Nat.Choose.Basic
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
 
 /-! Exact integer certificate for the actual free-base ordered-root S3 mixer.
 Geometry and naturality are separate; see the 0453 GST research checkpoint. -/
@@ -46,10 +54,10 @@ theorem orbit_step (k : Fin 4) :
     mixer.mulVec (orbit k.castSucc) = orbit k.succ := by
   funext i
   fin_cases k <;> fin_cases i <;>
-    norm_num [mixer, orbit, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
+    norm_num [mixer, orbit, Matrix.mulVec, dotProduct, Fin.sum_univ_succ] <;> decide
 
 theorem orbit_minor_entry (i j : Fin 5) :
     orbitMinor i j = orbit j i.succ := by
-  fin_cases i <;> fin_cases j <;> norm_num [orbitMinor, orbit]
+  fin_cases i <;> fin_cases j <;> norm_num [orbitMinor, orbit] <;> decide
 
 end GSTNativeS3MixerRead
