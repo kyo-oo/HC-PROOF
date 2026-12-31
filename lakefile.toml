@@ -2399,3 +2399,7 @@ roots = ["GSTNativeSurviveBoundaryCollision"]
 [[lean_lib]]
 name = "GSTNativeMixedSurviveRectangleLib"
 roots = ["GSTNativeMixedSurviveRectangle"]
+
+[[lean_lib]]
+name = "GSTNativeWaveIIExteriorBirthLib"
+roots = ["GSTNativeWaveIIExteriorBirth"]
