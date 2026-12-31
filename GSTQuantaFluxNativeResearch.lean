@@ -258,6 +258,32 @@ import GSTNativeScaledHomogeneousMap
 import GSTNativeSupportedDualExactness
 import GSTNativeSupportedTriple
 
+import GSTNativeActualFiniteProjectionBank
+import GSTNativeActualMixedDegreeSections
+import GSTNativeActualNormalDisk
+import GSTNativeActualSupportedInclusion
+import GSTNativeAffineComapIdeal
+import GSTNativeAllGradeFlag
+import GSTNativeCenteredIncidenceContact
+import GSTNativeDiagonalTensorContrast
+import GSTNativeHorizontalBranchWave
+import GSTNativeMixedDegreeOverlap
+import GSTNativeMixedPrefixJet
+import GSTNativeMixedResidueRow
+import GSTNativeNoncyclicCubicFold
+import GSTNativeNormalAffineSpan
+import GSTNativeNormalClassUniqueness
+import GSTNativeNormalDiskChain
+import GSTNativeNormalizedDiskExistence
+import GSTNativePolynomialProjectionFamily
+import GSTNativeProjectionChartPullback
+import GSTNativeProjectionIdealRatios
+import GSTNativeProjectionRatioSections
+import GSTNativeRamifiedContactTrace
+import GSTNativeSimultaneousBranchDenominator
+import GSTNativeSpecializationTransport
+import GSTNativeTinyAffineAvoidance
+
 /-! Unified additive compile target for the previous native research drafts.
 All imports remain independently auditable; an import is not a proof of any
 paper-level geometric obligation. Astra's actual scheduler, orbit and escape are integrated verbatim. -/
