@@ -91,6 +91,15 @@ import GSTNativeCoherentBankStalk
 import GSTNativeAffineDerivationJets
 import GSTNativePointFieldJets
 import GSTNativeUniformJetScreen
+import GSTNativeConormalDerivations
+import GSTNativeStalkPacket
+import GSTNativeWeightedNormalPulse
+import GSTNativeConormalUnitPulse
+import GSTNativeSmoothDifferentialBasis
+import GSTNativeSquareZeroConormal
+import GSTNativeNormalQuadraticPulse
+import GSTNativeBankSearch
+import GSTQuantaFluxPacketWindow
 
 /-! Unified additive compile target for the previous native research drafts.
 All imports remain independently auditable; an import is not a proof of any
