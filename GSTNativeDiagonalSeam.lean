@@ -1,4 +1,9 @@
-import Mathlib
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Algebra.Module.LinearMap.Defs
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.Module.BigOperators
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.NormNum
 open scoped BigOperators
 /-! Exact arithmetic receipts for actual diagonal normal seam weights.
 Actual normal forms, projected gradients, DVR determinants and proper
@@ -9,7 +14,7 @@ theorem product_split {I : Type*} [DecidableEq I] (s : Finset I)
     (a : I → ℕ) (i : I) (hi : i ∈ s) :
     (∏ j ∈ s, (a j-1)) = (a i-1)*(∏ j ∈ s.erase i, (a j-1)) := by
   have hs : insert i (s.erase i) = s := Finset.insert_erase hi
-  conv_lhs => rw [← hs, Finset.prod_insert (Finset.not_mem_erase _ _)]
+  conv_lhs => rw [← hs, Finset.prod_insert (Finset.notMem_erase _ _)]
 
 theorem seam_weight {I : Type*} [DecidableEq I] (s : Finset I)
     (a : I → ℕ) (i : I) (hi : i ∈ s) (ha : 2 ≤ a i) :
