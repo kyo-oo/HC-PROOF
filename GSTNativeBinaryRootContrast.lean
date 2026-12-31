@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.Algebra.Ring.Defs
+import Mathlib.Tactic.Ring
 
 namespace GSTNativeBinaryRootContrast
 variable {R : Type*} [CommRing R]
