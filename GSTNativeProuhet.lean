@@ -1,4 +1,10 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
+import Mathlib.Algebra.Polynomial.Eval.Defs
+import Mathlib.Algebra.Polynomial.Eval.Coeff
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.NormNum
 open Polynomial
 open scoped BigOperators
 /-! Exact shifted binary-parity generating polynomial. Actual source
@@ -56,7 +62,7 @@ theorem cofactor_eval_zero (k : ℕ) :
 
 theorem cofactor_nonzero_at_origin (k : ℕ) : (cofactor k).eval 0 ≠ 0 := by
   rw [cofactor_eval_zero]
-  exact Finset.prod_ne_zero (fun i _ => pow_ne_zero _ (by norm_num : (2:ℚ) ≠ 0))
+  exact Finset.prod_ne_zero_iff.mpr (fun i _ => pow_ne_zero _ (by norm_num : (2:ℚ) ≠ 0))
 
 theorem exact_order_certificate (k : ℕ) :
     ∃ Q : Polynomial ℚ, parity k = (-X)^k * Q ∧ Q.eval 0 ≠ 0 :=
