@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - 'integration/gst-hodge-proof-spine'
+      - 'research/gst-astra-projection'
     paths:
       - '**/*.lean'
       - 'GSTHodgeProof*.lean'
@@ -81,6 +82,20 @@ jobs:
             hc-lean-incremental-Linux-proof-spine-
             hc-lean-incremental-Linux-quadric-points-gate-
             hc-lean-incremental-Linux-
+      - name: Check the finite projection and local branch ideals
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build GSTAstraProjection 2>&1 | tee gst-projection.log | awk '/^error:|^Build completed|^✖|^info: GSTAstra/ {print; fflush()}'
+          if grep -nE 'error:|sorryAx|declaration uses .sorry.' gst-projection.log; then
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gst-projection
+          path: gst-projection.log
+          if-no-files-found: ignore
       - name: Build GST implication, transport and receipts; audit axioms
         shell: bash
         run: |

@@ -2390,3 +2390,36 @@ roots = [
   "GSTNativeSheafLocalJacobian",
   "GSTQuantaFluxNativeResearch"
 ]
+
+# Astra projection roots
+[[lean_lib]]
+name = "GSTAstraProjectionLib"
+roots = [
+  "GSTAstraProjection",
+  "GSTNativeActualFiniteProjection",
+  "GSTNativeActualMixedBranchBank",
+  "GSTNativeActualNormalDimension",
+  "GSTNativeActualPrimeBank",
+  "GSTNativeActualProperJetPreservation",
+  "GSTNativeActualProperSimultaneousCut",
+  "GSTNativeActualSimultaneousSharpCut",
+  "GSTNativeAllGradeBranchSelector",
+  "GSTNativeBasepointFreeExtension",
+  "GSTNativeFiniteProjectionLicense",
+  "GSTNativeGlobalPerturbBank",
+  "GSTNativeGlobalProperCutAvoidance",
+  "GSTNativeHomogeneousCutGeneration",
+  "GSTNativeIncidenceBranchBank",
+  "GSTNativeLocalCutGeneration",
+  "GSTNativeNormalDerivationRegularity",
+  "GSTNativeNormalizedGenerator",
+  "GSTNativeOrdinaryCutGrade",
+  "GSTNativeProjectionEquationBank",
+  "GSTNativeProjectionGlue",
+  "GSTNativeProjectiveScalar",
+  "GSTNativeProperCutStep",
+  "GSTNativeProperFamily",
+  "GSTNativeScaledHomogeneousMap",
+  "GSTNativeSimultaneousSharpBank",
+  "GSTNativeSupportIncidenceNavigation"
+]
