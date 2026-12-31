@@ -2338,5 +2338,14 @@ roots = [
   "GSTNativeAffineDerivationJets",
   "GSTNativePointFieldJets",
   "GSTNativeUniformJetScreen",
+  "GSTNativeConormalDerivations",
+  "GSTNativeStalkPacket",
+  "GSTNativeWeightedNormalPulse",
+  "GSTNativeConormalUnitPulse",
+  "GSTNativeSmoothDifferentialBasis",
+  "GSTNativeSquareZeroConormal",
+  "GSTNativeNormalQuadraticPulse",
+  "GSTNativeBankSearch",
+  "GSTQuantaFluxPacketWindow",
   "GSTQuantaFluxNativeResearch"
 ]
