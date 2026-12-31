@@ -2412,3 +2412,7 @@ roots = ["GSTNativeMarkedFirstJet", "GSTNativeMarkedFiniteJet", "GSTNativeCenter
 [[lean_lib]]
 name = "GSTNativeCenteredPatchSeamLib"
 roots = ["GSTNativeCenteredPatchSeam"]
+
+[[lean_lib]]
+name = "GSTNativeCenteredPrimePatchLib"
+roots = ["GSTNativeCenteredPrimePatch"]
