@@ -2416,3 +2416,7 @@ roots = ["GSTNativeCenteredPatchSeam"]
 [[lean_lib]]
 name = "GSTNativeCenteredPrimePatchLib"
 roots = ["GSTNativeCenteredPrimePatch"]
+
+[[lean_lib]]
+name = "GSTNativeJointWaveBoundaryLib"
+roots = ["GSTNativeJointWaveBoundary"]
