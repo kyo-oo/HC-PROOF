@@ -113,6 +113,7 @@ noncomputable section
 open AlgebraicGeometry CategoryTheory
 open GSTQuadricRing GSTQuadricWorldCarrier GSTQuadricWorld GSTQuadricSeeds
 open GSTQuadricTruncationZ
+open MvPolynomial
 
 private theorem enat_sandwich {x y : ℕ∞} (h : x ≤ y) (g : y ≤ x) : x = y := le_antisymm h g
 

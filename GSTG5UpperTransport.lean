@@ -205,7 +205,7 @@ theorem quadLinearPoint_coheight_ge (m : ℕ) [NeZero m]
     | zero =>
         intro k hk hqk hkm
         have hkm2 : k = m := by omega
-        subst hkm2
+        subst k
         rw [Nat.add_zero,quadLinearPoint_top]
         exact quadricRulingLatticeA_coheight_ge m QP
     | succ d ih =>
