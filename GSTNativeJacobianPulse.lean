@@ -1,8 +1,10 @@
-import Mathlib
+import Mathlib.RingTheory.Localization.Ideal
+import Mathlib.Tactic.Ring
 
 /-! Actual Jacobian generator operations for the native monic graph pulse.
 The derivative product rule supplies the rows; local geometry, length, and
 original-X cohomological/physical reads are independently required. -/
+open scoped BigOperators
 namespace GSTNativeJacobianPulse
 variable {R I : Type*} [CommRing R]
 
@@ -50,6 +52,7 @@ theorem unit_jacIdeal (f u v : R) (g a : I → R) (hv : u*v=1) :
         calc
           _=(u*v)*g i := by ring
           _=g i := by rw [hv,one_mul]
+      change g i ∈ J
       simpa only [he] using h
 
 theorem axis_power_ideal (t u v : R) (w : ℕ) (hv : u*v=1) :
@@ -76,6 +79,96 @@ theorem axis_power_ideal (t u v : R) (w : ℕ) (hv : u*v=1) :
       calc
         v*(u*t^w)=(u*v)*t^w := by ring
         _=t^w := by rw [hv,one_mul]
+    change t^w ∈ J
     simpa only [he] using h
+
+
+theorem scaled_rows_span (g u v : I → R)
+    (hv : ∀ i, u i * v i = 1) :
+    Ideal.span (Set.range (fun i => u i * g i)) = Ideal.span (Set.range g) := by
+  apply le_antisymm
+  · apply Ideal.span_le.mpr
+    rintro _ ⟨i,rfl⟩
+    exact (Ideal.span (Set.range g)).mul_mem_left _ (Ideal.subset_span ⟨i,rfl⟩)
+  · apply Ideal.span_le.mpr
+    rintro _ ⟨i,rfl⟩
+    let J := Ideal.span (Set.range (fun i => u i * g i))
+    have h : v i * (u i * g i) ∈ J :=
+      J.mul_mem_left _ (Ideal.subset_span ⟨i,rfl⟩)
+    have he : v i * (u i * g i) = g i := by
+      calc
+        _ = (u i * v i) * g i := by ring
+        _ = g i := by rw [hv i, one_mul]
+    change g i ∈ J
+    simpa only [he] using h
+
+theorem jacIdeal_eq_rows (f : R) (g : I → R)
+    (hf : f ∈ Ideal.span (Set.range g)) :
+    jacIdeal f g = Ideal.span (Set.range g) := by
+  apply le_antisymm
+  · apply Ideal.span_le.mpr
+    intro z hz
+    rcases hz with hz|hz
+    · have h : z = f := by simpa using hz
+      subst z
+      exact hf
+    · exact Ideal.subset_span hz
+  · apply Ideal.span_le.mpr
+    rintro _ ⟨i,rfl⟩
+    exact row_mem f g i
+
+theorem scaled_jacIdeal_eq_rows (f : R) (g u v : I → R)
+    (hv : ∀ i, u i * v i = 1)
+    (hf : f ∈ Ideal.span (Set.range g)) :
+    jacIdeal f (fun i => u i * g i) = Ideal.span (Set.range g) := by
+  have hrows := scaled_rows_span g u v hv
+  have hf' : f ∈ Ideal.span (Set.range (fun i => u i * g i)) := by rwa [hrows]
+  rw [jacIdeal_eq_rows f (fun i => u i * g i) hf', hrows]
+
+/-- The explicit derivative rows of a diagonal polynomial normal potential
+generate the exact normal power ideal. Actual coordinate and length
+comparisons are separate. -/
+theorem diagonal_potential_jacIdeal [Fintype I] (g : I → R) (a : I → ℕ) (v : I → R)
+    (ha : ∀ i, 1 ≤ a i) (hv : ∀ i, (a i : R) * v i = 1) :
+    jacIdeal (∑ i, (g i)^(a i))
+      (fun i => (a i : R) * (g i)^(a i-1)) =
+        Ideal.span (Set.range (fun i => (g i)^(a i-1))) := by
+  classical
+  apply scaled_jacIdeal_eq_rows _ _ (fun i => (a i : R)) v hv
+  apply Submodule.sum_mem
+  intro i hi
+  have hs : g i ^ (a i-1) ∈ Ideal.span (Set.range (fun i => g i ^ (a i-1))) :=
+    Ideal.subset_span ⟨i,rfl⟩
+  have hai := ha i
+  have he : a i = (a i-1)+1 := by omega
+  have hh : g i ^ (a i) = g i * g i ^ (a i-1) := by
+    conv_lhs => rw [he,pow_succ']
+  rw [hh]
+  exact (Ideal.span (Set.range (fun i => g i ^ (a i-1)))).mul_mem_left _ hs
+
+/-- Transport the actual generator ideal along a chart ring map. -/
+theorem map_jacIdeal {S : Type*} [CommRing S] (φ : R →+* S) (f : R) (g : I → R) :
+    Ideal.map φ (jacIdeal f g) = jacIdeal (φ f) (fun i => φ (g i)) := by
+  unfold jacIdeal
+  rw [Ideal.map_span]
+  apply congrArg Ideal.span
+  ext z
+  simp [eq_comm]
+
+/-- Equality of global ideals can be checked on an actual finite principal-open cover. -/
+theorem ideals_eq_on_away_cover {S : Finset R}
+    (hS : Ideal.span (S : Set R) = ⊤) (J K : Ideal R)
+    (h : ∀ f ∈ S, J.map (algebraMap R (Localization.Away f)) =
+                    K.map (algebraMap R (Localization.Away f))) : J = K := by
+  calc
+    J = ⨅ f ∈ S, (J.map (algebraMap R (Localization.Away f))).under R :=
+      IsLocalization.ideal_eq_iInf_under_map_away hS J
+    _ = ⨅ f ∈ S, (K.map (algebraMap R (Localization.Away f))).under R := by
+      apply iInf_congr
+      intro f
+      apply iInf_congr
+      intro hf
+      rw [h f hf]
+    _ = K := (IsLocalization.ideal_eq_iInf_under_map_away hS K).symm
 
 end GSTNativeJacobianPulse
