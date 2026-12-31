@@ -72,3 +72,30 @@ if __name__=='__main__':
     for N in range(1,6):
         n,m,f=audit(N)
         print(f"N={N}: {n} faces; {m} dual flags; {f} top flags; boundary and all cap grades PASS")
+
+# Literal single-simplex cap differential audit. A cochain is a
+# deterministic arbitrary integer function of ordered suffix vertices.
+def cap(s, r, beta):
+    if len(s) <= r:
+        return {}
+    return {s[:len(s)-r]: beta(s[len(s)-r-1:])}
+
+def add_scaled(out, c, scale=1):
+    for f,v in c.items():out[f]+=scale*v
+
+def cap_boundary_check(k,r):
+    s=tuple(range(k+r+1))
+    def beta(f):
+        return sum((a+2)**(i+1) for i,a in enumerate(f)) - 13
+    def delta(f):
+        return sum((-1)**i*beta(f[:i]+f[i+1:]) for i in range(len(f)))
+    lhs=Counter()
+    for f,c in boundary({s:1}).items():add_scaled(lhs,cap(f,r,beta),c)
+    add_scaled(lhs,boundary(cap(s,r,beta)),-1)
+    rhs={f:(-1)**(k-1)*c for f,c in cap(s,r+1,delta).items()}
+    assert clean(lhs)==clean(rhs),(k,r,clean(lhs),clean(rhs))
+
+if __name__=='__main__':
+    for k in range(1,7):
+        for r in range(0,7):cap_boundary_check(k,r)
+    print("Actual front/back cap differential coefficient check: all 42 (k,r) pairs PASS")

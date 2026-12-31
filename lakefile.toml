@@ -2542,4 +2542,6 @@ roots = [
   "GSTNativeActualCapPort",
   "GSTNativeNormalizedDiskExistence",
   "GSTNativeNormalClassUniqueness",
+  "GSTNativeActualCapNaturality",
+  "GSTNativeActualCapBoundaryBasis",
 ]
