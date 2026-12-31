@@ -109,19 +109,24 @@ private theorem atom_for (P : Submodule ℚ M) (x₀ : (CodimensionPoint V.X p))
   · exact ⟨x₀,fun _ => atoms_cover V p cl P h,fun _ => h x₀⟩
   obtain ⟨x,hx⟩ := not_forall.mp h
   exact ⟨x,fun hx' => False.elim (hx hx'),fun le => le ⟨_,rfl⟩⟩
+/-- The construction needs at most two distinct genuine points. -/
+def ReducedPair (z : codimensionCycles V.X p) : Prop :=
+  z = 0 ∨ ∃ x : CodimensionPoint V.X p, z = codimensionPointCycle V.X p x ∨
+    ∃ y : CodimensionPoint V.X p, x ≠ y ∧
+      z = codimensionPointCycle V.X p x + codimensionPointCycle V.X p y
 
 /-- Each branch is authenticated before the physical decision. If one atom
 fails each cross-test, the union succeeds because the other summand is
 silent for that test. -/
 theorem three_branches (P Q : Submodule ℚ M) :
-    ∃ z : Pulse → (codimensionCycles V.X p), (∀ s, z s ∈ pulseSet V p) ∧
+    ∃ z : Pulse → (codimensionCycles V.X p), (∀ s, z s ∈ pulseSet V p ∧ ReducedPair V p (z s)) ∧
       ∃ s, exactRead V p cl P (z s) ∧ exactRead V p cl Q (z s) := by
   by_cases e : Nonempty (CodimensionPoint V.X p)
   · obtain ⟨x,hx⟩ := atom_for V p cl P e.some
     obtain ⟨y,hy⟩ := atom_for V p cl Q e.some
     by_cases he : x = y
     · subst y
-      exact ⟨fun _ => codimensionPointCycle V.X p x,fun _ => genuine_atom_mem V p x,.idle,hx,hy⟩
+      exact ⟨fun _ => codimensionPointCycle V.X p x,fun _ => ⟨genuine_atom_mem V p x,Or.inr ⟨x,Or.inl rfl⟩⟩,.idle,hx,hy⟩
     let z : Pulse → (codimensionCycles V.X p) := fun
       | .minus => codimensionPointCycle V.X p x
       | .idle => codimensionPointCycle V.X p x + codimensionPointCycle V.X p y
@@ -129,9 +134,9 @@ theorem three_branches (P Q : Submodule ℚ M) :
     refine ⟨z,?_,?_⟩
     · intro s
       cases s
-      · exact genuine_atom_mem V p x
-      · exact pair_pulse V p x y he
-      · exact genuine_atom_mem V p y
+      · exact ⟨genuine_atom_mem V p x,Or.inr ⟨x,Or.inl rfl⟩⟩
+      · exact ⟨pair_pulse V p x y he,Or.inr ⟨x,Or.inr ⟨y,he,rfl⟩⟩⟩
+      · exact ⟨genuine_atom_mem V p y,Or.inr ⟨y,Or.inl rfl⟩⟩
     by_cases qx : cl (codimensionPointCycle V.X p x) ∈ Q
     · by_cases py : cl (codimensionPointCycle V.X p y) ∈ P
       · refine ⟨.idle,⟨?_, fun le => le ⟨_,rfl⟩⟩,⟨?_,fun le => le ⟨_,rfl⟩⟩⟩
@@ -149,7 +154,7 @@ theorem three_branches (P Q : Submodule ℚ M) :
     · exact ⟨.minus,hx,fun h => False.elim (qx h),fun le => le ⟨_,rfl⟩⟩
   · have all (W : Submodule ℚ M) : LinearMap.range cl ≤ W :=
       atoms_cover V p cl W fun x => False.elim (e ⟨x⟩)
-    exact ⟨fun _ => 0,fun _ => empty_pulse V p,.idle,
+    exact ⟨fun _ => 0,fun _ => ⟨empty_pulse V p,Or.inl rfl⟩,.idle,
       ⟨fun _ => all P,fun le => le ⟨_,rfl⟩⟩,⟨fun _ => all Q,fun le => le ⟨_,rfl⟩⟩⟩
 
 def branches (P Q : Submodule ℚ M) : Pulse → (codimensionCycles V.X p) :=
@@ -157,7 +162,52 @@ def branches (P Q : Submodule ℚ M) : Pulse → (codimensionCycles V.X p) :=
 
 theorem whole (P Q : Submodule ℚ M) (s : Pulse) :
     branches V p cl P Q s ∈ pulseSet V p :=
-  (three_branches V p cl P Q).choose_spec.1 s
+  ((three_branches V p cl P Q).choose_spec.1 s).1
+
+theorem two_points (P Q : Submodule ℚ M) (s : Pulse) :
+    ReducedPair V p (branches V p cl P Q s) :=
+  ((three_branches V p cl P Q).choose_spec.1 s).2
+
+/-- A failed read is compared only with the other branches on this
+same physical step. The test never quantifies over all cycles. -/
+def localRead (P : Submodule ℚ M) (z : Pulse → codimensionCycles V.X p)
+    (s : Pulse) : Prop :=
+  cl (z s) ∈ P → ∀ t, cl (z t) ∈ P
+
+theorem local_iff (P : Submodule ℚ M) (z : Pulse → codimensionCycles V.X p)
+    (existsGood : ∃ s, exactRead V p cl P (z s)) (s : Pulse) :
+    localRead V p cl P z s ↔ exactRead V p cl P (z s) := by
+  obtain ⟨t,ht⟩ := existsGood
+  constructor
+  · intro h
+    exact ⟨fun hs => ht.mp (h hs t), fun le => le ⟨_,rfl⟩⟩
+  · intro h hs u
+    exact h.mp hs ⟨_,rfl⟩
+
+/-- Keep a successful reading. On failure inspect the other two
+physical lifts before changing the exponent. -/
+def switchAt (n k : ℕ) (fits : Pulse → Prop) : Pulse :=
+  if fits (signal k n) then signal k n
+  else if fits (signal (k+3^n) n) then signal (k+3^n) n
+  else signal (k+3^n+3^n) n
+
+theorem switch_success (n k : ℕ) (fits : Pulse → Prop) (h : ∃ s, fits s) :
+    fits (switchAt n k fits) := by
+  obtain ⟨s,hs⟩ := h
+  have hit := choice_at k n s
+  simp only [← signal_eq] at hit
+  unfold switchAt
+  split
+  · assumption
+  · rename_i a
+    split
+    · assumption
+    · rename_i b
+      rcases hit with e|e|e
+      · exact False.elim (a (by rw [e]; exact hs))
+      · exact False.elim (b (by rw [e]; exact hs))
+      · rw [e]
+        exact hs
 
 /-- Every pair of evolving subspaces on the original chart is handled by
 one coherent field. A branch falls in a tested subspace exactly when all
@@ -176,12 +226,16 @@ theorem native_field (A B : ℕ → ℕ → Submodule ℚ M) :
   let ok := fun n k s => exactRead V p cl (A n k) (z n k s) ∧
                          exactRead V p cl (B n k) (z n k s)
   have avail (n k : ℕ) : ∃ s, ok n k s := (h n k).choose_spec.2
-  let R := fun n k => if ok n k (signal k n) then signal k n else (avail n k).choose
+  let fits := fun n k s => localRead V p cl (A n k) (z n k) s ∧
+                           localRead V p cl (B n k) (z n k) s
+  have test (n k : ℕ) (s : Pulse) : fits n k s ↔ ok n k s := by
+    obtain ⟨u,hu,hv⟩ := avail n k
+    exact and_congr (local_iff V p cl (A n k) (z n k) ⟨u,hu⟩ s)
+      (local_iff V p cl (B n k) (z n k) ⟨u,hv⟩ s)
+  let R := fun n k => switchAt n k (fits n k)
   have success (n k : ℕ) : ok n k (R n k) := by
-    unfold R
-    split
-    · assumption
-    · exact (avail n k).choose_spec
+    obtain ⟨s,hs⟩ := avail n k
+    exact (test n k _).mp (switch_success n k (fits n k) ⟨s,(test n k s).mpr hs⟩)
   refine ⟨response R,?_⟩
   intro n
   let k := (response R).k n
@@ -192,8 +246,8 @@ theorem native_field (A B : ℕ → ℕ → Submodule ℚ M) :
       rw [he]
       exact success n k
     · intro good
-      unfold R
-      rw [if_pos good]
+      unfold R switchAt
+      rw [if_pos ((test n k _).mpr good)]
   · intro m hm
     rw [follows_response R n m hm]
     exact success n k
@@ -292,6 +346,12 @@ theorem saturate [FiniteDimensional ℚ (LinearMap.range cl)]
 
 #print axioms run
 #print axioms saturate
+
+theorem birth_two_points (B : ℕ → ℕ → Submodule ℚ M) (x : Layer) (n : ℕ) :
+    ReducedPair V p (birth V p cl B x n) :=
+  two_points V p cl _ _ _
+
+#print axioms birth_two_points
 
 /-- Actual class test on X. The independent detector can change after
 each prefix. Silence for this selected pulse proves silence on every
