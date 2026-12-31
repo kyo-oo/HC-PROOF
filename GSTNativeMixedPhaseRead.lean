@@ -1,4 +1,7 @@
-import Mathlib
+import Mathlib.Data.Rat.Defs
+import Mathlib.Tactic.Ring
+import Mathlib.Algebra.BigOperators.Group.List.Basic
+import Mathlib.Algebra.Field.Rat
 
 /-! Denominator-free arithmetic for the actual phase quotient rank-jump bank.
 See the 0523 checkpoint for reduced scheme and independent normal reads. -/
