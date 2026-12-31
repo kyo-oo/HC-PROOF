@@ -48,7 +48,7 @@ theorem last_read {M : Type*} [AddCommGroup M] [Module ℚ M]
         apply Submodule.span_le.mpr
         rintro _ ⟨i,hi,_⟩
         exact False.elim (Nat.not_lt_zero i hi)
-      exact live (Submodule.mem_bot.mp (le he))
+      exact live ((Submodule.mem_bot ℚ).mp (le he))
     | succ k =>
       have le : B ≤ past x k := by
         apply Submodule.span_mono
@@ -177,6 +177,114 @@ theorem close_family (data : HodgeDataFamily)
   unfold RealizedCorrespondenceKrylovCertificate.IsKrylovCyclic at h
   rw [h]
   exact Submodule.mem_top
+
+open GSTNativeCodimensionCyclePresentation GSTClassicalHodgeAtomicSpan
+
+/-- A licensed action that hits on any q-silent native Hodge pulse also
+hits on the pivot isolated by d. Subtract the pivot inside native cycles
+so that the remainder is silent to both readings. -/
+theorem transfer_hit (q d : E →ₗ[ℚ] ℚ) (A : Module.End ℚ E)
+    (quiet : Quiet H p q d A) (z w : codimensionCycles V.X p)
+    (hz : H.cycleClass p z ∈ U) (qz : q (H.cycleClass p z) = 0)
+    (dz : d (H.cycleClass p z) ≠ 0)
+    (hw : H.cycleClass p w ∈ U) (qw : q (H.cycleClass p w) = 0)
+    (hit : q (A (H.cycleClass p w)) ≠ 0) :
+    q (A (H.cycleClass p z)) ≠ 0 := by
+  intro dead
+  have t := quiet (d (H.cycleClass p z) • w - d (H.cycleClass p w) • z)
+  rw [map_sub,map_smul,map_smul] at t
+  obtain ⟨c,ec⟩ := t ((U).sub_mem ((U).smul_mem _ hw) ((U).smul_mem _ hz))
+    (by simp only [map_sub,map_smul,qw,qz,smul_zero,sub_zero])
+    (by rw [map_sub,map_smul,map_smul,smul_eq_mul,smul_eq_mul,mul_comm,sub_self])
+  have e := congrArg (fun v => q v) ec
+  simp only [map_sub,map_smul,dead,qw,qz,smul_zero,sub_zero,smul_eq_mul,mul_zero] at e
+  exact mul_ne_zero dz hit e
+
+def atomRead (x : CodimensionPoint V.X p) : E :=
+  H.cycleClass p (codimensionPointCycle V.X p x)
+
+/-- Extraction uses the native support theorem only for the supplied
+cycle. No coverage of the Hodge fiber is used. -/
+theorem read_atom (f : E →ₗ[ℚ] ℚ) (z : codimensionCycles V.X p)
+    (h : f (H.cycleClass p z) ≠ 0) :
+    ∃ x : CodimensionPoint V.X p, f (atomRead H p x) ≠ 0 := by
+  classical
+  by_contra hn
+  have sub : pointCycleClassSpan p (H.cycleClass p) ≤ LinearMap.ker f := by
+    apply Submodule.span_le.mpr
+    rintro _ ⟨x,rfl⟩
+    change f (atomRead H p x) = 0
+    exact Classical.byContradiction fun he => hn ⟨x,he⟩
+  rw [← smoothProjective_cycleClass_range_eq_atomic_span V H p] at sub
+  exact h (sub (show H.cycleClass p z ∈ LinearMap.range (H.cycleClass p) from ⟨z,rfl⟩))
+
+/-- Measure the same geometric word on two actual point cycles. Neither
+atom is prescribed by the stopped run. -/
+def PairSignal (q : E →ₗ[ℚ] ℚ) (A : Module.End ℚ E) : Prop :=
+  ∃ x y : CodimensionPoint V.X p,
+    q (atomRead H p x) * q (A (atomRead H p y)) ≠
+    q (atomRead H p y) * q (A (atomRead H p x))
+
+/-- The first atom comes from the native image of z. Extract the second
+from the old z with the first reading cancelled. -/
+theorem pair_of_hit (q : E →ₗ[ℚ] ℚ) (A : Module.End ℚ E)
+    (lic : licensed H p A) (z : codimensionCycles V.X p)
+    (qz : q (H.cycleClass p z) = 0) (hit : q (A (H.cycleClass p z)) ≠ 0) :
+    PairSignal H p q A := by
+  obtain ⟨⟨W,e⟩,_⟩ := lic
+  have im := (realizedWordPair W).cycleClass_cycleOperator z
+  rw [e] at im
+  obtain ⟨x,hx⟩ := read_atom H p q ((realizedWordPair W).cycleOperator z)
+    (by rw [im]; exact hit)
+  let f : E →ₗ[ℚ] ℚ := q (atomRead H p x) • (q.comp A) - q (A (atomRead H p x)) • q
+  have hf : f (H.cycleClass p z) ≠ 0 := by
+    simp only [f,LinearMap.sub_apply,LinearMap.smul_apply,LinearMap.comp_apply,
+      qz,smul_zero,sub_zero,smul_eq_mul,mul_zero]
+    exact mul_ne_zero hx hit
+  obtain ⟨y,hy⟩ := read_atom H p f z hf
+  simp only [f,LinearMap.sub_apply,LinearMap.smul_apply,LinearMap.comp_apply,
+    smul_eq_mul] at hy
+  refine ⟨x,y,?_⟩
+  rw [mul_comm (q (atomRead H p y))]
+  exact sub_ne_zero.mp hy
+
+/-- A two-atom signal returns to the actual S pivot. Purity is required
+only for the two observed atoms. -/
+theorem hit_of_pair (q d : E →ₗ[ℚ] ℚ) (A : Module.End ℚ E)
+    (quiet : Quiet H p q d A) (z : codimensionCycles V.X p)
+    (hz : H.cycleClass p z ∈ U) (qz : q (H.cycleClass p z) = 0)
+    (dz : d (H.cycleClass p z) ≠ 0)
+    (x y : CodimensionPoint V.X p) (hx : atomRead H p x ∈ U) (hy : atomRead H p y ∈ U)
+    (signal : q (atomRead H p x) * q (A (atomRead H p y)) ≠
+      q (atomRead H p y) * q (A (atomRead H p x))) :
+    q (A (H.cycleClass p z)) ≠ 0 := by
+  apply transfer_hit H p q d A quiet z
+    (q (atomRead H p x) • codimensionPointCycle V.X p y -
+      q (atomRead H p y) • codimensionPointCycle V.X p x) hz qz dz
+  · rw [map_sub,map_smul,map_smul]
+    exact (U).sub_mem ((U).smul_mem _ hy) ((U).smul_mem _ hx)
+  · simp only [atomRead,map_sub,map_smul,smul_eq_mul]
+    exact sub_eq_zero.mpr (mul_comm _ _)
+  · simp only [atomRead,map_sub,map_smul,smul_eq_mul]
+    exact sub_ne_zero.mpr signal
+
+/-- On charts with pure atom classes, Quanta-Flux can work wholly with
+pairs of native atoms and the same licensed word. -/
+theorem hit_iff_pair (q d : E →ₗ[ℚ] ℚ) (A : Module.End ℚ E)
+    (lic : licensed H p A) (quiet : Quiet H p q d A)
+    (z : codimensionCycles V.X p)
+    (hz : H.cycleClass p z ∈ U) (qz : q (H.cycleClass p z) = 0)
+    (dz : d (H.cycleClass p z) ≠ 0)
+    (pureAtoms : ∀ x, atomRead H p x ∈ U) :
+    q (A (H.cycleClass p z)) ≠ 0 ↔ PairSignal H p q A := by
+  refine ⟨pair_of_hit H p q A lic z qz,?_⟩
+  rintro ⟨x,y,h⟩
+  exact hit_of_pair H p q d A quiet z hz qz dz x y (pureAtoms x) (pureAtoms y) h
+
+#print axioms transfer_hit
+#print axioms pair_of_hit
+#print axioms hit_of_pair
+#print axioms hit_iff_pair
 
 #print axioms past_bound
 #print axioms last_read
