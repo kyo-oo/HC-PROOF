@@ -2391,7 +2391,35 @@ roots = [
   "GSTQuantaFluxNativeResearch"
 ]
 
-# GLM (Session 036): the single-word obligation, abstract Mathlib-only lemmas.
+# Native arithmetic SURVIVE source collision; not a geometric coverage claim.
+[[lean_lib]]
+name = "GSTNativeSurviveBoundaryCollisionLib"
+roots = ["GSTNativeSurviveBoundaryCollision"]
+
+[[lean_lib]]
+name = "GSTNativeMixedSurviveRectangleLib"
+roots = ["GSTNativeMixedSurviveRectangle"]
+
+[[lean_lib]]
+name = "GSTNativeWaveIIExteriorBirthLib"
+roots = ["GSTNativeWaveIIExteriorBirth"]
+
+# Actual centered native finite-order incoming patch interaction.
+[[lean_lib]]
+name = "GSTNativeCenteredPatchBirthLib"
+roots = ["GSTNativeMarkedFirstJet", "GSTNativeMarkedFiniteJet", "GSTNativeCenteredPatchBirth"]
+# GLM (Session 036/037): the single-word obligation, abstract Mathlib-only lemmas,
+# the repo-typed ruling-fold instantiation, and the swarm's GLM-PROPOSED modules.
 [[lean_lib]]
 name = "GLMUniversal"
 roots = ["GLMSingleWord", "GLMRulingFold"]
+
+[[lean_lib]]
+name = "GLMProposedLib"
+roots = [
+  "GLMProposed.GLMPairA", "GLMProposed.GLMPairB", "GLMProposed.GLMPairW3B",
+  "GLMProposed.GLMPairW3C", "GLMProposed.GLMPairW3D", "GLMProposed.GLMW53",
+  "GLMProposed.GLMPairC", "GLMProposed.GLMPairD", "GLMProposed.GLMPairE",
+  "GLMProposed.GLMPairW3A", "GLMProposed.GLMPairW3Atk",
+  "GLMProposed.GLMW51", "GLMProposed.GLMW52", "GLMProposed.GLMW62",
+]

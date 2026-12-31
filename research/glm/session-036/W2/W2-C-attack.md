@@ -1,0 +1,111 @@
+# W2-C (attacker): can the Čech / normal-chart cone birth a native Hodge cycle?
+
+Repo `repos/HC-PROOF`, branch `glm53/universal-gst-word`, head `d3b23085`. Pinned Mathlib text: `/tmp/mathlib-src/mathlib4-4.33.0-rc2`. Read-only; no Lean run; scratch in `/tmp/w2c-atk/`. Statements of mine are GLM-PROPOSED.
+
+## 0. Answer
+
+**No.** The verdict of `W2-C-build.md` stands: the cone transports and detects, it does not birth. Three independent reasons, each checkable at d3b23085:
+
+1. **Direction.** `GeometricCycleClassSpine.algebraic_is_hodge` is the inclusion `range (cycleClass) ⊆ rationalHodgeSubspace` (`GSTClassicalHodgeGeometricCycleClassSpine.lean:64-66`). `smoothProjective_cycleClass_range_eq_atomic_span` is `range (cycleClass) = span {cl (pt x)}` (`GSTClassicalHodgeAtomicSpan.lean:129-136`). Their composite reads `span {cl (pt x)} ⊆ Hodge_p`. Neither has a premise that a relative chain-exactness statement could discharge.
+2. **Type.** On compact `V.X` every `Z ∈ codimensionCycles V.X p` IS a finite ℚ-combination of supplied codimension-p point cycles: `Z = realizeFiniteCodimensionPresentation V.X p (presentationOfNativeCycle V.X p Z)` (`GSTCompactNativeCyclePresentation.lean:35`, `GSTClassicalHodgePointNormalForm.lean:80`). So "a native cycle that is not a supplied point cycle" can only mean a NEW `x : CodimensionPoint V.X p`, i.e. a new prime of `V.X` of coheight p (`GSTNativeCodimensionCyclePresentation.lean:33-34`). No cone declaration has `V.X`, a scheme point, or `ComplexPoint V` in its conclusion; the only bridge to the scheme is `AnalytificationData.pointsEquiv : ComplexPoint V ≃ space` (`GSTGeometricRealizationStage2E.lean:60-63`), which lands in ℂ-points, never in coheight-p points.
+3. **Model.** The zero datum `zeroCycleClassData H` (`GSTClassicalHodgeStage2GSemanticRigidity.lean:42-46`) carries a full spine (`zeroCycleClassSpine`, `GSTClassicalHodgeGeometricCycleClassSpine.lean:162-181`; owner receipt `spine_laws_do_not_force_hodge`, `:186-198`) and satisfies the atomic-span law with both sides `⊥`. It has the same bare space as `H`, so it satisfies every cone theorem that `H` does. Hence the triple (cone, `algebraic_is_hodge`, atomic span) is modelled by a datum whose only algebraic Hodge class is `0`, and the triple proves no nonzero algebraic Hodge class. This strengthens the builder's lemma: uniformity over `Q.cycleClass` (`GLMPairC.lean:107`) is not needed once the spine law is among the hypotheses.
+
+The relative exactness itself, instantiated at `A.space` with a `NormalBank (V, D)`, is exactly the statement `H_k(A.space, A.space ∖ D) = 0` for `k < m` (pairs `(chart, chart ∖ zero-section)`, `GSTNativeFiniteLocalRelativeFill.lean:14`, `:19-26`). It is the vanishing half of a Thom isomorphism for a GIVEN closed set `D`; it constrains `D` and says nothing about the Hodge classes. The generator in degree `m` is not constructed: it is the supplied local-read function `v` / `localRead` (`GSTNativeGlobalOrientationCocycle.lean:15`, `GSTNativeCechOrientationDescent.lean:26`).
+
+## 1. Re-verification of the builder's three central quotes
+
+| # | quote | file:line | accurate? |
+|---|---|---|---|
+| 1 | exactness `small_relative_exact (V) (D) (hV) (hN:NormalBank X (T:=T) (m:=m) V D) (n:ℕ) (hn:n+1 < m) (z:C (banks X V) (comp X D) 0 (n+1)) (hz:d (banks X V) (comp X D) 0 n z=0) : ∃ y:C (banks X V) (comp X D) 0 (n+2),d (banks X V) (comp X D) 0 (n+1) y=z` | `GSTNativeGlobalCechSmallVanishing.lean:9-12` | **Accurate**, verbatim. Same for the ambient form `actual_relative_fill … (hcover:∀x:X,∃i,x∈V i) (hN:NormalBank …) (n:ℕ) (hn:n+1 < m) (c:…C X (n+1)) (η:…C (TopCat.of ↥Dᶜ) n) (hc:…d X n c=F (inclAmbient X Dᶜ) n η) : ∃ b,∃ l,c = d X (n+1) b + F (inclAmbient X Dᶜ) (n+1) l` (`GSTNativeGlobalRelativeVanishing.lean:49-55`). |
+| 2 | `def NormalBank (V:L→Set X) (D:Set X) : Prop := ∀ i,∃ e:OpenPartialHomeomorph X (T×(Fin m→ℝ)),V i⊆e.source ∧ ∀ x∈e.source,x∉D ↔ (e x).2≠0` | `GSTNativeGlobalCechNormalExact.lean:20-22` | **Accurate**, verbatim. All 13 uses are hypotheses `(hN:NormalBank …)`; `git grep NormalBank` shows no constructor. |
+| 3 | owner: "This does NOT show every Hodge direction is a source." | `research/proof-assembly/gst-auto-runs/2026-12-31-1123-ist.md:79` | **Accurate.** Same line: "independently prove critical disk decomposition/normalization then true per-atom absolute cycleClass comparison". Line 63: "canonical original-X q-source for arbitrary genuine Hodge a has NOT been proved." Line 83: "Lean-proven under their stated normal-cover hypotheses, not claims of arbitrary analytic chart existence." |
+
+Secondary quotes checked and accurate: `PairFill` (`GSTNativeCechNormalChartExact.lean:19-23`), `PairZero` (`:25-28`), bicomplex `C/h/d` (`GSTNativeActualCechBicomplex.lean:14-16`, `:26-27`), `normalized_reads_descend` (`GSTNativeCechOrientationDescent.lean:26-30`), `actual_global_orientation` (`GSTNativeGlobalOrientationCocycle.lean:14-22`), `EveryHodgeClassIsRationalAlgebraic` (`GSTClassicalHodgeExactClayStatement.lean:49-54`), inventory rows 938/951/1002/1003/1039/1072/1112/1113/1116/1120/1248/1280/1465 all `research/archive`, Lake roots 0 (row 1465 `GSTQuantaFluxNativeResearch`: 393 imports, 1 root; imported by 0 files).
+
+## 2. The chain from `H^{2p}(X(ℂ))` to a codimension-p algebraic cycle
+
+Notation: `A := (canonicalGenuineFamilyOf inp V).analytification : AnalytificationData V`, `X := A.space`, `n := 2 * p`, `d := dim_ℂ V`. Grep basis for "nowhere": the 10 cone files of the assignment plus `GSTNativeDetectorCyclePairing`, `GSTNativeSingularDetectorChain`, `GSTNativeRelativeDetectorDecomposition`, `GSTNativeComplexSphereOrientation`, `GSTNativeAnalyticDetectorBridge` (15 files) contain 0 occurrences of `codimensionCycles`, `cycleClass`, `AlgebraicCycle`, `CodimensionPoint`, `ComplexPoint`, `pointsEquiv`; the only file mentioning `HodgeBigradedBettiData` / `SmoothProjectiveComplexScheme` is `GSTNativeAnalyticDetectorBridge.lean` (as variable types only).
+
+| # | map / object | repo | Mathlib 4.33.0-rc2 |
+|---|---|---|---|
+| K0 | `alpha : RationalSingularCohomology A n` := `(rationalSingularCochains A).homology n` | `GSTGeometricRealizationStage2F.lean:89-99` | built from `singularChainComplexFunctor` (`Mathlib/AlgebraicTopology/SingularHomology/Basic.lean:36`) + `linearYonedaObj` |
+| K1 | `RationalSingularCohomology A n = singularCohomologyOf A.space n` | `GSTNativeAnalyticDetectorBridge.lean:20-21` (`rfl`); header `:4` "UNCOMPILED RESEARCH DRAFT — excluded from the verified aggregate"; inventory row 977 `research/archive` | n/a |
+| K2 | `classOfCocycle X n : cocycles X n →ₗ[ℚ] singularCohomologyOf X n`, surjective | `GSTNativeSingularDetectorChain.lean:98-101`, `:114` | no cochain-dual API |
+| K3 | `actual_singular_detector X n (q) : ∃ z : cycles X n, ∀ φ : cocycles X n, q (classOfCocycle X n φ) = φ.val.hom z` | `:177-184`, **requires** `[FiniteDimensional ℚ (singularCohomologyOf X n)]`; only source: `gagaCoherentBettiReadAt A p` (`GSTGAGACoherenceBetti.lean:308-313`), a gate, no constructor for `g0A_analytification_unconditional V` | `rg FiniteDimensional Mathlib/AlgebraicTopology` → 0 |
+| K4 | Poincaré duality `H^{2p}(X) ≃ H_{2d−2p}(X)` | none (repo "poincar" hits are docstrings / hypothesis names, e.g. `GSTClassicalHodgeFullArsenalIrreducibility.lean:20`) | none |
+| K5 | cone exactness at `(X, cover V, D)` → fill chains `b, l` | `actual_relative_fill`, `small_relative_exact` (conditional on `NormalBank X V D`) | n/a |
+| K6 | Thom/Gysin: degree-`m` generator of `H_m(X, X∖D)` identified with a class of `D` | none (degree-`m` read is supplied: `v`, `localRead`) | none |
+| K7 | Hodge class → finite family of codim-p closed subschemes of `V.X` | none: this is the target `EveryHodgeClassIsRationalAlgebraic` (`GSTClassicalHodgeExactClayStatement.lean:49-54`) | none |
+| K8 | `codimensionPointCycle V.X p : CodimensionPoint V.X p → codimensionCycles V.X p` | `GSTNativeCodimensionCyclePresentation.lean:37-48` | `AlgebraicCycle` exists (`Mathlib/AlgebraicGeometry/AlgebraicCycle/Basic.lean`); no fundamental class, no cycle-class map |
+| K9 | `H.cycleClass p` | supplied G0-C (`GSTCanonicalGenuineFamily.lean:252-254`) | none |
+
+**Degree defect already at K3.** `z` lives in `cycles X (2*p)`, the degree of the cochain. The analytic fundamental class of a codimension-p subvariety lives in degree `2d − 2p`. The cone's `disk : I → (singularChainsOf X).X n` (`GSTNativeRelativeDetectorDecomposition.lean:25`) are normal disks of real dimension `n` = the normal dimension, not carriers of a homology class of `D`. Only K4 can pass from one to the other.
+
+**First missing map: K4** (Poincaré duality on `A.space`), after the unmet side condition of K3. The first missing *type-level bridge* is sharper: no declaration in the repo or in Mathlib has a domain that is a singular chain/cocycle type on `A.space` and a codomain among `codimensionCycles V.X p`, `CodimensionPoint V.X p`, `AlgebraicCycle V.X ℚ`. Every cone conclusion is of the form `∃ b, ∃ l, c = d b + F l` or `∃ φ : cocycles X n` or `∃ ψ : A (k+1) →ₗ[ℚ] ℚ`.
+
+**Universe obstacle to the instantiation itself.** The cone is at `TopCat.{0}` (`GSTNativeGlobalCechNormalExact.lean:12`, `GSTNativeGlobalCechSmallVanishing.lean:7`, `GSTNativeGlobalOrientationCocycle.lean:9`, `HamSandwich/SphereOddDegree/AlgebraicTopology/SmallSimplices.lean:46`). Stage 2E writes `space : TopCat` with no level (`GSTGeometricRealizationStage2E.lean:62`). No `GSTNative*` file applies a `.{0}` cone theorem to `A.space`; the only file that touches `A.space` (`GSTNativeAnalyticDetectorBridge.lean`) uses the universe-polymorphic `singularChainsOf (X : TopCat)`.
+
+## 3. The classical fact the cone would need
+
+**(TN) Tubular-neighbourhood fundamental class (classical, unconditional).** Let `M` be a smooth real manifold, `Y ⊂ M` a closed embedded smooth submanifold of real codimension `m`, `π : N → Y` its normal bundle, `τ_N ∈ H^m(N, N ∖ Y; ℚ)` its rational Thom class (the class restricting on each fibre to the generator of `H^m(ℝ^m, ℝ^m ∖ {0}; ℚ) ≅ ℚ` given by the orientation of `N`). Then: (a) `Y` has an open tubular neighbourhood `T` in `M` with a homeomorphism of pairs `(T, T∖Y) ≅ (N^∘, N^∘ ∖ Y)` onto an open disk subbundle; in particular `Y` admits normal charts flattening it to a zero section, which is exactly `NormalBank`; (b) `H_k(M, M∖Y;ℚ) = 0` for `k < m` and `H_m(M, M∖Y;ℚ) ≅ ℚ`, generated by the image of `τ_N` under excision `H^m(N,N∖Y) ≅ H^m(T,T∖Y) ≅ H^m(M,M∖Y)`; (c) the further image of `τ_N` in `H^m(M;ℚ)` is the fundamental class `cl(Y)`, the Poincaré dual of `[Y] ∈ H_{dim M − m}(M;ℚ)`.
+
+The cone proves (b) for `k < m` only (`finite_local_fill`, `GSTNativeFiniteLocalRelativeFill.lean:19-26`, `hn : n+1 < m`) and assumes (a) as `NormalBank`. It proves neither the degree-`m` generator nor (c).
+
+**(Birth) The converse the cone would need.** For `X` smooth projective over ℂ of dimension `d` and `α ∈ H^{2p}(X(ℂ), ℚ)` of type `(p,p)`: there exist closed subvarieties `Y_i ⊂ X` of codimension `p` with smooth normal bundles `N_i` and `q_i ∈ ℚ` with `α = Σ_i q_i · τ_{N_i}` (images as in (c)). The implication "Σ q_i τ_{N_i} is of type (p,p)" is the spine field `algebraic_is_hodge`; the implication written here is the Hodge conjecture (rational, level `p`). Classically known for `p ∈ {0, 1, d}` only (trivial, Lefschetz (1,1), points) — and those `Y_i` are codimension-p point cycles, i.e. "supplied point cycles" in the owner's vocabulary. So even the true classical cases do not deliver a cycle "not simply a supplied point cycle".
+
+**Mathlib files that would have to contain it, and do not.** (a)+(c) would live in `Mathlib/Geometry/Manifold/TubularNeighbourhood.lean`, `Mathlib/Geometry/Manifold/VectorBundle/Thom.lean`, and the excision/Poincaré-duality inputs in `Mathlib/AlgebraicTopology/SingularHomology/Excision.lean`, `Mathlib/Geometry/Manifold/PoincareDuality.lean`. Confirmed absent at 4.33.0-rc2: `ls Mathlib/Geometry/Manifold` (no `Tubular*`, no `PoincareDuality*`; only `PoincareConjecture.lean:37,46,51,57`, statements of the conjecture), `ls Mathlib/Geometry/Manifold/VectorBundle` (Basic, ContMDiffSection, CovariantDerivative, FiberwiseLinear, Hom, LocalFrame, MDifferentiable, Pullback, Riemannian, SmoothSection, Tangent, Tensoriality), `ls Mathlib/AlgebraicTopology/SingularHomology` (Basic, HomologyZero, HomotopyInvariance, HomotopyInvarianceTopCat). Case-insensitive `rg -il` over `Mathlib/`: `tubular` 0, `Thom` (word) 0, `excision` 0, `normal bundle` 0, `Poincaré duality` / `poincar. duality` 0, `Lefschetz duality` 0, `fundamental class` 0, `cycle class` 0, `Chow` (case-sensitive) 0; `gysin` 1 false positive (`finestTopologySingle`, `Mathlib/CategoryTheory/Sites/Canonical.lean:17`); `Lefschetz` only as the first-order Lefschetz principle (`Mathlib/ModelTheory/Algebra/Field/IsAlgClosed.lean:221`); `de Rham` only as period rings (`Mathlib/RingTheory/Perfectoid/BDeRham.lean`); `Hodge` only as "Hodges" and p-adic Hodge theory. The singular chain primitives the cone uses (`singularChainGroup`, `singularBoundary`, `singularChainMap`, `singularSimplices`) have 0 hits in Mathlib and are repo definitions.
+
+## 4. Name audit of `glm/lean/GLMPairC.lean` (not edited)
+
+Imports `GSTHodgeProofSpine`, `GSTGeometricRealizationStage2G`, `GSTGeometricRealizationStage2F`, `GSTProjectiveOverC`: all 4 exist at the repo root.
+
+Repo names used in statements: `SmoothProjectiveComplexScheme` (`GSTProjectiveOverC.lean:75`), `HodgeBigradedBettiData` (`Stage2G.lean:126-137`), `RationalSingularCohomology` (`Stage2F.lean:96-99`), `codimensionCycles` (`Stage2D.lean:42-46`), `rationalHodgeSubspace` (`Stage2G.lean:103-109`), namespace `GSTClassicalHodgeExactClayStatement` (`:33`), field names `analytification / hodgeBigrading / cycleClass`: all correct.
+
+Mathlib names used in proofs, all present at 4.33.0-rc2: `LinearMap.range_zero` (`Mathlib/Algebra/Module/Submodule/Range.lean:182`, needs `RingHomSurjective (RingHom.id ℚ)`, instance `RingHomSurjective.ids`, `Mathlib/Algebra/Ring/CompTypeclasses.lean:173`), `LinearMap.zero_apply` (`Mathlib/Algebra/Module/LinearMap/Defs.lean:793`), `LinearMap.mem_range` (`Range.lean:68`), `le_antisymm` (`Mathlib/Order/Defs/PartialOrder.lean:188`), `bot_le` (`Mathlib/Order/BoundedOrder/Basic.lean:48`), `Submodule.mem_bot` (`Mathlib/Algebra/Module/Submodule/Lattice.lean:74`, drives `simpa` at `:137`), `Classical.choose_spec` (core).
+
+Wrong or hazardous names:
+
+| GLMPairC.lean | problem | correction |
+|---|---|---|
+| `:57` docstring `GSTDegenerateFamilyRefutation.noOrbitLawForZeroCycleClass` | **wrong namespace.** The only declaration of that name is `GSTHodgeProofSpine.noOrbitLawForZeroCycleClass` in file `GSTHodgeProofScope.lean:14`; `GSTDegenerateFamilyRefutation.lean` (namespace `:88`) has no such theorem. The wrong name is inherited from the owner's docstring `GSTCanonicalGenuineFamily.lean:249`. GLMPairC does not import `GSTHodgeProofScope`, so this is docstring-only. | `GSTHodgeProofSpine.noOrbitLawForZeroCycleClass` (`GSTHodgeProofScope.lean:14`) |
+| `:59-62` `zeroDatum` | **duplicate of an owner definition.** `GSTClassicalHodgeStage2GSemanticRigidity.zeroCycleClassData H` (`:42-46`) has the identical three fields (`cycleClass := fun _ => 0`). Owner lemmas `zeroCycleClassData_cycleClass` (`:49-51`) and `zeroCycleClassData_rationalHodgeSubspace` (`:54-57`) already give `zeroDatum_cycleClass` and the bigrading identity. | use `zeroCycleClassData`; add `import GSTClassicalHodgeStage2GSemanticRigidity` |
+| `:50` `universe u`, `:105` `P : TopCat.{u} → Prop`, `:106` `hP : P H.analytification.space` | **universe hazard, unverifiable without Lean.** `space : TopCat` (`Stage2E.lean:62`) carries no level. If it elaborates to `TopCat.{0}` then `TopCat.{u}` cannot be applied to `H.analytification.space` (rigid `u ≠ 0`) and the binder fails. If it is auto-bound, the lemma is fine but is not a premise of the cone, which is at `TopCat.{0}`. | declare `P : TopCat.{0} → Prop` iff `space : TopCat.{0}`; otherwise state the premise at the cone's level and transport `A.space` explicitly |
+| `:16` "Every theorem of the cone is a statement about a bare topological space `X : TopCat.{0}`" | **overstated** (inherited from the builder §0): `GSTNativeActualCechBicomplex.lean:9` is `{X:SSet.{0}} {L:Type} (U:L→X.Subcomplex) (W:X.Subcomplex)`; `GSTNativeCechOrientationDescent.lean:10-23` is an abstract bicomplex `C : ℕ→ℕ→Type*`; `GSTNativeActualNormalChartTransfer.lean:12-13` ranges over sets in a type `Z`; `GSTNativeComplexOrientationPath/….lean` ranges over matrices and `Sphere I`. | "about bare spaces, simplicial sets, an abstract bicomplex, or matrices" |
+| `:15` "NO, and no theorem of that cone can" | the proof covers premises `P` of the bare space uniform in `Q.cycleClass`; it does not cover premises that mention `cycleClass` (the spine law does). Covered by §0.3 above instead. | cite `zeroCycleClassSpine` / `spine_laws_do_not_force_hodge` |
+
+Proof-script remarks (unchecked): `rw [zeroDatum_cycleClass, LinearMap.range_zero]` (`:81`) and the `rw … at hle` (`:112`) rewrite inside `Submodule ℚ (RationalSingularCohomology (zeroDatum H).analytification (2*p))`, which is only defeq to the `H.analytification` version; `rw` accepts this but `exact` after the rewrite relies on defeq of the `LE` instance. No forbidden token (`sorry`, `admit`, `native_decide`, `axiom`) in the file.
+
+## 5. Places in the cone where a "cycle", "class" or "detector" could be misread as an algebraic cycle
+
+| file:line | name | what it is |
+|---|---|---|
+| `GSTNativeDetectorCyclePairing.lean:79-82` | `every_detector_has_cycle : ∃ z : LinearMap.ker d` | a chain cycle in an abstract `C` with `d : C →ₗ[ℚ] D`; header `:6-14` "without … postulating a geometric cycle … not yet a cycle-class comparison"; `:75-78` "No choice of a Hodge or algebraic representative". |
+| `GSTNativeDetectorCyclePairing.lean:47, 63` | `detectorAt`, `detectorMap` | functionals `H →ₗ[ℚ] ℚ` read on chain cycles. |
+| `GSTNativeSingularDetectorChain.lean:89-90` | `cycles X n := LinearMap.ker (singular boundary)` | singular chain cycle. |
+| `GSTNativeSingularDetectorChain.lean:93-94` | `cocycles X n` | kernel of the dual coboundary `dualShortComplex X n).g`. |
+| `GSTNativeSingularDetectorChain.lean:98-101` | `classOfCocycle` | cohomology class of a singular cocycle; the word "class" is cohomological. |
+| `GSTNativeSingularDetectorChain.lean:177-184` | `actual_singular_detector` | `∃ z : cycles X n`; "closed singular rational chain" (`:174-176`) means `d z = 0`. |
+| `GSTNativeAnalyticDetectorBridge.lean:26-32` | `actual_hodge_detector_chain` | name contains "hodge" but the conclusion is `∃ z : cycles H.analytification.space (2*p)`; `:24-25` "No equality with an algebraic class is assumed". |
+| `GSTNativeRelativeDetectorDecomposition.lean:20, 25, 30-31` | `z : cycles X n`, `disk`, `hrelative : z.val = ∑ w i • disk i + complementChain … + d b` | decomposition of a singular cycle into supplied "normal disks"; `:14-17` "Construction of the oriented disks and supported class is separate." |
+| `GSTNativeCechOrientationDescent.lean:29` | `ψ : A (k+1) →ₗ[ℚ] ℚ` killing `range dA` | a coclass read on an abstract augmented complex; never applied. |
+| `GSTNativeGlobalOrientationCocycle.lean:20-22` | `φ : cocycles X n`, annihilating `complementChain X W n c` | relative cocycle supported near `W`; "orientation" is that of normal spheres. |
+| `GSTNativeComplexSphereOrientation.lean:54-83` | `normalizedLinear_homotopic`, `normalized_linear_homology_identity` | homology of the normal `Sphere I` under a complex-linear chart change; no subvariety orientation. |
+| `GSTNativeCechNormalChartExact.lean:19-23` | `PairFill` | "fill" of a simplicial pair; conclusion is chains `b, a`. |
+| `GSTNativeCechNormalChartExact.lean:69-85`, `GSTNativeGlobalCechNormalExact.lean:52-67` | `actual_chart_closed_lift`, `global_chart_closed_lift` | "closed" = `d x = 0` for a chain `x`; "lift" = `h … x = z`. |
+| `GSTNativeGlobalCechSmallVanishing.lean:9-21` | `small_relative_exact` | relative chain homology vanishing; no cohomology class. |
+| `GSTNativeActualCechBicomplex.lean:10-11` | `survivors n`, `labels` | simplices meeting the support and the list of cover members containing them; "survivors" are not scheme points. |
+| `GSTNativeActualNormalChartTransfer.lean:9-13` | type variable `Z` in `chartIncl {s t:Set Z}` | the letter `Z` is a topological space, not a cycle. |
+| `GSTNativeGlobalCechNormalExact.lean:14-15` | `banks`, `comp` | subcomplexes of chains inside cover members / inside `Dᶜ`; "bank" is a chain subcomplex. |
+| `GSTNativeGlobalCechNormalExact.lean:17-19` | docstring "no compatibility of fictional representatives" | compatibility of chart homeomorphisms, not of algebraic representatives. |
+| `GSTNativeGlobalRelativeVanishing.lean:45-48` | docstring "genuine normal-chart cover of the original topological X" | `X : TopCat.{0}`, no scheme. |
+
+No separation in the cone is inferred from a pulse; all separations are chain-level kernel/range identities.
+
+## 6. Corrections to the builder's report (verdict unaffected)
+
+- §0 "Every theorem takes a bare `X : TopCat.{0}`": see the table row for `GLMPairC.lean:16`.
+- §2(b) lists the Stage-2G instantiation as "never made". The file `GSTNativeAnalyticDetectorBridge.lean` (inventory row 977, uncompiled draft) does make the `rfl`-identification of cohomologies and applies `actual_singular_detector` at `H.analytification.space` under a `FiniteDimensional` hypothesis. It is the K1/K3 link and should be in the cone inventory; it still births nothing.
+- §3 could add the zero-spine model (`zeroCycleClassSpine`) to cover hypotheses that mention `cycleClass`, which the `space_only_premise_forces_trivial_fibre` quantifier does not.
+- GLM-PROPOSED, unchecked, sharper form of §0.3 (owner names, no new definition): for every `H : HodgeBigradedBettiData V` and `p`,
+  `Nonempty (GeometricCycleClassSpine V (zeroCycleClassData H)) ∧ LinearMap.range ((zeroCycleClassData H).cycleClass p) = pointCycleClassSpan p ((zeroCycleClassData H).cycleClass p)`,
+  from `zeroCycleClassSpine H`, `zeroCycleClassData_cycleClass`, `LinearMap.range_zero` and `smoothProjective_cycleClass_range_eq_atomic_span`.
