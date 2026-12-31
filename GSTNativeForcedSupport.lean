@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.RingTheory.Ideal.Operations
+import Mathlib.RingTheory.Ideal.Maps
 /-! Local pivot residual certificates for the forced-support native matrix.
 Global columns, pivot existence, genuine conormal and actual scheme grade
 are independently proved in the accompanying research. Research draft,
