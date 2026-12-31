@@ -2602,3 +2602,43 @@ roots = [
   "GSTNativeActualBarycentricCapFormula",
   "GSTNativeActualAffineCone",
 ]
+
+
+[[lean_lib]]
+name = "GSTNativeJan1DualMonodromyLib"
+roots = [
+  "GSTNativeActualBinaryCoverSmallness",
+  "GSTNativeActualChartRelativeExcision",
+  "GSTNativeActualDualRelativeFlag",
+  "GSTNativeActualLocalRelativeComparison",
+  "GSTNativeActualPuncturedBallRetraction",
+  "GSTNativeActualTopOrientationBank",
+  "GSTNativeAugmentedJoinContraction",
+  "GSTNativeAutomaticLocalExcision",
+  "GSTNativeBranchMonodromyOrbit",
+  "GSTNativeClosedCarrierCechContraction",
+  "GSTNativeCyclicHodgeFourierFirewall",
+  "GSTNativeGlobalNavigationCocycle",
+  "GSTNativeHighestSeamElimination",
+  "GSTNativeNodalChartJacobian",
+  "GSTNativeNodalPolynomialDerivative",
+  "GSTNativePartialCoverCollisionLength",
+  "GSTNativePartialCoverCompletedLength",
+  "GSTNativeRelativeChartQuotientEquiv",
+  "GSTNativeRelativeSheetChain",
+  "GSTNativeRelativeSmallChainExcisionCore",
+  "GSTNativeRelativeTraceZeroExtinction",
+  "GSTNativeTissueAreaLimit",
+  "GSTNativeTissueIntegration",
+  "GSTNativeTwoRulingGram",
+  "GSTNativeActualClosedCarrierExcision",
+  "GSTNativeActualClosedCarrierCocycle",
+  "GSTNativeActualClosedCarrierDetectorLocal",
+  "GSTNativeCechRelabel",
+  "GSTNativeDependentCechFace",
+  "GSTNativeDependentCechGrade",
+  "GSTNativeDependentCechLabels",
+  "GSTNativeIteratedSubdivisionNaturality",
+  "GSTNativeLocalSupportedCocycle",
+  "GSTNativeOrderedCechChains",
+]
