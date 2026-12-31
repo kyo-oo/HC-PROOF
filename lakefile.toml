@@ -2591,3 +2591,14 @@ roots = [
   "GSTNativeComplexOrientationPath",
   "GSTNativeComplexSphereOrientation",
 ]
+
+
+[[lean_lib]]
+name = "GSTNativeJan1LiteralFlagCapLib"
+roots = [
+  "GSTNativeMiddleFlagEnumeration",
+  "GSTNativeActualAffinePorts",
+  "GSTNativeActualBarycentricPorts",
+  "GSTNativeActualBarycentricCapFormula",
+  "GSTNativeActualAffineCone",
+]
