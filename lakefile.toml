@@ -2390,3 +2390,8 @@ roots = [
   "GSTNativeSheafLocalJacobian",
   "GSTQuantaFluxNativeResearch"
 ]
+
+# Native arithmetic SURVIVE source collision; not a geometric coverage claim.
+[[lean_lib]]
+name = "GSTNativeSurviveBoundaryCollisionLib"
+roots = ["GSTNativeSurviveBoundaryCollision"]
