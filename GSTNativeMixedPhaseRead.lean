@@ -1,3 +1,4 @@
+import Mathlib.Tactic.Linarith
 import Mathlib.Data.Rat.Defs
 import Mathlib.Tactic.Ring
 import Mathlib.Algebra.BigOperators.Group.List.Basic
@@ -48,5 +49,37 @@ theorem phaseProduct_zero_iff (d : ℚ) (hd : d ≠ 0) (v : List (ℚ × Bool)) 
       rcases List.mem_cons.mp hj with rfl|hj
       · exact Or.inl h
       · exact Or.inr ⟨j,hj,h⟩
+
+
+theorem phaseFactor_nonpos (d r : ℚ) (active : Bool) (hd : 0 ≤ d) (hr : r ≤ d) :
+    phaseFactor d r active ≤ 0 := by
+  cases active <;> simp [phaseFactor] <;> linarith
+
+def signedMagnitude (d : ℚ) (v : List (ℚ × Bool)) : ℚ :=
+  (v.map fun i => -phaseFactor d i.1 i.2).prod
+
+theorem signedMagnitude_eq (d : ℚ) (v : List (ℚ × Bool)) :
+    signedMagnitude d v = (-1 : ℚ)^v.length * phaseProduct d v := by
+  induction v with
+  | nil => simp [signedMagnitude, phaseProduct]
+  | cons i v ih =>
+    change -phaseFactor d i.1 i.2 * signedMagnitude d v =
+      (-1 : ℚ)^(v.length+1) * (phaseFactor d i.1 i.2 * phaseProduct d v)
+    rw [ih, pow_succ]
+    ring
+
+theorem signedMagnitude_pos (d : ℚ) (hd : 0 ≤ d) (v : List (ℚ × Bool))
+    (h : ∀ i ∈ v, i.1 ≤ d ∧ phaseFactor d i.1 i.2 ≠ 0) :
+    0 < signedMagnitude d v := by
+  induction v with
+  | nil => simp [signedMagnitude]
+  | cons i v ih =>
+    have hi := h i (by simp)
+    have ht : ∀ j ∈ v, j.1 ≤ d ∧ phaseFactor d j.1 j.2 ≠ 0 :=
+      fun j hj => h j (by simp [hj])
+    have hneg : phaseFactor d i.1 i.2 < 0 :=
+      lt_of_le_of_ne (phaseFactor_nonpos d i.1 i.2 hd hi.1) hi.2
+    change 0 < -phaseFactor d i.1 i.2 * signedMagnitude d v
+    exact mul_pos (neg_pos.mpr hneg) (ih ht)
 
 end GSTNativeMixedPhaseRead
