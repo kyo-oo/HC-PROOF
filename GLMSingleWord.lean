@@ -18,7 +18,7 @@ Mathlib is the only dependency.
 * `GLMSingleWord.witness_no_push`      : the abstract Quanta-Flux push fails at the witness
   world although Hodge holds there: the push is strictly stronger than the Hodge statement.
 * `GLMSingleWord.pow_mem_of_quadratic` : a word with `W² = c • W` has Krylov span of rank at
-  most two; `GLMSingleWord.smulRight_orbit_mem` specialises this to the rank-one shape
+  most two; `GLMSingleWord.smulRight_span_le` specialises this to the rank-one shape
   `v ↦ f v • β` of the owner's `quadricFoldOperatorOf` (the cohomology operator of
   `rulingCompositePair`). That candidate word is cyclic only on fibres of rank at most two.
 * `GLMSingleWord.blind_subtraction`     : a read blind to the whole native image cannot see
@@ -323,7 +323,7 @@ theorem pow_apply_of_quadratic (W : Module.End ℚ F) (c : ℚ) (h : W * W = c �
   induction n with
   | zero => simpa using hWW
   | succ n ih =>
-      rw [pow_succ', Module.End.mul_apply, pow_succ', Module.End.mul_apply, ih, map_smul]
+      rw [pow_succ', Module.End.mul_apply, ih, map_smul]
 
 /-- A word with `W * W = c • W` (a quadratic minimal polynomial) has Krylov span of rank at
 most two: its whole orbit from `z` lies in `span {z, W z}`. -/
@@ -343,9 +343,12 @@ theorem pow_mem_of_quadratic (W : Module.End ℚ F) (c : ℚ) (h : W * W = c •
       rcases n with _ | _ | k
       · exact hz
       · exact hWz
-      · have e : (W ^ (k + 2)) z = c • (W ^ (k + 1)) z := by
-          rw [← pow_add, Module.End.mul_apply, pow_two, Module.End.mul_apply,
-            pow_apply_of_quadratic W c h z k, pow_succ, Module.End.mul_apply]
+      · have e1 : W ^ (k + 2) = W ^ k * (W * W) := by
+          rw [pow_add, pow_two]
+        have e2 : W ^ (k + 1) = W ^ k * W := pow_succ W k
+        have e : (W ^ (k + 2)) z = c • (W ^ (k + 1)) z := by
+          rw [e1, e2, Module.End.mul_apply, Module.End.mul_apply, Module.End.mul_apply,
+            pow_apply_of_quadratic W c h z k]
         rw [e]
         exact Submodule.smul_mem _ _ (ih (k + 1) (by omega))
 
@@ -358,21 +361,26 @@ theorem smulRight_sq (f : F →ₗ[ℚ] ℚ) (β : F) :
   simp [LinearMap.smulRight_apply, Module.End.mul_apply, LinearMap.smul_apply, map_smul,
     smul_smul, mul_comm]
 
-/-- **Obstruction on the candidate word.** The orbit of a rank-one word from any seed lies
-in `span {z, β}`. A rank-one word is cyclic only on fibres of dimension at most two. -/
-theorem smulRight_orbit_mem (f : F →ₗ[ℚ] ℚ) (β : F) (z : F) (n : ℕ) :
-    ((LinearMap.smulRight f β : Module.End ℚ F) ^ n) z ∈
+/-- The whole Krylov span of a word with `W * W = c • W` lies in `span {z, W z}`. -/
+theorem span_le_of_quadratic (W : Module.End ℚ F) (c : ℚ) (h : W * W = c • W) (z : F) :
+    Submodule.span ℚ (Set.range (fun n => (W ^ n) z)) ≤
+      Submodule.span ℚ (Set.range (![z, W z] : Fin 2 → F)) :=
+  Submodule.span_le.2 (Set.range_subset_iff.2 (pow_mem_of_quadratic W c h z))
+
+/-- **Obstruction on the candidate word.** The Krylov span of a rank-one word from any seed
+lies in `span {z, β}`. A rank-one word is cyclic only on fibres of rank at most two. -/
+theorem smulRight_span_le (f : F →ₗ[ℚ] ℚ) (β : F) (z : F) :
+    Submodule.span ℚ (Set.range (fun n => ((LinearMap.smulRight f β : Module.End ℚ F) ^ n) z)) ≤
       Submodule.span ℚ (Set.range (![z, β] : Fin 2 → F)) := by
-  have h := pow_mem_of_quadratic (LinearMap.smulRight f β : Module.End ℚ F) (f β)
-    (smulRight_sq f β) z n
-  refine h.trans ?_
+  refine (span_le_of_quadratic _ (f β) (smulRight_sq f β) z).trans ?_
   refine Submodule.span_le.2 (Set.range_subset_iff.2 ?_)
   intro i
   fin_cases i
-  · simpa using Submodule.subset_span (s := Set.range (![z, β] : Fin 2 → F))
+  · simpa using Submodule.subset_span (R := ℚ) (s := Set.range (![z, β] : Fin 2 → F))
       (Set.mem_range_self (0 : Fin 2))
-  · simpa using Submodule.subset_span (s := Set.range (![z, β] : Fin 2 → F))
-      (Set.mem_range_self (1 : Fin 2))
+  · simp only [Matrix.cons_val_one, Matrix.cons_val_zero, LinearMap.smulRight_apply]
+    exact Submodule.smul_mem _ _ (Submodule.subset_span (R := ℚ)
+      (s := Set.range (![z, β] : Fin 2 → F)) (Set.mem_range_self (1 : Fin 2)))
 
 end RankOne
 
@@ -413,6 +421,7 @@ end Blind
 #print axioms sign_separation_iff
 #print axioms pow_mem_of_quadratic
 #print axioms smulRight_sq
-#print axioms smulRight_orbit_mem
+#print axioms span_le_of_quadratic
+#print axioms smulRight_span_le
 
 end GLMSingleWord
