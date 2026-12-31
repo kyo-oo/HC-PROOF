@@ -211,6 +211,33 @@ import GSTNativeLinearAxisJacobianSheaf
 import GSTNativeProjectiveJacobianSheaf
 import GSTNativeSheafLocalJacobian
 
+import GSTNativeActualMixedBranchBank
+import GSTNativeActualProperJetPreservation
+import GSTNativeActualProperSimultaneousCut
+import GSTNativeActualSimultaneousSharpCut
+import GSTNativeAllGradeBranchSelector
+import GSTNativeBasepointFreeExtension
+import GSTNativeComplexOrientationPath
+import GSTNativeComplexSphereHomology
+import GSTNativeComplexSphereOrientation
+import GSTNativeContactModularBirth
+import GSTNativeGlobalContactIdempotents
+import GSTNativeGlobalProperCutAvoidance
+import GSTNativeHomogeneousBranchMask
+import GSTNativeJohnsonTriangleCoverage
+import GSTNativeMobiusGraphCollision
+import GSTNativeNonproperBranchSelector
+import GSTNativeNonreducedMaskSaturation
+import GSTNativeOrdinaryCutGrade
+import GSTNativeProjectionEquationBank
+import GSTNativeProperCutStep
+import GSTNativeProperFamily
+import GSTNativeRationalPencilCollision
+import GSTNativeReducedBranchClassifier
+import GSTNativeRelativeContactCoboundary
+import GSTNativeRelativeDetectorDecomposition
+import GSTNativeSimultaneousSharpBank
+
 /-! Unified additive compile target for the previous native research drafts.
 All imports remain independently auditable; an import is not a proof of any
 paper-level geometric obligation. Astra's actual scheduler, orbit and escape are integrated verbatim. -/
