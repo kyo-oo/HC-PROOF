@@ -18,7 +18,7 @@ Copyright (c) 2026. The HC-PROOF campaign. All rights reserved.
 The corrected linear lattice gate
 `QuadricLinearLatticeCorrected m` (`GSTQuadricTruncationZ.lean:266` — W6-H's
 mirrored-weight finding) claims the coheight of every linear point at its
-CODIMENSION: `Order.coheight (quadricLinearPoint m q hq) = 2 * m - q` at
+CODIMENSION: `Order.coheight (quadLinearPoint m q hq) = 2 * m - q` at
 every `q ≤ m`.  C08 (the LOWER comap chain, this wave) owns the LOWER
 bounds — the tower chain below the ruling (`m ≤ coheight rulingA` under
 the hyperbolic-primality keystone); THIS MODULE owns the UPPER half and
@@ -62,7 +62,7 @@ the three transports that close the sandwich:
   side A through C08's packaging receipt, side B through the Route-C
   σ-transport (§3).  The corrected gate fires at the WHOLE slice `q ≤ m`
   (hence at the high slice `m < p ≤ 2m`, `q = 2m - p`, through W6-H's
-  green reindex `quadricLinearPoint_coheight_weight`), and the high-weight
+  green reindex `quadLinearPoint_coheight_weight`), and the high-weight
   Z-cycles do not vanish (`quadricZHigh_ne_zero` at the discharged gate).
 
 Receipt ledger: every statement is proved unconditionally at its stated
@@ -112,7 +112,7 @@ The battle is the successor front's (the polynomial dimension engine,
 C10-style); the sandwich machinery below consumes it as a named input. -/
 def QuadricLinearLatticeUpper (m : ℕ) : Prop :=
   ∀ q : ℕ, ∀ (hq : q ≤ m),
-    Order.coheight (quadricLinearPoint m q hq) ≤ ((2 * m - q : ℕ) : ℕ∞)
+    Order.coheight (quadLinearPoint m q hq) ≤ ((2 * m - q : ℕ) : ℕ∞)
 
 /-! ## §1 The linear ladder (unconditional primality, strict rungs) -/
 
@@ -145,9 +145,9 @@ theorem quadLinearIdeal_mono (m : ℕ) {q q' : ℕ} (hqq' : q ≤ q') :
 
 /-- **THE LINEAR POINT'S IDEAL IS THE LINEAR IDEAL** (the seeds'
 `quadSidePoint_asIdeal` receipt, `GSTQuadricSeeds.lean:346`, read at the
-linear kept set — `rfl` one delta through `quadricLinearPoint`). -/
+linear kept set — `rfl` one delta through `quadLinearPoint`). -/
 theorem quadLinearPoint_asIdeal (m : ℕ) {q : ℕ} (hq : q ≤ m) :
-    (quadricLinearPoint m q hq).asHomogeneousIdeal.toIdeal =
+    (quadLinearPoint m q hq).asHomogeneousIdeal.toIdeal =
       quadSideIdeal m (quadLinearKept m q) :=
   quadSidePoint_asIdeal m (quadLinearKept m q) (quadLinearKept_isotropic m hq)
     ⟨0, by omega⟩ (by show (0 : ℕ) < q + 1; omega)
@@ -160,7 +160,7 @@ linear rungs; the kept-variable receipt is the seeds' own
 `quadQuotientMap_X_not_mem_quadSideIdeal`, `:289`, at the isotropic
 linear family — no evaluation ladder needed). -/
 theorem quadLinearPoint_lt (m : ℕ) {q : ℕ} (hq : q + 1 ≤ m) :
-    quadricLinearPoint m q (by omega) < quadricLinearPoint m (q + 1) (by omega) := by
+    quadLinearPoint m q (by omega) < quadLinearPoint m (q + 1) (by omega) := by
   have hkept : quadLinearKept m (q + 1) ⟨q + 1, by omega⟩ :=
     by show ((q + 1 : ℕ) < (q + 1) + 1); omega
   have hmem : quadQuotientMap m (X ⟨q + 1, by omega⟩ : quadRing m) ∈
@@ -186,7 +186,7 @@ C08's ruling lower bound (`m ≤ coheight rulingA` under the keystone, the
 comap chain below the ruling) delivers the corrected gate's lower half at
 every rung:
 
-    ((2 * m - q : ℕ) : ℕ∞) ≤ Order.coheight (quadricLinearPoint m q hq).
+    ((2 * m - q : ℕ) : ℕ∞) ≤ Order.coheight (quadLinearPoint m q hq).
 
 THE ROUTE: distance induction toward the ruling (C08's
 `quadTruncTowerPoint_coheight_ge` skeleton mirrored at the linear family —
@@ -197,28 +197,29 @@ of the chain below the ruling is C08's; the linear part above it is THIS
 module's. -/
 theorem quadLinearPoint_coheight_ge (m : ℕ) [NeZero m]
     (QP : QuadricTruncationPrimality m) {q : ℕ} (hq : q ≤ m) :
-    ((2 * m - q : ℕ) : ℕ∞) ≤ Order.coheight (quadricLinearPoint m q hq) := by
+    ((2 * m - q : ℕ) : ℕ∞) ≤ Order.coheight (quadLinearPoint m q hq) := by
   have key : ∀ d : ℕ, ∀ k : ℕ, ∀ (_ : m - k = d), ∀ (_ : q ≤ k), ∀ (hkm : k ≤ m),
-      ((m + d : ℕ) : ℕ∞) ≤ Order.coheight (quadricLinearPoint m k hkm) := by
+      ((m + d : ℕ) : ℕ∞) ≤ Order.coheight (quadLinearPoint m k hkm) := by
     intro d
     induction d with
     | zero =>
         intro k hk hqk hkm
         have hkm2 : k = m := by omega
         subst hkm2
+        rw [Nat.add_zero,quadLinearPoint_top]
         exact quadricRulingLatticeA_coheight_ge m QP
     | succ d ih =>
         intro k hk hqk hkm
         have hb := ih (k + 1) (by omega) (by omega) (by omega)
         have hlt := quadLinearPoint_lt m (show k + 1 ≤ m by omega)
         have hone := Order.coheight_add_one_le hlt
-        show ((m + d + 1 : ℕ) : ℕ∞) ≤ Order.coheight (quadricLinearPoint m k hkm)
+        show ((m + d + 1 : ℕ) : ℕ∞) ≤ Order.coheight (quadLinearPoint m k hkm)
         rw [Nat.cast_succ]
         calc ((m + d : ℕ) : ℕ∞) + 1 ≤
-            Order.coheight (quadricLinearPoint m (k + 1) (by omega)) + 1 := by
+            Order.coheight (quadLinearPoint m (k + 1) (by omega)) + 1 := by
               gcongr
-              exact hb
-          _ ≤ Order.coheight (quadricLinearPoint m k hkm) := hone
+
+          _ ≤ Order.coheight (quadLinearPoint m k hkm) := hone
   have hfin := key (m - q) q (by omega) (Nat.le_refl q) hq
   have hcast : ((m + (m - q) : ℕ) : ℕ∞) = ((2 * m - q : ℕ) : ℕ∞) := by
     apply congrArg
@@ -237,9 +238,9 @@ upper transport gate at the head linear ladder transports to the tail
 lattice verbatim (the side-B mirror of the whole §1-§2 machinery — the
 index reflection `i ↦ 2m+1-i`). -/
 theorem quadLinearPoint_coheight_sigma (m : ℕ) {q : ℕ} (hq : q ≤ m) :
-    Order.coheight ((quadricRulingInvolution m).hom (quadricLinearPoint m q hq)) =
-      Order.coheight (quadricLinearPoint m q hq) :=
-  quadricRulingInvolution_coheight m (quadricLinearPoint m q hq)
+    Order.coheight ((quadricRulingInvolution m).hom (quadLinearPoint m q hq)) =
+      Order.coheight (quadLinearPoint m q hq) :=
+  quadricRulingInvolution_coheight m (quadLinearPoint m q hq)
 
 /-! ## §4 THE SANDWICH — the gate's satisfaction and the G5 kill -/
 
@@ -294,19 +295,21 @@ theorem quadricLinearLatticeCorrected_of_upper (m : ℕ) [NeZero m]
     (QU : QuadricLinearLatticeUpper m) :
     GSTQuadricTruncationZ.QuadricLinearLatticeCorrected m := by
   intro q hq
+  have e : ((2 * m - q : ℕ) : ℕ∞) = 2 * m - q := by norm_cast
+  rw [← e]
   exact quadricScheme_coheight_eq_of_le_of_ge m (QU q hq)
     (quadLinearPoint_coheight_ge m QP hq)
 
 /-- **THE HIGH-SLICE INSTANCE** — the corrected gate at the high weights:
 at `m < p ≤ 2m` the linear point at `q = 2m - p` has coheight `p` (W6-H's
-green reindex `quadricLinearPoint_coheight_weight`, consumed at the
+green reindex `quadLinearPoint_coheight_weight`, consumed at the
 discharged gate).  THE LINEAR POINT AT `q = 2m - p`, IDENTIFIED. -/
 theorem quadricLinearLatticeCorrected_highSlice (m : ℕ) [NeZero m]
     (QP : QuadricTruncationPrimality m)
     (QU : QuadricLinearLatticeUpper m)
     {p : ℕ} (hpm : m < p) (hp2m : p ≤ 2 * m) :
-    Order.coheight (quadricLinearPoint m (2 * m - p) (by omega)) = ((p : ℕ) : ℕ∞) :=
-  GSTQuadricTruncationZ.quadricLinearPoint_coheight_weight m
+    Order.coheight (quadLinearPoint m (2 * m - p) (by omega)) = ((p : ℕ) : ℕ∞) :=
+  GSTQuadricTruncationZ.quadLinearPoint_coheight_weight m
     (quadricLinearLatticeCorrected_of_upper m QP QU) hp2m (by omega)
 
 /-- **THE HIGH-WEIGHT Z-CYCLES DO NOT VANISH** — at every high weight
@@ -343,7 +346,7 @@ PORT NOTES (the designated repair points, in strike order):
   spelling and the `show ¬ … < q + 1` bridges ride the same defeq loads
   (C08's P3/P5 twins).  Fallback: `change … at …` on the hypothesis.
 * (P2) `quadLinearPoint_asIdeal` applies the seeds' `rfl` receipt one
-  delta through `quadricLinearPoint`; if the application fights the
+  delta through `quadLinearPoint`; if the application fights the
   `DecidablePred` instance (the tower's own instance is in scope), close
   with `rfl` directly — the seeds' own `quadSidePoint_asIdeal` precedent.
 * (P3) `quadLinearPoint_coheight_ge`'s distance induction (§2): the
@@ -397,7 +400,7 @@ PORT NOTES (the designated repair points, in strike order):
 #check quadricLinearLatticeCorrected_highSlice
 #check quadricZHigh_ne_zero_highSlice
 #check quadricLinearLatticeCorrected_rulingA_agrees
-#check quadricLinearPoint
+#check quadLinearPoint
 #check quadricRulingPointA
 #check quadricRulingPointB
 #check GSTQuadricSeeds.QuadricRulingLattice

@@ -113,7 +113,9 @@ noncomputable section
 open AlgebraicGeometry CategoryTheory
 open GSTQuadricRing GSTQuadricWorldCarrier GSTQuadricWorld GSTQuadricSeeds
 open GSTQuadricTruncationZ
-open MvPolynomial
+
+private theorem enat_sandwich {x y : ℕ∞} (h : x ≤ y) (g : y ≤ x) : x = y := le_antisymm h g
+
 
 -- The order on the quadric scheme's points is the SPECIALIZATION order of
 -- its Zariski topology (`x ≤ y ↔ x ∈ closure {y}`), provisioned locally —
@@ -497,7 +499,7 @@ theorem quadricTruncationLattice_of_coheight_le (m : ℕ)
     QuadricTruncationLattice m := by
   intro p hp
   refine ⟨quadTruncTowerPoint m QP p hp, quadTruncTowerPoint_asIdeal m QP p hp, ?_⟩
-  apply le_antisymm
+  apply enat_sandwich
   · exact hup p hp
   · exact quadTruncTowerPoint_coheight_ge m QP hp
 
