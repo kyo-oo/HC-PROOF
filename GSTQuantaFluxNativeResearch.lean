@@ -1,3 +1,4 @@
+import GSTNativeCompletedBoxLength
 import GSTNativeAxisLength
 import GSTNativeBoxLength
 import GSTNativeJacobianLength
