@@ -111,6 +111,7 @@ noncomputable section
 
 open CategoryTheory
 open AlgebraicGeometry
+open GSTGeometricRealizationStage2D GSTGeometricRealizationStage2F GSTGeometricRealizationStage2G
 open GSTQuadricWorld
 open GSTQuadricAnalytification
 open GSTSingularCohomologyMaps
@@ -149,11 +150,11 @@ theorem nontrivial_of_nonbounding_cycle (X : TopCat) (n : ℕ)
     Nontrivial ((singularChainsOf X).homology n) := by
   -- the cycle's kernel membership
   have hmem : z ∈ LinearMap.ker (ModuleCat.Hom.hom (chainShortComplex X n).g) :=
-    LinearMap.mem_ker.mpr hzc
+    hzc
   -- the iso roundtrip (ML-2's own receipts, :286-293)
   have hcomp : (chainHomologyIso X n).hom.hom.comp (chainHomologyIso X n).inv.hom =
       LinearMap.id :=
-    congrArg ModuleCat.Hom.hom (chainHomologyIso X n).hom_inv_id
+    congrArg ModuleCat.Hom.hom (chainHomologyIso X n).inv_hom_id
   have hround : (chainHomologyIso X n).hom.hom
       ((chainHomologyIso X n).inv.hom
         (Submodule.mkQ
@@ -290,7 +291,7 @@ theorem quadricLiveDatum_cycleClass_seedA (m : ℕ) [NeZero m]
       (quadricRulingSeeds_independent m G5)
       (GSTQuadricRulingWordRouteC.quadricRulingSeedSwap_of_pointSwap m G5
         (GSTQuadricRulingPointSwap.quadricRulingPointSwap m))]
-    exact quadricMiddleCycleClassC_seedA m (quadricAnalytificationUnconditional m)
+    exact GSTQuadricRulingWordRouteC.quadricMiddleCycleClassC_seedA m (quadricAnalytificationUnconditional m)
       α β (quadricRulingSeedA m G5) (quadricRulingSeedB m G5)
       (quadricRulingSeeds_independent m G5)
       (GSTQuadricRulingWordRouteC.quadricRulingSeedSwap_of_pointSwap m G5
@@ -322,7 +323,7 @@ theorem quadricLiveDatum_cycleClass_seedB (m : ℕ) [NeZero m]
       (quadricRulingSeeds_independent m G5)
       (GSTQuadricRulingWordRouteC.quadricRulingSeedSwap_of_pointSwap m G5
         (GSTQuadricRulingPointSwap.quadricRulingPointSwap m))]
-    exact quadricMiddleCycleClassC_seedB m (quadricAnalytificationUnconditional m)
+    exact GSTQuadricRulingWordRouteC.quadricMiddleCycleClassC_seedB m (quadricAnalytificationUnconditional m)
       α β (quadricRulingSeedA m G5) (quadricRulingSeedB m G5)
       (quadricRulingSeeds_independent m G5)
       (GSTQuadricRulingWordRouteC.quadricRulingSeedSwap_of_pointSwap m G5
@@ -372,9 +373,11 @@ theorem quadricMiddleClasses_algebraic (m : ℕ) [NeZero m]
     quadricLiveDatum_cycleClass_seedA m G3 α β G5 Z hZne,
     quadricLiveDatum_cycleClass_seedB m G3 α β G5 Z hZne, ?_, ?_⟩
   · rw [hspanm]
-    exact Submodule.subset_span ⟨(0 : Fin 2), rfl⟩
+    exact (Submodule.subset_span (R := ℚ) (s := Set.range (![α,β] : Fin 2 → RationalSingularCohomology (quadricAnalytificationOfGate m (quadricPointsGate m)) (2*m))) ⟨(0 : Fin 2), rfl⟩)
+
   · rw [hspanm]
-    exact Submodule.subset_span ⟨(1 : Fin 2), rfl⟩
+    exact (Submodule.subset_span (R := ℚ) (s := Set.range (![α,β] : Fin 2 → RationalSingularCohomology (quadricAnalytificationOfGate m (quadricPointsGate m)) (2*m))) ⟨(1 : Fin 2), rfl⟩)
+
 
 /-! ## §8 The cell/Lefschetz ledger: the strictly-high rows ride the low rows -/
 

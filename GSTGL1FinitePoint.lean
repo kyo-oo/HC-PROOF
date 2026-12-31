@@ -274,12 +274,12 @@ theorem fiber_subsingleton_of_fiber_eq_bot {V : SmoothProjectiveComplexScheme}
     Subsingleton (ClassicalHodgeFiber V D p) := by
   refine ⟨fun a b => ?_⟩
   have ha : (a : RationalSingularCohomology D.analytification (2 * p)) = 0 := by
-    have h := a.2
-    rw [hbot] at h
+    have h := hbot.le a.2
+
     exact (Submodule.mem_bot ℚ).mp h
   have hb : (b : RationalSingularCohomology D.analytification (2 * p)) = 0 := by
-    have h := b.2
-    rw [hbot] at h
+    have h := hbot.le b.2
+
     exact (Submodule.mem_bot ℚ).mp h
   exact Subtype.ext (ha.trans hb.symm)
 
@@ -515,7 +515,7 @@ theorem finitePointGL1Datum_bigrading_eq_honestDatum (p : ℕ) :
   rcases p with _ | q
   · exact hodgeBigrading_weightZero_unique _ _
   · haveI hsub : Subsingleton
-        (RationalSingularCohomology (finitePointAnalytification N) (2 * (q + 1))) :=
+        (RationalSingularCohomology (finitePointGL1Datum N (finitePointAnalytification N)).analytification (2 * (q + 1))) :=
       finitePointCohomology_subsingleton N (2 * (q + 1)) (by omega)
     exact hodgeBigrading_eq_of_subsingleton _ _
 
@@ -560,7 +560,7 @@ theorem canonical_finitePoint_liaison_pos_of_stash (inp : ClassicalG0Inputs) (q 
     exact rationalHodgeSubspace_stash_eq_bot (q + 1) (by omega)
   rw [hbot] at halpha
   have h0 : alpha = 0 := (Submodule.mem_bot ℚ).mp halpha
-  rw [h0, map_zero, hbot]
+  erw [h0, map_zero, hbot]
   exact Submodule.zero_mem _
 
 /-- **EVERY CANONICAL GRAPH LETTER AT THE RECORD IS HODGE-COMPATIBLE AT THE

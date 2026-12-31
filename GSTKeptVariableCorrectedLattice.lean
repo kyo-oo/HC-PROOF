@@ -334,14 +334,14 @@ theorem quadLinearTop_coheight_ge (m : ℕ) (QP : QuadricTruncationPrimality m)
       GSTG5ComapChain.quadTruncTowerPoint (k + 1) QP k (by omega) :=
     quadLinearTop_lt_tower (k + 1) QP (by omega)
   have hone := Order.coheight_add_one_le hjunc
-  have hge := GSTG5ComapChain.quadTruncTowerPoint_coheight_ge (k + 1) QP
+  have hge := GSTG5ComapChain.quadTruncTowerPoint_coheight_ge (k + 1) QP (p := k)
     (by omega)
   rw [Nat.cast_succ]
   calc ((k : ℕ) : ℕ∞) + 1 ≤
       Order.coheight
         (GSTG5ComapChain.quadTruncTowerPoint (k + 1) QP k (by omega)) + 1 := by
         gcongr
-        exact hge
+
     _ ≤ Order.coheight (quadLinearPoint (k + 1) (k + 1) (Nat.le_refl (k + 1))) :=
         hone
 
@@ -366,7 +366,7 @@ theorem quadLinearPoint_coheight_asc (m : ℕ) :
       have hqm : q = m := by omega
       subst hqm
       rw [Nat.cast_zero, add_zero]
-      exact le_rfl
+
   | succ d ih =>
       intro q hqd hq
       have hqltm : q + 1 ≤ m := by omega
@@ -380,7 +380,7 @@ theorem quadLinearPoint_coheight_asc (m : ℕ) :
           ((d : ℕ) : ℕ∞) + 1 ≤
           Order.coheight (quadLinearPoint m (q + 1) (by omega)) + 1 := by
         gcongr
-        exact hih
+
       have hplus : Order.coheight (quadLinearPoint m m (Nat.le_refl m)) +
           ((d : ℕ) : ℕ∞) + 1 ≤
           Order.coheight (quadLinearPoint m q (by omega)) :=
@@ -403,7 +403,7 @@ theorem quadLinearPoint_coheight_ge (m : ℕ) (QP : QuadricTruncationPrimality m
   rcases Nat.eq_zero_or_pos m with hm0 | hm
   · have hz : (2 * m - q : ℕ) = 0 := by omega
     rw [hz, Nat.cast_zero]
-    exact zero_le _
+    exact bot_le
   · have htop := quadLinearTop_coheight_ge m QP hm
     have hasc := quadLinearPoint_coheight_asc m (m - q) q (by omega) hq
     have hsplit : (2 * m - q : ℕ) = m + (m - q) := by omega
@@ -412,7 +412,7 @@ theorem quadLinearPoint_coheight_ge (m : ℕ) (QP : QuadricTruncationPrimality m
         Order.coheight (quadLinearPoint m m (Nat.le_refl m)) +
           ((m - q : ℕ) : ℕ∞) := by
           gcongr
-          exact htop
+
       _ ≤ Order.coheight (quadLinearPoint m q hq) := hasc
 
 /-- **THE ONE ARITHMETIC BRIDGE** — the gate's right-hand side IS the
@@ -427,7 +427,7 @@ are green, this bridge is green; if they fight, the repair fires at W6-H's
 module FIRST, and this module's seam is repaired by the same stroke). -/
 theorem quadLinearGateRHS_coe (m : ℕ) {q : ℕ} (hq : q ≤ m) :
     ((2 * m - q : ℕ) : ℕ∞) = 2 * m - q := by
-  omega
+  norm_cast
 
 /-! ## §4 THE DISCHARGE (the corrected gate satisfied, G5-A through the named route) -/
 

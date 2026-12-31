@@ -191,8 +191,8 @@ theorem shiftLetter_eq_foldLetter {B : Type*} [AddCommGroup B] [Module ℚ B]
   have h0 : j.val = 0 := by have := j.isLt; omega
   have hj : j = (0 : Fin 1) := Fin.ext h0
   subst hj
-  show chartMatrixUnit b (⟨(0 : ℕ) + 1, by decide : (0 : ℕ) + 1 < 1 + 1⟩ : Fin (1 + 1))
-      (⟨(0 : ℕ), by decide : (0 : ℕ) < 1 + 1⟩ : Fin (1 + 1)) = foldLetter b
+  show chartMatrixUnit b (⟨(0 : ℕ) + 1, by decide⟩ : Fin (1 + 1))
+      (⟨(0 : ℕ), by decide⟩ : Fin (1 + 1)) = foldLetter b
   rfl
 
 /-! ## §1 The quadric world's rank-2 chart — the middle chart at weight `m` -/
@@ -206,7 +206,7 @@ theorem quadricDatum_eq_C (m : ℕ) [NeZero m] (A : AnalytificationData (quadric
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (hZAB : LinearIndependent ℚ (![Z_A, Z_B] : Fin 2 → codimensionCycles (quadricWorld m).X m))
-    (hswap : QuadricRulingSeedSwap m Z_A Z_B) :
+    (hswap : GSTQuadricRulingWordRouteC.QuadricRulingSeedSwap m Z_A Z_B) :
     quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap
       = quadricHodgeDataC m A κ α β Z Z_A Z_B hZne hZAB hswap :=
   rfl
@@ -222,7 +222,7 @@ theorem quadricDatum_eq_quadricHodgeData (m : ℕ) [NeZero m] (A : Analytificati
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (hZAB : LinearIndependent ℚ (![Z_A, Z_B] : Fin 2 → codimensionCycles (quadricWorld m).X m))
-    (hswap : QuadricRulingSeedSwap m Z_A Z_B) :
+    (hswap : GSTQuadricRulingWordRouteC.QuadricRulingSeedSwap m Z_A Z_B) :
     quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap
       = quadricHodgeData m A κ α β Z Z_A Z_B hZne hZAB hswap :=
   rfl
@@ -237,7 +237,7 @@ theorem quadricDatum_middleFiber (m : ℕ) [NeZero m] (A : AnalytificationData (
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (hZAB : LinearIndependent ℚ (![Z_A, Z_B] : Fin 2 → codimensionCycles (quadricWorld m).X m))
-    (hswap : QuadricRulingSeedSwap m Z_A Z_B) :
+    (hswap : GSTQuadricRulingWordRouteC.QuadricRulingSeedSwap m Z_A Z_B) :
     rationalHodgeSubspace ((quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap).hodgeBigrading m)
       = Submodule.span ℚ
           (Set.range (![α, β] : Fin 2 →
@@ -252,9 +252,9 @@ theorem quadricDatum_cycleClass_middle (m : ℕ) [NeZero m] (A : Analytification
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (hZAB : LinearIndependent ℚ (![Z_A, Z_B] : Fin 2 → codimensionCycles (quadricWorld m).X m))
-    (hswap : QuadricRulingSeedSwap m Z_A Z_B) :
+    (hswap : GSTQuadricRulingWordRouteC.QuadricRulingSeedSwap m Z_A Z_B) :
     (quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass m
-      = quadricMiddleCycleClassC m A α β Z_A Z_B hZAB hswap :=
+      = GSTQuadricRulingWordRouteC.quadricMiddleCycleClassC m A α β Z_A Z_B hZAB hswap :=
   quadricHodgeDataC_cycleClass_middle m A κ α β Z Z_A Z_B hZne hZAB hswap
 
 /-- **THE MIDDLE ALGEBRAIC-RANGE ENGINE INPUT.**  The middle fiber lies
@@ -270,21 +270,21 @@ theorem quadricDatum_middleRange (m : ℕ) [NeZero m] (A : AnalytificationData (
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (hZAB : LinearIndependent ℚ (![Z_A, Z_B] : Fin 2 → codimensionCycles (quadricWorld m).X m))
-    (hswap : QuadricRulingSeedSwap m Z_A Z_B) :
+    (hswap : GSTQuadricRulingWordRouteC.QuadricRulingSeedSwap m Z_A Z_B) :
     rationalHodgeSubspace ((quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap).hodgeBigrading m) ≤
       LinearMap.range ((quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass m) := by
   have hA : (quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass m Z_A = α := by
     rw [quadricDatum_cycleClass_middle m A κ α β Z Z_A Z_B hZne hZAB hswap]
-    exact quadricMiddleCycleClassC_seedA m A α β Z_A Z_B hZAB hswap
+    exact GSTQuadricRulingWordRouteC.quadricMiddleCycleClassC_seedA m A α β Z_A Z_B hZAB hswap
   have hB : (quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass m Z_B = β := by
     rw [quadricDatum_cycleClass_middle m A κ α β Z Z_A Z_B hZne hZAB hswap]
-    exact quadricMiddleCycleClassC_seedB m A α β Z_A Z_B hZAB hswap
+    exact GSTQuadricRulingWordRouteC.quadricMiddleCycleClassC_seedB m A α β Z_A Z_B hZAB hswap
   rw [quadricDatum_middleFiber m A κ α β Z Z_A Z_B hZne hZAB hswap]
   refine Submodule.span_le.mpr ?_
   rintro _ ⟨i, rfl⟩
   fin_cases i
-  · exact LinearMap.mem_range.mpr ⟨Z_A, hA⟩
-  · exact LinearMap.mem_range.mpr ⟨Z_B, hB⟩
+  · exact ⟨Z_A, hA⟩
+  · exact ⟨Z_B, hB⟩
 
 /-- **THE LIVE FIBER RECEIPT AT THE GATE'S DATUM** — the raw-spelling twin of
 `quadricHodgeData_liveFiber` (GSTQuadricHodgeData.lean:1018) at the GL-2
@@ -296,7 +296,7 @@ theorem quadricDatum_liveFiber (m : ℕ) [NeZero m] (A : AnalytificationData (qu
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (hZAB : LinearIndependent ℚ (![Z_A, Z_B] : Fin 2 → codimensionCycles (quadricWorld m).X m))
-    (hswap : QuadricRulingSeedSwap m Z_A Z_B)
+    (hswap : GSTQuadricRulingWordRouteC.QuadricRulingSeedSwap m Z_A Z_B)
     (p : ℕ) (hp0 : 0 < p) (hple : p ≤ 2 * m) (hpm : p ≠ m) :
     rationalHodgeSubspace ((quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap).hodgeBigrading p)
       = Submodule.span ℚ
@@ -314,7 +314,7 @@ theorem quadricDatum_liveRange (m : ℕ) [NeZero m] (A : AnalytificationData (qu
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (hZAB : LinearIndependent ℚ (![Z_A, Z_B] : Fin 2 → codimensionCycles (quadricWorld m).X m))
-    (hswap : QuadricRulingSeedSwap m Z_A Z_B)
+    (hswap : GSTQuadricRulingWordRouteC.QuadricRulingSeedSwap m Z_A Z_B)
     (p : ℕ) (hp0 : 0 < p) (hple : p ≤ 2 * m) (hpm : p ≠ m) :
     rationalHodgeSubspace ((quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap).hodgeBigrading p) ≤
       LinearMap.range ((quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass p) := by
@@ -324,7 +324,7 @@ theorem quadricDatum_liveRange (m : ℕ) [NeZero m] (A : AnalytificationData (qu
   have hmem : κ p ∈ LinearMap.range
       ((quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap).cycleClass p) := by
     rw [hcl]
-    exact LinearMap.mem_range.mpr ⟨Z p,
+    exact ⟨Z p,
       quadricWeightCycleClass_seed m A κ Z hZne p hple hpm⟩
   rw [quadricDatum_liveFiber m A κ α β Z Z_A Z_B hZne hZAB hswap p hp0 hple hpm]
   exact Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hmem)
@@ -339,7 +339,7 @@ theorem quadricDatum_deadFiber (m : ℕ) [NeZero m] (A : AnalytificationData (qu
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (hZAB : LinearIndependent ℚ (![Z_A, Z_B] : Fin 2 → codimensionCycles (quadricWorld m).X m))
-    (hswap : QuadricRulingSeedSwap m Z_A Z_B)
+    (hswap : GSTQuadricRulingWordRouteC.QuadricRulingSeedSwap m Z_A Z_B)
     (p : ℕ) (hple : 2 * m < p) :
     Subsingleton (ClassicalHodgeFiber (quadricWorld m)
       (quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap) p) :=
@@ -359,7 +359,7 @@ theorem quadricDatum_liaison (m : ℕ) [NeZero m] (A : AnalytificationData (quad
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (hZAB : LinearIndependent ℚ (![Z_A, Z_B] : Fin 2 → codimensionCycles (quadricWorld m).X m))
-    (hswap : QuadricRulingSeedSwap m Z_A Z_B)
+    (hswap : GSTQuadricRulingWordRouteC.QuadricRulingSeedSwap m Z_A Z_B)
     (p : ℕ) :
     GraphLetterHodgeLiaisonAt (quadricWorld m)
       (quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap) p := by
@@ -385,7 +385,7 @@ theorem quadricDatum_liaison_middle (m : ℕ) [NeZero m] (A : AnalytificationDat
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (hZAB : LinearIndependent ℚ (![Z_A, Z_B] : Fin 2 → codimensionCycles (quadricWorld m).X m))
-    (hswap : QuadricRulingSeedSwap m Z_A Z_B) :
+    (hswap : GSTQuadricRulingWordRouteC.QuadricRulingSeedSwap m Z_A Z_B) :
     GraphLetterHodgeLiaisonAt (quadricWorld m)
       (quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap) m :=
   quadricDatum_liaison m A κ α β Z Z_A Z_B hZne hZAB hswap m
@@ -400,7 +400,7 @@ theorem quadricDatum_graphLetter_hodgeCompatible (m : ℕ) [NeZero m]
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (hZAB : LinearIndependent ℚ (![Z_A, Z_B] : Fin 2 → codimensionCycles (quadricWorld m).X m))
-    (hswap : QuadricRulingSeedSwap m Z_A Z_B)
+    (hswap : GSTQuadricRulingWordRouteC.QuadricRulingSeedSwap m Z_A Z_B)
     (p : ℕ)
     (G : GeometricCycleClassSpine (quadricWorld m)
       (quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap))
@@ -427,7 +427,7 @@ theorem quadricMiddle_shiftLetterSupply_of_rulingLetter (m : ℕ) [NeZero m]
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (hZAB : LinearIndependent ℚ (![Z_A, Z_B] : Fin 2 → codimensionCycles (quadricWorld m).X m))
-    (hswap : QuadricRulingSeedSwap m Z_A Z_B)
+    (hswap : GSTQuadricRulingWordRouteC.QuadricRulingSeedSwap m Z_A Z_B)
     (hgate : GSTQuadricRulingLetterSupply.QuadricRulingLetterRealized
       m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) :
     DatumShiftLetterSupply (quadricWorld m)
@@ -455,7 +455,7 @@ theorem quadricMiddle_iff_rulingLetterSupply (m : ℕ) [NeZero m]
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (hZAB : LinearIndependent ℚ (![Z_A, Z_B] : Fin 2 → codimensionCycles (quadricWorld m).X m))
-    (hswap : QuadricRulingSeedSwap m Z_A Z_B) :
+    (hswap : GSTQuadricRulingWordRouteC.QuadricRulingSeedSwap m Z_A Z_B) :
     QuadricRulingLetterSupply m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap ↔
       DatumShiftLetterSupply (quadricWorld m)
         (quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap) m 1
@@ -463,8 +463,8 @@ theorem quadricMiddle_iff_rulingLetterSupply (m : ℕ) [NeZero m]
   constructor
   · intro h j
     obtain ⟨R, hR, hRop⟩ := h
-    exact ⟨R, hR, (shiftLetter_eq_foldLetter
-      (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) j).symm.trans hRop⟩
+    exact ⟨R, hR, hRop.trans (shiftLetter_eq_foldLetter
+      (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) j).symm⟩
   · intro h
     obtain ⟨R, hR, hRop⟩ := h (0 : Fin 1)
     exact ⟨R, hR, hRop.trans (shiftLetter_eq_foldLetter
@@ -487,7 +487,7 @@ theorem quadricMiddle_shiftLetterSupply_of_singleComposite (m : ℕ) [NeZero m]
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (hZAB : LinearIndependent ℚ (![Z_A, Z_B] : Fin 2 → codimensionCycles (quadricWorld m).X m))
-    (hswap : QuadricRulingSeedSwap m Z_A Z_B)
+    (hswap : GSTQuadricRulingWordRouteC.QuadricRulingSeedSwap m Z_A Z_B)
     (hcomp : ∃ R : RealizedFiniteClosedCorrespondence (quadricWorld m)
         (quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap) m,
       ∃ hR : R.HodgeCompatible,
@@ -520,7 +520,7 @@ theorem quadricMiddle_shiftLetterSupply_of_graphOps (m : ℕ) [NeZero m]
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (hZAB : LinearIndependent ℚ (![Z_A, Z_B] : Fin 2 → codimensionCycles (quadricWorld m).X m))
-    (hswap : QuadricRulingSeedSwap m Z_A Z_B)
+    (hswap : GSTQuadricRulingWordRouteC.QuadricRulingSeedSwap m Z_A Z_B)
     (G : GeometricCycleClassSpine (quadricWorld m)
       (quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap))
     (f : Fin 1 → ComplexSchemeEndomorphism (quadricWorld m))
@@ -550,7 +550,7 @@ theorem quadricMiddle_fold_mem_supplySpan (m : ℕ) [NeZero m]
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (hZAB : LinearIndependent ℚ (![Z_A, Z_B] : Fin 2 → codimensionCycles (quadricWorld m).X m))
-    (hswap : QuadricRulingSeedSwap m Z_A Z_B)
+    (hswap : GSTQuadricRulingWordRouteC.QuadricRulingSeedSwap m Z_A Z_B)
     (hgate : GSTQuadricRulingLetterSupply.QuadricRulingLetterRealized
       m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) :
     successorFold 1 (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap)
@@ -573,7 +573,7 @@ theorem quadricMiddle_fold_mem_span (m : ℕ) [NeZero m]
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (hZAB : LinearIndependent ℚ (![Z_A, Z_B] : Fin 2 → codimensionCycles (quadricWorld m).X m))
-    (hswap : QuadricRulingSeedSwap m Z_A Z_B)
+    (hswap : GSTQuadricRulingWordRouteC.QuadricRulingSeedSwap m Z_A Z_B)
     (hgate : GSTQuadricRulingLetterSupply.QuadricRulingLetterRealized
       m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) :
     successorFold 1 (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap)
@@ -603,7 +603,7 @@ theorem quadricMiddle_liveCapacityChart_of_rulingLetter (m : ℕ) [NeZero m]
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (hZAB : LinearIndependent ℚ (![Z_A, Z_B] : Fin 2 → codimensionCycles (quadricWorld m).X m))
-    (hswap : QuadricRulingSeedSwap m Z_A Z_B)
+    (hswap : GSTQuadricRulingWordRouteC.QuadricRulingSeedSwap m Z_A Z_B)
     (hgate : GSTQuadricRulingLetterSupply.QuadricRulingLetterRealized
       m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap)
     (S : Type) (J : GSTHilbertFamilyReturn.NegligibleWorlds S)
@@ -669,20 +669,8 @@ theorem matrixUnitOp_ptClass_eq (r c j : Fin 12) (h : c = j) :
     -- the same anonymous structure).
     rw [← zeroCycleClass_point r]
     exact LinearEquiv.symm_apply_apply _ _
-  calc GSTTwelvePointFoldWord.matrixUnitOp r c
-        (zeroCycleClass (codimensionPointCycle twelvePointWorld.X 0
-          (GSTTwelvePointFoldWord.twelvePointPt j)))
-      = twelvePointCohomologyIso.symm
-          (twelvePointCohomologyIso
-            (GSTTwelvePointFoldWord.matrixUnitOp r c
-              (zeroCycleClass (codimensionPointCycle twelvePointWorld.X 0
-                (GSTTwelvePointFoldWord.twelvePointPt j))))) :=
-          (LinearEquiv.symm_apply_apply _ _).symm
-    _ = twelvePointCohomologyIso.symm
-          (if c = j then Pi.single r (1 : ℚ) else 0) := by rw [h1]
-    _ = zeroCycleClass (codimensionPointCycle twelvePointWorld.X 0
-          (GSTTwelvePointFoldWord.twelvePointPt r)) := by
-          rw [if_pos h, h2]
+  rw [if_pos h] at h1
+  exact ((twelvePointCohomologyIso.symm_apply_apply _).symm.trans (congrArg twelvePointCohomologyIso.symm h1)).trans h2
 
 /-- The zero twin: off the column the letter operator kills the point
 class. -/
@@ -696,20 +684,8 @@ theorem matrixUnitOp_ptClass_eq_zero (r c j : Fin 12) (h : c ≠ j) :
           (GSTTwelvePointFoldWord.twelvePointPt j)))) =
       if c = j then Pi.single r (1 : ℚ) else 0 :=
     GSTTwelvePointFoldWord.matrixUnitOp_pointClass r c j
-  calc GSTTwelvePointFoldWord.matrixUnitOp r c
-        (zeroCycleClass (codimensionPointCycle twelvePointWorld.X 0
-          (GSTTwelvePointFoldWord.twelvePointPt j)))
-      = twelvePointCohomologyIso.symm
-          (twelvePointCohomologyIso
-            (GSTTwelvePointFoldWord.matrixUnitOp r c
-              (zeroCycleClass (codimensionPointCycle twelvePointWorld.X 0
-                (GSTTwelvePointFoldWord.twelvePointPt j))))) :=
-          (LinearEquiv.symm_apply_apply _ _).symm
-    _ = twelvePointCohomologyIso.symm
-          (if c = j then Pi.single r (1 : ℚ) else 0) := by rw [h1]
-    _ = 0 := by
-          rw [if_neg h]
-          exact LinearEquiv.map_zero twelvePointCohomologyIso.symm
+  rw [if_neg h] at h1
+  exact ((twelvePointCohomologyIso.symm_apply_apply _).symm.trans (congrArg twelvePointCohomologyIso.symm h1)).trans (map_zero _)
 
 /-- The `i`-th point class as a member of the live weight-0 fiber
 (membership by the generic degree-zero top law — the Hodge hypothesis is
@@ -723,7 +699,7 @@ noncomputable def twelvePointClass (i : Fin 12) :
       rationalHodgeSubspace (twelvePointHodgeData.hodgeBigrading 0)
     rw [GSTFinitePointHodgeData.rationalHodgeSubspace_eq_top_of_degree_zero
       twelvePointHodgeData]
-    exact Submodule.mem_top⟩
+    exact True.intro⟩
 
 /-- The `i`-th point class reads as the `i`-th indicator vector under the
 honest `H⁰` iso. -/
@@ -742,7 +718,7 @@ noncomputable def twelvePointFiberEquiv :
       rationalHodgeSubspace (twelvePointHodgeData.hodgeBigrading 0)
     rw [GSTFinitePointHodgeData.rationalHodgeSubspace_eq_top_of_degree_zero
       twelvePointHodgeData]
-    exact Submodule.mem_top⟩
+    exact True.intro⟩
   map_add' := by
     intro g k
     apply Subtype.ext
@@ -891,7 +867,7 @@ theorem pointPairLetter_hodgeOperator_eq_chartMatrixUnit (r c : Fin 12) :
       (0 : RationalSingularCohomology twelvePointHodgeData.analytification 0) := rfl
   by_cases hic : i = c
   · rw [if_pos hic, hci, matrixUnitOp_ptClass_eq r c i hic.symm]
-    exact hcr
+    exact hcr.trans (congrArg Subtype.val (twelvePointClassBasis_apply r).symm)
   · rw [if_neg hic, hci, matrixUnitOp_ptClass_eq_zero r c i (fun h => hic h.symm),
       hz]
 
@@ -1028,7 +1004,7 @@ theorem canonical_fold_mem_supplySpan_of_datum_eq (inp : ClassicalG0Inputs)
     (p n : Nat) (hD : canonicalGenuineFamilyOf inp V = D)
     (b : Module.Basis (Fin (n + 1)) ℚ (ClassicalHodgeFiber V D p))
     (hmem : successorFold n b b.coord ∈ SupplySpan V D p) :
-    successorFold n b b.coord ∈ SupplySpan V (canonicalGenuineFamilyOf inp V) p := by
+    (hD.symm ▸ successorFold n b b.coord : Module.End ℚ (ClassicalHodgeFiber V (canonicalGenuineFamilyOf inp V) p)) ∈ SupplySpan V (canonicalGenuineFamilyOf inp V) p := by
   subst hD
   exact hmem
 
@@ -1064,7 +1040,7 @@ theorem canonical_quadricDatum_liaison (m : ℕ) [NeZero m]
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (hZAB : LinearIndependent ℚ (![Z_A, Z_B] : Fin 2 → codimensionCycles (quadricWorld m).X m))
-    (hswap : QuadricRulingSeedSwap m Z_A Z_B)
+    (hswap : GSTQuadricRulingWordRouteC.QuadricRulingSeedSwap m Z_A Z_B)
     (inp : ClassicalG0Inputs) (p : ℕ)
     (hD : canonicalGenuineFamilyOf inp (quadricWorld m)
       = quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap) :
@@ -1086,7 +1062,7 @@ theorem canonical_quadricMiddle_graphShiftLetterSupply (m : ℕ) [NeZero m]
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (hZAB : LinearIndependent ℚ (![Z_A, Z_B] : Fin 2 → codimensionCycles (quadricWorld m).X m))
-    (hswap : QuadricRulingSeedSwap m Z_A Z_B)
+    (hswap : GSTQuadricRulingWordRouteC.QuadricRulingSeedSwap m Z_A Z_B)
     (inp : ClassicalG0Inputs)
     (hD : canonicalGenuineFamilyOf inp (quadricWorld m)
       = quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap)
@@ -1114,14 +1090,14 @@ theorem canonical_quadricMiddle_fold_mem_supplySpan (m : ℕ) [NeZero m]
     (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
     (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
     (hZAB : LinearIndependent ℚ (![Z_A, Z_B] : Fin 2 → codimensionCycles (quadricWorld m).X m))
-    (hswap : QuadricRulingSeedSwap m Z_A Z_B)
+    (hswap : GSTQuadricRulingWordRouteC.QuadricRulingSeedSwap m Z_A Z_B)
     (inp : ClassicalG0Inputs)
     (hD : canonicalGenuineFamilyOf inp (quadricWorld m)
       = quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap)
     (hgate : GSTQuadricRulingLetterSupply.QuadricRulingLetterRealized
       m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) :
-    successorFold 1 (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap)
-        (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap).coord ∈
+    (hD.symm ▸ successorFold 1 (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap)
+        (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap).coord : Module.End ℚ (ClassicalHodgeFiber (quadricWorld m) (canonicalGenuineFamilyOf inp (quadricWorld m)) m)) ∈
       SupplySpan (quadricWorld m) (canonicalGenuineFamilyOf inp (quadricWorld m)) m :=
   canonical_fold_mem_supplySpan_of_datum_eq inp (quadricWorld m)
     (quadricDatum m A κ α β Z Z_A Z_B hZne hZAB hswap) m 1 hD

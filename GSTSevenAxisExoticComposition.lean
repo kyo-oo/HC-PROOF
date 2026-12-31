@@ -441,16 +441,8 @@ theorem exoticDefect_iterate_apply {V : SmoothProjectiveComplexScheme}
   | zero =>
       rfl
   | succ n ih =>
-      -- The successor peel is the OUTSIDE form `f^[n+1] a = f (f^[n] a)`
-      -- (`Function.iterate_succ_apply'` — the corpus's iterate idiom,
-      -- GSTFiniteLineWorldCarrier.lean:137, GSTCyclicOrbitSpan.lean:55):
-      -- the defect acts once, then `ih` rewrites the inner iterate; the
-      -- outer application then unfolds by `exoticDefect`'s own definition
-      -- to the right-hand instance (definitional: structure eta, the
-      -- projection laws `exoticDefect_depth` :396 / `exoticDefect_exotic`
-      -- :399, and the operator power's successor law `pow_succ'`-shape,
-      -- Module.End.mul).  No `exoticDefect_depth`/`exoticDefect_exotic`
-      -- rewrites are needed — the projections reduce on their own.
+      -- Match the outer iterate with left multiplication in Module.End.
+      rw [pow_succ' (digitShiftDefect S.depth) n]
       exact (Function.iterate_succ_apply'
           (exoticDefect (V := V) (p := p) (ell := ell)) n S).trans
         (congrArg (exoticDefect (V := V) (p := p) (ell := ell)) (ih S))

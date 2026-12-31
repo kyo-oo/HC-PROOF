@@ -852,19 +852,12 @@ theorem augmentation_seed_not_generator (N : ℕ) [NeZero N]
       = fun _ => (1 : ℚ) := finitePointAugmentationCycle_class_read N
   have hchain : (Pi.single j (1 : ℚ)) = q • (fun _ => (1 : ℚ)) :=
     (hpt.symm.trans hc).trans (congrArg (fun f => q • f) hread)
-  -- rc3 repair (W31-R5): the rc2 type ascription itself elaborated a fresh
-  -- `q • (fun _ => 1)` function-smul whose domain was left a metavariable,
-  -- so the ascription check failed even though the body had exactly the
-  -- intended shape; drop the ascription — the `congrFun` body is the exact
-  -- term CI already elaborated (the error's own "has type" line), and `hz0`
-  -- inherits hchain's already-elaborated application-of-smul flavor, the
-  -- one the following simp/rw lines consume greenly (the `hz1` twin below).
+  -- Evaluate the same function equality at two different components.
   have hz0 := congrFun hchain ((⟨0, Nat.pos_of_neZero N⟩ : Fin N))
-  have hz1 : (Pi.single j (1 : ℚ)) j
-      = q • ((fun _ => (1 : ℚ)) j) := congrFun hchain j
+  have hz1 := congrFun hchain j
   simp only [Pi.single_apply, Pi.smul_apply, smul_eq_mul, mul_one] at hz0 hz1
   rw [if_neg (fun h => hj h)] at hz0
-  rw [if_pos rfl] at hz1
+  rw [if_pos True.intro] at hz1
   exact zero_ne_one (hz1.trans hz0.symm).symm
 
 /-- The fence at the canonical second component (the `π₀ ≥ 2` form). -/

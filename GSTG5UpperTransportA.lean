@@ -267,7 +267,8 @@ theorem quadLinearPoint_coheight_ge (m : ℕ) [NeZero m]
     | zero =>
         intro k hk hqk hkm
         have hkm2 : k = m := by omega
-        subst hkm2
+        subst k
+        rw [Nat.add_zero,GSTQuadricTruncationZ.quadLinearPoint_top]
         exact quadricRulingLatticeA_coheight_ge m QP
     | succ d ih =>
         intro k hk hqk hkm
@@ -279,7 +280,7 @@ theorem quadLinearPoint_coheight_ge (m : ℕ) [NeZero m]
         calc ((m + d : ℕ) : ℕ∞) + 1 ≤
             Order.coheight (quadLinearPoint m (k + 1) (by omega)) + 1 := by
               gcongr
-              exact hb
+
           _ ≤ Order.coheight (quadLinearPoint m k hkm) := hone
   have hfin := key (m - q) q (by omega) (Nat.le_refl q) hq
   have hcast : ((m + (m - q) : ℕ) : ℕ∞) = ((2 * m - q : ℕ) : ℕ∞) := by
@@ -360,7 +361,7 @@ module's gate VERBATIM — the dual route, one application, zero new proof
 content; the substrate's own distance-induction route is §2 above, the
 designated fallback).  The high slice `m < p ≤ 2m` is the reindex
 `q = 2m - p` (the receipt below). -/
-theorem quadricLinearLatticeCorrected_of_upper (m : ℕ) [NeZero m]
+theorem quadricLinearLatticeCorrected_of_upper (m : ℕ)
     (QP : QuadricTruncationPrimality m)
     (QU : QuadricLinearLatticeUpper m) :
     GSTQuadricTruncationZ.QuadricLinearLatticeCorrected m :=

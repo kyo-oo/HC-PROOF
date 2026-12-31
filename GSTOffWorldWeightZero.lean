@@ -158,6 +158,7 @@ open GSTClassicalHodgeCodimensionZeroFundamentalCycle
 open GSTG0CArbitraryWorld
 open GSTModelWorldClosure
 
+open GSTSphereUnionComponents GSTProjectiveHodgeBigrading
 namespace GSTOffWorldWeightZero
 
 /-! ## §0 THE AUGMENTED OFF-WORLD DATUM (the G0-C leaf plugged into the arm) -/
@@ -479,7 +480,7 @@ theorem offWorldDatumAugmented_weightZero_monogenic (V : SmoothProjectiveComplex
     (hsub : Subsingleton (ZerothHomotopy ↥(g0A_analytification_unconditional V).space))
     (hne : Nonempty ↥(g0A_analytification_unconditional V).space) :
     ∀ x : ClassicalHodgeFiber V (offWorldDatumAugmented V) 0, ∃ q : ℚ,
-      x = q • (emptyWordSeedCertificate (codimensionZeroFundamentalCycle V)
+      x = q • (GSTWeightZeroUniversalDischarge.emptyWordSeedCertificate (codimensionZeroFundamentalCycle V)
         (fundamentalCycle_hodge_zero V (offWorldDatumAugmented V))).seed :=
   fundamental_generator_of_nonvanishing (offWorldDatumAugmented V) hsub hne
     (arbitraryFundamentalClass_ne_zero V (g0A_analytification_unconditional V) hne)
@@ -522,7 +523,7 @@ theorem offWorld_weightZero_seam (V : SmoothProjectiveComplexScheme)
 
 /-! ## §5 THE AMENDED MODEL-WORLD FAMILY — R-OFF(0) REDUCED TO CONNECTEDNESS -/
 
-/-- **THE AMENDED MODEL-WORLD DATA FAMILY.**  The landed `modelWorldFamily`
+/- **THE AMENDED MODEL-WORLD DATA FAMILY.**  The landed `modelWorldFamily`
 with exactly one change: the off-world arm carries
 `offWorldDatumAugmented V` — the stash bigrading and honest analytification of
 the landed arm, with the constructed G0-C weight-`0` augmentation in place of

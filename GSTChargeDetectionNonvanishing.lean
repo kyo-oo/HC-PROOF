@@ -355,10 +355,10 @@ theorem rat_two_torsion_free : ∀ t : ℚ, (2 : ℤ) • t = 0 → t = 0 := by
     rw [← two_smul ℤ t]
     exact h
   have h2 : (2 : ℚ) • t = 0 := by rw [two_smul, hadd]
-  calc t = (1 / 2 : ℚ) • ((2 : ℚ) • t) := by
+  have e : (1 / 2 : ℚ) • ((2 : ℚ) • t) = t := by
       rw [smul_smul]
       norm_num
-    _ = 0 := by rw [h2, smul_zero]
+  rw [← e, h2, smul_zero]
 
 /-! ## §1 The bank detects every defect — the order's law -/
 
@@ -681,8 +681,8 @@ theorem positiveWeightChargeConditionNonvanishing_refuted
     (V : SmoothProjectiveComplexScheme) (p ell : ℕ) :
     ¬ GSTCorpusCorrections.PositiveWeightChargeConditionNonvanishing V p ell := by
   rintro ⟨T, instT, delta, hT, hzero, hne⟩
-  haveI : AddCommGroup T := instT
-  exact hne (readSpace_charge_zero_forced V p ell delta hzero)
+  letI : AddCommGroup T := instT
+  exact hne (@readSpace_charge_zero_forced V p ell T instT delta hzero)
 
 /-- **THE READ-SPACE CHARGE PROGRAM, CLOSED IN BOTH DIRECTIONS.** Consuming
 W5-B's own vacuity stamp: the ORIGINAL condition is zero-satisfiable at every

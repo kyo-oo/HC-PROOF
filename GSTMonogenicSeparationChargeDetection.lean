@@ -438,7 +438,7 @@ theorem monogenic_free_stratum {B : Type*} [AddCommGroup B] [Module ℚ B]
   have hrid : GSTExoticSpaceConstruction.satelliteRead (0 : Module.End ℚ B)
       = LinearMap.id := by
     show (LinearMap.id - (0 : Module.End ℚ B)) = LinearMap.id
-    exact sub_zero
+    exact sub_zero _
   refine ⟨hE, ?_, ?_, ?_⟩
   · rw [hE]; exact hrid
   · rw [hE]
@@ -465,7 +465,7 @@ theorem construction_branch (B : Type*) [AddCommGroup B] [Module ℚ B]
     (Module.finrank ℚ B ≤ 1 ∧ ¬ ConstructedDefectFront B) ∨
       2 ≤ Module.finrank ℚ B := by
   by_cases hle : Module.finrank ℚ B ≤ 1
-  · refine ⟨hle, fun hfront => ?_⟩
+  · refine Or.inl ⟨hle, fun hfront => ?_⟩
     have htwo := constructedDefectFront_forces_higher_rank hfront
     omega
   · exact Or.inr (by omega)
@@ -489,7 +489,9 @@ def finTwoWaveDefect : GSTCardinalDefectTermination.CardinalWaveDefect (Fin 2 �
       · exact hxi
       · exfalso
         have h2 : (i : ℕ) + 1 ≤ GSTCardinalDefectTermination.liveCutoff x :=
-          Finset.le_sup (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hxi⟩)
+          Finset.le_sup (f := fun j : Fin 2 => (j : ℕ) + 1)
+            (show i ∈ (Finset.univ : Finset (Fin 2)).filter (fun j => x j ≠ 0) from
+              Finset.mem_filter.mpr ⟨Finset.mem_univ i, hxi⟩)
         omega
     rw [hx0, map_zero]
   recurrence := fun x hx => GSTCardinalDefectTermination.liveCutoff_successorFold_lt x hx
@@ -503,7 +505,7 @@ theorem successorFold_two_ne_zero :
       ⟨0, by omega⟩ = (1 : ℚ) := by
     simp only [GSTCardinalDefectTermination.successorFold, LinearMap.coe_mk, AddHom.coe_mk]
     rw [dif_pos (show (0 : ℕ) + 1 < 2 by omega)]
-    rfl
+
   rw [h, LinearMap.zero_apply] at hc
   exact zero_ne_one hc
 

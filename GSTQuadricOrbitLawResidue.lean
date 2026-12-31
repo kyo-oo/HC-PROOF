@@ -171,6 +171,7 @@ open GSTHodgeProofSpine
 open GSTCanonicalOrbitLawsSiblings
 open GSTModelWorldClosure
 
+open GSTSphereUnionComponents GSTProjectiveHodgeBigrading
 namespace GSTQuadricOrbitLawResidue
 
 /-! ## §1 THE RESIDUE DATUM — the R-QUADRIC plug-in `Q`, instantiated
@@ -455,8 +456,9 @@ theorem modelWorld_quadricArm_orbitLaw (M : ℕ) [NeZero M]
   have hval : modelWorldFamily M ω n κ m
       (quadricResidueDatum m G3 α β G5 Z hZne) (quadricWorld m)
       = castDatum rfl (quadricResidueDatum m G3 α β G5 Z hZne) := by
-    simp only [modelWorldFamily, dif_neg h₁, dif_neg h₂, dif_neg h₃, dif_neg h₄,
-      dif_pos rfl]
+    unfold modelWorldFamily
+    rw [dif_neg h₁, dif_neg h₂, dif_neg h₃, dif_neg h₄,
+      dif_pos (show quadricWorld m = quadricWorld m from rfl)]
   rw [hval, castDatum_rfl]
   exact quadricResidueDatum_orbitLaw m G3 α β hαβ G5 Z hZne
 
@@ -518,7 +520,7 @@ theorem quadricResidueDatum_zeroChart_certificate (m : ℕ) [NeZero m]
           (GSTQuadricRulingPointSwap.quadricRulingPointSwap m))) 0,
       C.IsKrylovCyclic
   have h0le : (0 : ℕ) ≤ 2 * m := by omega
-  have h0ne : (0 : ℕ) ≠ m := by omega
+  have h0ne : (0 : ℕ) ≠ m := (NeZero.ne m).symm
   -- the weight-zero fiber is the whole constants
   have htop₀ : rationalHodgeSubspace
       ((quadricHodgeData m (quadricAnalytificationOfGate m (quadricPointsGate m))
@@ -543,7 +545,7 @@ theorem quadricResidueDatum_zeroChart_certificate (m : ℕ) [NeZero m]
           (GSTQuadricRulingWordRouteC.quadricRulingSeedSwap_of_pointSwap m G5
             (GSTQuadricRulingPointSwap.quadricRulingPointSwap m))).hodgeBigrading 0) := by
     rw [htop₀]
-    exact Submodule.mem_top
+    exact True.intro
   -- the class receipt: the seed cycle's class IS κ 0
   have hclass₀ : ((quadricHodgeData m (quadricAnalytificationOfGate m (quadricPointsGate m))
         (quadricKappa m (quadricPointsGate m) G3) α β Z

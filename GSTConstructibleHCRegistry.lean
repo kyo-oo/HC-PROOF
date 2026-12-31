@@ -425,7 +425,7 @@ theorem constructible_HC_coverage :
     (∀ p : Nat, HCCellClosed twelvePointWorld twelvePointHodgeData p) :=
   ⟨fun V H hV p => emptyChart_hcCellClosed hV H p,
     fun M p => finitePoint_honest_hcCellClosed M p,
-    fun M ω p => finiteLine_hcCellClosed M ω p,
+    @finiteLine_hcCellClosed,
     fun p => twelvePoint_hcCellClosed p⟩
 
 /-! ## §9 THE FRONTIER — the open cells, named and never discharged -/
@@ -448,8 +448,10 @@ theorem m3ChartHodgeFrontier_iff_canonical_bigradedBettiHodge
     (inp : ClassicalG0Inputs) :
     M3ChartHodgeFrontier inp ↔
       GSTUniversalGenuineClosure.canonical_bigradedBettiHodge inp :=
-  ⟨fun h V p => (chartHodgeStatement_iff_algebraicHodgeSubspace_eq_top _ _ p).mp (h V p),
-    fun h V p => (chartHodgeStatement_iff_algebraicHodgeSubspace_eq_top _ _ p).mpr (h V p)⟩
+  ⟨fun h V p =>
+      (hcCellClosed_iff_chartHodgeStatement V (canonicalGenuineFamilyOf inp V) p).mp (h V p),
+    fun h V p =>
+      (hcCellClosed_iff_chartHodgeStatement V (canonicalGenuineFamilyOf inp V) p).mpr (h V p)⟩
 
 /-- **THE TOLL, REGISTRY FORM.**  A discharge of the C-2 gate closes EVERY
 finitely-based cell of the frontier: the monogenic disjunct is the monogenic

@@ -154,6 +154,8 @@ open GSTCompositionDFoldGeneralization
 open GSTCorrespondenceComp
 open GSTQuadricSupplyDischarge
 
+open GSTClassicalHodgeCycleOperatorNaturality
+open GSTClassicalHodgeFiniteClosedCorrespondence.FiniteClosedCorrespondence
 namespace GSTNavigationInstanceConcrete
 
 /-! ## §0 The instance-structure bridges (the wave-57 discipline, verbatim
@@ -354,9 +356,9 @@ theorem pairIncidence_iff (M : ℕ) [NeZero M] (rows : BlockChartChannelRows M)
     (x, y) ∈ pairIncidence M rows c c' ↔
       lineIndexOfGeneric M (lineComponentOf M x) = c ∧
         y.1 = (rows.pairK c c').right (rows.pairS c c' x) := by
-  show ∃ t : (rows.pairK c c').carrier,
+  show (∃ t : (rows.pairK c c').carrier,
       (rows.pairK c c').left t = (x, y).1.1 ∧
-        (rows.pairK c c').right t = (x, y).2.1 ↔ _
+        (rows.pairK c c').right t = (x, y).2.1) ↔ _
   constructor
   · rintro ⟨t, htl, htr⟩
     have hmem : t ∈ (rows.pairK c c').leftFiberFinset x.1 :=
@@ -365,7 +367,7 @@ theorem pairIncidence_iff (M : ℕ) [NeZero M] (rows : BlockChartChannelRows M)
     · rw [rows.hfiber c c' x, if_pos hx] at hmem
       have ht : t = rows.pairS c c' x := Finset.mem_singleton.mp hmem
       subst ht
-      exact ⟨hx, htr⟩
+      exact ⟨hx, htr.symm⟩
     · rw [rows.hfiber c c' x, if_neg hx] at hmem
       exact absurd hmem (Finset.notMem_empty t)
   · rintro ⟨hx, hy⟩
@@ -454,32 +456,33 @@ theorem pairScheduleRoute_hodge_gate (M : ℕ) [NeZero M]
         (finiteLineAnalytificationUnconditional_space M) ω (sched (n + 1)) := by
   induction n with
   | zero =>
-      show (pairEdge M ω hω rows (sched 0) (sched 1)).hodgeMap
-        (finiteLinePointClass M (finiteLineWorld M)
-          (finiteLineAnalytificationUnconditional M)
-          (finiteLineAnalytificationUnconditional_space M) ω k) = _
-      rw [pairEdge_hodgeMap_pointClass M ω hω rows (sched 0) (sched 1) k]
+      simp only [pairScheduleRoute,Route.hodge,id_eq]
+
+
+
+      erw [pairEdge_hodgeMap_pointClass M ω hω rows (sched 0) (sched 1) k]
       by_cases hk : k = sched 0
-      · rw [if_pos hk, if_pos hk, one_smul]
-      · rw [if_neg hk, if_neg hk, zero_smul]
+      · simp only [if_pos hk,one_smul] <;> rfl
+      · simp only [if_neg hk,zero_smul] <;> rfl
   | succ n ih =>
-      show (pairEdge M ω hω rows (sched n) (sched (n + 1))).hodgeMap
-        (Route.hodge (chartSpace M ω hω rows) (pairScheduleRoute M ω hω rows sched n)
-          (finiteLinePointClass M (finiteLineWorld M)
-            (finiteLineAnalytificationUnconditional M)
-            (finiteLineAnalytificationUnconditional_space M) ω k)) = _
-      rw [ih, pairEdge_hodgeMap_smul M ω hω rows (sched n) (sched (n + 1))
+      simp only [pairScheduleRoute,Route.hodge] at ih ⊢
+
+
+
+
+      erw [ih, pairEdge_hodgeMap_smul M ω hω rows (sched (n + 1)) (sched (n + 1 + 1))
         (if k = sched 0 then (1 : ℚ) else 0)
         (finiteLinePointClass M (finiteLineWorld M)
           (finiteLineAnalytificationUnconditional M)
-          (finiteLineAnalytificationUnconditional_space M) ω (sched n))]
+          (finiteLineAnalytificationUnconditional_space M) ω (sched (n + 1)))]
       by_cases hk : k = sched 0
-      · rw [if_pos hk, one_smul,
-          pairEdge_hodgeMap_pointClass M ω hω rows (sched n) (sched (n + 1)) (sched n),
-          if_pos rfl]
-      · rw [if_neg hk,
-          pairEdge_hodgeMap_pointClass M ω hω rows (sched n) (sched (n + 1)) (sched n),
-          if_pos rfl]
+      · simp only [if_pos hk, one_smul,
+          pairEdge_hodgeMap_pointClass M ω hω rows (sched (n + 1)) (sched (n + 1 + 1)) (sched (n + 1)),
+          ite_true,zero_smul] <;> first | rfl | erw [one_smul]
+      · simp only [if_neg hk,
+          pairEdge_hodgeMap_pointClass M ω hω rows (sched (n + 1)) (sched (n + 1 + 1)) (sched (n + 1)),
+          ite_true,zero_smul] <;> first | rfl | erw [zero_smul]
+        all_goals rfl
 
 /-- **THE NAVIGATION SQUARE AT THE CHART, ALL DEPTHS** — the owner's own
 `Route.canonical_square` (GSTCardinalConnectedNavigation.lean:71)
@@ -534,8 +537,8 @@ theorem pairLandingOne_nativeSource (M : ℕ) [NeZero M]
     (ξ : CodimensionPoint (finiteLineWorld M).X 1) :
     (pairLandingOne M ω hω rows c c').nativeSource () ξ =
       (rows.pairK c c').nativePointImage 1 ξ := by
-  show (rows.pairK c c').nativeOperator 1
-      (codimensionPointCycle (finiteLineWorld M).X 1 ξ) = _
+  simp only [CardinalLanding.nativeSource,pairLandingOne,pairRouteOne,Route.native,id_eq]
+
   exact nativeOperator_point (rows.pairK c c') 1 ξ
 
 /-- **THE LANDING'S CLASS SOURCE ROWS ARE THE GATED WRITES** — the
@@ -552,7 +555,8 @@ theorem pairLandingOne_hodgeSource (M : ℕ) [NeZero M]
         finiteLinePointClass M (finiteLineWorld M)
           (finiteLineAnalytificationUnconditional M)
           (finiteLineAnalytificationUnconditional_space M) ω c' := by
-  show (pairEdge M ω hω rows c c').hodgeMap
+  simp only [CardinalLanding.hodgeSource,pairLandingOne,pairRouteOne,Route.hodge,id_eq]
+  change (pairEdge M ω hω rows c c').hodgeMap
       (honestCycleClassOne M (finiteLineWorld M)
         (finiteLineAnalytificationUnconditional M)
         (finiteLineAnalytificationUnconditional_space M) ω
@@ -612,7 +616,8 @@ theorem pairRow_cycle (M : ℕ) [NeZero M]
     (rows : BlockChartChannelRows M) (d : Fin M × Fin M) :
     (pairRow M ω hω rows d).cycleOperator =
       (rows.pairK d.1 d.2).nativeOperator 1 := by
-  have h := operatorPair_cycle (pairLetterRow M ω hω rows d)
+  have h := RealizedFiniteClosedCorrespondence.operatorPair_cycle (pairLetterRow M ω hω rows d)
+  unfold pairLetterRow at h
   rw [blockPairLetter_geometry M ω hω d.1 d.2 (rows.pairK d.1 d.2)
     (rows.pairS d.1 d.2) (rows.hfiber d.1 d.2) (rows.hcoheight d.1 d.2)
     (rows.hweight d.1 d.2) (rows.hline d.1 d.2)] at h
@@ -625,7 +630,8 @@ theorem pairRow_cohomology (M : ℕ) [NeZero M]
     (rows : BlockChartChannelRows M) (d : Fin M × Fin M) :
     (pairRow M ω hω rows d).cohomologyOperator =
       blockPairShiftOperator M ω hω d.1 d.2 := by
-  have h := operatorPair_cohomology (pairLetterRow M ω hω rows d)
+  have h := RealizedFiniteClosedCorrespondence.operatorPair_cohomology (pairLetterRow M ω hω rows d)
+  unfold pairLetterRow at h
   rw [blockPairLetter_cohomologyOperator M ω hω d.1 d.2 (rows.pairK d.1 d.2)
     (rows.pairS d.1 d.2) (rows.hfiber d.1 d.2) (rows.hcoheight d.1 d.2)
     (rows.hweight d.1 d.2) (rows.hline d.1 d.2)] at h

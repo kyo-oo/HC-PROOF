@@ -162,6 +162,7 @@ open GSTG0CArbitraryWorld
 open GSTG0DArbitraryWorld
 open GSTG0DLawsAtModelWorlds
 
+open GSTGeometricRealizationStage2D
 namespace GSTG0DLawsAtArbitraryV
 
 /-! ## §0 The per-V honest datum at the gate's three functions -/

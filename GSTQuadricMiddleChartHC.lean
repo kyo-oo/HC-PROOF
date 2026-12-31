@@ -168,7 +168,7 @@ theorem quadricMiddleChart_cycleClass_mem_range (m : ℕ) [NeZero m]
     (quadricHodgeData_middleFiber m A κ α β Z Z_A Z_B hZne hZAB hswap)
     ⟨x, hx⟩
   refine ⟨u.1 • Z_A + u.2 • Z_B, ?_⟩
-  rw [quadricHodgeData_cycleClass_middle m A κ α β Z Z_A Z_B hZne hZAB hswap,
+  erw [quadricHodgeData_cycleClass_middle m A κ α β Z Z_A Z_B hZne hZAB hswap,
     map_add, map_smul, map_smul,
     quadricMiddleCycleClassC_seedA m A α β Z_A Z_B hZAB hswap,
     quadricMiddleCycleClassC_seedB m A α β Z_A Z_B hZAB hswap]
@@ -249,12 +249,12 @@ theorem quadricMiddleChart_chartHodgeStatement_congr_κ (m : ℕ) [NeZero m]
   constructor
   · intro h x hx
     rw [← hbg] at hx
-    have hr := h x hx
+    have hr := h hx
     rw [hcc] at hr
     exact hr
   · intro h x hx
     rw [hbg] at hx
-    have hr := h x hx
+    have hr := h hx
     rw [← hcc] at hr
     exact hr
 

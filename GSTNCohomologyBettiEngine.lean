@@ -135,14 +135,14 @@ DESIGNATED CI REPAIR POINTS (spelling seams only, no mathematical gap):
   `(Submodule.mem_span_range_iff_exists_fun ℚ).mp`.
 -/
 
-set_option maxHeartbeats 100000000
+set_option maxHeartbeats 1800000
 set_option maxRecDepth 1000000
 
 noncomputable section
 
 open AlgebraicGeometry
 open GSTProjectiveOverC
-open GSTGeometricRealizationStage2F
+open GSTGeometricRealizationStage2F GSTGeometricRealizationStage2G
 open GSTSphereUnionComponents
 open GSTFinitePointWorldCarrier
 open GSTFinitePointAnalytification
@@ -264,7 +264,7 @@ instance reads it (the owner route's own §1 idiom,
 theorem holeCoordinates_finiteDimensional (s : NShape) :
     FiniteDimensional ℚ (HoleCoordinates s) := by
   haveI : FiniteDimensional ℚ (Fin s.holes → ℚ) :=
-    FiniteDimensional.finiteDimensional_pi
+    inferInstance
   exact this
 
 /-- **THE CHANNEL GRADING FORCES FINITENESS.**  A module that grades
@@ -337,7 +337,7 @@ theorem channelGradingAt_of_channelSupplyAt (inp : ClassicalG0Inputs)
     (h : ChannelSupplyAt inp V p) :
     ChannelGradingAt inp V p := by
   obtain ⟨s, alpha, hsur, hind⟩ := h
-  exact ⟨s, channelSupplyGrading s alpha hsur hind⟩
+  exact ⟨s, ⟨channelSupplyGrading s alpha hsur hind⟩⟩
 
 /-- **THE ARBITRARY-V LAW FROM PER-WORLD SUPPLY.**  A supply certificate
 at every carrier and weight produces the full frozen arbitrary-V law —
@@ -496,6 +496,25 @@ theorem canonical_capacityDichotomy_of_channelGrading
   · exact Or.inl hsub
   · exact Or.inr (canonical_capacity_row_of_finiteness inp V q hb)
 
+def Reaches (s : NShape) (alpha : Fin s.holes → W) : Prop :=
+  ∀ x : W, ∃ c : HoleCoordinates s, targetCurvatureLinear s alpha c = x
+
+def Faithful (s : NShape) (alpha : Fin s.holes → W) : Prop :=
+  ∀ c : HoleCoordinates s, targetCurvatureLinear s alpha c = 0 → ∀ i, c i = 0
+
+theorem finite_of_supply (s : NShape) (alpha : Fin s.holes → W)
+    (hsur : Reaches s alpha) (hind : Faithful s alpha) : FiniteDimensional ℚ W :=
+  finiteDimensional_of_channelGrading ⟨s, ⟨channelSupplyGrading s alpha hsur hind⟩⟩
+
+
+/-- Package all channel arguments before specializing the carrier. -/
+abbrev FromChannelSupply (Y : Type*) [AddCommGroup Y] [Module ℚ Y] (P : Prop) : Prop :=
+  ∀ (s : NShape) (alpha : Fin s.holes → Y), Reaches s alpha → Faithful s alpha → P
+
+theorem apply_supply {P : Prop} (finish : FiniteDimensional ℚ W → P) :
+    FromChannelSupply W P :=
+  fun s alpha hsur hind => finish (finite_of_supply s alpha hsur hind)
+
 /-- **THE FIBER-LEVEL C-1 FROM A V3 SUPPLY AT THE CHART.**  At ANY chart
 of ANY Hodge datum, a V3 channel supply at the fiber (explicit channels,
 supply, Kronecker) discharges the C-1 packet disjunction there, through
@@ -503,18 +522,14 @@ the E06 substrate's own engine `fiber_c1_of_finite_fiber`
 (`GSTC1Finiteness.lean:260-272`) fed by the §3 conversion — the
 GSTC1Finiteness drop lineage this module is the engine for. -/
 theorem fiber_c1_of_channelSupply {V : SmoothProjectiveComplexScheme}
-    {H : HodgeBigradedBettiData V} {p : Nat}
-    (s : NShape) (alpha : Fin s.holes → ClassicalHodgeFiber V H p)
-    (hsur : ∀ x : ClassicalHodgeFiber V H p,
-      ∃ c : HoleCoordinates s, targetCurvatureLinear s alpha c = x)
-    (hind : ∀ c : HoleCoordinates s, targetCurvatureLinear s alpha c = 0 →
-      ∀ i, c i = 0) :
-    Subsingleton (ClassicalHodgeFiber V H p) ∨
+    {H : HodgeBigradedBettiData V} {p : Nat} :
+    FromChannelSupply (↥(ClassicalHodgeFiber V H p))
+      (Subsingleton (ClassicalHodgeFiber V H p) ∨
       ∃ d : Nat, Nonempty (Module.Basis (Fin (d + 1)) ℚ
-        (ClassicalHodgeFiber V H p)) :=
-  fiber_c1_of_finite_fiber
-    (finiteDimensional_of_channelGrading
-      ⟨s, channelSupplyGrading s alpha hsur hind⟩)
+          (ClassicalHodgeFiber V H p))) :=
+  apply_supply (W := ↥(ClassicalHodgeFiber V H p))
+    (fiber_c1_of_finite_fiber (V := V) (H := H) (p := p))
+
 
 /-- **THE PER-WORLD CANONICAL ROW FROM THE PER-WORLD CHANNEL LAW.**  The
 E06 substrate's per-world reduction
@@ -554,7 +569,7 @@ theorem orbitSupply_of_nilpotent_saturation (T : Module.End ℚ W) (z : W)
     | succ j ih =>
         have hstep : (T ^ (n + j + 1)) z = T ((T ^ (n + j)) z) := by
           rw [pow_succ', Module.End.mul_apply]
-        rw [hstep, ih, map_zero]
+        rw [← Nat.add_assoc, hstep, ih, map_zero]
   have hsub : Set.range (fun k : ℕ => (T ^ k) z) ⊆
       (Submodule.span ℚ
         (Set.range (fun i : Fin n => (T ^ (i : ℕ)) z)) : Set W) := by
@@ -566,6 +581,7 @@ theorem orbitSupply_of_nilpotent_saturation (T : Module.End ℚ W) (z : W)
         have hk' : k = n + (k - n) := by omega
         rw [hk']
         exact horb (k - n)
+      change (T ^ k) z ∈ _
       rw [h0]
       exact Submodule.zero_mem _
   intro x
@@ -596,9 +612,9 @@ theorem channelGrading_of_nilpotent_orbitSupply (T : Module.End ℚ W)
         (fun i => (T ^ (i : ℕ)) z) c = 0 →
       ∀ i, c i = 0) :
     ∃ s : NShape, Nonempty (W ≃ₗ[ℚ] HoleCoordinates s) :=
-  ⟨chartShape n, channelSupplyGrading (chartShape n)
+  ⟨chartShape n, ⟨channelSupplyGrading (chartShape n)
     (fun i => (T ^ (i : ℕ)) z)
-    (orbitSupply_of_nilpotent_saturation T z n hn hcyc) hind⟩
+    (orbitSupply_of_nilpotent_saturation T z n hn hcyc) hind⟩⟩
 
 /-- **THE `IsNilpotent` FORM.**  The same production row with the corpus's
 nilpotence predicate (`IsNilpotent` = `∃ n, T ^ n = 0`,
@@ -614,9 +630,9 @@ theorem channelGrading_of_isNilpotent_orbitSupply (T : Module.End ℚ W)
       ∀ i, c i = 0) :
     ∃ s : NShape, Nonempty (W ≃ₗ[ℚ] HoleCoordinates s) := by
   obtain ⟨n, hn⟩ := hnil
-  exact ⟨chartShape n, channelSupplyGrading (chartShape n)
+  exact ⟨chartShape n, ⟨channelSupplyGrading (chartShape n)
     (fun i => (T ^ (i : ℕ)) z)
-    (orbitSupply_of_nilpotent_saturation T z n hn hcyc) (hind n hn)⟩
+    (orbitSupply_of_nilpotent_saturation T z n hn hcyc) (hind n hn)⟩⟩
 
 /-- **THE ORBIT CUTOFF FORCES FINITENESS — THE LAW-SYNTHESIS ROUTE.**  A
 saturated nilpotent orbit with the prefix-Kronecker leg makes the module
@@ -682,9 +698,9 @@ theorem channelGradingAt_of_nilpotent_orbitSupply
         (fun i => (T ^ (i : ℕ)) z) c = 0 →
       ∀ i, c i = 0) :
     ChannelGradingAt inp V p :=
-  ⟨chartShape n, channelSupplyGrading (chartShape n)
+  ⟨chartShape n, ⟨channelSupplyGrading (chartShape n)
     (fun i => (T ^ (i : ℕ)) z)
-    (orbitSupply_of_nilpotent_saturation T z n hn hcyc) hind⟩
+    (orbitSupply_of_nilpotent_saturation T z n hn hcyc) hind⟩⟩
 
 /-! ## §7 The model-world sheet — the mill at the corpus channel isos -/
 

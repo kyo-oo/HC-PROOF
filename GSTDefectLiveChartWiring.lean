@@ -235,7 +235,7 @@ theorem twelvePoint_recurrent_population :
       (fun _ : Unit => (⊤ : Submodule ℚ
         (ClassicalHodgeFiber twelvePointWorld twelvePointHodgeData 0))))
       = 3 ^ (11 + 1) :=
-  constant_top_capacity_count twelvePointBasis ⊤ rfl
+  GSTFiniteWorldCapacityChart.constant_top_capacity_count twelvePointBasis ⊤ rfl
 
 /-- **THE STRICT CAPACITY COUNT AT THE TWELVE-POINT CHART** (one full
 ternary digit above depth `11`): the producer's budget extraction input. -/
@@ -243,7 +243,7 @@ theorem twelvePoint_capacity_count :
     3 ^ 11 < Nat.card (recurrentLabels (emptyWorlds Unit).negligible twelvePointBasis
       (fun _ : Unit => (⊤ : Submodule ℚ
         (ClassicalHodgeFiber twelvePointWorld twelvePointHodgeData 0)))) :=
-  constant_top_capacity_count_lt twelvePointBasis ⊤ rfl
+  GSTFiniteWorldCapacityChart.constant_top_capacity_count_lt twelvePointBasis ⊤ rfl
 
 /-! ## §3 THE CENSUS ROWS — δ wired at the three concrete live charts
 
@@ -381,7 +381,7 @@ theorem defect_liveChart_census :
         Function.Surjective
           ((LinearMap.id : HoleCoordinates s →ₗ[ℚ] HoleCoordinates s) -
             GSTExoticDefectOperator.defectOperator s κ))) :=
-  ⟨fun M ω => exists_defect_site_finiteLine M ω,
+  ⟨fun M _ ω => exists_defect_site_finiteLine M ω,
    fun M => exists_defect_site_finitePoint_explicit M,
    exists_defect_site_twelvePoint⟩
 

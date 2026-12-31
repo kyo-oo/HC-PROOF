@@ -125,7 +125,7 @@ product's membership splits through the pinned `Ideal.IsPrime.mem_or_mem`
 (RingTheory_Ideal_Prime.lean:62). -/
 theorem quotient_noZeroDivisors_of_isPrime {A : Type*} [CommRing A]
     (I : Ideal A) (hI : I.IsPrime) : NoZeroDivisors (A ⧸ I) := by
-  refine ⟨fun x y hxy => ?_⟩
+  refine ⟨fun {x y} hxy => ?_⟩
   obtain ⟨a, rfl⟩ := (Ideal.Quotient.mk_surjective (I := I)) x
   obtain ⟨b, rfl⟩ := (Ideal.Quotient.mk_surjective (I := I)) y
   -- the quotient's product is the class of the product (mk-defined `*`).
@@ -331,7 +331,7 @@ noncomputable def truncRetraction (m : ℕ) (p : ℕ) :
         rw [truncQuotProj, Ideal.Quotient.mkₐ_eq_mk]
         exact (Ideal.Quotient.eq_zero_iff_mem).mpr
           (Ideal.mem_span_singleton_self (truncForm m p))
-      rw [AlgHom.comp_apply, map_mul, map_mul, h2, mul_zero])
+      rw [AlgHom.comp_apply, map_mul, map_mul, h2, zero_mul])
 
 /-- The retraction on a representative IS the composite on it (the
 `quadSideRetraction_mk` twin, GSTQuadricSeeds.lean:229-231). -/
@@ -354,7 +354,7 @@ theorem mem_quadSideIdeal_trunc_iff (m : ℕ) (p : ℕ) (y : quadQuotient m) :
       rw [quadSideIdeal, Ideal.span_le]
       rintro _ ⟨j, rfl⟩
       show quadQuotientMap m (X (j : Fin (2 * m + 2))) ∈ RingHom.ker _
-      rw [RingHom.mem_ker, truncRetraction_mk, quadSideProj_X, dif_neg j.2,
+      erw [RingHom.mem_ker, truncRetraction_mk, quadSideProj_X, dif_neg j.2,
         map_zero]
     have hk := hle hy
     rwa [RingHom.mem_ker] at hk
@@ -392,7 +392,7 @@ theorem mem_quadSideIdeal_trunc_iff (m : ℕ) (p : ℕ) (y : quadQuotient m) :
             (quadSideProj m (quadTruncKept m p) (quadricForm m)) = _
         ring
       rw [heq, map_sub, hz0, zero_sub]
-      exact Submodule.neg_mem hkform
+      exact Submodule.neg_mem _ hkform
     have hsum : quadQuotientMap m t =
         (quadQuotientMap m t - quadQuotientMap m
           (quadSideIncl m (quadTruncKept m p)
@@ -404,7 +404,7 @@ theorem mem_quadSideIdeal_trunc_iff (m : ℕ) (p : ℕ) (y : quadQuotient m) :
     · rw [← quadSideKilledIdealRing_map m p, ← map_sub]
       exact Ideal.mem_map_of_mem _ h1
     · rw [hc, map_mul, map_mul]
-      exact Ideal.mul_mem_left _ _ hform
+      exact Ideal.mul_mem_right _ _ hform
 
 /-- **THE TRUNCQUOTDOMAIN SEAM** — the truncated quotient's domain-ness
 (the two class facts, un-assembled to avoid the `IsDomain`-construction

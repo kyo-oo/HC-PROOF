@@ -512,8 +512,8 @@ noncomputable def twelvePointOneStepGate (VQ : Type) [AddCommGroup VQ]
     intro a b hab
     rcases b with _ | q
     · have ha0 : a = 0 := by omega
-      rw [ha0, twelvePointOneStepSteps_zero]
-      exact le_top
+      subst a
+      exact le_rfl
     · rw [twelvePointOneStepSteps_pos (q + 1) (by omega)]
       exact bot_le
   F_zero := twelvePointOneStepSteps_zero VQ

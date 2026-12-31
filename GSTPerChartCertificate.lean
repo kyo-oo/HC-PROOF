@@ -167,7 +167,7 @@ theorem cyclic_certificate_of_prime_recurrent_capacity (n q : ℕ) [Fact (Nat.Pr
           r.1.hodgeOperator r.2))) :
     ∃ C : RealizedCorrespondenceKrylovCertificate V H p, C.IsKrylovCyclic := by
   classical
-  obtain ⟨Z, hZ⟩ := originalX_sources_of_prime_capacity n q J b U hdesc hcap (b 0)
+  obtain ⟨Z, hZ⟩ := GSTCardinalTernaryGeometryReturn.originalX_sources_of_prime_capacity n q J b U hdesc hcap (b 0)
   have hdual : ∀ i j, b.coord i (b j) = if i = j then 1 else 0 := by
     intro i j
     simp [Module.Basis.coord, Finsupp.single_apply, eq_comm]
@@ -207,7 +207,7 @@ theorem prime_capacity_readout_of_prime_recurrent_capacity (n q : ℕ)
         (GSTPermanentGeometryReserve.wavePrefixSpan
           (GSTPermanentGeometryReserve.forcedWave C.hodgeOperator C.seed) (n + 2))) := by
   classical
-  obtain ⟨Z, hZ⟩ := originalX_sources_of_prime_capacity n q J b U hdesc hcap (b 0)
+  obtain ⟨Z, hZ⟩ := GSTCardinalTernaryGeometryReturn.originalX_sources_of_prime_capacity n q J b U hdesc hcap (b 0)
   have hdual : ∀ i j, b.coord i (b j) = if i = j then 1 else 0 := by
     intro i j
     simp [Module.Basis.coord, Finsupp.single_apply, eq_comm]

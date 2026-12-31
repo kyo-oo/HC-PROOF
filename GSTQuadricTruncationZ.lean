@@ -118,6 +118,7 @@ open GSTSingularCohomologyMaps
 -- ride this instance.
 attribute [local instance] specializationOrder
 
+open GSTGeometricRealizationStage2F
 namespace GSTQuadricTruncationZ
 
 /-! ## §1 The one kept-set family and its two readings -/
@@ -276,6 +277,8 @@ theorem quadLinearPoint_coheight_weight (m : ℕ)
     {p : ℕ} (hp2m : p ≤ 2 * m) (hq : 2 * m - p ≤ m) :
     Order.coheight (quadLinearPoint m (2 * m - p) hq) = p := by
   have h := QH (2 * m - p) hq
+  rw [h]
+  norm_cast
   omega
 
 /-- **THE HIGH-WEIGHT Z CYCLE** — at weight `p ≤ 2m` with `m ≤ p`: the unit
@@ -314,6 +317,8 @@ theorem quadricLinearLatticeCorrected_rulingA (m : ℕ)
     Order.coheight (quadricRulingPointA m) = m := by
   have h := QH m (Nat.le_refl m)
   rw [← quadLinearPoint_top m]
+  rw [h]
+  norm_cast
   omega
 
 /-! ## §4 The Z family (the assembly) and the nonvanishing -/
