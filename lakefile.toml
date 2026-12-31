@@ -2545,3 +2545,34 @@ roots = [
   "GSTNativeActualCapNaturality",
   "GSTNativeActualCapBoundaryBasis",
 ]
+
+
+[[lean_lib]]
+name = "GSTNativeJan1CapCarrierDescentLib"
+roots = [
+  "GSTNativeActualBarrierTransport",
+  "GSTNativeJointSeamObstruction",
+  "GSTNativeBarycentricComplementRetraction",
+  "GSTNativeCanonicalPacketClass",
+  "GSTNativeActualRelativeCompression",
+  "GSTNativeActualComplementIntersection",
+  "GSTNativeBarycentricDeformationEquiv",
+  "GSTNativeJointSeamAcyclic",
+  "GSTNativeActualCapDifferential",
+  "GSTNativeActualCapCycleMap",
+  "GSTNativeActualUnionGradeSplit",
+  "GSTNativePolarKernelCarrierLift",
+  "GSTNativePolarKernelSplit",
+  "GSTNativeHodgeTangentType",
+  "GSTNativeActualJointSeam",
+  "GSTNativeProjectionRankEnvelope",
+  "GSTNativeActualCapCochainDescent",
+  "GSTNativeCubicNavigationClearance",
+  "GSTNativeActualCapHomology",
+  "GSTNativeActualCapPairing",
+  "GSTNativeActualCapHomologyNaturality",
+  "GSTNativeActualCapCarrierLift",
+  "GSTNativeActualCapClassNaturality",
+  "GSTNativeActualCapGysin",
+  "GSTNativeFiniteRootNavigation",
+]
