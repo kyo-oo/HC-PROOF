@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.Tactic.LinearCombination
+import GSTNativeJacobianPulse
 open BigOperators
 
 namespace GSTNativeLiftedRootCut
@@ -53,5 +54,21 @@ theorem root_cut_span (S : Set R) (x q f v : R)
       subst z
       exact lifted_root_ideal (Ideal.span S) x q f v hf hF hv
   · exact Ideal.span_mono Set.subset_union_left
+
+
+/-- The unit divided difference and its actual product-rule rows give
+equality of Jacobian scheme ideals, not only equality of supports. -/
+theorem lifted_root_jacIdeal {I : Type*} (x q f v : R)
+    (dx dq df : I → R) (hF : x*q+f=0) (hv : q*v=1)
+    (hder : ∀ i, dx i*q+x*dq i+df i=0) :
+    GSTNativeJacobianPulse.jacIdeal f df =
+      GSTNativeJacobianPulse.jacIdeal x dx := by
+  have he : f = (-q)*x := by linear_combination hF
+  have hr : df = fun i => (-q)*dx i + (-dq i)*x := by
+    funext i
+    linear_combination hder i
+  rw [he, hr]
+  exact GSTNativeJacobianPulse.unit_jacIdeal x (-q) (-v) dx (fun i => -dq i)
+    (by simpa using hv)
 
 end GSTNativeLiftedRootCut
