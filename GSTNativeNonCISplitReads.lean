@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
+import Mathlib.Data.Int.Basic
 
 namespace GSTNativeNonCISplitReads
 
