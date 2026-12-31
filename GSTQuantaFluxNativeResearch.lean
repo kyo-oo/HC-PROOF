@@ -1,3 +1,5 @@
+import GSTNativeActualQFSL
+import GSTNativeActualPulseRange
 import GSTNativeComplexGlobalEncoder
 import GSTNativeZeroGradePulse
 import GSTNativePencilWeightedReturn
