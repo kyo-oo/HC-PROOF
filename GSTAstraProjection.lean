@@ -88,4 +88,128 @@ end Ratio
 
 #print axioms pull_ratio
 #print axioms pull_plane
+
+section Bank
+open GSTNativeProperCutStep GSTNativeActualMixedBranchBank
+open GSTNativeActualProperSimultaneousCut GSTNativeBasepointFreeExtension
+variable {X : Scheme.{u}} (e : X ⟶ Proj (grade (σ:=σ) (K:=K))) [IsClosedImmersion e]
+  (a : MvPolynomial σ K) (ha : a.IsHomogeneous 1)
+  (P : Ideal (embeddedA X e a)) [P.IsPrime]
+
+def readAt : MvPolynomial σ K →+* Localization.AtPrime P :=
+  (algebraMap _ (Localization.AtPrime P)).comp
+    ((actualChartMap X e a ha).comp (chartEval a ha))
+
+theorem readAt_eq (d : ℕ) (g : MvPolynomial σ K) (hg : g.IsHomogeneous d) :
+    readAt e a ha P g = algebraMap _ (Localization.AtPrime P) (actualFrac X e a ha d g hg) := by
+  simp only [readAt,RingHom.comp_apply,actualFrac,chartEval_homogeneous a ha d g hg]
+
+/-- At every point of the original chart, each available denominator
+gives exactly the same ideal as the original cut. No reduction, coheight
+or transversality is needed for this identity. -/
+theorem plane_at {ι : Type*} (N : ℕ) (F : τ → MvPolynomial σ K)
+    (hF : ∀ i, (F i).IsHomogeneous N) (j : ι → τ)
+    (G : ι → MvPolynomial σ K) (hG : ∀ i, (G i).IsHomogeneous N)
+    (rows : ∀ i, F (j i) = G i) (k : τ)
+    (hk : IsUnit (readAt e a ha P (substitution F (MvPolynomial.X k)))) :
+    (planeIdeal (K:=K) k j).map (pull N F hF (readAt e a ha P) k hk) =
+      (cutIdeal e a ha N G hG).map (algebraMap _ (Localization.AtPrime P)) := by
+  rw [pull_plane,cutIdeal,Ideal.map_span,← Set.range_comp]
+  apply congrArg Ideal.span
+  apply congrArg Set.range
+  funext i
+  rw [rows i]
+  exact readAt_eq e a ha P N (G i) (hG i)
+
+theorem unit_coordinate (N : ℕ) (F : τ → MvPolynomial σ K)
+    (hF : ∀ i, (F i).IsHomogeneous N)
+    (hbf : ∀ x : X, ∃ i, F i ∉ (e x).asHomogeneousIdeal)
+    (x : X) (hx : x ∈ embeddedU X e a) :
+    let hU := (Proj.isAffineOpen_basicOpen _ _ ha zero_lt_one).preimage e
+    let Q := chartPrime hU ⟨x,hx⟩
+    ∃ k, IsUnit (readAt e a ha Q (substitution F (MvPolynomial.X k))) := by
+  let hU := (Proj.isAffineOpen_basicOpen _ _ ha zero_lt_one).preimage e
+  let Q := chartPrime hU ⟨x,hx⟩
+  obtain ⟨k,hk⟩ := hbf x
+  have ho : actualFrac X e a ha N (F k) (hF k) ∉ Q :=
+    fun h => hk ((GSTNativeNormalizedGenerator.actual_frac_mem_prime_iff X e a ha hU
+      x hx N (F k) (hF k)).mp h)
+  refine ⟨k,?_⟩
+  rw [substitution_X,readAt_eq e a ha Q N (F k) (hF k)]
+  exact IsLocalization.map_units (M:=Q.primeCompl) (Localization.AtPrime Q)
+    ⟨actualFrac X e a ha N (F k) (hF k),ho⟩
+end Bank
+
+section Original
+open GSTNativeProperCutStep GSTNativeActualMixedBranchBank
+open GSTNativeActualProperSimultaneousCut GSTNativeBasepointFreeExtension
+variable {S L : Type} [Field L] [CharZero L] [Infinite L] [Finite S]
+variable {Y : Scheme.{0}} [IsNoetherian Y]
+variable (m : Y ⟶ Proj (grade (σ:=S) (K:=L))) [IsClosedImmersion m]
+
+/-- Simultaneous finite projection with the original branch receipts.
+The map is fixed before the branch is chosen. Coordinate opens may vary
+between points. The same local ideal is recovered on each such open. -/
+theorem finite_branch_bank {B : Type*} [Fintype B] [DecidableEq B]
+    (f : Y ⟶ Spec (.of L)) [Smooth f]
+    (n p : ℕ) (hp : 0 < p) (hpn : p ≤ n)
+    (hbound : ∀ y : Y, Order.coheight y ≤ n)
+    (x : B → Y) (hx : Function.Injective x)
+    (hgrade : ∀ b, Order.coheight (x b) = p) :
+    ∃ a : MvPolynomial S L, ∃ ha : a.IsHomogeneous 1,
+      ∃ hmem : ∀ b, x b ∈ embeddedU Y m a,
+      ∃ N₀ : ℕ, ∀ N ≥ N₀,
+        ∃ G : Fin p → MvPolynomial S L, ∃ hG : ∀ i,(G i).IsHomogeneous N,
+        ∃ F : Fin (n+1) → MvPolynomial S L, ∃ hF : ∀ i,(F i).IsHomogeneous N,
+        ∃ hbf : ∀ y : Y, ∃ i, F i ∉ (m y).asHomogeneousIdeal,
+        ∃ j : Fin p → Fin (n+1),
+          let π := projection m N F hF hbf
+          let hU := (Proj.isAffineOpen_basicOpen _ _ ha zero_lt_one).preimage m
+          let Q := fun b => chartPrime hU ⟨x b,hmem b⟩
+          let J := cutIdeal m a ha N G hG
+          Function.Injective j ∧ (∀ i, F (j i) = G i) ∧ IsFinite π ∧
+          (fun y : Y => π y) ⁻¹' ProjectiveSpectrum.zeroLocus (targetGrade (τ:=Fin (n+1)) (K:=L))
+            (Set.range (fun i => MvPolynomial.X (R:=L) (j i))) = globalCut m G ∧
+          (∀ y ∈ mixedBank (supportIdeal m G), Order.coheight y = p) ∧
+          ∀ b, (∃ hxs : x b ∈ globalCut m G,
+              (⟨x b,hxs⟩ : globalCut m G) ∈ genericPoints (globalCut m G)) ∧
+            Q b ∈ J.minimalPrimes ∧
+            ∃ k, ∃ hk : IsUnit (readAt m a ha (Q b) (substitution F (MvPolynomial.X k))),
+              let I := (planeIdeal (K:=L) k j).map (pull N F hF (readAt m a ha (Q b)) k hk)
+              I = J.map (algebraMap _ (Localization.AtPrime (Q b))) ∧
+              I = maximalIdeal (Localization.AtPrime (Q b)) ∧
+              Module.length (Localization.AtPrime (Q b)) ((Localization.AtPrime (Q b)) ⧸ I) = 1 := by
+  obtain ⟨a,ha,hmem,N₀,bank⟩ := actual_projection_equation_bank m f n p hp hpn hbound x hx hgrade
+  refine ⟨a,ha,hmem,max 1 N₀,?_⟩
+  intro N hN
+  obtain ⟨G,hG,branches,grades,F,hF,empty,j,hj,rows⟩ :=
+    bank N ((le_max_right _ _).trans hN)
+  have pos : 0 < N := (le_max_left 1 N₀).trans hN
+  have hbf : ∀ y : Y, ∃ i, F i ∉ (m y).asHomogeneousIdeal := by
+    intro y
+    by_contra! h
+    have hy : y ∈ globalCut m F := by
+      change Set.range F ⊆ (m y).asHomogeneousIdeal
+      rw [Set.range_subset_iff]
+      exact h
+    rw [empty] at hy
+    exact hy
+  refine ⟨G,hG,F,hF,hbf,j,hj,rows,projection_finite m N F hF hbf pos,?_,grades,?_⟩
+  · have h := projection_inverse_plane m N F hF hbf pos j
+    rw [show (fun i => F (j i)) = G from funext rows] at h
+    exact h
+  intro b
+  let hU := (Proj.isAffineOpen_basicOpen _ _ ha zero_lt_one).preimage m
+  let Q := chartPrime hU ⟨x b,hmem b⟩
+  obtain ⟨generic,minimal,eq,len⟩ := branches b
+  obtain ⟨k,hk⟩ := unit_coordinate m a ha N F hF hbf (x b) (hmem b)
+  have he := plane_at m a ha Q N F hF j G hG rows k hk
+  refine ⟨generic,minimal,k,hk,he,he.trans eq,?_⟩
+  rw [he]
+  exact len
+
+#print axioms plane_at
+#print axioms unit_coordinate
+#print axioms finite_branch_bank
+end Original
 end GSTAstraProjection
