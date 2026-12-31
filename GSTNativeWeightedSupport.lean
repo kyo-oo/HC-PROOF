@@ -1,4 +1,14 @@
-import Mathlib
+import Mathlib.Data.Fintype.Pi
+import Mathlib.Tactic
+import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.LinearAlgebra.Quotient.Basic
+import Mathlib.RingTheory.Ideal.Operations
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Data.Rat.BigOperators
+import Mathlib.Algebra.Module.BigOperators
+import Mathlib.Data.Fintype.BigOperators
+
 /-! Native weighted common-slice normal algebra.
 Actual local ideals and normal-parameter valuations require separate genuine
 geometry receipts. Research draft, uncompiled. -/
@@ -39,9 +49,11 @@ theorem local_product (t : R) (a b : ℕ) :
   · change Ideal.span {z | ∃ x ∈ localIdeal t a, ∃ y ∈ localIdeal t b, z = x*y} ≤ localIdeal t (a+b)
     apply Ideal.span_le.mpr
     rintro z ⟨x,hx,y,hy,rfl⟩
-    simp only [localIdeal, Ideal.mem_span_singleton] at hx hy ⊢
+    simp only [localIdeal, Ideal.mem_span_singleton] at hx hy
     obtain ⟨u,rfl⟩ := hx
     obtain ⟨v,rfl⟩ := hy
+    change (t^a*u)*(t^b*v) ∈ Ideal.span ({t^(a+b)} : Set R)
+    apply Ideal.mem_span_singleton.mpr
     refine ⟨u*v, ?_⟩
     rw [pow_add]
     ac_rfl
