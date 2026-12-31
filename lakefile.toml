@@ -2298,5 +2298,6 @@ roots = [
   "GSTNativeAxisLength",
   "GSTNativeBoxLength",
   "GSTNativeJacobianLength",
+  "GSTNativeCompletedBoxLength",
   "GSTQuantaFluxNativeResearch"
 ]
