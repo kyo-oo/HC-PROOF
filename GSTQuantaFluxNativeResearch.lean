@@ -52,8 +52,12 @@ import GSTNativeWeightedCarrier
 import GSTNativeWeightedSeamBank
 import GSTNativeWeightedSupport
 import GSTQuantaFluxSourceLaw
+import GSTSConstructionField
+import GSTSWave
+import GSTQuantaFlux
+import GSTQuantaFluxSourceWindow
 
 /-! Unified additive compile target for the previous native research drafts.
 All imports remain independently auditable; an import is not a proof of any
-paper-level geometric obligation. Astra's actual Quanta-Flux orbit and escape
+paper-level geometric obligation. Astra's actual scheduler is integrated; orbit and escape
 modules live on its pinned branch pending compatible integration. -/
