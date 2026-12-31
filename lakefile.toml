@@ -2424,3 +2424,7 @@ roots = ["GSTNativeJointWaveBoundary"]
 [[lean_lib]]
 name = "GSTNativeSharedUnitMultijetLib"
 roots = ["GSTNativeSharedUnitMultijet"]
+
+[[lean_lib]]
+name = "GSTNativeBilinearPrimePencilLib"
+roots = ["GSTNativeBilinearPrimePencil"]
