@@ -1,4 +1,14 @@
-import Mathlib
+import Mathlib.Data.Fintype.Pi
+import Mathlib.Tactic
+import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.LinearAlgebra.Quotient.Basic
+import Mathlib.RingTheory.Ideal.Operations
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Data.Rat.BigOperators
+import Mathlib.Algebra.Module.BigOperators
+import Mathlib.Data.Fintype.BigOperators
+
 /-! Algebraic consequences of actual fixed-degree graph toggles.
 Genuine supports and protected rows must be independently authenticated.
 Research draft, uncompiled. -/
