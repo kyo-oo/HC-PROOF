@@ -1,0 +1,55 @@
+import GSTGlobalPulseSeparation
+import GSTNativeBinaryRootContrast
+import GSTNativeBoundedRootReduction
+import GSTNativeCarrierFusion
+import GSTNativeClosedSupport
+import GSTNativeCollisionWeights
+import GSTNativeCubicAndRootReads
+import GSTNativeCyclicSplitReads
+import GSTNativeDiagonalSeam
+import GSTNativeFermatJoin
+import GSTNativeFermatNineSeed
+import GSTNativeFermatTenSeed
+import GSTNativeFermatTripleSeed
+import GSTNativeFermatTwelveLinks
+import GSTNativeFermatTwelveSeed
+import GSTNativeFirstJetSources
+import GSTNativeForcedSupport
+import GSTNativeGrassmannRead
+import GSTNativeIncidenceTriangular
+import GSTNativeJacobianPulse
+import GSTNativeJumpFiberReads
+import GSTNativeLiftedRootCut
+import GSTNativeMask
+import GSTNativeMixedPhaseRead
+import GSTNativeMultiCyclicReads
+import GSTNativeNonCISplitReads
+import GSTNativeOrderedAndTripleReads
+import GSTNativePacketGlue
+import GSTNativePhysicalProjector
+import GSTNativeProuhet
+import GSTNativeQuadraticProfileReads
+import GSTNativeRationalCutoff
+import GSTNativeRationalSelector
+import GSTNativeRectangularMask
+import GSTNativeReserveRenewal
+import GSTNativeRootProfileReads
+import GSTNativeS3MixerRead
+import GSTNativeSawtoothBalance
+import GSTNativeSelectorCRT
+import GSTNativeSignPlaneReads
+import GSTNativeSignedSourceCertificate
+import GSTNativeSimpleRootSplit
+import GSTNativeSingularContrastAlgebra
+import GSTNativeSpecializationLedger
+import GSTNativeSplitGram
+import GSTNativeUnequalSplit
+import GSTNativeWeightedCarrier
+import GSTNativeWeightedSeamBank
+import GSTNativeWeightedSupport
+import GSTQuantaFluxSourceLaw
+
+/-! Unified additive compile target for the previous native research drafts.
+All imports remain independently auditable; an import is not a proof of any
+paper-level geometric obligation. Astra's actual Quanta-Flux orbit and escape
+modules live on its pinned branch pending compatible integration. -/
