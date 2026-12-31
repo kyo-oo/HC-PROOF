@@ -1,5 +1,15 @@
-import Mathlib
-open scoped BigOperators
+import Mathlib.Data.Fintype.Pi
+import Mathlib.Tactic
+import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.LinearAlgebra.Quotient.Basic
+import Mathlib.RingTheory.Ideal.Operations
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Data.Rat.BigOperators
+import Mathlib.Algebra.Module.BigOperators
+import Mathlib.Data.Fintype.BigOperators
+
+open scoped BigOperators Classical
 /-! Native bounded monomial reduction ledger. Actual reduction identities
 and root persistence are distinct geometric receipts. Uncompiled draft. -/
 namespace GSTNativeBoundedRootReduction
