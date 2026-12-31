@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
 import Mathlib.Algebra.Polynomial.Eval.Defs
 import Mathlib.Algebra.Polynomial.Eval.Coeff
@@ -67,5 +68,25 @@ theorem cofactor_nonzero_at_origin (k : ℕ) : (cofactor k).eval 0 ≠ 0 := by
 theorem exact_order_certificate (k : ℕ) :
     ∃ Q : Polynomial ℚ, parity k = (-X)^k * Q ∧ Q.eval 0 ≠ 0 :=
   ⟨cofactor k, parity_factor k, cofactor_nonzero_at_origin k⟩
+
+theorem parity_X_factor (k : ℕ) :
+    parity k = X^k * (C ((-1 : ℚ)^k) * cofactor k) := by
+  rw [parity_factor, ← neg_one_mul (X : Polynomial ℚ), mul_pow]
+  simp only [map_pow, map_neg, map_one]
+  ring
+
+theorem parity_coeff_below (k d : ℕ) (h : d < k) : (parity k).coeff d = 0 := by
+  rw [parity_X_factor, coeff_X_pow_mul', if_neg (not_le.mpr h)]
+
+theorem parity_coeff_pivot (k : ℕ) :
+    (parity k).coeff k = (-1 : ℚ)^k * (∏ i ∈ Finset.range k, (2:ℚ)^i) := by
+  rw [parity_X_factor, coeff_X_pow_mul', if_pos le_rfl, Nat.sub_self,
+      coeff_C_mul, coeff_zero_eq_eval_zero, cofactor_eval_zero]
+
+theorem parity_coeff_pivot_ne_zero (k : ℕ) : (parity k).coeff k ≠ 0 := by
+  rw [parity_coeff_pivot]
+  exact mul_ne_zero (pow_ne_zero _ (by norm_num))
+    (Finset.prod_ne_zero_iff.mpr (fun i _ => pow_ne_zero _ (by norm_num)))
+
 end
 end GSTNativeProuhet
