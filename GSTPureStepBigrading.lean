@@ -547,7 +547,9 @@ theorem record_chartBigrading_eq_of_subsingleton (inp : ClassicalG0Inputs)
     [Subsingleton (RationalSingularCohomology (inp.analytification V) (2 * p))] :
     (canonicalGenuineFamilyOf inp V).hodgeBigrading p =
       chartPureStepBigrading inp V p :=
-  bigrading_eq_of_subsingleton _ _
+  by
+    letI : Subsingleton (RationalSingularCohomology (canonicalGenuineFamilyOf inp V).analytification (2*p)) := inferInstanceAs (Subsingleton (RationalSingularCohomology (inp.analytification V) (2*p)))
+    exact bigrading_eq_of_subsingleton _ _
 
 /-- **THE WEIGHT-ZERO CHARTS OF THE RECORD ARE PURE FOR FREE.**  ANY record,
 ANY world, weight `0`: the record's own B-field at the weight-zero chart
@@ -750,7 +752,7 @@ theorem pureStepG0Inputs_bornLattice_ne_bot (D : ArbitraryFundamentalClassData)
     Submodule.subset_span ⟨x, rfl⟩
   rw [h] at hmem
   exact pureStepG0Inputs_pointClass_ne_zero D spine V p x
-    ((Submodule.mem_bot ℂ).mp hmem)
+    ((Submodule.mem_bot ℚ).mp hmem)
 
 /-! ## §5 The live-chart reads (the M3 Hodge face at the pure-step record) -/
 

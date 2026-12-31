@@ -300,7 +300,7 @@ analytification of `projectiveWorld n` carries complex points
 reached through the two-delta `g0A_analytification_unconditional =
 analytificationOfGate theProjectivePointsGate` bridge). -/
 theorem hconn_projectiveWorld_nonempty (n : ℕ) :
-    Nonempty ↥(g0A_analytification_unconditional (projectiveWorld n)).space) :=
+    Nonempty ↥(g0A_analytification_unconditional (projectiveWorld n)).space :=
   GSTG0GateDischargeGAGA.analytificationOfGate_nonempty
     theProjectivePointsGate (projectiveWorld n)
     (GSTAmbientWeightZeroAugmentation.ambientComplexPoint_nonempty n)
@@ -442,7 +442,7 @@ theorem modelWorldAugmented_stage2G_of_nonAmbientHconn (M : ℕ) [NeZero M]
       Nonempty ↥(g0A_analytification_unconditional V).space →
       Subsingleton (ZerothHomotopy ↥(g0A_analytification_unconditional V).space)) :
     ∀ V : SmoothProjectiveComplexScheme,
-      GSTHodgeProofSpine.BigradedBettiHodgeStatement V
+      GSTGeometricRealizationStage2G.BigradedBettiHodgeStatement V
         (modelWorldFamilyAugmented M ω n κ m Q V) :=
   GSTHodgeProofSpine.stage2G_of_GST _
     (modelWorldAugmented_GSTHypothesis_of_nonAmbientHconn M ω n κ m Q hQ hconn')

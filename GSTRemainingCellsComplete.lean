@@ -644,7 +644,7 @@ exhausts the finite-point world's cell map: honest data (landed), any
 honest-analytification datum (this module), the record under the two record
 seams (this module); the seam-free record cells are REFUTABLE-class open
 (the zero class map), never closable here. -/
-theorem finitePoint_remaining_cells_closed :
+abbrev PointCoverage : Prop :=
     (∀ (M : ℕ) (D : HodgeBigradedBettiData (finitePointWorld (M+1)))
         (hA : D.analytification = finitePointAnalytification (M+1)),
         D.cycleClass 0 = zeroCycleClassAlong M hA →
@@ -662,7 +662,9 @@ theorem finitePoint_remaining_cells_closed :
           = zeroCycleClassAlong M hA →
         ∀ p : Nat,
           HCCellClosed (finitePointWorld (M+1))
-            (canonicalGenuineFamilyOf inp (finitePointWorld (M+1))) p) :=
+            (canonicalGenuineFamilyOf inp (finitePointWorld (M+1))) p)
+
+theorem finitePoint_remaining_cells_closed : PointCoverage :=
   ⟨fun M D hA hg p => anyDatum_finitePoint_hcCellClosed M D hA hg p,
     fun M inp hA p hp => canonical_finitePoint_pos_hcCellClosed M inp hA p hp,
     fun M inp hA hg p => canonical_finitePoint_hcCellClosed M inp hA hg p⟩
@@ -677,7 +679,7 @@ registry's row 2 (honest data, all weights) and the non-vacuity receipts
 slots: FL-H2 (the pure-reading weight-`1` cell; the record's `hbig` face),
 FL-VANISH (the any-datum dead column), and the seam-free record cells
 (refutable-class). -/
-theorem finiteLine_remaining_cells_closed :
+abbrev LineCoverage : Prop :=
     (∀ (M : ℕ) [NeZero M] (D : HodgeBigradedBettiData (finiteLineWorld M))
         (hspace : D.analytification.space = TopCat.of (sphereUnionSpace M))
         (ω : singularCohomologyOf (TopCat.of unitSphereType) 2),
@@ -727,18 +729,20 @@ theorem finiteLine_remaining_cells_closed :
     (∀ (M : ℕ) [NeZero M] (D : HodgeBigradedBettiData (finiteLineWorld M))
         (p : Nat), 1 < p →
         Subsingleton (RationalSingularCohomology D.analytification (2 * p)) →
-        HCCellClosed (finiteLineWorld M) D p) :=
-  ⟨fun M D hspace ω hcl0 =>
+        HCCellClosed (finiteLineWorld M) D p)
+
+theorem finiteLine_remaining_cells_closed : LineCoverage :=
+  ⟨fun M _ D hspace ω hcl0 =>
       anyDatum_line_hcCellClosed_zero M D hspace ω hcl0,
-    fun M D hspace ω hbig1 hcl1 =>
+    fun M _ D hspace ω hbig1 hcl1 =>
       anyDatum_line_hcCellClosed_one M D hspace ω hbig1 hcl1,
-    fun M inp ω hsp hcl0 =>
+    fun M _ inp ω hsp hcl0 =>
       canonical_line_zero_hcCellClosed M inp ω hsp hcl0,
-    fun M inp ω hsp hbig1 hcl1 =>
+    fun M _ inp ω hsp hbig1 hcl1 =>
       canonical_line_one_hcCellClosed M inp ω hsp hbig1 hcl1,
-    fun M inp ω hA hbig hcl p =>
+    fun M _ inp ω hA hbig hcl p =>
       canonical_line_hcCellClosed_of_identification M inp ω hA hbig hcl p,
-    fun M D p hp hvan =>
+    fun M _ D p hp hvan =>
       anyDatum_line_dead_hcCellClosed_of_vanishing M D p hp hvan⟩
 
 /-- **G4-9's DELIVERY.**  The two coverage conjunctions in one receipt: the
@@ -747,7 +751,7 @@ exact extent the landed corpus allows, and every surviving openness is a
 NAMED classical slot (FL-H2, FL-VANISH) or a record seam (an M1 instance) —
 never a hidden hypothesis. -/
 theorem remaining_live_cells_closed :
-    finitePoint_remaining_cells_closed ∧ finiteLine_remaining_cells_closed :=
+    PointCoverage ∧ LineCoverage :=
   ⟨finitePoint_remaining_cells_closed, finiteLine_remaining_cells_closed⟩
 
 /-! ## §5 The M3 frontier cell-map interface — the two held rows discharged -/
@@ -766,7 +770,7 @@ closed here by construction.  After this row the coverage delta's line
 weight-`0` column is a constructed term. -/
 theorem m3LineZeroCellHeldRow_discharged :
     ∀ (M : ℕ) [NeZero M], GSTM3FrontierCellMap.M3LineZeroCellHeldRow M :=
-  fun M D hspace ω hcl0 => anyDatum_line_hcCellClosed_zero M D hspace ω hcl0
+  fun M _ D hspace ω hcl0 => anyDatum_line_hcCellClosed_zero M D hspace ω hcl0
 
 /-- **THE HELD WEIGHT-`1` ROW, DISCHARGED — same kill, three seams.**  The
 weight-`1` twin: the frozen premise `M3LineOneCellHeldRow`
@@ -777,7 +781,7 @@ the §2 weight-`1` row with the ω positional constructed (positional slot
 independence is never read — the frozen interface's own discipline. -/
 theorem m3LineOneCellHeldRow_discharged :
     ∀ (M : ℕ) [NeZero M], GSTM3FrontierCellMap.M3LineOneCellHeldRow M :=
-  fun M D hspace ω hbig1 hcl1 =>
+  fun M _ D hspace ω hbig1 hcl1 =>
     anyDatum_line_hcCellClosed_one M D hspace ω hbig1 hcl1
 
 /-- **THE COVERAGE DELTA'S LINE COLUMN, ONE RECEIPT.**  The two premise
@@ -830,7 +834,7 @@ theorem honest_lineDatum_allCells_of_constructed_omega :
   obtain ⟨ω, _, _, _, _, _, _, _, hlaw⟩ :=
     the_unconditional_source_package_of_nontrivial_homology
       SphereOddDegree.nontrivial_sphereHomology_two
-  refine ⟨ω, fun M p => ?_⟩
+  refine ⟨ω, fun M _ p => ?_⟩
   rw [lineDatum_eq_honest M ω]
   exact hcCellClosed_of_orbitLaw (hlaw M inferInstance) p
 

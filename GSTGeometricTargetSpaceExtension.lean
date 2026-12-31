@@ -207,7 +207,7 @@ def emptyPacket : GSTPersistentDFold.Sigma GSTPermanentGeometryReserve.Address :
     (fun _ => (Option.none : GSTPermanentGeometryReserve.Address))
     (fun _ => (0 : ℚ))
 
-/-- **THE TASK-SIGNATURE EXTENSION.**  `GeometricTargetE inp P V p ell` —
+/- **THE TASK-SIGNATURE EXTENSION.**  `GeometricTargetE inp P V p ell` —
 the extension of the geometric target of the canonical family at the world
 `V`; the G0 input record is carried for interface uniformity and PROVABLY
 does not enter the space. -/
@@ -232,6 +232,9 @@ theorem geometricTargetE_input_independent {A B : Type*} [AddCommGroup A]
     (V : SmoothProjectiveComplexScheme) (p ell : ℕ) :
     GeometricTargetE inp P V p ell = GeometricTargetE inp' P V p ell :=
   rfl
+
+variable {A B : Type*} [AddCommGroup A] [Module ℚ A] [AddCommGroup B] [Module ℚ B]
+  {cl : A →ₗ[ℚ] B}
 
 /-- **THE CANONICAL ENRICHMENT WITH RESERVE**: every landed target `g`
 lifts to an extension with stage zero, the empty shape, the null exotic
@@ -260,7 +263,7 @@ def ofCoreWithResidual (P : GSTPersistentDFold.Program
   hstage := Nat.zero_le _
   hnav := by
     intro i x hx
-    exact Option.noConfusion hx
+    cases hx
   hpacket := rfl
   hexotic := by
     intro i
@@ -430,7 +433,8 @@ theorem lattice_remembered_in_reserve (P : GSTPersistentDFold.Program
   obtain ⟨shape, label, c, -, hp⟩ :=
     GSTPermanentGeometryReserve.every_packet_has_N_hole_coordinates
       (GSTPermanentGeometryReserve.encode (V, p) (GSTIntegralCycleGroup.realize V p a))
-  refine ⟨{ core := GSTGeometricTargetSpace.enrichWithCarry V p ell 0
+  refine ⟨{
+    core := GSTGeometricTargetSpace.enrichWithCarry V p ell 0
                 GSTGeometricTargetSpace.zero_lt_four (GSTArbitraryWorldExactness.red V p ell a)
     chart := coreChart V p ell
       (GSTGeometricTargetSpace.enrichWithCarry V p ell 0 GSTGeometricTargetSpace.zero_lt_four
@@ -453,7 +457,7 @@ theorem lattice_remembered_in_reserve (P : GSTPersistentDFold.Program
     hstage := Nat.le_of_lt (GSTPermanentGeometryReserve.nat_lt_three_power shape.holes)
     hnav := by
       intro i x hx
-      exact Option.noConfusion hx
+      cases hx
     hpacket := hp.symm
     hexotic := by
       intro i
@@ -631,7 +635,8 @@ theorem full_cardinal_grading (P : GSTPersistentDFold.Program
     (c : CodimensionPoint V.X p) (s : ℕ) :
     ∃ e : GeometricTargetExtension P V p ell,
       e.stage = s ∧ e.shape.holes = gstTernaryWorldFactorS s := by
-  refine ⟨{ core := GSTGeometricTargetSpace.enrichWithCarry V p ell 0
+  refine ⟨{
+    core := GSTGeometricTargetSpace.enrichWithCarry V p ell 0
                 GSTGeometricTargetSpace.zero_lt_four 0
     chart := coreChart V p ell
       (GSTGeometricTargetSpace.enrichWithCarry V p ell 0 GSTGeometricTargetSpace.zero_lt_four 0)
@@ -749,7 +754,7 @@ coordinates are observations, never the ontology). -/
 def extensionGeneralSpace (P : GSTPersistentDFold.Program
       GSTPermanentGeometryReserve.Address GSTPermanentGeometryReserve.Address A B cl)
     (V : SmoothProjectiveComplexScheme) (p ell : ℕ) : GSTGeneralSpace.GeneralSpace :=
-  GSTGeneralSpace.discrete (GeometricTargetExtension P V p ell)
+  GSTGeneralSpace.GeneralSpace.discrete (GeometricTargetExtension P V p ell)
 
 /-- **THE OBSERVATION LAYER**: the seven-axis chart is a `Chart` — an
 observation — on the extension's General Space. -/
@@ -852,7 +857,7 @@ theorem residual_eventually_vanishes (P : GSTPersistentDFold.Program
       GSTPermanentGeometryReserve.Address GSTPermanentGeometryReserve.Address A B cl)
     (V : SmoothProjectiveComplexScheme) (p ell : ℕ)
     (e : GeometricTargetExtension P V p ell) :
-    ∃ k : ℕ, (GSTOwnerPrimeResidualReserve.back (R := ℚ)) ^ k e.residual = 0 :=
+    ∃ k : ℕ, (GSTOwnerPrimeResidualReserve.back (R := ℚ) ^ k) e.residual = 0 :=
   GSTOwnerPrimeResidualReserve.back_locally_nilpotent (R := ℚ) e.residual
 
 /-! ## §9 The dimensionless law on the extension -/
@@ -940,7 +945,7 @@ theorem chart_z_dimensionless (P : GSTPersistentDFold.Program
 #check GSTGraphV2NonEuclidean.SevenAxes
 #check GSTGraphV2NonEuclidean.ForwardEdge
 #check GSTGraphV2NonEuclidean.WitnessAt
-#check GSTGeneralSpace.discrete
+#check GSTGeneralSpace.GeneralSpace.discrete
 #check GSTGeneralSpace.GeneralSpace.Chart
 #check GSTNCohomology.emptyShape
 #check GSTNCohomologyV3.HoleCoordinates

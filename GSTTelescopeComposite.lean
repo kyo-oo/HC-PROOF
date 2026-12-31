@@ -150,7 +150,7 @@ theorem reserve_ne_top_of_extinguished (i : Fin s.holes) (hκi : κ i = 0) :
   intro htop
   have hmem : independentHoleBasis s i ∈ navigationReserve s κ := by
     rw [htop]
-    exact Submodule.mem_top _
+    exact Submodule.mem_top
   have h1 : extinguish s κ (independentHoleBasis s i) i = 0 :=
     congrFun ((mem_reserve_iff_extinguish s κ _).mp hmem) i
   rw [extinguish_basis_apply_self s κ i hκi] at h1
@@ -190,12 +190,11 @@ theorem hrepair_iff_all_active :
   · intro hrep i
     by_contra h0
     have hκi : κ i = 0 := by
-      by_contra hκ
-      exact h0 hκ
+      exact h0
     exact hrepair_refuted_of_extinguished s κ i hκi hrep
   · intro hall y
     rw [reserve_eq_top_of_all_active s κ hall]
-    exact Submodule.mem_top _
+    exact Submodule.mem_top
 
 /-- **THE TRAP IS TOTAL**: at the owner's site, the original composite's
 repair premise ALREADY FORCES its conclusion — `W = ⊤` holds with ZERO
@@ -225,8 +224,7 @@ theorem reserve_site_dichotomy :
       intro i
       by_contra h0
       have hκi : κ i = 0 := by
-        by_contra hκ
-        exact h0 hκ
+        exact h0
       exact hex ⟨i, hκi⟩
     exact Or.inl ⟨hall, reserve_eq_top_of_all_active s κ hall⟩
 
@@ -342,9 +340,10 @@ theorem residual_quotient_eq_boundary (y : HoleCoordinates s) :
           (LinearMap.codRestrict (LinearMap.ker (navigationRead s κ))
             (extinguish s κ) (extinguish_mem_ker s κ) y)) =
       (navigationReserve s κ).mkQ (y - defectOperator s κ y) := by
-  rw [defect_gluing s κ y, map_add,
-    (Submodule.Quotient.mk_eq_zero (navigationReserve s κ)).mpr (defect_gluing_F s κ y),
-    zero_add]
+  have hzero : (navigationReserve s κ).mkQ (activePart s κ y - defectOperator s κ y) = 0 :=
+    (Submodule.Quotient.mk_eq_zero (navigationReserve s κ)).mpr (defect_gluing_F s κ y)
+  rw [defect_gluing s κ y, map_add, hzero, zero_add]
+  <;> rfl
 
 /-! ## Designated CI repair points (kernel verdict is CI's; no local Lean by repo law)
 

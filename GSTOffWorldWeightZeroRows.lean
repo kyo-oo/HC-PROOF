@@ -339,8 +339,8 @@ lemma named (the :88 original).  The path is bound at the `ComplexPoint`
 spelling first (the safe side of the instance boundary). -/
 theorem hconn_projectiveWorldAnalytification (n : ℕ) :
     Subsingleton (ZerothHomotopy ↥(projectiveWorldAnalytification n).space) := by
-  have hpath : ∀ x y : ComplexPoint (projectiveWorld n), Path x y :=
-    GSTProjectiveAnalyticConnectedness.ambientJoinPath n
+  have hpath := GSTProjectiveAnalyticConnectedness.ambientJoinPath n
+
   exact GSTQuadricClassScaffold.subsingleton_zerothHomotopy_of_pathJoined hpath
 
 /-- **THE AMBIENT ROW AT THE HCONN SPELLING — CONSTRUCTED, ALL `n`.**  The
@@ -389,7 +389,7 @@ seed — zero hypothesis, all `n`. -/
 theorem offWorldDatumAugmented_weightZero_monogenic_projectiveWorld (n : ℕ) :
     ∀ x : ClassicalHodgeFiber (projectiveWorld n)
         (offWorldDatumAugmented (projectiveWorld n)) 0, ∃ q : ℚ,
-      x = q • (emptyWordSeedCertificate (codimensionZeroFundamentalCycle (projectiveWorld n))
+      x = q • (GSTWeightZeroUniversalDischarge.emptyWordSeedCertificate (codimensionZeroFundamentalCycle (projectiveWorld n))
         (fundamentalCycle_hodge_zero (projectiveWorld n)
           (offWorldDatumAugmented (projectiveWorld n)))).seed :=
   offWorldDatumAugmented_weightZero_monogenic (projectiveWorld n)

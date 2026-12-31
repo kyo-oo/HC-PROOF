@@ -32,13 +32,14 @@ permissions:
 
 concurrency:
   group: gst-proof-spine-${{ github.ref }}
-  # Let the first full research build finish and populate its branch cache.
-  cancel-in-progress: ${{ github.ref_name != 'research/gst-astra-projection' }}
+  cancel-in-progress: true
 
 jobs:
   proof:
     runs-on: ubuntu-24.04
     timeout-minutes: 300
+    env:
+      LEAN_NUM_THREADS: '2'
     steps:
       - uses: actions/checkout@v5
       - name: Check proof entry points and import registry
@@ -101,7 +102,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          lake build GSTHodgeProofSpineLib GSTTriangularOrbitLib GSTHodgeProofReceiptsLib GSTHodgeOneSidedOrbitBridgeLib GSTHodgeWeilForwardOrbitLib GSTHodgeOrbitFrontierLib GSTCampaignSupportLawsLib 2>&1 | tee gst-proof-spine.log
+          lake build GSTHodgeProofSpineLib GSTTriangularOrbitLib GSTHodgeProofReceiptsLib GSTHodgeOneSidedOrbitBridgeLib GSTHodgeWeilForwardOrbitLib GSTHodgeOrbitFrontierLib GSTCampaignSupportLawsLib 2>&1 | tee gst-proof-spine.log | awk '/^error:|^Build completed|^✖/ {print; fflush()}'
           if grep -nE 'error:|sorryAx|declaration uses .sorry.' gst-proof-spine.log; then
             exit 1
           fi

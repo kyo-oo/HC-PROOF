@@ -266,7 +266,8 @@ theorem monogenicRow_of_single_carrier_read (inp : ClassicalG0Inputs)
     rw [Finsupp.single_apply, if_pos (Subsingleton.elim c d), Subsingleton.elim d c]
   have hreal : GSTIntegralCycleGroup.realize V p a =
       (a c : ℚ) • codimensionPointCycle V.X p c := by
-    rw [ha_single, GSTIntegralCycleGroup.realize_single]
+    exact (congrArg (GSTIntegralCycleGroup.realize V p) ha_single).trans
+      (GSTIntegralCycleGroup.realize_single V p c (a c))
   have hcl : (canonicalGenuineFamilyOf inp V).cycleClass p
       (GSTIntegralCycleGroup.realize V p a) =
       (a c : ℚ) • (canonicalGenuineFamilyOf inp V).cycleClass p
@@ -329,15 +330,17 @@ theorem weight_zero_spanning_collapse (inp : ClassicalG0Inputs)
   obtain ⟨w, hw⟩ := hspan x
   refine ⟨w c, ?_⟩
   haveI : Subsingleton (CodimensionPoint V.X 0) := hsingle
-  rw [hw, Finset.sum_eq_single c
-    (fun d _ hd => absurd (Subsingleton.elim d c) hd) (Finset.mem_univ c),
+  rw [hw, Finset.sum_eq_single_of_mem c (Finset.mem_univ c)
+    (fun d _ hd => absurd (Subsingleton.elim d c) hd),
+    canonicalGenuineFamilyOf_cycleClass inp V 0]
+  rfl
 
 /-- **THE GREEN WEIGHT-`0` SINGLE-CARRIER ROW IS THE `p = 0` INSTANCE OF THE
 STRATUM PRODUCER.** From the corpus's own weight-`0` spanning hypothesis
 (`GSTResidualProducerLaws.lean:187-190`, verbatim shape) at a single carrier,
 the monogenic row follows through the ARBITRARY-WEIGHT engine: read
-surjectivity constructed at modulus `2`, the point-class Hodge membership FREE
-(`rationalHodgeSubspace_eq_top_of_degree_zero`), the spanning collapsed by
+surjectivity constructed at modulus `2`, point-class Hodge membership from
+`canonical_pointClass_is_hodge`, the spanning collapsed by
 §`weight_zero_spanning_collapse`.  The green producer
 `weight_zero_monogenic_of_spanning` (:184-194) lands the same row through the
 weight-`0` free memberships; this row certifies the generalization: the weight-
@@ -352,9 +355,7 @@ theorem weight_zero_single_carrier_of_strata (inp : ClassicalG0Inputs)
     MonogenicRow inp V 0 :=
   monogenicRow_of_single_carrier_read inp V 0 2 le_rfl hsingle c
     (GSTArbitraryWorldExactness.red_surjective V 0 2)
-    (by
-      rw [rationalHodgeSubspace_eq_top_of_degree_zero (canonicalGenuineFamilyOf inp V)]
-      exact Submodule.mem_top)
+    (canonical_pointClass_is_hodge inp V 0 c)
     (weight_zero_spanning_collapse inp V hsingle c hspan)
 
 /-! ## §4 The strata law and the residual's free branch -/

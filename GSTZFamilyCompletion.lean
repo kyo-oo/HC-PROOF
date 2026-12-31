@@ -137,6 +137,7 @@ open GSTQuadricTruncationZ
 -- ride this instance.
 attribute [local instance] specializationOrder
 
+open GSTGeometricRealizationStage2F
 namespace GSTZFamilyCompletion
 
 /-! ## §1 The transparent low-slice seam -/

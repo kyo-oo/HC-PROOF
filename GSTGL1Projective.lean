@@ -549,7 +549,7 @@ private theorem hodgeBigradingAlong_melt {V : SmoothProjectiveComplexScheme}
       (⟨A, bigD, clD⟩ : HodgeBigradedBettiData V) (Eq.refl A) p = bigD p :=
     GSTCanonicalOrbitLaws.hodgeBigradingAlong_rfl _ p
   rw [← h2]
-  rfl
+
 
 /-- **THE CANONICAL LIAISON FROM A PURE IDENTIFICATION — NO CLASS-MAP
 PREMISE.**  If the datum `D` has `⊤` fibers at every weight and the record's
@@ -574,7 +574,7 @@ theorem canonical_liaisonAt_of_pureIdentification (inp : ClassicalG0Inputs)
     rw [hbigm p]
     exact hpure p
   rw [htop]
-  exact Submodule.mem_top
+  exact True.intro
 
 /-- **GL-1 AT ℙⁿ, CANONICAL FORM — `hA` AND `hbig` ALONE, EVERY WEIGHT.**
 Under the analytification identification (the G0-A row at the world) and the

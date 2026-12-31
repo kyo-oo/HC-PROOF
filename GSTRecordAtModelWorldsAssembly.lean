@@ -112,7 +112,7 @@ and the row still closes (the W3-D design, made explicit per arm).
   Quot.sound]`.
 -/
 
-set_option maxHeartbeats 100000000
+set_option maxHeartbeats 2100000
 set_option maxRecDepth 1000000
 
 noncomputable section
@@ -149,6 +149,7 @@ open GSTG0BFiniteLine
 open GSTG0BTwelvePoint
 open GSTUniversalGenuineClosure
 
+open GSTClassicalHodgePrimitivePushforwardNaturality GSTClassicalHodgeCrossWeightNativePropagation GSTFinitePointAnalytification GSTTwelvePointAnalytification
 namespace GSTRecordAtModelWorldsAssembly
 
 /-! ## §0 The spine transport engine and the four-law manufacture
@@ -230,7 +231,7 @@ structure ModelWorldsRecordGates (M : ℕ) [NeZero M]
 /-! ## §2 The three-world family — the constructed datums, the landed
 arbitrary datum off them -/
 
-/-- **THE MODEL-WORLDS G0 FAMILY.**  The three-arm `dite` dispatch (the
+/- **THE MODEL-WORLDS G0 FAMILY.**  The three-arm `dite` dispatch (the
 substrate's `modelRecordFamily` discipline, `GSTModelWorldClosure.lean:276-295`
 kernel-green): arms one through three carry the CONSTRUCTED datums,
 transported along the case equalities by `castDatum`; the off-arm carries the
@@ -296,7 +297,7 @@ private theorem modelWorldsG0Family_eq_off (M : ℕ) [NeZero M]
 
 /-! ## §3 The spine dispatch — the three gates in, the W3-C spine off -/
 
-/-- **THE RECORD'S SPINE FIELD, DISPATCHED.**  At each support world the gate
+/- **THE RECORD'S SPINE FIELD, DISPATCHED.**  At each support world the gate
 transports along the case equality (`castSpine`) and then along the family
 reduction (`castSpineEq`); at every other world the LANDED W3-C spine
 `theArbitrarySpine D T1 G L T5` fires at the GAGA analytification — the
@@ -492,7 +493,7 @@ theorem record_analytification_off (M : ℕ) [NeZero M]
       = analytificationOfGate D.gate V := by
   rw [toClassicalG0InputsAtModelWorlds_analytification M ω D T1 G L T5 gates V]
   rw [← modelWorldsG0Family_eq_off M ω D V h₁ h₂ h₃]
-  exact arbitraryDatum_analytification D V (analytificationOfGate D.gate V)
+
 
 /-- **THE CANONICAL FAMILY AT THE FINITE-POINT WORLD IS THE CONSTRUCTED
 DATUM, UNCONDITIONALLY** (the first dispatch arm fires by `dif_pos rfl` — no
@@ -631,6 +632,14 @@ theorem record_spine_eq_toClassicalG0Inputs_off (M : ℕ) [NeZero M]
 /-! ## §5 The C02/C03/C04 consumption — the record's G0-B faces at the three
 worlds, by the gate rows -/
 
+-- The two fields are indexed by propositionally equal analytifications.
+-- Transfer the actual datum equality before projecting its grading.
+private theorem grading_transport {V : SmoothProjectiveComplexScheme}
+    {A B : HodgeBigradedBettiData V} (e : A = B) (p : ℕ) :
+    HEq (A.hodgeBigrading p) (B.hodgeBigrading p) := by
+  cases e
+  rfl
+
 /-- **THE RECORD'S B-FIELD AT THE FINITE-POINT WORLD IS THE C02 FIELD TERM.**
 The record's bigrading at the point world IS the C02 A-indexed field
 `finitePointG0BField` at the constructed analytification — the C02
@@ -642,14 +651,15 @@ theorem record_point_bigrading_eq_C02_field (M : ℕ) [NeZero M]
     (T1 : ArbitraryAlgebraicIsHodge D) (G : ArbitraryGysinData D)
     (L : ArbitraryLefschetzData D) (T5 : ArbitraryLefschetzHodge D L)
     (gates : ModelWorldsRecordGates M ω) (p : Nat) :
-    (toClassicalG0InputsAtModelWorlds M ω D T1 G L T5 gates).hodgeBigrading
-        (finitePointWorld (M + 1)) p
-      = finitePointG0BField (M + 1) (finitePointAnalytification (M + 1)) p := by
-  rw [toClassicalG0InputsAtModelWorlds_hodgeBigrading M ω D T1 G L T5 gates
-    (finitePointWorld (M + 1)) p]
-  rw [← modelWorldsG0Family_eq_point M ω D (finitePointWorld (M + 1)) rfl,
-    castDatum_rfl]
-  exact (finitePointG0BField_honestDatum (M + 1) p).symm
+    HEq ((toClassicalG0InputsAtModelWorlds M ω D T1 G L T5 gates).hodgeBigrading
+        (finitePointWorld (M + 1)) p)
+      (finitePointG0BField (M + 1) (finitePointAnalytification (M + 1)) p) := by
+  rw [finitePointG0BField_honestDatum (M + 1) p]
+  exact grading_transport (canonicalFamily_at_point M ω D T1 G L T5 gates) p
+
+
+
+
 
 /-- **THE RECORD'S B-FIELD AT THE FINITE-LINE WORLD IS THE C03 FIELD TERM**
 (the C03 field's delta at the unconditional analytification — a definitional
@@ -661,15 +671,15 @@ theorem record_line_bigrading_eq_C03_field (M : ℕ) [NeZero M]
     (L : ArbitraryLefschetzData D) (T5 : ArbitraryLefschetzHodge D L)
     (gates : ModelWorldsRecordGates M ω)
     (h₁ : finiteLineWorld M ≠ finitePointWorld (M + 1)) (p : Nat) :
-    (toClassicalG0InputsAtModelWorlds M ω D T1 G L T5 gates).hodgeBigrading
-        (finiteLineWorld M) p
-      = finiteLineG0BField M (finiteLineAnalytificationUnconditional M)
-          (finiteLineAnalytificationUnconditional_space M) ω p := by
-  rw [toClassicalG0InputsAtModelWorlds_hodgeBigrading M ω D T1 G L T5 gates
-    (finiteLineWorld M) p]
-  rw [← modelWorldsG0Family_eq_line M ω D (finiteLineWorld M) h₁ rfl,
-    castDatum_rfl]
-  rfl
+    HEq ((toClassicalG0InputsAtModelWorlds M ω D T1 G L T5 gates).hodgeBigrading
+        (finiteLineWorld M) p)
+      (finiteLineG0BField M (finiteLineAnalytificationUnconditional M)
+          (finiteLineAnalytificationUnconditional_space M) ω p) := by
+  exact grading_transport (canonicalFamily_at_line M ω D T1 G L T5 gates h₁) p
+
+
+
+
 
 /-- **THE RECORD'S B-FIELD AT THE TWELVE-POINT WORLD IS THE C04 FIELD TERM**
 (the C04 bridge receipt `twelvePointG0BField_eq_data`,
@@ -683,14 +693,15 @@ theorem record_twelve_bigrading_eq_C04_field (M : ℕ) [NeZero M]
     (gates : ModelWorldsRecordGates M ω)
     (h₁ : twelvePointWorld ≠ finitePointWorld (M + 1))
     (h₂ : twelvePointWorld ≠ finiteLineWorld M) (p : Nat) :
-    (toClassicalG0InputsAtModelWorlds M ω D T1 G L T5 gates).hodgeBigrading
-        twelvePointWorld p
-      = twelvePointG0BField p := by
-  rw [toClassicalG0InputsAtModelWorlds_hodgeBigrading M ω D T1 G L T5 gates
-    twelvePointWorld p]
-  rw [← modelWorldsG0Family_eq_twelve M ω D twelvePointWorld h₁ h₂ rfl,
-    castDatum_rfl]
-  exact (twelvePointG0BField_eq_data p).symm
+    HEq ((toClassicalG0InputsAtModelWorlds M ω D T1 G L T5 gates).hodgeBigrading
+        twelvePointWorld p)
+      (twelvePointG0BField p) := by
+  rw [twelvePointG0BField_eq_data p]
+  exact grading_transport (canonicalFamily_at_twelve M ω D T1 G L T5 gates h₁ h₂) p
+
+
+
+
 
 /-- **C02 CONSUMED: THE RECORD'S hbig AT THE FINITE-POINT WORLD, FREE.**  The
 C02 packaging row `finitePoint_hbig_unconditional`

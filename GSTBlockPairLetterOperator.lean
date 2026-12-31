@@ -260,6 +260,7 @@ theorem blockPairLetter_hodgeOperator_eq (M : ℕ) [NeZero M]
         ⟨k.val, lineCastUp_val_lt M k⟩,
       if_neg hkc,
       Submodule.coe_zero]
+    rfl
 
 /-! ## §4 The family supply (W1-E's `ShiftLetterSupply` from the geometry) -/
 

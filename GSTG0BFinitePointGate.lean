@@ -319,6 +319,7 @@ noncomputable def finitePointConjQ : ℂ →ₗ[ℚ] ℂ where
     have hreal : finitePointConjC (algebraMap ℚ ℂ r) = algebraMap ℚ ℂ r :=
       finitePointConjC_algebraMap r
     rw [Algebra.smul_def, finitePointConjC_mul, hreal, ← Algebra.smul_def]
+    rfl
 
 @[simp]
 theorem finitePointConjQ_apply (z : ℂ) : finitePointConjQ z = finitePointConjC z :=
@@ -499,8 +500,8 @@ noncomputable def finitePointOneStepGate (VQ : Type) [AddCommGroup VQ]
     intro a b hab
     rcases b with _ | q
     · have ha0 : a = 0 := by omega
-      rw [ha0, finitePointOneStepSteps_zero]
-      exact le_top
+      subst a
+      exact le_rfl
     · rw [finitePointOneStepSteps_pos (q + 1) (by omega)]
       exact bot_le
   F_zero := finitePointOneStepSteps_zero VQ

@@ -75,7 +75,7 @@ import GSTFinitePointCohomology
 import GSTTwelvePointCohomology
 import GSTWeightZeroGateDischarge
 
-set_option maxHeartbeats 400000000
+set_option maxHeartbeats 2400000
 set_option maxRecDepth 1000000
 
 noncomputable section
@@ -184,11 +184,11 @@ theorem canonical_weightZero_refuted_of_zero_cycleClass
     (h0 : inp.cycleClass V 0 = 0)
     (a : RationalSingularCohomology (inp.analytification V) 0) (hane : a ≠ 0) :
     HCCellRefuted V (canonicalGenuineFamilyOf inp V) 0 := by
-  intro hcell
-  refine not_chartHodgeStatement_of_zero_cycleClass ?_ a hane
-    ((hcCellClosed_iff_chartHodgeStatement V (canonicalGenuineFamilyOf inp V) 0).mp hcell)
-  rw [canonicalGenuineFamilyOf_cycleClass]
-  exact h0
+  exact hcCellRefuted_of_zero_cycleClass (V := V) (H := canonicalGenuineFamilyOf inp V) h0 a hane
+
+
+
+
 
 /-- **ROW I.**  The landed model-world family's off-world arm REFUTED at
 weight `0`: `offWorldDatum`'s class map is the zero map
@@ -199,11 +199,11 @@ This is AUDIT-W4I §1.1's refutation, redrawn as a cell status. -/
 theorem offWorldDatum_weightZero_refuted (V : SmoothProjectiveComplexScheme)
     (hne : Nonempty ↥(g0A_analytification_unconditional V).space) :
     HCCellRefuted V (offWorldDatum V) 0 := by
-  intro hcell
-  exact not_chartHodgeStatement_of_zero_cycleClass (rfl)
+  exact hcCellRefuted_of_zero_cycleClass (V := V) (H := offWorldDatum V) rfl
+
     (arbitraryFundamentalClass V (g0A_analytification_unconditional V))
     (arbitraryFundamentalClass_ne_zero V (g0A_analytification_unconditional V) hne)
-    ((hcCellClosed_iff_chartHodgeStatement V (offWorldDatum V) 0).mp hcell)
+
 
 /-- **ROW I'.**  The landed off-world arm's POSITIVE columns are CLOSED —
 the stash bigrading's `(p,p)`-slot is `⊥` at every positive weight, a dead
@@ -591,12 +591,12 @@ theorem m3CellMap_wave25_delta_coverage :
     fun inp V hconn hpin =>
       canonical_weightZero_hcCellClosed_of_augmentation_pin inp V hconn hpin,
     fun n inp hA hpin => canonical_projective_weightZero_hcCellClosed_of_pin n inp hA hpin,
-    fun N inp hA p hp => canonical_finitePoint_positiveWeight_hcCellClosed N inp hA p hp,
+    fun N _ inp hA p hp => canonical_finitePoint_positiveWeight_hcCellClosed N inp hA p hp,
     fun inp hA p hp => canonical_twelvePoint_positiveWeight_hcCellClosed inp hA p hp,
-    fun B n p hp inp hA => canonical_projective_deadWeight_hcCellClosed B n p hp inp hA,
-    fun m G3 α β hαβ G5 QL QH p =>
+    fun B n p inp hp hA => canonical_projective_deadWeight_hcCellClosed B n p hp inp hA,
+    fun m _ G3 α β hαβ G5 QL QH p =>
       quadricResidueDatum_truncationZ_hcCellClosed m G3 α β hαβ G5 QL QH p,
-    fun m G3 hM G5 QL QH =>
+    fun m _ G3 hM G5 QL QH =>
       quadricResidueDatum_truncationZ_hcCellClosed_of_middleHomology m G3 hM G5 QL QH,
     fun V hconn => offWorldDatumAugmented_weightZero_hcCellClosed V hconn,
     fun V p hp => offWorldDatumAugmented_positiveWeight_hcCellClosed V p hp⟩

@@ -376,12 +376,12 @@ theorem defectOperator_unit_ne_zero (s : GSTNCohomology.NShape)
     GSTExoticDefectOperator.defectOperator s (fun _ => (1 : ℚ)) ≠ 0 := by
   intro h
   have h0 : (0 : ℕ) + 1 < s.holes := by omega
-  have hc0 : ((⟨0, h0⟩ : Fin s.holes) : ℕ) + 1 < s.holes := h0
+  have hc0 : ((⟨0, by omega⟩ : Fin s.holes) : ℕ) + 1 < s.holes := h0
   have hval : GSTExoticDefectOperator.defectOperator s (fun _ => (1 : ℚ))
-      (fun j : Fin s.holes => if (j : ℕ) = 1 then (1 : ℚ) else 0) ⟨0, h0⟩
+      (fun j : Fin s.holes => if (j : ℕ) = 1 then (1 : ℚ) else 0) ⟨0, by omega⟩
       = (1 : ℚ) := by
     rw [GSTExoticDefectOperator.defectOperator_apply s (fun _ => (1 : ℚ))
-      (fun j : Fin s.holes => if (j : ℕ) = 1 then (1 : ℚ) else 0) ⟨0, h0⟩,
+      (fun j : Fin s.holes => if (j : ℕ) = 1 then (1 : ℚ) else 0) ⟨0, by omega⟩,
       dif_pos hc0]
     simp
   rw [h, LinearMap.zero_apply, Pi.zero_apply] at hval
@@ -422,7 +422,7 @@ theorem monogenic_free_stratum {B : Type*} [AddCommGroup B] [Module ℚ B]
   have hrid : GSTExoticSpaceConstruction.satelliteRead (0 : Module.End ℚ B)
       = LinearMap.id := by
     show (LinearMap.id - (0 : Module.End ℚ B)) = LinearMap.id
-    exact sub_zero
+    exact sub_zero _
   refine ⟨hE, ?_, ?_, ?_⟩
   · rw [hE]; exact hrid
   · rw [hE]
@@ -450,7 +450,7 @@ theorem construction_branch (B : Type*) [AddCommGroup B] [Module ℚ B]
     (Module.finrank ℚ B ≤ 1 ∧ ¬ ConstructedDefectFront B) ∨
       2 ≤ Module.finrank ℚ B := by
   by_cases hle : Module.finrank ℚ B ≤ 1
-  · refine ⟨hle, fun hfront => ?_⟩
+  · refine Or.inl ⟨hle, fun hfront => ?_⟩
     have htwo := constructedDefectFront_forces_higher_rank hfront
     omega
   · exact Or.inr (by omega)
@@ -564,8 +564,8 @@ theorem c2_live_of_finrank_one_chartHodge {V : SmoothProjectiveComplexScheme}
   rewrite.**  If `rw [hiterN] at h1` misfires, replace with
   `have hnil : (c₀ ^ n) • v = 0 := by rw [← hiterN]; exact h1`.
 * **P3 — `defectOperator_unit_ne_zero`.**  The `dif_pos hc0` rewrite depends
-  on the dite condition `((⟨0, h0⟩ : Fin s.holes) : ℕ) + 1 < s.holes`
-  elaborating as `Fin.val ⟨0, h0⟩ + 1 < s.holes` (the form `hc0` is stated
+  on the dite condition `((⟨0, by omega⟩ : Fin s.holes) : ℕ) + 1 < s.holes`
+  elaborating as `Fin.val ⟨0, by omega⟩ + 1 < s.holes` (the form `hc0` is stated
   in).  If it misfires, replace the two lines with `split_ifs with hh` after
   the apply-rewrite: positive branch `· simp`; negative branch
   `· exact absurd hh hc0` (the hypothesis arrives in the dite's own

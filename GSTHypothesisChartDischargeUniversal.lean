@@ -199,11 +199,11 @@ open GSTProjectiveLinePrimePairTransport
 open GSTBlockPairLetterFiberRows
 open GSTFiniteLineCapacityChart
 
-/-- The specialization order on scheme points, as B21's own local instance
+/- The specialization order on scheme points, as B21's own local instance
 mirror (GSTBlockPairLetterFiberRows.lean:145-148; the corpus idiom at
 GSTFiniteLinePointAlgebra.lean:802) — the coheight-row applications below
 elaborate in its presence. -/
-attribute [local instance] specializationOrder
+attribute [local instance] specializationOrder MvPolynomial.gradedAlgebra
 
 namespace GSTHypothesisChartDischargeUniversal
 
@@ -549,7 +549,7 @@ theorem finalAssembly_chartDischarge_map_of_classified_of_shears
         (GSTCanonicalGenuineFamily.canonicalGenuineFamilyOf inp V) p)
     (V : SmoothProjectiveComplexScheme) (p : ℕ) :
     GSTPerChartCertificate.ChartDischarge q V
-      (GSTFinalAssemblyLineChart.finalAssemblyFamily inp M ω) p := by
+      (GSTFinalAssemblyLineChart.finalAssemblyFamily inp M ω V) p := by
   by_cases hV : V = finiteLineWorld M
   · subst hV
     rw [GSTFinalAssemblyLineChart.finalAssemblyFamily_at_lineWorld inp M ω]
@@ -574,7 +574,7 @@ theorem finalAssembly_chartDischarge_map_of_absorbing
         (GSTCanonicalGenuineFamily.canonicalGenuineFamilyOf inp V) p)
     (V : SmoothProjectiveComplexScheme) (p : ℕ) :
     GSTPerChartCertificate.ChartDischarge q V
-      (GSTFinalAssemblyLineChart.finalAssemblyFamily inp M ω) p := by
+      (GSTFinalAssemblyLineChart.finalAssemblyFamily inp M ω V) p := by
   by_cases hV : V = finiteLineWorld M
   · subst hV
     rw [GSTFinalAssemblyLineChart.finalAssemblyFamily_at_lineWorld inp M ω]

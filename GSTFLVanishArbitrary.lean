@@ -177,7 +177,7 @@ theorem FL_H2_of_purePPIdentification
     (inp : ClassicalG0Inputs) (p : ℕ)
     (hid : inp.hodgeBigrading V p =
       purePPBigrading (RationalSingularCohomology (inp.analytification V) (2 * p))
-        (2 * p)) :
+        p) :
     rationalHodgeSubspace (inp.hodgeBigrading V p) = ⊤ := by
   rw [hid]
   exact rationalHodgeSubspace_purePP_eq_top _ p
@@ -222,7 +222,7 @@ theorem hbig_of_purePPIdentification_of_pureDatum
     (hA : inp.analytification V = D.analytification) (p : ℕ)
     (hid : inp.hodgeBigrading V p =
       purePPBigrading (RationalSingularCohomology (inp.analytification V) (2 * p))
-        (2 * p))
+        p)
     (hpureD : (D.hodgeBigrading p).ppComponent = ⊤) :
     inp.hodgeBigrading V p = hodgeBigradingAlong D hA p :=
   hbig_of_pure_at_any_world inp D hA p
@@ -244,7 +244,7 @@ theorem hbig_of_purePPIdentification_of_FL_H2
     (hA : inp.analytification V = D.analytification) (p : ℕ)
     (hid : inp.hodgeBigrading V p =
       purePPBigrading (RationalSingularCohomology (inp.analytification V) (2 * p))
-        (2 * p))
+        p)
     (hH2 : rationalHodgeSubspace (hodgeBigradingAlong D hA p) = ⊤) :
     inp.hodgeBigrading V p = hodgeBigradingAlong D hA p :=
   hbig_of_pure_at_any_world inp D hA p
@@ -305,7 +305,7 @@ theorem hbig_of_purePP_gates_of_vanishing
     (hid : ∀ p : ℕ, 1 ≤ p → live p →
       inp.hodgeBigrading V p =
         purePPBigrading (RationalSingularCohomology (inp.analytification V) (2 * p))
-          (2 * p))
+          p)
     (hpureD : ∀ p : ℕ, 1 ≤ p → live p →
       (D.hodgeBigrading p).ppComponent = ⊤)
     (hvan : ∀ p : ℕ, 1 ≤ p → ¬ live p →
@@ -367,7 +367,7 @@ theorem hbig_of_purePP_gates_below_of_vanishing_above
     (hid : ∀ p : ℕ, 1 ≤ p → p ≤ n →
       inp.hodgeBigrading V p =
         purePPBigrading (RationalSingularCohomology (inp.analytification V) (2 * p))
-          (2 * p))
+          p)
     (hpureD : ∀ p : ℕ, 1 ≤ p → p ≤ n →
       (D.hodgeBigrading p).ppComponent = ⊤)
     (hvan : ∀ p : ℕ, n < p →
@@ -423,7 +423,7 @@ theorem canonical_orbitLaw_of_purePP_gates_of_vanishing
     (hid : ∀ p : ℕ, 1 ≤ p → p ≤ n →
       inp.hodgeBigrading V p =
         purePPBigrading (RationalSingularCohomology (inp.analytification V) (2 * p))
-          (2 * p))
+          p)
     (hpureD : ∀ p : ℕ, 1 ≤ p → p ≤ n →
       (D.hodgeBigrading p).ppComponent = ⊤)
     (hvan : ∀ p : ℕ, n < p →

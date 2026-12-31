@@ -127,7 +127,7 @@ def sharpSourceTerm (w : CardinalWaveDefect B) (y : B) : B :=
 termination × the owner's jet telescoping).  The corrected read sends
 the sharp source term to the class. -/
 theorem sharpSourceTerm_source (w : CardinalWaveDefect B) (y : B) :
-    (LinearMap.id - w.defect) (sharpSourceTerm w y) = y := by
+    ((LinearMap.id : B →ₗ[ℚ] B) - w.defect) (sharpSourceTerm w y) = y := by
   have h0 : (w.defect ^ (w.waveIndex y + 1)) y = 0 := defect_iterates_terminate w y
   have ht := finite_jet_telescoping w.defect (w.waveIndex y + 1) y
   rw [h0, sub_zero] at ht
@@ -198,7 +198,7 @@ index (the exact twin of `GSTExoticDefectOperator.defect_return_inverse`
 :256-263 at the arbitrary chart). -/
 theorem chart_source_term_source (w : CardinalWaveDefect B) (N : ℕ)
     (hN : ∀ x, w.waveIndex x ≤ N) (y : B) :
-    (LinearMap.id - w.defect) (chart_source_term w N y) = y := by
+    ((LinearMap.id : B →ₗ[ℚ] B) - w.defect) (chart_source_term w N y) = y := by
   have h0 : (w.defect ^ (N + 1)) y = 0 := defect_iterates_vanish_of_le w N y (hN y)
   have ht := finite_jet_telescoping w.defect (N + 1) y
   rw [h0, sub_zero] at ht

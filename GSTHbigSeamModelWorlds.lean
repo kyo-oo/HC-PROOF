@@ -170,7 +170,7 @@ theorem ppComponent_hodgeBigradingAlong_of_pure
     (hDpure : (D.hodgeBigrading p).ppComponent = ⊤) :
     (hodgeBigradingAlong D hA p).ppComponent = ⊤ := by
   subst hA
-  have h2 : hodgeBigradingAlong D hA p = D.hodgeBigrading p :=
+  have h2 : hodgeBigradingAlong D rfl p = D.hodgeBigrading p :=
     hodgeBigradingAlong_rfl D p
   rw [h2]
   exact hDpure
@@ -342,6 +342,15 @@ theorem projectiveHodgeBigrading_pp (n p : ℕ) :
   rw [theProjectiveHodgeBigrading_bigrading]
   exact (g0B_projective_row n p).1
 
+private theorem pure_from_along {V : SmoothProjectiveComplexScheme}
+    {A : AnalytificationData V} (D : HodgeBigradedBettiData V)
+    (h : D.analytification = A) (p : ℕ)
+    (hp : (GSTCanonicalOrbitLaws.hodgeBigradingAlong D h.symm p).ppComponent = ⊤) :
+    (D.hodgeBigrading p).ppComponent = ⊤ := by
+  subst A
+  rw [GSTCanonicalOrbitLaws.hodgeBigradingAlong_rfl] at hp
+  exact hp
+
 /-- **THE PJ-PURITY ROW: THE IDENTIFICATION FROM THE RECORD'S PURITY
 ALONE.**  At the projective world, against any datum whose bigrading field
 is the constructed wave-9 pure one (both honest ambient datums qualify —
@@ -352,8 +361,9 @@ Along-cast (§0).  NO fiber-span gate: the FL-H2 analogue is already a
 theorem at ℙⁿ. -/
 theorem projective_hbig_of_purity (n : ℕ) (inp : ClassicalG0Inputs)
     (D : HodgeBigradedBettiData (projectiveWorld n))
+    (hDA : D.analytification = projectiveWorldAnalytification n)
     (hDbig : ∀ q : ℕ,
-      D.hodgeBigrading q = theProjectiveHodgeBigrading.bigrading n q)
+      GSTCanonicalOrbitLaws.hodgeBigradingAlong D hDA.symm q = theProjectiveHodgeBigrading.bigrading n q)
     (hA : inp.analytification (projectiveWorld n) = D.analytification)
     (hpure : ∀ q : ℕ,
       (inp.hodgeBigrading (projectiveWorld n) q).ppComponent = ⊤) :
@@ -362,6 +372,7 @@ theorem projective_hbig_of_purity (n : ℕ) (inp : ClassicalG0Inputs)
   intro q
   refine hbig_of_pure_at_any_world inp D hA q (hpure q) ?_
   refine ppComponent_hodgeBigradingAlong_of_pure D hA q ?_
+  apply pure_from_along D hDA q
   rw [hDbig q]
   exact projectiveHodgeBigrading_pp n q
 
@@ -380,7 +391,7 @@ theorem projective_hbig_pureDatum_of_purity (n : ℕ) (inp : ClassicalG0Inputs)
     ∀ q : ℕ, inp.hodgeBigrading (projectiveWorld n) q =
       hodgeBigradingAlong (projectivePureDatum n) hA q :=
   projective_hbig_of_purity n inp (projectivePureDatum n)
-    (fun q => projectivePureDatum_hodgeBigrading n q) hA hpure
+    (projectivePureDatum_analytification n) (fun q => by rw [hodgeBigradingAlong_rfl]) hA hpure
 
 /-- **PJ-PURITY AT THE AMBIENT GENUINE DATUM.**  The G0-C-carrying twin:
 the same row at `ambientGenuineDatum n D'`
@@ -396,7 +407,7 @@ theorem projective_hbig_ambientDatum_of_purity (n : ℕ) (inp : ClassicalG0Input
     ∀ q : ℕ, inp.hodgeBigrading (projectiveWorld n) q =
       hodgeBigradingAlong (ambientGenuineDatum n D') hA q :=
   projective_hbig_of_purity n inp (ambientGenuineDatum n D')
-    (fun q => ambientGenuineDatum_hodgeBigrading n D' q) hA hpure
+    (ambientGenuineDatum_analytification n D') (fun q => by rw [hodgeBigradingAlong_rfl]) hA hpure
 
 /-- **THE FL-SHAPE AT ℙⁿ: PJ-PURITY BELOW THE CUTOFF + PJ-VANISH ABOVE.**
 The transported composite: weight `0` free (the one-slot rigidity); `1 ≤ p ≤ n`
@@ -409,9 +420,9 @@ vanishing face gated on the AMBIENT computation — the two classical inputs
 ℙⁿ actually owes. -/
 theorem projective_hbig_of_gates (n : ℕ) (inp : ClassicalG0Inputs)
     (D : HodgeBigradedBettiData (projectiveWorld n))
-    (hDbig : ∀ q : ℕ,
-      D.hodgeBigrading q = theProjectiveHodgeBigrading.bigrading n q)
     (hDA : D.analytification = projectiveWorldAnalytification n)
+    (hDbig : ∀ q : ℕ,
+      GSTCanonicalOrbitLaws.hodgeBigradingAlong D hDA.symm q = theProjectiveHodgeBigrading.bigrading n q)
     (hA : inp.analytification (projectiveWorld n) = D.analytification)
     (hpure : ∀ q : ℕ, 1 ≤ q → q ≤ n →
       (inp.hodgeBigrading (projectiveWorld n) q).ppComponent = ⊤)
@@ -425,6 +436,7 @@ theorem projective_hbig_of_gates (n : ℕ) (inp : ClassicalG0Inputs)
     · refine hbig_of_pure_at_any_world inp D hA (q' + 1)
         (hpure (q' + 1) (by omega) hle) ?_
       refine ppComponent_hodgeBigradingAlong_of_pure D hA (q' + 1) ?_
+      apply pure_from_along D hDA (q' + 1)
       rw [hDbig (q' + 1)]
       exact projectiveHodgeBigrading_pp n (q' + 1)
     · exact hbig_of_vanishing_at_any_world inp D hA (q' + 1)
@@ -440,8 +452,8 @@ theorem projective_hbig_pureDatum_of_gates (n : ℕ) (inp : ClassicalG0Inputs)
     ∀ q : ℕ, inp.hodgeBigrading (projectiveWorld n) q =
       hodgeBigradingAlong (projectivePureDatum n) hA q :=
   projective_hbig_of_gates n inp (projectivePureDatum n)
-    (fun q => projectivePureDatum_hodgeBigrading n q)
-    (projectivePureDatum_analytification n) hA hpure B
+    (projectivePureDatum_analytification n)
+    (fun q => by rw [hodgeBigradingAlong_rfl]) hA hpure B
 
 /-- **THE GATE COMPOSITE AT THE AMBIENT GENUINE DATUM.** -/
 theorem projective_hbig_ambientDatum_of_gates (n : ℕ) (inp : ClassicalG0Inputs)
@@ -454,8 +466,8 @@ theorem projective_hbig_ambientDatum_of_gates (n : ℕ) (inp : ClassicalG0Inputs
     ∀ q : ℕ, inp.hodgeBigrading (projectiveWorld n) q =
       hodgeBigradingAlong (ambientGenuineDatum n D') hA q :=
   projective_hbig_of_gates n inp (ambientGenuineDatum n D')
-    (fun q => ambientGenuineDatum_hodgeBigrading n D' q)
-    (ambientGenuineDatum_analytification n D') hA hpure B
+    (ambientGenuineDatum_analytification n D')
+    (fun q => by rw [hodgeBigradingAlong_rfl]) hA hpure B
 
 /-! ## §4 The packaging payoffs (the seam consumed where it was a premise) -/
 
