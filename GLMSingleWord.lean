@@ -20,10 +20,9 @@ Mathlib is the only dependency.
 -/
 
 set_option maxHeartbeats 400000
+set_option linter.unusedSimpArgs false
 
 namespace GLMSingleWord
-
-universe u v
 
 /-! ## 1. Honest letters -/
 
@@ -61,12 +60,12 @@ theorem hodgeOrbit_eq (z : C) (n : ℕ) :
 /-- Every Hodge-orbit term is a cycle class. -/
 theorem hodgeOrbit_mem_range (z : C) (n : ℕ) :
     hodgeOrbit cl T z n ∈ LinearMap.range cl :=
-  ⟨nativeOrbit cl T z n, hodgeOrbit_eq cl T z n⟩
+  ⟨nativeOrbit cl T z n, (hodgeOrbit_eq cl T z n).symm⟩
 
 /-- The whole orbit span lies in the algebraic part. -/
 theorem span_orbit_le_range (z : C) :
     Submodule.span ℚ (Set.range (hodgeOrbit cl T z)) ≤ LinearMap.range cl :=
-  Submodule.span_le.2 (Set.range_subset.2 (hodgeOrbit_mem_range cl T z))
+  Submodule.span_le.2 (Set.range_subset_iff.2 (hodgeOrbit_mem_range cl T z))
 
 /-- For honest letters a spanning orbit at a seed forces every class of the spanned fibre
 to be a cycle class: spanning is the Hodge statement at that weight. -/
@@ -93,50 +92,53 @@ variable {F : Type*} [AddCommGroup F] [Module ℚ F]
 theorem pow_apply_mem_of_invariant (W : Module.End ℚ F) (K : Submodule ℚ F) (z : F)
     (hz : z ∈ K) (hinv : ∀ w ∈ K, W w ∈ K) (n : ℕ) : (W ^ n) z ∈ K := by
   induction n with
-  | zero => simpa using hz
+  | zero => simpa [pow_zero, Module.End.one_apply] using hz
   | succ n ih => simpa [pow_succ', Module.End.mul_apply] using hinv _ ih
 
-/-- A word with `(W - c•1)^2 = 0` satisfies `W^2 = 2c•W - c^2•1`. -/
-theorem sq_of_sub_sq_eq_zero (W : Module.End ℚ F) (c : ℚ)
-    (h : (W - c • (1 : Module.End ℚ F)) ^ 2 = 0) :
-    W ^ 2 = 2 * c • W - (c * c) • (1 : Module.End ℚ F) := by
-  have h' := h
-  rw [sub_sq] at h'
-  simp only [smul_mul_assoc, mul_smul_assoc, smul_smul, mul_one, one_mul,
-    smul_eq_mul] at h'
-  rw [pow_two]
-  module
+/-- Pointwise form of `(W - c•1)^2 = 0`: the second iterate of `W` is a linear combination
+of the first iterate and the point. -/
+theorem W_sq_apply (W : Module.End ℚ F) (c : ℚ)
+    (h : (W - c • (1 : Module.End ℚ F)) ^ 2 = 0) (x : F) :
+    W (W x) = c • W x + (c • W x - (c * c) • x) := by
+  have h0 : ((W - c • (1 : Module.End ℚ F)) ^ 2) x = 0 := by
+    rw [h]
+    rfl
+  rw [pow_two, Module.End.mul_apply] at h0
+  simp only [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply, map_sub,
+    LinearMap.map_smul, smul_sub, smul_smul] at h0
+  rw [sub_sub] at h0
+  exact sub_eq_zero.mp h0
 
 /-- The Krylov span of a word with `(W - c•1)^2 = 0` has rank at most two. -/
 theorem pow_mem_of_sub_sq (W : Module.End ℚ F) (c : ℚ)
     (h : (W - c • (1 : Module.End ℚ F)) ^ 2 = 0) (z : F) (n : ℕ) :
     (W ^ n) z ∈ Submodule.span ℚ (Set.range (![z, W z] : Fin 2 → F)) := by
-  have hW2 := sq_of_sub_sq_eq_zero W c h
   have hz : z ∈ Submodule.span ℚ (Set.range (![z, W z] : Fin 2 → F)) := by
-    have := Submodule.subset_span (s := Set.range (![z, W z] : Fin 2 → F))
+    have := Submodule.subset_span (R := ℚ) (s := Set.range (![z, W z] : Fin 2 → F))
       (Set.mem_range_self 0)
     rwa [Matrix.cons_val_zero] at this
   have hWz : W z ∈ Submodule.span ℚ (Set.range (![z, W z] : Fin 2 → F)) := by
-    have := Submodule.subset_span (s := Set.range (![z, W z] : Fin 2 → F))
+    have := Submodule.subset_span (R := ℚ) (s := Set.range (![z, W z] : Fin 2 → F))
       (Set.mem_range_self 1)
     rwa [Matrix.cons_val_one, Matrix.cons_val_zero] at this
   have hWWz : W (W z) ∈ Submodule.span ℚ (Set.range (![z, W z] : Fin 2 → F)) := by
-    have h2 : (W ^ 2) z ∈ Submodule.span ℚ (Set.range (![z, W z] : Fin 2 → F)) := by
-      rw [hW2]
-      simp only [Module.End.sub_apply, Module.End.smul_apply, Module.End.one_apply]
-      exact Submodule.sub_mem _ (Submodule.smul_mem _ _ hWz) (Submodule.smul_mem _ _ hz)
-    simpa [Module.End.mul_apply] using h2
+    rw [W_sq_apply W c h z]
+    exact Submodule.add_mem _ (Submodule.smul_mem _ _ hWz)
+      (Submodule.sub_mem _ (Submodule.smul_mem _ _ hWz) (Submodule.smul_mem _ _ hz))
   apply pow_apply_mem_of_invariant W _ z hz
   intro w hw
-  refine Submodule.span_induction hw ?_ ?_ ?_ ?_ ?_
-  · intro v hv
-    rcases hv with ⟨i, rfl⟩
+  refine Submodule.span_induction (fun v hv => ?_) ?_ ?_ ?_ hw
+  · obtain ⟨i, rfl⟩ := hv
     fin_cases i
-    · exact hz
-    · exact hWz
+    · simpa using hWz
+    · simpa using hWWz
   · simp
-  · intro a b _ _; exact Submodule.add_mem _ ‹_› ‹_›
-  · intro a _ _; exact Submodule.smul_mem _ _ ‹_›
+  · intro u v _ _ hu hv
+    rw [LinearMap.map_add]
+    exact Submodule.add_mem _ hu hv
+  · intro a u _ hu
+    rw [LinearMap.map_smul]
+    exact Submodule.smul_mem _ _ hu
 
 end Krylov
 
@@ -144,17 +146,20 @@ end Krylov
 
 section Witness
 
-open Matrix
-
 /-- The witness fibre: basis `1 = e₀`, `x = e₁`, `y = e₂`. -/
 abbrev Wit := Fin 3 → ℚ
 
-/-- `X : 1 ↦ x`, `Y : 1 ↦ y` as single-entry matrices. -/
-noncomputable def Xm : Matrix (Fin 3) (Fin 3) ℚ := Matrix.single 1 0 1
-noncomputable def Ym : Matrix (Fin 3) (Fin 3) ℚ := Matrix.single 2 0 1
+/-- `X : 1 ↦ x` (the first honest letter). -/
+noncomputable def X : Wit →ₗ[ℚ] Wit where
+  toFun w := ![0, w 0, 0]
+  map_add' a b := by funext i; fin_cases i <;> simp <;> ring
+  map_smul' r a := by funext i; fin_cases i <;> simp <;> ring
 
-noncomputable def X : Module.End ℚ Wit := Matrix.toLin' Xm
-noncomputable def Y : Module.End ℚ Wit := Matrix.toLin' Ym
+/-- `Y : 1 ↦ y` (the second honest letter). -/
+noncomputable def Y : Wit →ₗ[ℚ] Wit where
+  toFun w := ![0, 0, w 0]
+  map_add' a b := by funext i; fin_cases i <;> simp <;> ring
+  map_smul' r a := by funext i; fin_cases i <;> simp <;> ring
 
 /-- The honest letters at this world: the cycle-class map is the identity. -/
 noncomputable def XL : HonestLetter (LinearMap.id : Wit →ₗ[ℚ] Wit) where
@@ -167,59 +172,67 @@ noncomputable def YL : HonestLetter (LinearMap.id : Wit →ₗ[ℚ] Wit) where
   coh := Y
   natural := by ext w; rfl
 
-theorem X_mul_X : X * X = 0 := by
-  ext w
-  simp only [Module.End.mul_apply, Module.End.zero_apply, X]
-  rw [← Matrix.toLin'_mul]
-  simp [Xm, Matrix.single_mul_single, Matrix.toLin'_apply]
+theorem X_apply (w : Wit) : X w = ![0, w 0, 0] := rfl
 
-theorem Y_mul_Y : Y * Y = 0 := by
-  ext w
-  simp only [Module.End.mul_apply, Module.End.zero_apply, Y]
-  rw [← Matrix.toLin'_mul]
-  simp [Ym, Matrix.single_mul_single, Matrix.toLin'_apply]
+theorem Y_apply (w : Wit) : Y w = ![0, 0, w 0] := rfl
 
-theorem X_mul_Y : X * Y = 0 := by
-  ext w
-  simp only [Module.End.mul_apply, Module.End.zero_apply, X, Y]
-  rw [← Matrix.toLin'_mul]
-  simp [Xm, Ym, Matrix.single_mul_single, Matrix.toLin'_apply]
+theorem X_sq (w : Wit) : X (X w) = 0 := by
+  rw [X_apply, X_apply]
+  funext i
+  fin_cases i <;> simp
 
-theorem Y_mul_X : Y * X = 0 := by
-  ext w
-  simp only [Module.End.mul_apply, Module.End.zero_apply, X, Y]
-  rw [← Matrix.toLin'_mul]
-  simp [Xm, Ym, Matrix.single_mul_single, Matrix.toLin'_apply]
+theorem Y_sq (w : Wit) : Y (Y w) = 0 := by
+  rw [Y_apply, Y_apply]
+  funext i
+  fin_cases i <;> simp
+
+theorem X_Y_sq (w : Wit) : X (Y w) = 0 := by
+  rw [Y_apply, X_apply]
+  funext i
+  fin_cases i <;> simp
+
+theorem Y_X_sq (w : Wit) : Y (X w) = 0 := by
+  rw [X_apply, Y_apply]
+  funext i
+  fin_cases i <;> simp
+
+/-- Products of scalar multiples of two letters that kill each other vanish. -/
+theorem smul_mul_smul_eq_zero (U V : Wit →ₗ[ℚ] Wit) (h : ∀ w, U (V w) = 0) (a b : ℚ) :
+    (a • U) * (b • V) = 0 := by
+  apply LinearMap.ext
+  intro w
+  have e1 : ((a • U) * (b • V)) w = a • (b • U (V w)) := by
+    simp only [Module.End.mul_apply, LinearMap.smul_apply, LinearMap.map_smul]
+  rw [e1, h w, smul_zero, smul_zero, LinearMap.zero_apply]
 
 theorem one_apply_X : X (Pi.single 0 1) = Pi.single 1 1 := by
-  simp [X, Xm, Matrix.toLin'_apply, Matrix.mulVec, Matrix.dotProduct, Matrix.single_apply,
-    Pi.single_apply, Fin.sum_univ_three]
+  rw [X_apply]
+  funext i
+  fin_cases i <;> simp [Pi.single_apply]
 
 theorem one_apply_Y : Y (Pi.single 0 1) = Pi.single 2 1 := by
-  simp [Y, Ym, Matrix.toLin'_apply, Matrix.mulVec, Matrix.dotProduct, Matrix.single_apply,
-    Pi.single_apply, Fin.sum_univ_three]
+  rw [Y_apply]
+  funext i
+  fin_cases i <;> simp [Pi.single_apply]
 
 /-- A word: any ℚ-combination of the two letters and the identity. -/
 noncomputable def word (c a b : ℚ) : Module.End ℚ Wit :=
-  c • (1 : Module.End ℚ Wit) + a • X + b • Y
+  c • (1 : Module.End ℚ Wit) + (a • X + b • Y)
 
+theorem word_apply (c a b : ℚ) (w : Wit) :
+    word c a b w = c • w + a • X w + b • Y w := rfl
+
+/-- Every word of the witness world is a scalar plus a square-zero letter. -/
 theorem word_sub_sq (c a b : ℚ) :
     (word c a b - c • (1 : Module.End ℚ Wit)) ^ 2 = 0 := by
-  have hXX : (a • X) * (a • X) = 0 := by
-    rw [smul_mul_assoc, mul_smul_assoc, smul_smul, X_mul_X, smul_zero]
-  have hYY : (b • Y) * (b • Y) = 0 := by
-    rw [smul_mul_assoc, mul_smul_assoc, smul_smul, Y_mul_Y, smul_zero]
-  have hXY : (a • X) * (b • Y) = 0 := by
-    rw [smul_mul_assoc, mul_smul_assoc, smul_smul, X_mul_Y, smul_zero]
-  have hYX : (b • Y) * (a • X) = 0 := by
-    rw [smul_mul_assoc, mul_smul_assoc, smul_smul, Y_mul_X, smul_zero]
-  have h : (a • X + b • Y) * (a • X + b • Y) = 0 := by
-    rw [add_mul, mul_add, mul_add, hXX, hXY, hYX, hYY]
-    simp
+  have hXX : (a • X) * (a • X) = 0 := smul_mul_smul_eq_zero X X X_sq a a
+  have hYY : (b • Y) * (b • Y) = 0 := smul_mul_smul_eq_zero Y Y Y_sq b b
+  have hXY : (a • X) * (b • Y) = 0 := smul_mul_smul_eq_zero X Y X_Y_sq a b
+  have hYX : (b • Y) * (a • X) = 0 := smul_mul_smul_eq_zero Y X Y_X_sq b a
   have hsub : word c a b - c • (1 : Module.End ℚ Wit) = a • X + b • Y := by
-    simp [word]
-  rw [hsub]
-  simpa only [sq] using h
+    rw [word, add_sub_cancel_left]
+  rw [hsub, pow_two, add_mul, mul_add, mul_add, hXX, hXY, hYX, hYY]
+  simp
 
 /-- **The obstruction.** At the witness world no word has a cyclic orbit, although every
 basis target is reached by an honest (word, seed). -/
@@ -229,18 +242,23 @@ theorem witness_not_cyclic (c a b : ℚ) (z : Wit) :
   have hle : Submodule.span ℚ (Set.range (![z, word c a b z] : Fin 2 → Wit)) = ⊤ := by
     refine le_antisymm le_top ?_
     rw [← htop]
-    refine Submodule.span_le.2 (Set.range_subset.2 ?_)
+    refine Submodule.span_le.2 (Set.range_subset_iff.2 ?_)
     intro n
     exact pow_mem_of_sub_sq _ c (word_sub_sq c a b) z n
-  have h1 := Submodule.finrank_span_le ℚ.1 (![z, word c a b z] : Fin 2 → Wit)
-  rw [hle, Submodule.finrank_top, Module.finrank_fin_fun] at h1
-  simp only [Fintype.card_fin] at h1
+  have hcard := finrank_span_le_card (R := ℚ)
+    (Set.range (![z, word c a b z] : Fin 2 → Wit))
+  rw [Set.toFinset_card, Fintype.card_range_le, Fintype.card_fin, hle,
+    Submodule.finrank_top, Module.finrank_fin_fun] at hcard
   omega
 
 /-- Every basis target of the witness world is reached by an honest (word, seed). -/
-theorem target_x : (word 0 1 0) (Pi.single 0 1) = Pi.single 1 1 := one_apply_X
+theorem target_x : (word 0 1 0) (Pi.single 0 1) = Pi.single 1 1 := by
+  rw [word_apply]
+  simp [one_apply_X]
 
-theorem target_y : (word 0 0 1) (Pi.single 0 1) = Pi.single 2 1 := one_apply_Y
+theorem target_y : (word 0 0 1) (Pi.single 0 1) = Pi.single 2 1 := by
+  rw [word_apply]
+  simp [one_apply_Y]
 
 /-- At the witness world the Hodge statement holds: every class is a cycle class. -/
 theorem witness_hodge : LinearMap.range (LinearMap.id : Wit →ₗ[ℚ] Wit) = ⊤ :=
