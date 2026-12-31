@@ -1,4 +1,8 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.Field.Basic
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.FieldSimp
 open scoped BigOperators
 /-! Direct polynomial receipts for singular differential donors and even
 Fermat connectors. Actual finite maps, generic normal lengths and oriented
