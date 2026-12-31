@@ -2471,3 +2471,24 @@ roots = [
   "GSTNativeScreenedPencilEncoder",
   "GSTNativeSevenAxisBirth",
 ]
+
+
+# Native matching, tangent/vertical and actual critical contact transfer.
+[[lean_lib]]
+name = "GSTNativeTangentMatchingTransferLib"
+roots = [
+  "GSTNativeChosenTangentLift",
+  "GSTNativeCombinedTangentRows",
+  "GSTNativeCommonOpenDescent",
+  "GSTNativeCriticalProductExtraction",
+  "GSTNativeDetectorCyclePairing",
+  "GSTNativeFiniteChainCalibration",
+  "GSTNativeGeneralQuadraticPulse",
+  "GSTNativeMatchingTensor",
+  "GSTNativeMatchingWorld",
+  "GSTNativeRelativeDetectorDecomposition",
+  "GSTNativeSimultaneousSharpBank",
+  "GSTNativeSingularDetectorChain",
+  "GSTNativeVerticalPhasePulse",
+  "GSTNativeWeightedPrimitive",
+]
