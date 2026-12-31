@@ -1,0 +1,2 @@
+# Unverified supplemental drafts
+These two files are not registered or represented as Lean-verified. The full sphere-suspension import cone was too slow to replay within this round; the local-degree paper proof and the lighter actual boundary-cycle nonextension theorem are available in the main checkpoint. The normal-holonomy formula is supported by the genuine paper-level calculation, but this optional arithmetic draft was not directly replayed. Retry independently before using either as a formal dependency.

@@ -2647,3 +2647,40 @@ roots = [
 [[lean_lib]]
 name = "GSTNativeJan1CompactAvoidanceLib"
 roots = ["GSTNativeCompactCarrierHit"]
+
+
+[[lean_lib]]
+name = "GSTNativeJan1ActualPeriodCarrierLib"
+roots = [
+  "GSTNativeActualBoundaryReadObstruction",
+  "GSTNativeActualJetPreservingCut",
+  "GSTNativeActualNormalClassRead",
+  "GSTNativeActualUnionRelativeComparison",
+  "GSTNativeBlindGraphTangent",
+  "GSTNativeCompactFaceBank",
+  "GSTNativeCompactProjectedTrace",
+  "GSTNativeComplexAxisContact",
+  "GSTNativeMonogenicOrbitFactor",
+  "GSTNativeMultiPhaseProjector",
+  "GSTNativeMultiPhaseTrace",
+  "GSTNativeMultiRootTorsionGram",
+  "GSTNativeNormalTubeCancellation",
+  "GSTNativePhaseReturnCore",
+  "GSTNativePhaseReturnFirewall",
+  "GSTNativePhaseSliceContrast",
+  "GSTNativePhaseWordReturn",
+  "GSTNativeRankOneTissueMotion",
+  "GSTNativeRelativeReadPairingCore",
+  "GSTNativeRelativeSupportedPairing",
+  "GSTNativeTransverseParameterIncidence",
+  "GSTNativeTwistedPhaseGraphGram",
+  "GSTNativeUniformBoundaryHit",
+  "GSTNativeUniformFacePrism",
+  "GSTNativeUnionFundamentalCocycle",
+  "GSTNativeUnionFundamentalRead",
+  "GSTNativeVertexInterpolationBound",
+  "GSTNativeWhitneyPrependNormalization",
+  "GSTNativeAffineContactJets",
+  "GSTNativeFiniteContactJets",
+  "GSTNativeProperFamily",
+]
