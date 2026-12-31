@@ -1,4 +1,10 @@
-import Mathlib
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Algebra.Module.LinearMap.Defs
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.Module.BigOperators
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Abel
 open scoped BigOperators
 /-! Arithmetic for fixed-shell weighted singular-source encoding.
 Actual separator equations, generic singular loci, normal splitting and
