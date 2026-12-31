@@ -143,6 +143,30 @@ theorem completed_diagonal_finrank (w : ι → ℕ) :
         ∏ i, w i := by
   rw [completed_diagonal_ideal]
   exact completedQuot_finrank (K := K) w
+
+/-- Transport the exact length to an independently identified completed
+normal chart. The algebra equivalence and derivative-row comparison are
+geometric receipts, not consequences of this algebra lemma. -/
+theorem transported_completed_jacobian_finrank
+    {A : Type*} [CommRing A] [Algebra K A]
+    (e : A ≃ₐ[K] MvPowerSeries ι K) (f : A) (g : ι → A)
+    (w : ι → ℕ)
+    (hf : e f = ∑ i, (X i : MvPowerSeries ι K) ^ (w i+1))
+    (hg : ∀ i, e (g i) =
+      ((w i+1 : ℕ) : MvPowerSeries ι K) * X i ^ w i) :
+    Module.finrank K (A ⧸ jacIdeal f g) = ∏ i, w i := by
+  have hm : Ideal.map (e : A →+* MvPowerSeries ι K) (jacIdeal f g) =
+      completedIdeal (K := K) w := by
+    rw [map_jacIdeal]
+    change jacIdeal (e f) (fun i => e (g i)) = _
+    rw [hf]
+    have hrow : (fun i => e (g i)) =
+      fun i => ((w i+1 : ℕ) : MvPowerSeries ι K) * X i ^ w i := funext hg
+    rw [hrow]
+    exact completed_diagonal_ideal w
+  exact (Ideal.quotientEquivAlg (jacIdeal f g) (completedIdeal (K := K) w)
+    e hm.symm).toLinearEquiv.finrank_eq.trans (completedQuot_finrank (K := K) w)
+
 end Diagonal
 
 end GSTNativeCompletedBoxLength
