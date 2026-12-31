@@ -53,7 +53,7 @@ theorem square_zero (deg : A →ₗ[ℚ] ℚ) (u : A) (h : deg u = 0) (x : A) :
 
 theorem shear_comp (deg : A →ₗ[ℚ] ℚ) (u v : A) (hv : deg v = 0) (x : A) :
     shear deg u (shear deg v x) = shear deg (u+v) x := by
-  simp only [shear_apply, map_add, map_smul, hv, smul_zero, add_zero, smul_add]
+  simp only [shear_apply, map_add, map_smul, hv, smul_eq_mul, mul_zero, zero_smul, add_zero, smul_add]
   abel
 
 theorem shear_inverse (deg : A →ₗ[ℚ] ℚ) (u : A) (hu : deg u = 0) (x : A) :
