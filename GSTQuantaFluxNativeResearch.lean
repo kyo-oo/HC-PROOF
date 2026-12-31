@@ -238,6 +238,26 @@ import GSTNativeRelativeContactCoboundary
 import GSTNativeRelativeDetectorDecomposition
 import GSTNativeSimultaneousSharpBank
 
+import GSTNativeActualFiniteProjection
+import GSTNativeBaseOpenBranchBank
+import GSTNativeBinaryProjection
+import GSTNativeCommonGenericDenominator
+import GSTNativeCyclicCoverSmoothness
+import GSTNativeCyclicPrimitiveGram
+import GSTNativeCyclicSheetContacts
+import GSTNativeCyclicSheetFactor
+import GSTNativeFiniteProjectionLicense
+import GSTNativeIntegralBaseDenominator
+import GSTNativeLocalSupportedCocycle
+import GSTNativePositiveDegreeChart
+import GSTNativeProjectionGlue
+import GSTNativeProjectionHighDegree
+import GSTNativeProjectionHomogeneousReduction
+import GSTNativeProjectionRadical
+import GSTNativeScaledHomogeneousMap
+import GSTNativeSupportedDualExactness
+import GSTNativeSupportedTriple
+
 /-! Unified additive compile target for the previous native research drafts.
 All imports remain independently auditable; an import is not a proof of any
 paper-level geometric obligation. Astra's actual scheduler, orbit and escape are integrated verbatim. -/
