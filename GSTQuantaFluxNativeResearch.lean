@@ -289,6 +289,38 @@ import GSTNativeGlobalOrientationCocycle
 import GSTNativeSmallOrientationGlue
 import GSTNativeSmallSupportedCocycle
 
+import GSTNativeActualContainedIso
+import GSTNativeCechOrientationDescent
+import GSTNativeCechStaircase
+import GSTNativeContactCofactors
+import GSTNativeContactExchangePotential
+import GSTNativeContactKernelLine
+import GSTNativeCriticalNormalContacts
+import GSTNativeCriticalTinyTranslation
+import GSTNativeDegreeBudgetedJet
+import GSTNativeDependentCechLabels
+import GSTNativeFiniteContactResultant
+import GSTNativeFiniteJetQuotient
+import GSTNativeJetNilpotence
+import GSTNativeMonicKernelDescent
+import GSTNativeOrderedCechChains
+import GSTNativePLInterpolation
+import GSTNativePLSimplicialCylinder
+import GSTNativePrismNaturality
+import GSTNativeRationalPrismNaturality
+import GSTNativeRelativePrismAlgebra
+import GSTNativeRestrictedPrism
+import GSTNativeRestrictedRationalPrism
+import GSTNativeSafeBallCover
+import GSTNativeSafeBallCoverBridge
+import GSTNativeSafeSimplicialSubcomplex
+import GSTNativeSimplicialChainBankLift
+import GSTNativeSimplicialPrism
+import GSTNativeStratumRelativeTransfer
+import GSTNativeSylvesterDegreeBudget
+import GSTNativeTranslatedCylinder
+import GSTNativeWeightedDeterminantDegree
+
 /-! Unified additive compile target for the previous native research drafts.
 All imports remain independently auditable; an import is not a proof of any
 paper-level geometric obligation. Astra's actual scheduler, orbit and escape are integrated verbatim. -/
