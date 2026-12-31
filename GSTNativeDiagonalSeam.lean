@@ -52,4 +52,19 @@ theorem weighted_seam_read (F : A →ₗ[ℚ] H) (s : Finset I)
     F (∑ i ∈ s, (w i : ℚ) • z i) = ∑ i ∈ s, (w i : ℚ) • F (z i) := by
   simp only [map_sum, map_smul]
 end Read
+
+/-- Distinguish regular projected seam multiplicity from the Jacobian
+length of the whole normal packet. -/
+theorem seam_minus_jacobian {I : Type*} [DecidableEq I] (s : Finset I)
+    (a : I → ℕ) (i : I) (hi : i ∈ s) (ha : 2 ≤ a i) :
+    (((∏ j ∈ s, (a j-1))/(a i-1))*a i) - (∏ j ∈ s, (a j-1)) =
+      ∏ j ∈ s.erase i, (a j-1) := by
+  rw [seam_weight s a i hi ha, product_split s a i hi]
+  let r := ∏ j ∈ s.erase i, (a j-1)
+  change a i * r - (a i - 1) * r = r
+  have h : (a i - 1 + 1) * r = a i * r := by
+    rw [Nat.sub_add_cancel (by omega : 1 ≤ a i)]
+  rw [Nat.add_mul, one_mul] at h
+  omega
+
 end GSTNativeDiagonalSeam
