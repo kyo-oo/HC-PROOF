@@ -2503,3 +2503,24 @@ roots = [
   "GSTNativeHomogeneousVerticalPulse",
   "GSTNativeFixedActualSeamRead",
 ]
+
+
+# Genuine all-scalar phase extinction and finite projection for singular images.
+[[lean_lib]]
+name = "GSTNativeActualExtinctionProjectionLib"
+roots = [
+  "GSTNativeActualFiniteProjection",
+  "GSTNativeActualMixedBranchBank",
+  "GSTNativeActualMultiAxisExtinction",
+  "GSTNativeAllGradeBranchSelector",
+  "GSTNativeBasepointFreeExtension",
+  "GSTNativeFiniteProjectionLicense",
+  "GSTNativeGlobalProperCutAvoidance",
+  "GSTNativeIncidenceBranchBank",
+  "GSTNativeOrdinaryCutGrade",
+  "GSTNativeProjectionGlue",
+  "GSTNativeProperCutStep",
+  "GSTNativeScaledHomogeneousMap",
+  "GSTNativeSingularFiniteProjection",
+  "GSTNativeSupportIncidenceNavigation",
+]
