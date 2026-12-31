@@ -1,4 +1,10 @@
-import Mathlib
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.NormNum
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Data.Fin.Basic
+import Mathlib.Algebra.Field.Basic
 open scoped BigOperators
 
 /-!
