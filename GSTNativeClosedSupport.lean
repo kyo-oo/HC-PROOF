@@ -1,4 +1,14 @@
-import Mathlib
+import Mathlib.Data.Fintype.Pi
+import Mathlib.Tactic
+import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.LinearAlgebra.Quotient.Basic
+import Mathlib.RingTheory.Ideal.Operations
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Data.Rat.BigOperators
+import Mathlib.Algebra.Module.BigOperators
+import Mathlib.Data.Fintype.BigOperators
+
 /-! Consequences of actual common-shell closed-support avoidance.
 O is the submodule of native packets on primes not wholly contained in
 selected exceptional loci. The geometric receipt renews attained classes only.
