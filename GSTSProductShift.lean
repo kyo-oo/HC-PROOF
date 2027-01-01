@@ -351,4 +351,114 @@ theorem orbit_and_return [FiniteDimensional ℚ (U)] (bound : Module.finrank ℚ
     exact ⟨r,W,inv_mul_cancel₀ hit,eq⟩
 
 #print axioms orbit_and_return
+
+/-! ## Projection without a dimension bound -/
+open GSTNativeCoherentIdealPulse GSTSConstructionField.QuantaFlux.Native
+
+variable (generic : ∀ y : Y, s ⤳ y)
+
+include generic in
+theorem route_point (i j : Fin (n+1)) (x : CodimensionPoint V.X p) :
+    (L i j).cohomologyOperator ((H).cycleClass p (codimensionPointCycle V.X p x)) ∈
+      Submodule.span ℚ {(H).cycleClass p (z j)} := by
+  let f := route σ c hc n V e baseEq i j
+  by_cases stay : Order.coheight (f.hom x.val) = p
+  · have image : f.hom x.val = (axisPoint σ c hc n V e p s grade j).val := by
+      apply eq_of_same_grade_mem_closure V.X p _ _ (grade j.val (Nat.le_of_lt_succ j.isLt)) stay
+      exact specializes_iff_mem_closure.mp
+        ((generic (takeCoord σ n V e i x.val)).map (along σ c hc n V e j.val).continuous)
+    exact Submodule.mem_span_singleton.mpr ⟨pointResidueWeight f.hom x.val,
+      (atom_step inp V p f x _ image).symm⟩
+  · have kill := atom_exit inp V p f x stay
+    change (canonicalGraphLetter inp V f p).cohomologyOperator _ ∈ _
+    rw [kill]
+    exact Submodule.zero_mem _
+
+include generic in
+theorem route_range (i j : Fin (n+1)) (a : codimensionCycles V.X p) :
+    (L i j).cohomologyOperator ((H).cycleClass p a) ∈
+      Submodule.span ℚ {(H).cycleClass p (z j)} := by
+  let P := (Submodule.span ℚ {(H).cycleClass p (z j)}).comap (L i j).cohomologyOperator
+  have sub : LinearMap.range ((H).cycleClass p) ≤ P :=
+    atoms_cover V p ((H).cycleClass p) P
+      (route_point σ c hc n V e baseEq inp p s grade generic i j)
+  exact sub ⟨a,rfl⟩
+
+def axisSpace : Submodule ℚ E :=
+  Submodule.span ℚ (Set.range (fun i => (H).cycleClass p (z i)))
+
+def diagonal : Module.End ℚ E :=
+  ∑ i : Fin (n+1), (L i i).cohomologyOperator
+
+theorem diagonal_word :
+    ∃ W : RealizedCorrespondenceWord V H p,
+      (realizedWordPair W).cohomologyOperator = diagonal σ c hc n V e baseEq inp p := by
+  let A := fun i : Fin (n+1) => (L i i).cohomologyOperator
+  suffices ∀ I : Finset (Fin (n+1)), ∃ W : RealizedCorrespondenceWord V H p,
+      (realizedWordPair W).cohomologyOperator = ∑ i ∈ I, A i from this Finset.univ
+  intro I
+  induction I using Finset.induction_on with
+  | empty =>
+    refine ⟨[],?_⟩
+    rw [Finset.sum_empty]
+    rfl
+  | @insert i I hi ih =>
+    obtain ⟨W,hW⟩ := ih
+    refine ⟨(1,L i i) :: W,?_⟩
+    change (1 : ℚ) • A i + (realizedWordPair W).cohomologyOperator = _
+    rw [one_smul,hW,Finset.sum_insert hi]
+
+include drop in
+theorem diagonal_axis (i : Fin (n+1)) :
+    diagonal σ c hc n V e baseEq inp p ((H).cycleClass p (z i)) =
+      (H).cycleClass p (z i) := by
+  unfold diagonal
+  rw [LinearMap.sum_apply]
+  simp only [unit_action σ c hc n V e baseEq inp p s grade drop]
+  simp
+
+include baseEq drop generic in
+/-- The fixed word is a projection on the entire native image, with
+range exactly the axis span. No Hodge dimension or live axis is needed. -/
+theorem native_projection :
+    ∃ W : RealizedCorrespondenceWord V H p,
+      let A := (realizedWordPair W).cohomologyOperator
+      let P := axisSpace σ c hc n V e inp p s grade
+      (∀ y ∈ P, A y = y) ∧
+      ∀ a : codimensionCycles V.X p,
+        A ((H).cycleClass p a) ∈ P ∧
+        A ((H).cycleClass p a - A ((H).cycleClass p a)) = 0 := by
+  obtain ⟨W,hW⟩ := diagonal_word σ c hc n V e baseEq inp p
+  refine ⟨W,?_⟩
+  let A := (realizedWordPair W).cohomologyOperator
+  let P := axisSpace σ c hc n V e inp p s grade
+  have fixed : ∀ y ∈ P, A y = y := by
+    have sub : P ≤ LinearMap.ker (A - LinearMap.id) := by
+      apply Submodule.span_le.mpr
+      rintro _ ⟨i,rfl⟩
+      rw [LinearMap.mem_ker,LinearMap.sub_apply,LinearMap.id_apply,sub_eq_zero]
+      unfold A
+      rw [hW]
+      exact diagonal_axis σ c hc n V e baseEq inp p s grade drop i
+    intro y hy
+    have eq := LinearMap.mem_ker.mp (sub hy)
+    rw [LinearMap.sub_apply,LinearMap.id_apply] at eq
+    exact sub_eq_zero.mp eq
+  refine ⟨fixed,?_⟩
+  intro a
+  have lands : A ((H).cycleClass p a) ∈ P := by
+    unfold A
+    rw [hW]
+    unfold diagonal
+    rw [LinearMap.sum_apply]
+    apply Submodule.sum_mem
+    intro i _
+    obtain ⟨r,hr⟩ := Submodule.mem_span_singleton.mp
+      (route_range σ c hc n V e baseEq inp p s grade generic i i a)
+    rw [← hr]
+    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i,rfl⟩)
+  exact ⟨lands, (map_sub A _ _).trans (sub_eq_zero.mpr (fixed _ lands).symm)⟩
+
+#print axioms route_range
+#print axioms native_projection
 end GSTSConstructionField.QuantaFlux.ProductShift

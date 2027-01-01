@@ -49,3 +49,11 @@ For indices i and j, `route` reads coordinate i and inserts it on axis j, resett
 The same graphs generate independent responses in every slot of the S bank. The word given by `compile_axes` agrees with a prescribed Hodge-preserving linear map on every native class. The proof makes no claim about the ambient complement. In `orbit_and_return` the first part is the cyclic certificate from one graph and the initial atom. The second produces a read r with r(cl B)=1 for any nonzero input class and a word implementing x ↦ r(x)cl(b) on every actual cycle class. In particular it satisfies the requested point identities. The chart assumptions are still necessary inputs to this construction. The proof does not extend the product presentation to arbitrary smooth projective varieties.
 
 Run `lake build GSTSProductShift` for the product proofs.
+
+## What survives extra Hodge directions
+
+The independent dimension bound in `orbit_and_return` matters. A product may have Hodge classes outside the axis span. The proof of `unit_action` does not use a dimension bound or a nonzero axis assumption. It controls the axes and by itself makes no assertion about other classes.
+
+For the stronger result `native_projection`, assume s specializes to every point of Y. Each projection followed by reinsertion lands on one axis. A point of the same grade as that axis's generic point is equal to it by the owner's equal-grade closure theorem. Other grades push to zero. Thus each routing graph sends the entire native image into the corresponding line.
+
+Summing the diagonal graphs gives an actual word P fixing every axis class. For every native class x the class P(x) lies in the axis span and P(x − P(x)) = 0. This holds without a dimension bound and without a nonzero axis assumption. The proof retains the residual x − P(x). It makes no claim that P is the identity on all native classes, or that a class outside the native range has acquired a cycle.
