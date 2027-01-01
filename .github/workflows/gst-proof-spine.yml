@@ -88,7 +88,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          lake build GSTAstraProjection GSTSPhysicalFlux GSTSNativeFlux GSTSWordFusion GSTSUniversalRead 2>&1 | tee gst-projection.log | awk '/^error:|^Build completed|^✖|^info: GSTAstra/ {print; fflush()}'
+          lake build GSTAstraProjection GSTSPhysicalFlux GSTSNativeFlux GSTSWordFusion GSTSUniversalRead GSTSNativeReturn 2>&1 | tee gst-projection.log | awk '/^error:|^Build completed|^✖|^info: GSTAstra/ {print; fflush()}'
           if grep -nE 'error:|sorryAx|declaration uses .sorry.' gst-projection.log; then
             exit 1
           fi
