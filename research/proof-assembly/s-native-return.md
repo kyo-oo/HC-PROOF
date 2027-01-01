@@ -29,3 +29,9 @@ For an actual scheme endomorphism, follow an initial point through n successive 
 If the independent Hodge dimension is finite and at most n+1, `graph_exit` constructs the required certificate with exactly that graph and the original single point. No intermediate class independence, supplied Hodge compatibility of the graph, or prior equality of the range and the Hodge fiber enters the hypotheses. Existence of such an endomorphism and point path on arbitrary charts is not asserted.
 
 Run `lake build GSTSNativeReturn` for the module and its printed axiom receipts.
+
+## A graph built from sections
+
+`section_reset` builds the endomorphism f = b ∘ π directly from morphisms between X and a parameter scheme Y. Let a and b be sections of π and ρ respectively. Then f ∘ a = b and ρ ∘ f ∘ a is the identity. On residue fields the composite is surjective, while the map of residue fields for a is injective. Hence the residue map for f at a(s) is surjective. The Lean lemma `split_weight` proves its right residue degree is one.
+
+If a(s) and b(s) have grade p and b(π(b(s))) leaves it, the graph sends the first atom to the second and the second to zero. Only the second class needs a nonvanishing check. Under the independent upper bound of two on Hodge dimension the actual certificate uses one seed and one graph. This covers a reset on two factors whenever the specified sections, grades, base compatibility, bound and final class are available. No particular product's Hodge data are postulated in the proof.

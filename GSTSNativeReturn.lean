@@ -576,4 +576,75 @@ theorem graph_exit [FiniteDimensional ℚ (U)] (n : ℕ) (bound : d ≤ n+1)
 #print axioms last_tick
 #print axioms graph_exit
 end Graph
+
+section Split
+open CategoryTheory GSTClassicalHodgeProjectivePointTransport
+
+/-- If the composite has a geometric left inverse, the middle arrow has
+residue degree one along this section. No multiplicity premise. -/
+theorem split_weight {X Y Z : Scheme} (a : Y ⟶ X) (f : X ⟶ Z) (r : Z ⟶ Y)
+    (back : (a ≫ f) ≫ r = 𝟙 Y) (s : Y) :
+    pointResidueWeight f (a s) = 1 := by
+  have sur : Function.Surjective (((a ≫ f) ≫ r).residueFieldMap s).hom := by
+    rw [back,Scheme.residueFieldMap_id]
+    exact fun w => ⟨w,rfl⟩
+  rw [Scheme.residueFieldMap_comp,Scheme.residueFieldMap_comp] at sur
+  have mid : Function.Surjective (f.residueFieldMap (a s)).hom := by
+    intro w
+    obtain ⟨v,hv⟩ := sur ((a.residueFieldMap s).hom w)
+    refine ⟨(r.residueFieldMap ((a ≫ f) s)).hom v,?_⟩
+    apply (a.residueFieldMap s).hom.injective
+    exact hv
+  have deg : f.residueDegree (a s) = 1 := by
+    letI := (f.residueFieldMap (a s)).hom.toAlgebra
+    change Module.finrank (Z.residueField (f (a s))) (X.residueField (a s)) = 1
+    apply (finrank_eq_one_iff_of_nonzero' (1 : X.residueField (a s)) one_ne_zero).mpr
+    intro w
+    obtain ⟨c,hc⟩ := mid w
+    refine ⟨c,?_⟩
+    change (f.residueFieldMap (a s)).hom c * 1 = w
+    rw [mul_one,hc]
+  unfold pointResidueWeight
+  rw [deg,Nat.cast_one]
+
+variable (inp : ClassicalG0Inputs) (V : SmoothProjectiveComplexScheme) (p : ℕ)
+local notation "H" => canonicalGenuineFamilyOf inp V
+local notation "U" => ClassicalHodgeFiber V H p
+
+/-- Build the graph from two sections and a projection. The first section
+is read through the projection, the second is reset to lower dimension.
+The proof computes the right residue coefficient on the live edge. -/
+theorem section_reset [FiniteDimensional ℚ (U)] (bound : Module.finrank ℚ (U) ≤ 2)
+    {Y : Scheme} (a b : Y ⟶ V.X) (π ρ : V.X ⟶ Y)
+    (first : a ≫ π = 𝟙 Y) (second : b ≫ ρ = 𝟙 Y)
+    (over : (π ≫ b) ≫ V.structureMap = V.structureMap)
+    (s : Y) (ha : Order.coheight (a s) = p) (hb : Order.coheight (b s) = p)
+    (drop : Order.coheight (b (π (b s))) ≠ p)
+    (live : (H).cycleClass p (codimensionPointCycle V.X p ⟨b s,hb⟩) ≠ 0) :
+    ∃ C : RealizedCorrespondenceKrylovCertificate V H p,
+      C.word = [(1,canonicalGraphLetter inp V ⟨π ≫ b,over⟩ p)] ∧
+      C.seedCycle = codimensionPointCycle V.X p ⟨a s,ha⟩ ∧ C.IsKrylovCyclic := by
+  let f : ComplexSchemeEndomorphism V := ⟨π ≫ b,over⟩
+  have path : a ≫ f.hom = b := by
+    change a ≫ π ≫ b = b
+    rw [← Category.assoc,first,Category.id_comp]
+  have back : (a ≫ f.hom) ≫ ρ = 𝟙 Y := by rw [path,second]
+  let x : ℕ → CodimensionPoint V.X p := fun j =>
+    if j = 0 then ⟨a s,ha⟩ else ⟨b s,hb⟩
+  refine graph_exit inp V p f 1 bound x ?_ ?_ live drop
+  · intro i hi
+    have : i = 0 := by omega
+    subst i
+    change (a ≫ f.hom) s = b s
+    rw [path]
+  · intro i hi
+    have : i = 0 := by omega
+    subst i
+    change pointResidueWeight f.hom (a s) ≠ 0
+    rw [split_weight a f.hom ρ back s]
+    exact one_ne_zero
+
+#print axioms split_weight
+#print axioms section_reset
+end Split
 end GSTSConstructionField.QuantaFlux.Return
