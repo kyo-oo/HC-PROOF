@@ -76,10 +76,10 @@ theorem map_span_nativeOrbit (z : C) :
     ext y
     simp only [Set.mem_image, Set.mem_range]
     constructor
-    · rintro ⟨w, n, rfl, rfl⟩
+    · rintro ⟨w, ⟨n, rfl⟩, rfl⟩
       exact ⟨n, (hodgeOrbit_eq cl T z n).symm⟩
     · rintro ⟨n, rfl⟩
-      exact ⟨nativeOrbit cl T z n, ⟨n, rfl⟩, hodgeOrbit_eq cl T z n⟩
+      exact ⟨nativeOrbit cl T z n, ⟨n, rfl⟩, (hodgeOrbit_eq cl T z n).symm⟩
   rw [Submodule.map_span, himg]
 
 end Honest
@@ -125,9 +125,9 @@ theorem exists_combination_of_mem_span {ι : Type*} [Fintype ι] (P : ι → C)
       obtain ⟨s, rfl⟩ := hy
       refine ⟨fun t => if t = s then 1 else 0, ?_⟩
       rw [Finset.sum_eq_single_of_mem s (Finset.mem_univ s)]
-      · rw [if_pos rfl, one_smul]
+      · simp
       · intro t _ ht
-        rw [if_neg ht, zero_smul]
+        simp [ht]
   | zero => exact ⟨0, by simp⟩
   | add x y _ _ ihx ihy =>
       obtain ⟨w, hw⟩ := ihx
@@ -137,8 +137,11 @@ theorem exists_combination_of_mem_span {ι : Type*} [Fintype ι] (P : ι → C)
   | smul a x _ ih =>
       obtain ⟨w, hw⟩ := ih
       refine ⟨fun t => a * w t, ?_⟩
-      rw [hw, Finset.smul_sum]
-      exact Finset.sum_congr rfl fun t _ => mul_smul a (w t) (P t)
+      simp only
+      calc ∑ s, (a * w s) • P s = ∑ s, a • (w s • P s) :=
+              Finset.sum_congr rfl fun s _ => smul_smul _ _ _
+        _ = a • ∑ s, w s • P s := (Finset.smul_sum _ _ _).symm
+        _ = a • x := by rw [hw]
 
 end Reduction
 

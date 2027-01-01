@@ -2422,4 +2422,17 @@ roots = [
   "GLMProposed.GLMPairC", "GLMProposed.GLMPairD", "GLMProposed.GLMPairE",
   "GLMProposed.GLMPairW3A", "GLMProposed.GLMPairW3Atk",
   "GLMProposed.GLMW51", "GLMProposed.GLMW52", "GLMProposed.GLMW62",
+  "GLMProposed.GLMJanW11", "GLMProposed.GLMJanW12", "GLMProposed.GLMJanW13",
+  "GLMProposed.GLMJanW14", "GLMProposed.GLMJanW16",
+]
+
+# GLM (January closure): owner modules that GLM-PROPOSED files import but that no
+# owner library registered as a lake root (lake then fails with "unknown module
+# prefix"). Registering them here changes no owner library; it only lets `lake build`
+# resolve the imports so that the owner modules are compiled and audited by CI.
+[[lean_lib]]
+name = "GLMOwnerSupportLib"
+roots = [
+  "GSTQuantaFluxClosure", "GSTHodgeWaveAllNGeometricLanding",
+  "GSTNativeActualQFSL", "GSTNativeActualPrimeBank",
 ]

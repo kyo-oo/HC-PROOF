@@ -87,7 +87,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        file: [GLMPairA, GLMPairB, GLMPairW3B, GLMPairW3C, GLMPairW3D, GLMW53]
+        file: [GLMPairA, GLMPairB, GLMPairW3B, GLMPairW3C, GLMPairW3D, GLMW53, GLMJanW12, GLMJanW13, GLMJanW14]
     steps:
       - uses: actions/checkout@v5
       - name: Restore pinned Lean toolchain
@@ -136,12 +136,12 @@ jobs:
     # build cache family restored. The job reports PASS/FAIL and never masks a failure
     # inside an owner module as a GLM pass.
     runs-on: ubuntu-24.04
-    timeout-minutes: 170
+    timeout-minutes: 330
     strategy:
       fail-fast: false
       max-parallel: 3
       matrix:
-        target: [GLMRulingFold, GLMProposed.GLMPairC, GLMProposed.GLMPairD, GLMProposed.GLMPairE, GLMProposed.GLMPairW3A, GLMProposed.GLMPairW3Atk, GLMProposed.GLMW51, GLMProposed.GLMW52, GLMProposed.GLMW62]
+        target: [GLMRulingFold, GLMProposed.GLMPairC, GLMProposed.GLMPairD, GLMProposed.GLMPairE, GLMProposed.GLMPairW3A, GLMProposed.GLMPairW3Atk, GLMProposed.GLMW51, GLMProposed.GLMW52, GLMProposed.GLMW62, GLMProposed.GLMJanW11, GLMProposed.GLMJanW16]
     steps:
       - uses: actions/checkout@v5
       - name: Restore pinned Lean toolchain
@@ -185,7 +185,9 @@ jobs:
             echo "FAIL $T"
             echo "--- first errors (owner modules are reported with their own file names) ---"
             grep -nE 'error:' "$T.log" | awk -F'error: ' '{print $2}' | cut -d: -f1 | sort | uniq -c | sort -rn | head -n 20 || true
-            grep -nE 'error:' "$T.log" | head -n 30 || true
+            grep -nE 'error:' "$T.log" | head -n 40 || true
+            echo "--- error bodies (first 400 lines) ---"
+            grep -nE -A8 'error:' "$T.log" | head -n 400 || true
             exit 1
           fi
       - name: Save GLM build cache

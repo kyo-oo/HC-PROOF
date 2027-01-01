@@ -47,16 +47,15 @@ open GSTGeometricRealizationStage2G GSTClassicalHodgeExactClayStatement
 
 namespace GLMPairC
 
-universe u
-
 variable {V : SmoothProjectiveComplexScheme}
 
 /-- GLM-PROPOSED: the Hodge datum on the same `V` whose cycle-class map is identically
 zero, with the identical analytification and the identical Hodge bigrading. The owner
 names this datum as a refuted G0 candidate
 (`GSTCanonicalGenuineFamily.lean:248-250`, `noOrbitLawForZeroCycleClass`); here it serves
-only as a witness that the cycle-class field is independent of the topological space. -/
-def zeroDatum (H : HodgeBigradedBettiData V) : HodgeBigradedBettiData V where
+only as a witness that the cycle-class field is independent of the topological space.
+`noncomputable`: `codimensionCycles` is the owner's noncomputable module. -/
+noncomputable def zeroDatum (H : HodgeBigradedBettiData V) : HodgeBigradedBettiData V where
   analytification := H.analytification
   hodgeBigrading := H.hodgeBigrading
   cycleClass := fun p => 0
@@ -80,6 +79,12 @@ theorem zeroDatum_range (H : HodgeBigradedBettiData V) (p : ℕ) :
     LinearMap.range ((zeroDatum H).cycleClass p) = ⊥ := by
   rw [zeroDatum_cycleClass, LinearMap.range_zero]
 
+/-- GLM-PROPOSED: the zero datum's cycle class of every native cycle is zero. -/
+theorem zeroDatum_apply (H : HodgeBigradedBettiData V) (p : ℕ)
+    (Z : codimensionCycles V.X p) :
+    (zeroDatum H).cycleClass p Z = 0 :=
+  LinearMap.congr_fun (zeroDatum_cycleClass H p) Z
+
 /-- GLM-PROPOSED: for the zero datum, "a native codimension-p cycle with class alpha
 exists" is equivalent to "alpha is zero". -/
 theorem zeroDatum_birth_iff_zero (H : HodgeBigradedBettiData V) (p : ℕ)
@@ -87,28 +92,32 @@ theorem zeroDatum_birth_iff_zero (H : HodgeBigradedBettiData V) (p : ℕ)
     (∃ Z : codimensionCycles V.X p, (zeroDatum H).cycleClass p Z = alpha) ↔ alpha = 0 := by
   constructor
   · rintro ⟨Z, hZ⟩
-    rw [zeroDatum_cycleClass, LinearMap.zero_apply] at hZ
+    rw [zeroDatum_apply] at hZ
     exact hZ.symm
-  · rintro rfl
+  · intro h
     refine ⟨0, ?_⟩
-    rw [zeroDatum_cycleClass, LinearMap.zero_apply]
+    rw [zeroDatum_apply, h]
 
 /-- GLM-PROPOSED (no birth from the space alone). Let `P` be ANY property of the bare
-topological space. If `P` holds of the analytification of `H`, and if from `P` one could
-derive — uniformly for every Hodge datum `Q` on the same `V` with the same
-analytification — the per-weight surjectivity
+topological space (the analytification's space lives in `TopCat`, universe 0). If `P`
+holds of the analytification of `H`, and if from `P` one could derive — uniformly for
+every Hodge datum `Q` on the same `V` with the same analytification — the per-weight
+surjectivity
 `rationalHodgeSubspace (Q.hodgeBigrading p) ≤ LinearMap.range (Q.cycleClass p)`, then the
 rational Hodge fibre of `H` at `p` is trivial. A derivation that inspects `Q.cycleClass`
 is not a consequence of the Čech / normal-chart cone: no file of that cone mentions the
 cycle-class map. -/
 theorem space_only_premise_forces_trivial_fibre
-    (P : TopCat.{u} → Prop) (H : HodgeBigradedBettiData V) (p : ℕ)
+    (P : TopCat → Prop) (H : HodgeBigradedBettiData V) (p : ℕ)
     (hP : P H.analytification.space)
     (himp : ∀ Q : HodgeBigradedBettiData V, Q.analytification = H.analytification →
         P Q.analytification.space →
         rationalHodgeSubspace (Q.hodgeBigrading p) ≤ LinearMap.range (Q.cycleClass p)) :
     rationalHodgeSubspace (H.hodgeBigrading p) = ⊥ := by
-  have hle := himp (zeroDatum H) (zeroDatum_analytification H) hP
+  have hP0 : P (zeroDatum H).analytification.space := by
+    rw [zeroDatum_analytification]
+    exact hP
+  have hle := himp (zeroDatum H) (zeroDatum_analytification H) hP0
   rw [zeroDatum_hodgeBigrading, zeroDatum_cycleClass, LinearMap.range_zero] at hle
   exact le_antisymm hle bot_le
 

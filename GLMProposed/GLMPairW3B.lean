@@ -62,7 +62,7 @@ noncomputable def word (c a b : ℚ) : Module.End ℚ Wit :=
 def seed : Wit := ![1, 0, 0]
 
 /-- The old orbit: `x 0 = seed`, `x (n+1) = X (x n)`. -/
-def oldOrbit : ℕ → Wit
+noncomputable def oldOrbit : ℕ → Wit
   | 0 => seed
   | n + 1 => X (oldOrbit n)
 
@@ -96,7 +96,8 @@ theorem commutator_apply_eq (c a b c' a' b' : ℚ) (w : Wit) :
 /-- Operator form: the licensed algebra is commutative. -/
 theorem commutator_eq_zero (c a b c' a' b' : ℚ) :
     word c a b * word c' a' b' = word c' a' b' * word c a b := by
-  ext w
+  apply LinearMap.ext
+  intro w
   rw [Module.End.mul_apply, Module.End.mul_apply, commutator_apply_eq c a b c' a' b' w]
 
 /-- The supplied hypothesis `live` of GSTQuantaFluxEscape.lean:50 and :79-80
@@ -160,7 +161,7 @@ theorem Y_seed_not_mem_span : Y seed ∉ Submodule.span ℚ (Set.range oldOrbit)
 /-- Consequently the old span is not the whole fibre. -/
 theorem old_span_ne_top : Submodule.span ℚ (Set.range oldOrbit) ≠ ⊤ := by
   intro h
-  exact Y_seed_not_mem_span (by rw [h]; exact Submodule.mem_top _)
+  exact Y_seed_not_mem_span (by rw [h]; exact Submodule.mem_top)
 
 /-- The escape vector is a raw image of one licensed word at the old seed, and the
 commutator reading of that word with the old word is zero. -/
