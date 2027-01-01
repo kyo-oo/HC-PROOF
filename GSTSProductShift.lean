@@ -138,4 +138,185 @@ theorem product_orbit [FiniteDimensional ℚ (U)] (bound : Module.finrank ℚ (U
 #print axioms next_axis
 #print axioms edge_weight
 #print axioms product_orbit
+
+/-! ## Independent control of every axis by genuine graphs -/
+open GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra
+open GSTSConstructionField.QuantaFlux.UniversalRead GSTNativeActualPulseRange
+open GSTGeometricRealizationStage2F
+
+def takeCoord (i : Fin (n+1)) : V.X ⟶ Y := e.hom ≫ coord σ (n+1) i
+
+/-- Read coordinate i and put it in slot j. Reset every other coordinate. -/
+def route (i j : Fin (n+1)) : ComplexSchemeEndomorphism V where
+  hom := takeCoord σ n V e i ≫ along σ c hc n V e j.val
+  over_base := by
+    unfold takeCoord along
+    rw [← baseEq,Category.assoc,Category.assoc,Category.assoc,e.inv_hom_id_assoc,
+      axis_base,coord_over]
+
+theorem reset_axis (j : ℕ) :
+    (σ ≫ c) ≫ axis σ c hc n j = axis σ c hc n (n+1) := by
+  apply world_hom_ext σ (n+1)
+  · rw [Category.assoc,axis_base,axis_base,Category.assoc,hc,Category.comp_id]
+  intro i
+  rw [Category.assoc,axis_coord,axis_coord,if_neg (Nat.ne_of_lt i.isLt)]
+  split
+  · rw [Category.comp_id]
+  · rw [Category.assoc,← Category.assoc c σ c,hc,Category.id_comp]
+
+theorem route_hit (i j : Fin (n+1)) :
+    along σ c hc n V e i.val ≫ (route σ c hc n V e baseEq i j).hom =
+      along σ c hc n V e j.val := by
+  change along σ c hc n V e i.val ≫ (e.hom ≫ coord σ (n+1) i) ≫ along σ c hc n V e j.val = _
+  rw [← Category.assoc,section_on_X σ c hc n V e i.val (Nat.le_of_lt_succ i.isLt),
+    Category.id_comp]
+
+theorem route_miss (i j k : Fin (n+1)) (h : k ≠ i) :
+    along σ c hc n V e k.val ≫ (route σ c hc n V e baseEq i j).hom =
+      along σ c hc n V e (n+1) := by
+  have ne : i.val ≠ k.val := fun he => h (Fin.ext he.symm)
+  change (axis σ c hc n k.val ≫ e.inv) ≫ (e.hom ≫ coord σ (n+1) i) ≫
+    axis σ c hc n j.val ≫ e.inv = _
+  rw [Category.assoc,Category.assoc,e.inv_hom_id_assoc,← Category.assoc,
+    axis_coord,if_neg ne,← Category.assoc,reset_axis]
+  rfl
+
+variable (s : Y) (grade : ∀ j ≤ n, Order.coheight (along σ c hc n V e j s) = p)
+  (drop : Order.coheight (along σ c hc n V e (n+1) s) ≠ p)
+
+def axisPoint (i : Fin (n+1)) : CodimensionPoint V.X p :=
+  ⟨along σ c hc n V e i.val s,grade i.val (Nat.le_of_lt_succ i.isLt)⟩
+
+def axisCycle (i : Fin (n+1)) : codimensionCycles V.X p :=
+  codimensionPointCycle V.X p (axisPoint σ c hc n V e p s grade i)
+
+def axisLetter (i j : Fin (n+1)) : RealizedFiniteClosedCorrespondence V H p :=
+  canonicalGraphLetter inp V (route σ c hc n V e baseEq i j) p
+
+local notation "z" => axisCycle σ c hc n V e p s grade
+local notation "L" => axisLetter σ c hc n V e baseEq inp p
+local notation "E" => RationalSingularCohomology (inp.analytification V) (2*p)
+
+include drop in
+theorem unit_action (i j k : Fin (n+1)) :
+    (L i j).cohomologyOperator ((H).cycleClass p (z k)) =
+      if k = i then (H).cycleClass p (z j) else 0 := by
+  let f := route σ c hc n V e baseEq i j
+  let a := axisPoint σ c hc n V e p s grade
+  by_cases same : k = i
+  · subst k
+    rw [if_pos rfl]
+    have image : f.hom (a i).val = (a j).val := by
+      change (along σ c hc n V e i.val ≫ (route σ c hc n V e baseEq i j).hom) s = _
+      rw [route_hit]
+      rfl
+    have back : (along σ c hc n V e i.val ≫ f.hom) ≫
+        (e.hom ≫ coord σ (n+1) j) = 𝟙 Y := by
+      unfold f
+      rw [route_hit]
+      exact section_on_X σ c hc n V e j.val (Nat.le_of_lt_succ j.isLt)
+    have wt : pointResidueWeight f.hom (a i).val = 1 :=
+      split_weight _ _ _ back s
+    have step := atom_step inp V p f (a i) (a j) image
+    rw [wt,one_smul] at step
+    exact step
+  · rw [if_neg same]
+    apply atom_exit inp V p f (a k)
+    change Order.coheight ((along σ c hc n V e k.val ≫
+      (route σ c hc n V e baseEq i j).hom) s) ≠ p
+    rw [route_miss σ c hc n V e baseEq i j k same]
+    exact drop
+
+#print axioms unit_action
+
+variable (j₀ : Fin (n+1)) (live : (H).cycleClass p (z j₀) ≠ 0)
+
+include baseEq drop j₀ live in
+theorem axes_independent :
+    LinearIndependent ℚ (fun i : Fin (n+1) => (H).cycleClass p (z i)) := by
+  apply Fintype.linearIndependent_iff.mpr
+  intro a ha i
+  have h := congrArg (L i j₀).cohomologyOperator ha
+  rw [map_sum,map_zero] at h
+  simp only [map_smul,unit_action σ c hc n V e baseEq inp p s grade drop] at h
+  have one : a i • (H).cycleClass p (z j₀) = 0 := by
+    rw [Finset.sum_eq_single i] at h
+    · simpa only [if_true] using h
+    · intro j _ ne
+      simp [ne]
+    · simp
+  exact (smul_eq_zero.mp one).resolve_right live
+
+include baseEq drop j₀ live in
+theorem axes_span [FiniteDimensional ℚ (U)] (bound : Module.finrank ℚ (U) ≤ n+1) :
+    Submodule.span ℚ (Set.range (fun i => (H).cycleClass p (z i))) = U := by
+  apply Submodule.eq_of_le_of_finrank_le
+  · apply Submodule.span_le.mpr
+    rintro _ ⟨i,rfl⟩
+    exact canonical_algebraic_is_hodge inp V p _
+  · have size := finrank_span_eq_card
+      (axes_independent σ c hc n V e baseEq inp p s grade drop j₀ live)
+    rw [size,Fintype.card_fin]
+    exact bound
+
+include baseEq drop j₀ live in
+/-- Independent axis routing compiles any Hodge-preserving map on the
+native range. The word is a finite sum of actual signed correspondences. -/
+theorem compile_axes [FiniteDimensional ℚ (U)] (bound : Module.finrank ℚ (U) ≤ n+1)
+    (T : Module.End ℚ E) (preserve : ∀ y ∈ U, T y ∈ U) :
+    ∃ W : RealizedCorrespondenceWord V H p,
+      ∀ a : codimensionCycles V.X p,
+        (realizedWordPair W).cohomologyOperator ((H).cycleClass p a) =
+          T ((H).cycleClass p a) := by
+  have full := axes_span σ c hc n V e baseEq inp p s grade drop j₀ live bound
+  let D := responses H p (z)
+  have place (i : Fin (n+1)) : (U) ≤ D.comap (slot H p i) := by
+    rw [← full]
+    apply Submodule.span_le.mpr
+    rintro _ ⟨j,rfl⟩
+    change slot H p i ((H).cycleClass p (z j)) ∈ D
+    refine ⟨[(1,L i j)],?_⟩
+    change readout H p (z) ((1 : ℚ) • (L i j).cohomologyOperator + 0) = _
+    rw [one_smul,add_zero]
+    funext k
+    exact unit_action σ c hc n V e baseEq inp p s grade drop i j k
+  let w := readout H p (z) T
+  have eq : (∑ i : Fin (n+1), slot H p i (w i)) = w := by
+    funext j
+    simp [Finset.sum_apply,slot]
+  have mem : w ∈ D := by
+    rw [← eq]
+    apply Submodule.sum_mem
+    intro i _
+    exact place i (preserve _ (canonical_algebraic_is_hodge inp V p (z i)))
+  obtain ⟨W,hW⟩ := mem
+  have bank : Bank H p (z) := by
+    constructor
+    · intro i
+      exact ⟨genuine_atom_mem V p _,Or.inr ⟨axisPoint σ c hc n V e p s grade i,Or.inl rfl⟩⟩
+    · intro P hp
+      apply le_trans (native_le inp V p)
+      rw [← full]
+      apply Submodule.span_le.mpr
+      rintro _ ⟨i,rfl⟩
+      exact hp i
+  exact ⟨W,all_cycles H p (z) bank _ T hW⟩
+
+include baseEq drop j₀ live in
+/-- All reads, all output cycles, all native inputs. The scalar read is
+chosen before the word and needs no separate geometric realization. -/
+theorem every_read [FiniteDimensional ℚ (U)] (bound : Module.finrank ℚ (U) ≤ n+1)
+    (r : E →ₗ[ℚ] ℚ) (b : codimensionCycles V.X p) :
+    ∃ W : RealizedCorrespondenceWord V H p,
+      ∀ a : codimensionCycles V.X p,
+        (realizedWordPair W).cohomologyOperator ((H).cycleClass p a) =
+          r ((H).cycleClass p a) • (H).cycleClass p b := by
+  exact compile_axes σ c hc n V e baseEq inp p s grade drop j₀ live bound
+    (r.smulRight ((H).cycleClass p b))
+    (fun y _ => Submodule.smul_mem _ (r y) (canonical_algebraic_is_hodge inp V p b))
+
+#print axioms axes_independent
+#print axioms axes_span
+#print axioms compile_axes
+#print axioms every_read
 end GSTSConstructionField.QuantaFlux.ProductShift
