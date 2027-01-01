@@ -60,7 +60,7 @@ theorem agree_of_agree_on_points (T : E →ₗ[ℚ] E) (r : E →ₗ[ℚ] ℚ) (
   | mem x hx => exact h x hx
   | zero => simp
   | add x y _ _ hx hy => simp only [map_add, hx, hy, add_smul]
-  | smul a x _ hx => simp only [map_smul, hx, smul_smul, mul_comm]
+  | smul a x _ hx => simp only [map_smul, hx, smul_smul, smul_eq_mul]
 
 /-- **Hodge preservation of the scalar word.** If the fixed class `w` is Hodge (`w ∈ U`), the
 scalar word sends EVERY class into `U`. Only `cl c` is assumed Hodge — nothing is assumed of

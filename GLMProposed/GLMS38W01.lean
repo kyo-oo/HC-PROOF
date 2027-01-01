@@ -1,0 +1,133 @@
+import GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra
+import GSTClassicalHodgeCoherentNativeDescent
+
+/-!
+# GLM-PROPOSED — LEAN-UNCHECKED (session 038, W1)
+
+The typed target of session 038 on the ORIGINAL `X = V.X`, with the owner's cycle and
+pair definitions, plus the linear-extension lemma "point identities suffice".
+
+* `codimensionCycles V.X p` is a `Submodule ℚ (AlgebraicCycle V.X ℚ)` (Stage 2D :42);
+  its elements are actual native rational cycles supported on coheight-`p` points.
+* An ACTUAL codimension-`p` point is `x : CodimensionPoint V.X p` (a coheight-`p` point
+  of `V.X`, Stage 2D-presentation :33) with unit cycle `codimensionPointCycle V.X p x`.
+* By the owner's `finiteNativeEquiv V p` the unit point cycles span the whole submodule,
+  so identities on point cycles extend to EVERY actual codimension-`p` cycle (no
+  off-range statement is made anywhere).
+-/
+
+
+open GSTProjectiveOverC
+open AlgebraicGeometry
+open GSTGeometricRealizationStage2D
+open GSTGeometricRealizationStage2G
+open GSTNativeCodimensionCyclePresentation
+open GSTClassicalHodgeCycleOperatorNaturality
+open GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra
+open GSTClassicalHodgeCoherentNativeDescent
+
+namespace GLMS38W01
+
+variable {V : SmoothProjectiveComplexScheme} {H : HodgeBigradedBettiData V} {p : ℕ}
+
+/-- **The typed target** (session 038). On the original `X = V.X`: actual cycles
+`B c`, with `cl B ≠ 0`, `cl c ≠ 0`, `cl c` Hodge, ONE read `r` and ONE realized word
+`W` (owner's `RealizedCorrespondenceWord`) such that `r (cl B) ≠ 0` and the point
+identity holds at EVERY actual codimension-`p` point of `V.X`. -/
+structure Deliverable (V : SmoothProjectiveComplexScheme) (H : HodgeBigradedBettiData V)
+    (p : ℕ) : Prop where
+  B : codimensionCycles V.X p
+  c : codimensionCycles V.X p
+  hB : H.cycleClass p B ≠ 0
+  hc : H.cycleClass p c ≠ 0
+  hcHodge : H.cycleClass p c ∈ rationalHodgeSubspace (H.hodgeBigrading p)
+  r : RationalSingularCohomology H.analytification (2 * p) →ₗ[ℚ] ℚ
+  W : RealizedCorrespondenceWord V H p
+  hrB : r (H.cycleClass p B) ≠ 0
+  point_identity : ∀ x : CodimensionPoint V.X p,
+    (realizedWordPair W).cohomologyOperator (H.cycleClass p (codimensionPointCycle V.X p x)) =
+      r (H.cycleClass p (codimensionPointCycle V.X p x)) • H.cycleClass p c
+
+/-- Every actual codimension-`p` cycle is a finite ℚ-combination of genuine unit
+point cycles: the unit point cycles span the whole Stage-2D submodule (owner's
+compact presentation equivalence `finiteNativeEquiv V p`). -/
+theorem pointCycles_span (V : SmoothProjectiveComplexScheme) (p : ℕ) :
+    codimensionCycles V.X p ≤
+      Submodule.span ℚ
+        (Set.range fun x : CodimensionPoint V.X p =>
+          (codimensionPointCycle V.X p x : AlgebraicCycle V.X ℚ)) := by
+  intro Z hZ
+  obtain ⟨φ, hφ⟩ := (finiteNativeEquiv V p).surjective Z
+  have heq : (finiteNativeEquiv V p φ : codimensionCycles V.X p) =
+      realizeFiniteCodimensionPresentation V.X p φ :=
+    GSTClassicalHodgePointKernelOperatorLift.realizePresentationLinear_apply V.X p φ
+  rw [← hφ, heq]
+  simp only [realizeFiniteCodimensionPresentation, AddMemClass.coe_sum, AddMemClass.coe_smul]
+  exact Submodule.sum_mem _ fun x _ =>
+    Submodule.smul_mem _ _ (Submodule.subset_span ⟨x.1, rfl⟩)
+
+/-- **Point identities suffice.** If a ℚ-linear operator `T` (e.g. the cohomology
+operator of a realized word) and a read `r` satisfy the point identity at every
+genuine codimension-`p` point, they satisfy it on EVERY actual codimension-`p` cycle. -/
+theorem point_identity_extends
+    (T : RationalSingularCohomology H.analytification (2 * p) →ₗ[ℚ]
+      RationalSingularCohomology H.analytification (2 * p))
+    (r : RationalSingularCohomology H.analytification (2 * p) →ₗ[ℚ] ℚ)
+    (c : codimensionCycles V.X p)
+    (hpoint : ∀ x : CodimensionPoint V.X p,
+      T (H.cycleClass p (codimensionPointCycle V.X p x)) =
+        r (H.cycleClass p (codimensionPointCycle V.X p x)) • H.cycleClass p c)
+    (Z : codimensionCycles V.X p) :
+    T (H.cycleClass p Z) = r (H.cycleClass p Z) • H.cycleClass p c := by
+  let cl : AlgebraicCycle V.X ℚ →ₗ[ℚ]
+      RationalSingularCohomology H.analytification (2 * p) :=
+    (H.cycleClass p).comp (codimensionCycles V.X p).subtype
+  have key : ∀ x : AlgebraicCycle V.X ℚ, x ∈ codimensionCycles V.X p →
+      T (cl x) = r (cl x) • H.cycleClass p c := by
+    intro x hx
+    refine Submodule.span_induction ?_ ?_ ?_ ?_ (pointCycles_span V p hx)
+    · intro y hy
+      obtain ⟨z, rfl⟩ := hy
+      exact hpoint z
+    · simp
+    · intro y z _ _ hy hz
+      simp only [map_add]
+      rw [add_smul, hy, hz]
+    · intro a y _ hy
+      simp only [map_smul]
+      rw [hy, smul_smul]
+  exact key Z.1 Z.2
+
+/-- On a realized word the point identity extends to all actual cycles. -/
+theorem realizedWord_point_identity_extends
+    (r : RationalSingularCohomology H.analytification (2 * p) →ₗ[ℚ] ℚ)
+    (c : codimensionCycles V.X p) (W : RealizedCorrespondenceWord V H p)
+    (hpoint : ∀ x : CodimensionPoint V.X p,
+      (realizedWordPair W).cohomologyOperator (H.cycleClass p (codimensionPointCycle V.X p x)) =
+        r (H.cycleClass p (codimensionPointCycle V.X p x)) • H.cycleClass p c)
+    (Z : codimensionCycles V.X p) :
+    (realizedWordPair W).cohomologyOperator (H.cycleClass p Z) =
+      r (H.cycleClass p Z) • H.cycleClass p c :=
+  point_identity_extends (realizedWordPair W).cohomologyOperator r c hpoint Z
+
+/-- The delivered word agrees with `r (·) • cl c` on the WHOLE cycle-class range. -/
+theorem Deliverable.onRange (h : Deliverable V H p) :
+    ∀ Z : codimensionCycles V.X p,
+      (realizedWordPair h.W).cohomologyOperator (H.cycleClass p Z) =
+        h.r (H.cycleClass p Z) • H.cycleClass p h.c :=
+  realizedWord_point_identity_extends h.r h.c h.W h.point_identity
+
+/-- Corollary (d): the delivered word reads `B` with a NONZERO Hodge output
+`r (cl B) • cl c`, although `r ⊗ cl c` is realized on the whole cycle-class range. -/
+theorem Deliverable.cohomologyOutput_ne_zero (h : Deliverable V H p) :
+    (realizedWordPair h.W).cohomologyOperator (H.cycleClass p h.B) ≠ 0 := by
+  rw [h.onRange h.B]
+  exact smul_ne_zero h.hrB h.hc
+
+#print axioms pointCycles_span
+#print axioms point_identity_extends
+#print axioms realizedWord_point_identity_extends
+#print axioms Deliverable.onRange
+#print axioms Deliverable.cohomologyOutput_ne_zero
+
+end GLMS38W01

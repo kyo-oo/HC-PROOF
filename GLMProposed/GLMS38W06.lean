@@ -1,0 +1,261 @@
+import GSTSWordFusion
+import GSTClassicalHodgeCoherentNativeDescent
+
+/-!
+# GLM-PROPOSED — LEAN-UNCHECKED (session 038, W6)
+
+Realizing the signed word `v ↦ r v • cl c` on genuine atoms (assignment 6).
+
+* `PointIdentityToWord V H p` — THE MISSING INPUT, stated as a definition (never an axiom):
+  for every read `r` and every actual cycle `c` with Hodge class, SOME owner word
+  `W : RealizedCorrespondenceWord V H p` satisfies the point identity
+  `T_W (cl (pt x)) = r (cl (pt x)) • cl c` at every genuine codimension-`p` point `x`.
+* `word_of_carrier` — a SINGLE genuine carrier `K` with `K.RealizesAmbientOnPoints (r ⊗ cl c)`
+  already gives a word with EXACT cohomology operator `r ⊗ cl c` (no `point_adjust` needed).
+  This is the owner's letter constructor `⟨K, T, h⟩` plus `operatorPair_cohomology` (rfl).
+* `word_eval_of_letters` / `pointIdentityToWord_of_letters` — finitely many carriers whose
+  weighted point actions compose to `r ⊗ cl c` give the point identity (matrix-unit supply).
+* `licensed_of_pointIdentityToWord` — owner's `point_adjust` (GSTSWordFusion.lean:572-580):
+  point identity + ONE realized letter ⇒ `licensed H p (r ⊗ cl c)` (exact operator, Hodge stable).
+* `point_identity_extends` (reproof of W1) and `exists_deliverable_of_pointIdentityToWord`:
+  the ASSEMBLY THEOREM `PointIdentityToWord V H p → ∀ B c, cl B ≠ 0 → cl c ≠ 0 → cl c Hodge →
+  Deliverable`, with the read produced by separation on `cl B ≠ 0`.
+-/
+
+set_option maxHeartbeats 1000000
+
+open GSTProjectiveOverC
+open AlgebraicGeometry
+open GSTGeometricRealizationStage2D
+open GSTGeometricRealizationStage2G
+open GSTNativeCodimensionCyclePresentation
+open GSTClassicalHodgeCycleOperatorNaturality
+open GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra
+open GSTClassicalHodgeCoherentNativeDescent
+open GSTClassicalHodgeFiniteClosedCorrespondence
+open GSTClassicalHodgeFiniteClosedCorrespondenceOperator
+open GSTPermanentDivision.S
+
+namespace GLMS38W06
+
+variable {V : SmoothProjectiveComplexScheme} {H : HodgeBigradedBettiData V} {p : ℕ}
+
+/-- **THE MISSING INPUT (named `point_identity_to_word`), as a definition.** For every
+read `r` and every actual cycle `c` whose class is Hodge there is an owner word `W` whose
+cohomology operator realizes `v ↦ r v • cl c` on every GENUINE codimension-`p` point. -/
+def PointIdentityToWord (V : SmoothProjectiveComplexScheme) (H : HodgeBigradedBettiData V)
+    (p : ℕ) : Prop :=
+  ∀ (r : RationalSingularCohomology H.analytification (2 * p) →ₗ[ℚ] ℚ)
+    (c : codimensionCycles V.X p),
+    H.cycleClass p c ∈ rationalHodgeSubspace (H.hodgeBigrading p) →
+    ∃ W : RealizedCorrespondenceWord V H p,
+      ∀ x : CodimensionPoint V.X p,
+        (realizedWordPair W).cohomologyOperator (H.cycleClass p (codimensionPointCycle V.X p x)) =
+          r (H.cycleClass p (codimensionPointCycle V.X p x)) • H.cycleClass p c
+
+/-- **A single carrier realizes the signed word exactly.** If the genuine finite closed
+correspondence `K` realizes `r ⊗ cl c` on points, then `W := [(1, ⟨K, r ⊗ cl c, h⟩)]`
+has EXACT cohomology operator `r ⊗ cl c`. This is the term W2 named missing (G7). -/
+theorem word_of_carrier (K : FiniteClosedCorrespondence V)
+    (r : RationalSingularCohomology H.analytification (2 * p) →ₗ[ℚ] ℚ)
+    (c : codimensionCycles V.X p)
+    (h : K.RealizesAmbientOnPoints (H := H) (LinearMap.smulRight r (H.cycleClass p c))) :
+    ∃ W : RealizedCorrespondenceWord V H p,
+      (realizedWordPair W).cohomologyOperator = LinearMap.smulRight r (H.cycleClass p c) := by
+  have h0 : (realizedWordPair ([] : RealizedCorrespondenceWord V H p)).cohomologyOperator = 0 := rfl
+  refine ⟨[(1, ⟨K, LinearMap.smulRight r (H.cycleClass p c), h⟩)], ?_⟩
+  change (1 : ℚ) •
+      (⟨K, LinearMap.smulRight r (H.cycleClass p c), h⟩ :
+        RealizedFiniteClosedCorrespondence V H p).operatorPair.cohomologyOperator +
+      (realizedWordPair []).cohomologyOperator = _
+  rw [operatorPair_cohomology, one_smul, h0, add_zero]
+
+/-- **Evaluation of a word built from finitely many genuine carriers** on a genuine point. -/
+theorem word_eval_of_letters {ι : Type*} (q : ι → ℚ) (K : ι → FiniteClosedCorrespondence V)
+    (T : ι → RationalSingularCohomology H.analytification (2 * p) →ₗ[ℚ]
+      RationalSingularCohomology H.analytification (2 * p))
+    (hK : ∀ i, (K i).RealizesAmbientOnPoints (H := H) (T i)) :
+    ∀ (l : List ι) (x : CodimensionPoint V.X p),
+      (realizedWordPair (l.map fun i => (q i, ⟨K i, T i, hK i⟩))).cohomologyOperator
+          (H.cycleClass p (codimensionPointCycle V.X p x)) =
+        List.sum l (fun i => q i • H.cycleClass p ((K i).nativePointImage p x)) := by
+  intro l
+  induction l with
+  | nil =>
+    intro x
+    change (0 : RationalSingularCohomology H.analytification (2 * p) →ₗ[ℚ]
+      RationalSingularCohomology H.analytification (2 * p)) _ = _
+    simp
+  | cons a l ih =>
+    intro x
+    have h0 : (realizedWordPair ([] : RealizedCorrespondenceWord V H p)).cohomologyOperator = 0 := rfl
+    have ha : (realizedWordPair [(q a, ⟨K a, T a, hK a⟩)]).cohomologyOperator
+        (H.cycleClass p (codimensionPointCycle V.X p x)) =
+        q a • H.cycleClass p ((K a).nativePointImage p x) := by
+      change (q a) •
+          (⟨K a, T a, hK a⟩ : RealizedFiniteClosedCorrespondence V H p).operatorPair.cohomologyOperator
+            (H.cycleClass p (codimensionPointCycle V.X p x)) +
+          (realizedWordPair []).cohomologyOperator _ = _
+      rw [operatorPair_cohomology, hK a x, h0, zero_add]
+    change (realizedWordPair [(q a, ⟨K a, T a, hK a⟩)]).cohomologyOperator
+        (H.cycleClass p (codimensionPointCycle V.X p x)) +
+      (realizedWordPair (List.map (fun i => (q i, ⟨K i, T i, hK i⟩)) l)).cohomologyOperator
+        (H.cycleClass p (codimensionPointCycle V.X p x)) = _
+    rw [ha, ih x, List.sum_cons]
+
+/-- **Finitely many carriers composing to the signed word on points give the point identity**
+(the matrix-unit supply of W3, in the owner's carrier language). -/
+theorem pointIdentityToWord_of_letters
+    (supply : ∀ (r : RationalSingularCohomology H.analytification (2 * p) →ₗ[ℚ] ℚ)
+      (c : codimensionCycles V.X p), H.cycleClass p c ∈ rationalHodgeSubspace (H.hodgeBigrading p) →
+      ∃ (ι : Type) (l : List ι) (q : ι → ℚ) (K : ι → FiniteClosedCorrespondence V)
+        (T : ι → RationalSingularCohomology H.analytification (2 * p) →ₗ[ℚ]
+          RationalSingularCohomology H.analytification (2 * p)),
+        (∀ i, (K i).RealizesAmbientOnPoints (H := H) (T i)) ∧
+        ∀ x : CodimensionPoint V.X p,
+          List.sum l (fun i => q i • H.cycleClass p ((K i).nativePointImage p x)) =
+            r (H.cycleClass p (codimensionPointCycle V.X p x)) • H.cycleClass p c) :
+    PointIdentityToWord V H p := by
+  intro r c hc
+  obtain ⟨ι, l, q, K, T, hK, hsum⟩ := supply r c hc
+  exact ⟨l.map fun i => (q i, ⟨K i, T i, hK i⟩),
+    fun x => word_eval_of_letters q K T hK l x |>.trans (hsum x)⟩
+
+/-- **One carrier per read is enough** (special case of the letter supply). -/
+theorem pointIdentityToWord_of_carrier
+    (supply : ∀ (r : RationalSingularCohomology H.analytification (2 * p) →ₗ[ℚ] ℚ)
+      (c : codimensionCycles V.X p), H.cycleClass p c ∈ rationalHodgeSubspace (H.hodgeBigrading p) →
+      ∃ K : FiniteClosedCorrespondence V,
+        K.RealizesAmbientOnPoints (H := H) (LinearMap.smulRight r (H.cycleClass p c))) :
+    PointIdentityToWord V H p := by
+  intro r c hc
+  obtain ⟨K, hK⟩ := supply r c hc
+  obtain ⟨W, hW⟩ := word_of_carrier K r c hK
+  refine ⟨W, fun x => ?_⟩
+  rw [hW, LinearMap.smulRight_apply, ← hK x]
+
+/-- **Point identity + one genuine letter ⇒ exact license.** This is the owner's
+`point_adjust` (GSTSWordFusion.lean:572-580): the added letter carries `D - A`, which
+vanishes on every genuine point class, so the off-range part is FREE DATA, the point
+action is NOT changed. Hodge stability follows since `cl c` is Hodge. -/
+theorem licensed_of_pointIdentityToWord (hP : PointIdentityToWord V H p)
+    (hR : Nonempty (RealizedFiniteClosedCorrespondence V H p))
+    (r : RationalSingularCohomology H.analytification (2 * p) →ₗ[ℚ] ℚ)
+    (c : codimensionCycles V.X p)
+    (hcHodge : H.cycleClass p c ∈ rationalHodgeSubspace (H.hodgeBigrading p)) :
+    licensed H p (LinearMap.smulRight r (H.cycleClass p c)) := by
+  obtain ⟨W, hW⟩ := hP r c hcHodge
+  obtain ⟨R⟩ := hR
+  obtain ⟨W', -, hW'⟩ :=
+    GSTSConstructionField.QuantaFlux.Fusion.point_adjust H p
+      (LinearMap.smulRight r (H.cycleClass p c)) W R hW
+  refine ⟨⟨W', hW'⟩, ?_⟩
+  intro y _
+  rw [hW', LinearMap.smulRight_apply]
+  exact (rationalHodgeSubspace (H.hodgeBigrading p)).smul_mem (r y) hcHodge
+
+/-- The typed target (identical to W1's `Deliverable`). -/
+structure Deliverable (V : SmoothProjectiveComplexScheme) (H : HodgeBigradedBettiData V)
+    (p : ℕ) : Prop where
+  B : codimensionCycles V.X p
+  c : codimensionCycles V.X p
+  hB : H.cycleClass p B ≠ 0
+  hc : H.cycleClass p c ≠ 0
+  hcHodge : H.cycleClass p c ∈ rationalHodgeSubspace (H.hodgeBigrading p)
+  r : RationalSingularCohomology H.analytification (2 * p) →ₗ[ℚ] ℚ
+  W : RealizedCorrespondenceWord V H p
+  hrB : r (H.cycleClass p B) ≠ 0
+  point_identity : ∀ x : CodimensionPoint V.X p,
+    (realizedWordPair W).cohomologyOperator (H.cycleClass p (codimensionPointCycle V.X p x)) =
+      r (H.cycleClass p (codimensionPointCycle V.X p x)) • H.cycleClass p c
+
+/-- **Separation:** a nonzero class has a read that sees it (W00 shape). -/
+theorem exists_read_of_ne_zero
+    {E : Type*} [AddCommGroup E] [Module ℚ E] {b : E} (hb : b ≠ 0) :
+    ∃ r : E →ₗ[ℚ] ℚ, r b ≠ 0 := by
+  have hnot : b ∉ (⊥ : Submodule ℚ E) := fun h => hb ((Submodule.mem_bot ℚ).mp h)
+  obtain ⟨r, hr, _⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hnot inferInstance
+  exact ⟨r, hr⟩
+
+/-- **THE ASSEMBLY THEOREM.** From the missing input alone, every pair of actual cycles
+`B c` with `cl B ≠ 0`, `cl c ≠ 0`, `cl c` Hodge, is delivered: the read is the separator
+of `cl B`, the word is the one supplied for that read. Nothing is assumed of `B`. -/
+theorem exists_deliverable_of_pointIdentityToWord (hP : PointIdentityToWord V H p)
+    (B c : codimensionCycles V.X p) (hB : H.cycleClass p B ≠ 0) (hc : H.cycleClass p c ≠ 0)
+    (hcHodge : H.cycleClass p c ∈ rationalHodgeSubspace (H.hodgeBigrading p)) :
+    ∃ h : Deliverable V H p, h.B = B ∧ h.c = c := by
+  obtain ⟨r, hr⟩ := exists_read_of_ne_zero hB
+  obtain ⟨W, hW⟩ := hP r c hcHodge
+  exact ⟨⟨B, c, hB, hc, hcHodge, r, W, hr, hW⟩, rfl, rfl⟩
+
+/-- Every actual codimension-`p` cycle is a finite ℚ-combination of genuine unit point
+cycles (owner's `finiteNativeEquiv V p`; W1 reproved). -/
+theorem pointCycles_span (V : SmoothProjectiveComplexScheme) (p : ℕ) :
+    codimensionCycles V.X p ≤
+      Submodule.span ℚ
+        (Set.range fun x : CodimensionPoint V.X p =>
+          (codimensionPointCycle V.X p x : AlgebraicCycle V.X ℚ)) := by
+  intro Z hZ
+  obtain ⟨φ, hφ⟩ := (finiteNativeEquiv V p).surjective Z
+  have heq : finiteNativeEquiv V p φ = realizeFiniteCodimensionPresentation V.X p φ := rfl
+  rw [← hφ, heq]
+  simp only [realizeFiniteCodimensionPresentation, AddMemClass.coe_sum, AddMemClass.coe_smul]
+  exact Submodule.sum_mem _ fun x _ =>
+    Submodule.smul_mem _ _ (Submodule.subset_span ⟨x.1, rfl⟩)
+
+/-- **Point identities suffice** (W1's `point_identity_extends`, reproved so that this
+file does not depend on W1 compiling). -/
+theorem point_identity_extends
+    (T : RationalSingularCohomology H.analytification (2 * p) →ₗ[ℚ]
+      RationalSingularCohomology H.analytification (2 * p))
+    (r : RationalSingularCohomology H.analytification (2 * p) →ₗ[ℚ] ℚ)
+    (c : codimensionCycles V.X p)
+    (hpoint : ∀ x : CodimensionPoint V.X p,
+      T (H.cycleClass p (codimensionPointCycle V.X p x)) =
+        r (H.cycleClass p (codimensionPointCycle V.X p x)) • H.cycleClass p c)
+    (Z : codimensionCycles V.X p) :
+    T (H.cycleClass p Z) = r (H.cycleClass p Z) • H.cycleClass p c := by
+  let cl : AlgebraicCycle V.X ℚ →ₗ[ℚ]
+      RationalSingularCohomology H.analytification (2 * p) :=
+    (H.cycleClass p).comp (codimensionCycles V.X p).subtype
+  have key : ∀ x : AlgebraicCycle V.X ℚ, x ∈ codimensionCycles V.X p →
+      T (cl x) = r (cl x) • H.cycleClass p c := by
+    intro x hx
+    refine Submodule.span_induction ?_ ?_ ?_ ?_ (pointCycles_span V p hx)
+    · intro y hy
+      obtain ⟨z, rfl⟩ := hy
+      exact hpoint z
+    · simp
+    · intro y z _ _ hy hz
+      simp only [map_add]
+      rw [add_smul, hy, hz]
+    · intro a y _ hy
+      simp only [map_smul]
+      rw [hy, smul_smul]
+  exact key Z.1 Z.2
+
+/-- The delivered word agrees with `r (·) • cl c` on EVERY actual cycle. -/
+theorem Deliverable.onRange (h : Deliverable V H p) (Z : codimensionCycles V.X p) :
+    (realizedWordPair h.W).cohomologyOperator (H.cycleClass p Z) =
+      h.r (H.cycleClass p Z) • H.cycleClass p h.c :=
+  point_identity_extends (realizedWordPair h.W).cohomologyOperator h.r h.c h.point_identity Z
+
+/-- Corollary: the delivered word reads `B` with nonzero Hodge output. -/
+theorem Deliverable.cohomologyOutput_ne_zero (h : Deliverable V H p) :
+    (realizedWordPair h.W).cohomologyOperator (H.cycleClass p h.B) ≠ 0 := by
+  rw [h.onRange h.B]
+  exact smul_ne_zero h.hrB h.hc
+
+end GLMS38W06
+
+#print axioms GLMS38W06.word_of_carrier
+#print axioms GLMS38W06.word_eval_of_letters
+#print axioms GLMS38W06.pointIdentityToWord_of_letters
+#print axioms GLMS38W06.pointIdentityToWord_of_carrier
+#print axioms GLMS38W06.licensed_of_pointIdentityToWord
+#print axioms GLMS38W06.exists_read_of_ne_zero
+#print axioms GLMS38W06.exists_deliverable_of_pointIdentityToWord
+#print axioms GLMS38W06.pointCycles_span
+#print axioms GLMS38W06.point_identity_extends
+#print axioms GLMS38W06.Deliverable.onRange
+#print axioms GLMS38W06.Deliverable.cohomologyOutput_ne_zero
