@@ -727,8 +727,8 @@ theorem canonical_channelCycleData_of_rankTwo_and_gate
       (ClassicalHodgeFiber V
         (canonicalGenuineFamilyOf
           (classicalG0InputsOfFundamentalClassData D hbig spine) V) p) = 1
-  · obtain ⟨d, ⟨b⟩⟩ := hlive
-    obtain ⟨x⟩ := hpts V p hlive hr
+  · obtain ⟨x⟩ := hpts V p hlive hr
+    obtain ⟨d, ⟨b⟩⟩ := hlive
     exact ⟨d, b, record_channel_receipts_of_finrank_one
       D hbig spine V p x hr b⟩
   · exact hch2 V p hlive hr

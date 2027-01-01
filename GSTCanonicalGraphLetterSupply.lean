@@ -222,7 +222,7 @@ theorem end_eq_sum_chartMatrixUnits {d : ℕ} (b : Module.Basis (Fin (d + 1)) �
       exact absurd (Finset.mem_univ _) hcon
   rw [LinearMap.sum_apply, Finset.sum_congr rfl (fun j _ => hinner j)]
   have hs := b.sum_repr (T (b i))
-  simpa only [Module.Basis.coord_apply] using hs
+  simpa only [Module.Basis.coord_apply] using hs.symm
 
 /-- **THE SPANNING THEOREM.**  The chart matrix units of a finite basis span
 the FULL endomorphism algebra.  This is the "unit letters of the fiber basis
@@ -248,8 +248,8 @@ theorem fold_mem_span_chartMatrixUnits {n : ℕ} (b : Module.Basis (Fin (n + 1))
   rw [GSTFiniteLineShiftSupply.fold_eq_sum_shiftLetter b]
   refine Submodule.sum_mem _ fun j _ => ?_
   rw [shiftLetter_eq_chartMatrixUnit]
-  exact Submodule.subset_span (Set.mem_range_self
-    (⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩, ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩))
+  apply Submodule.subset_span
+  exact ⟨(⟨j.val + 1, Nat.succ_lt_succ j.isLt⟩, ⟨j.val, Nat.lt_succ_of_lt j.isLt⟩),rfl⟩
 
 end Abstract
 
@@ -286,7 +286,7 @@ theorem diagUnit_composites_mem_span_diagUnits {d : ℕ}
 
 /-- **THE SEPARATING FUNCTIONAL.**  Every element of the span of the diagonal
 units reads `0` under `T ↦ b.coord 1 (T (b 0))`. -/
-theorem coord_read_zero_of_mem_span_diagUnits {n : ℕ}
+theorem coord_read_zero_of_mem_span_diagUnits {n : ℕ} (hn : 1 ≤ n)
     (b : Module.Basis (Fin (n + 1)) ℚ B)
     {T : Module.End ℚ B}
     (hT : T ∈ Submodule.span ℚ
@@ -320,7 +320,7 @@ theorem fold_not_mem_span_diagUnits {n : ℕ}
     successorFold n b b.coord ∉ Submodule.span ℚ
       (Set.range (fun i : Fin (n + 1) => chartMatrixUnit b i i)) := by
   intro hmem
-  have hz := coord_read_zero_of_mem_span_diagUnits b hmem
+  have hz := coord_read_zero_of_mem_span_diagUnits hn b hmem
   rw [GSTFiniteLineShiftSupply.fold_apply_first hn b] at hz
   rw [GSTFiniteLineShiftSupply.basis_coord_dual b
     (⟨1, by omega⟩ : Fin (n + 1)) (⟨1, by omega⟩ : Fin (n + 1)), if_pos rfl] at hz
@@ -381,9 +381,9 @@ theorem canonicalGraphLetter_maps_algebraicHodgeSubspace
   rcases halpha with ⟨Z, hZ⟩
   refine ⟨⟨(canonicalGraphLetter inp V f p).cohomologyOperator alpha.1, ?_⟩, rfl, ?_⟩
   · rw [← hZ]
-    exact ((canonicalGraphLetter inp V f p).cycleClass_natural Z).symm.trans
-      (canonical_algebraic_is_hodge inp V p
-        ((canonicalGraphLetter inp V f p).geometry.nativeOperator p Z))
+    rw [← (canonicalGraphLetter inp V f p).cycleClass_natural Z]
+    exact canonical_algebraic_is_hodge inp V p
+      ((canonicalGraphLetter inp V f p).geometry.nativeOperator p Z)
   · rw [mem_AlgebraicHodgeSubspace_iff]
     show (canonicalGraphLetter inp V f p).cohomologyOperator alpha.1 ∈
       pointCycleClassSpan p ((canonicalGenuineFamilyOf inp V).cycleClass p)
@@ -489,7 +489,8 @@ theorem canonical_fold_supply_of_shiftLetterSupply
     intro j
     obtain ⟨R, hR, hRop⟩ := hletters j
     rw [← hRop]
-    exact Submodule.subset_span (Set.mem_range_self ⟨R, hR⟩)
+    apply Submodule.subset_span
+    exact ⟨⟨R,hR⟩,rfl⟩
   exact GSTFiniteLineShiftSupply.fold_mem_of_shift_letters b _
     (fun j => GSTFiniteLineShiftSupply.shiftLetter b j) hmem (fun j => rfl)
 
@@ -590,7 +591,8 @@ theorem canonical_supplySpan_eq_top_of_matrixUnitLetters
   refine Submodule.smul_mem _ _ ?_
   obtain ⟨R, hR, hRop⟩ := hunits (j, k)
   rw [← hRop]
-  exact Submodule.subset_span (Set.mem_range_self ⟨R, hR⟩)
+  apply Submodule.subset_span
+  exact ⟨⟨R,hR⟩,rfl⟩
 
 /-- Hence the fold is supplied under matrix-unit letter supply. -/
 theorem canonical_fold_mem_of_matrixUnitLetters

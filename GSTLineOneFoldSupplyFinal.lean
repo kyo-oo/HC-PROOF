@@ -330,7 +330,7 @@ theorem rotPow_basis_cyclic (M : ℕ) [NeZero M]
         ⟨(k.val + (M - 0)) % M, Nat.mod_lt _ (Nat.pos_of_neZero M)⟩⟩
       have hM0 : M - 0 = M := by omega
       have hmod : (k.val + (M - 0)) % M = k.val := by
-        rw [hM0, Nat.add_mod_right, Nat.mod_eq_of_lt k.isLt]
+        rw [hM0, Nat.add_mod_right, Nat.mod_eq_of_lt (lineCastUp_val_lt M k)]
       exact congrArg b (Fin.ext hmod.symm)
   | succ m ih =>
       intro hm k
@@ -433,7 +433,7 @@ theorem shiftLetter_eq_diagUnit_comp_rotPow (M : ℕ) [NeZero M]
         rw [hkM, Nat.mod_self] at hval
         omega
     rw [if_neg hif]
-    exact rfl
+
 
 /-- **THE ESCAPE VERDICT (non-ECS)** — at the non-monogenic range
 (`2 ≤ M`, the basis carrying at least two vectors) the diagonal matrix
@@ -686,10 +686,10 @@ theorem blockPairDiagLetter_hodgeOperator_eq (M : ℕ) [NeZero M]
           ⟨k.val, lineCastUp_val_lt M k⟩,
         if_pos hkc,
         lineOneBasis_coe_pointClass M ω hω ⟨c.val, lineCastDown_val_lt M c⟩]
-    exact congrArg (finiteLinePointClass M (finiteLineWorld M)
-      (finiteLineAnalytificationUnconditional M)
-      (finiteLineAnalytificationUnconditional_space M) ω)
-      (Fin.ext rfl)
+
+
+
+
   · rw [if_neg hk]
     have hkc : ¬ ((⟨k.val, lineCastUp_val_lt M k⟩ : Fin M) = c) := by
       intro hcon
@@ -700,6 +700,7 @@ theorem blockPairDiagLetter_hodgeOperator_eq (M : ℕ) [NeZero M]
         blockPairShiftOperator_pointClass M ω hω c c
           ⟨k.val, lineCastUp_val_lt M k⟩,
         if_neg hkc, Submodule.coe_zero]
+    rfl
 
 /-! ## §4 The word-form composed correction (W5-I's machinery) -/
 

@@ -138,7 +138,7 @@ import GSTBlockPairLetterOperator
 import GSTFiniteLineChartBasis
 import GSTWeaponPackaging
 
-set_option maxHeartbeats 100000000
+set_option maxHeartbeats 1800000
 set_option maxRecDepth 1000000
 
 noncomputable section
@@ -147,6 +147,9 @@ open scoped BigOperators
 open CategoryTheory
 open AlgebraicGeometry
 open GSTProjectiveOverC
+open MvPolynomial
+open GSTGeometricRealizationStage2F GSTFiniteLineRing
+attribute [local instance] MvPolynomial.gradedAlgebra
 open GSTSingularCohomologyMaps
 open GSTClassicalHodgeFiberedCosmology
 open GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra
@@ -217,15 +220,17 @@ noncomputable def projOneGenericPoint : ProjectiveSpectrum (ProjectiveGrading 1)
     exact Ideal.bot_prime
   not_irrelevant_le := by
     intro hle
-    have hmem : (MvPolynomial.X (⟨0, by omega⟩ : Fin 2)) ∈
-        (HomogeneousIdeal.irrelevant (ProjectiveGrading 1)).toIdeal :=
-      HomogeneousIdeal.mem_irrelevant_of_mem (ProjectiveGrading 1) (by omega)
-        ((mem_homogeneousSubmodule _ _).mpr (isHomogeneous_X ℂ ⟨0, by omega⟩))
-    have hle' := HomogeneousIdeal.toIdeal_le_toIdeal_iff.mpr hle
-    have hzero : (MvPolynomial.X (⟨0, by omega⟩ : Fin 2)) ∈
-        (⊥ : HomogeneousIdeal (ProjectiveGrading 1)).toIdeal := hle' hmem
+    have hIT : (HomogeneousIdeal.irrelevant (ProjectiveGrading 1)).toIdeal ≤
+        (⊥ : HomogeneousIdeal (ProjectiveGrading 1)).toIdeal := hle
+    have hx : (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) ℂ) ∈
+        (ProjectiveGrading 1) 1 :=
+      (MvPolynomial.mem_homogeneousSubmodule _ _).mpr (MvPolynomial.isHomogeneous_X ℂ _)
+    have hzero : (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) ℂ) ∈
+        (⊥ : HomogeneousIdeal (ProjectiveGrading 1)).toIdeal :=
+      hIT (HomogeneousIdeal.mem_irrelevant_of_mem (ProjectiveGrading 1)
+        (x := (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) ℂ)) (by decide : (0 : ℕ) < 1) hx)
     rw [HomogeneousIdeal.toIdeal_bot, Submodule.mem_bot] at hzero
-    exact MvPolynomial.X_ne_zero hzero
+    exact MvPolynomial.X_ne_zero (s := (0 : Fin 2)) hzero
 
 /-- **THE BLOCK EMBEDDING'S IDEAL ACTION** (the L1 twin of
 `finiteLineCycle_apply_ideal`, GSTFiniteLineCycleCorrespondenceAction.lean:164-168):
@@ -237,8 +242,7 @@ theorem lineBlockEmbedding_apply_ideal (M : ℕ) (c : Fin M)
     (Q : ProjectiveSpectrum (ProjectiveGrading 1)) :
     ((lineBlockEmbedding M c) Q).asHomogeneousIdeal =
       Q.asHomogeneousIdeal.comap (blockProjGradedHom M c) := by
-  show (((Proj.map (blockProjGradedHom M c) (block_irrelevant_le M c)) Q).asHomogeneousIdeal) =
-      Q.asHomogeneousIdeal.comap (blockProjGradedHom M c) from rfl
+  rfl
 
 /-- **THE COMAP OF THE BOTTOM IDEAL IS THE GENERIC IDEAL.**  The homogeneous
 comap of `⊥` along the graded block retraction is the `c`-th generic
@@ -340,17 +344,17 @@ theorem blockPairCorrespondence_leftFiberFinset_zero (M : ℕ) [NeZero M] (c c' 
     have hηc : η.1 = lineGenericPoint M c := by
       rw [← lineIndexOfGeneric_spec M η, hc]
     ext z
-    simp only [FiniteClosedCorrespondence.mem_leftFiberFinset, Finset.mem_singleton]
+    erw [FiniteClosedCorrespondence.mem_leftFiberFinset, Finset.mem_singleton]
     constructor
     · intro hz
       rw [blockPairCorrespondence_left M c c'] at hz
       have heq : lineBlockEmbedding M c z =
           lineBlockEmbedding M c projOneGenericPoint := by
-        rw [hz, hηc, ← lineBlockEmbedding_genericPoint M c]
+        erw [hz, hηc, ← lineBlockEmbedding_genericPoint M c]
       exact lineBlockEmbedding_injective M c heq
     · intro hz
       rw [blockPairCorrespondence_left M c c']
-      rw [hz, lineBlockEmbedding_genericPoint M c]
+      erw [hz, lineBlockEmbedding_genericPoint M c]
       exact hηc.symm
   · rw [if_neg hc]
     have hηi : η.1 = lineGenericPoint M (lineIndexOfGeneric M η) :=
@@ -361,7 +365,7 @@ theorem blockPairCorrespondence_leftFiberFinset_zero (M : ℕ) [NeZero M] (c c' 
     rw [blockPairCorrespondence_left M c c'] at hz
     have h1 : lineGenericIdeal M c ≤ (lineBlockEmbedding M c z).asHomogeneousIdeal.toIdeal :=
       lineBlockEmbedding_ideal_le_generic M c z
-    rw [hz] at h1
+    erw [hz] at h1
     have h2 : η.1.asHomogeneousIdeal.toIdeal =
         lineGenericIdeal M (lineIndexOfGeneric M η) := by
       rw [hηi]
@@ -382,7 +386,7 @@ noncomputable def lineZeroMatrixUnit (M : ℕ) (c c' : Fin M) :
     simp only [Pi.add_apply, add_smul]
   map_smul' := by
     intro q v
-    simp only [Pi.smul_apply, smul_eq_mul, smul_smul]
+    simp only [Pi.smul_apply, smul_eq_mul, smul_smul, RingHom.id_apply]
 
 /-- **THE KRONECKER RECEIPT ON THE FUNCTION SPACE** — the matrix unit carries
 the `k`-th indicator to the `c'`-th indicator when `k = c`, and kills it
@@ -390,7 +394,7 @@ otherwise. -/
 theorem lineZeroMatrixUnit_single (M : ℕ) (c c' k : Fin M) :
     lineZeroMatrixUnit M c c' (Pi.single k (1 : ℚ)) =
       if k = c then Pi.single c' (1 : ℚ) else 0 := by
-  show (Pi.single k (1 : ℚ)) c • Pi.single c' (1 : ℚ) = _
+  show (Pi.single k (1 : ℚ) : Fin M → ℚ) c • (Pi.single c' (1 : ℚ) : Fin M → ℚ) = _
   rw [Pi.single_apply]
   by_cases h : k = c
   · rw [if_pos h.symm, if_pos h, one_smul]
@@ -477,7 +481,8 @@ theorem lineZeroClass_eq_componentClass (M : ℕ) [NeZero M]
   have hsrc : finiteLineSourceZero M i =
       codimensionPointCycle (finiteLineWorld M).X 0
         ⟨lineGenericPoint M i, lineGenericPoint_coheight M i⟩ := rfl
-  rw [hsrc, hatom, lineIndexOfGeneric_lineGenericPoint M i]
+  rw [hsrc, hatom]
+  erw [lineIndexOfGeneric_lineGenericPoint M i]
 
 /-- **THE BASIS-COE BRIDGE** — the `k`-th weight-`0` chart basis vector's
 underlying class is the `k`-th component class (`lineZeroBasis_apply`
@@ -550,7 +555,7 @@ noncomputable def lineZeroPairLetter (M : ℕ) [NeZero M]
       have htrans : (blockPairCorrespondence M c c').transition 0 η =
           Finsupp.single
             ⟨(blockPairCorrespondence M c c').right projOneGenericPoint, hco⟩ 1 := by
-        rw [FiniteClosedCorrespondence.transition_eq_fiber_sum, hfib,
+        erw [FiniteClosedCorrespondence.transition_eq_fiber_sum, hfib,
           Finset.sum_singleton]
         exact hsingle
       have himg : (blockPairCorrespondence M c c').nativePointImage 0 η =
@@ -559,7 +564,7 @@ noncomputable def lineZeroPairLetter (M : ℕ) [NeZero M]
         show realizeFiniteCodimensionPresentation (finiteLineWorld M).X 0
             ((blockPairCorrespondence M c c').transition 0 η) = _
         rw [htrans, realizeFiniteCodimensionPresentation_single, one_smul]
-      rw [himg, honestCycleClassZero_atom M (finiteLineWorld M)
+      erw [himg, honestCycleClassZero_atom M (finiteLineWorld M)
         (finiteLineAnalytificationUnconditional M)
         (finiteLineAnalytificationUnconditional_space M)
         ⟨(blockPairCorrespondence M c c').right projOneGenericPoint, hco⟩,
@@ -689,9 +694,10 @@ theorem lineZero_fold_supply (M : ℕ) [NeZero M]
     have heq := lineZeroPairLetter_hodgeOperator_eq M ω j
       (lineShiftRead M j) (lineShiftWrite M j) rfl rfl
     rw [← heq]
-    exact Submodule.subset_span (Set.mem_range_self
+    apply Submodule.subset_span
+    exact ⟨
       ⟨lineZeroPairLetter M ω (lineShiftRead M j) (lineShiftWrite M j),
-        lineZeroPairLetter_hodgeCompatible M ω (lineShiftRead M j) (lineShiftWrite M j)⟩)
+        lineZeroPairLetter_hodgeCompatible M ω (lineShiftRead M j) (lineShiftWrite M j)⟩, rfl⟩
   exact fold_mem_of_shift_letters (lineZeroBasis M ω)
     (Submodule.span ℚ (Set.range (fun r :
       {r : RealizedFiniteClosedCorrespondence (finiteLineWorld M)

@@ -342,14 +342,14 @@ theorem projectorWordOp_pow_seed (N : ℕ) [NeZero N] (k : ℕ) :
       -- `sum_repr : ∑ i, (B.repr u) i • B i = u`, so the descent to the
       -- basis expansion is the `←` direction (the engine's `rw [←
       -- B.sum_repr x]`, GSTVandermondeKrylov.lean:293).
-      rw [pow_zero, Module.End.one_apply,
+      erw [pow_zero, Module.End.one_apply,
         ← (finitePointComponentBasis N).sum_repr
           ((finitePointHodgeData N).cycleClass 0 (finitePointAugmentationCycle N))]
       refine Finset.sum_congr rfl fun m _ => ?_
       rw [finitePointComponentBasis_apply N m, pow_zero, one_mul]
       rfl
   | succ k ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, map_sum]
+      erw [pow_succ', Module.End.mul_apply, ih, map_sum]
       refine Finset.sum_congr rfl fun m _ => ?_
       rw [map_smul, projectorWordOp_op_componentClass N m, ← mul_smul]
       congr 1
@@ -436,9 +436,9 @@ theorem componentProjectorColumn_mem_fiber (N : ℕ) [NeZero N] (j : Fin N)
       rationalHodgeSubspace ((finitePointHodgeData N).hodgeBigrading 0) := by
     intro k
     induction k with
-    | zero => rw [pow_zero, Module.End.one_apply]; exact alpha.2
+    | zero => erw [pow_zero, Module.End.one_apply]; exact alpha.2
     | succ k ih =>
-        rw [pow_succ', Module.End.mul_apply]
+        erw [pow_succ', Module.End.mul_apply]
         exact word_hodge_of_weight_zero (projectorWord N (canonicalWordWeight N))
           ⟨(projectorWordOp N ^ k) alpha.1, ih⟩
   have hunf : componentProjectorColumn N j
@@ -446,9 +446,9 @@ theorem componentProjectorColumn_mem_fiber (N : ℕ) [NeZero N] (j : Fin N)
           (GSTVandermondeKrylov.scaledAdjugateRow (canonicalWordWeight N)
             (projectorSeedCoord N) j k) •
           (projectorWordOp N ^ (k : ℕ)) := rfl
-  rw [hunf, LinearMap.sum_apply]
+  erw [hunf, LinearMap.sum_apply]
   refine Submodule.sum_mem _ fun k _ => ?_
-  rw [LinearMap.smul_apply]
+  erw [LinearMap.smul_apply]
   exact Submodule.smul_mem _ _ (hpow (k : ℕ))
 
 /-- **THE `j`-TH NATIVE COMPONENT COLUMN.**  The `j`-th unit point
@@ -510,9 +510,9 @@ theorem nativeComponentColumn_read_eq_adjugate (N : ℕ) [NeZero N] (i j : Fin N
           (GSTVandermondeKrylov.scaledAdjugateRow (canonicalWordWeight N)
             (projectorSeedCoord N) j k) •
           (projectorWordOp N ^ (k : ℕ)) := rfl
-  rw [hunf, LinearMap.sum_apply, map_sum, Finset.sum_apply]
+  erw [hunf, LinearMap.sum_apply, map_sum, Finset.sum_apply]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [LinearMap.smul_apply, hms _ _, Pi.smul_apply, smul_eq_mul,
+  erw [LinearMap.smul_apply, hms _ _, Pi.smul_apply, smul_eq_mul,
     projectorWordOp_pow_seed_read N (k : ℕ) i]
   rw [projectorSeedCoord_eq_one N i, mul_one]
 

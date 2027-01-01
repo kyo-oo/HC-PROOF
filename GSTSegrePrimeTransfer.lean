@@ -177,7 +177,7 @@ theorem quadIdeal_isPrime_of_prime (m : ℕ)
     (GSTQuadricRing.quadIdeal m).IsPrime := by
   show (Ideal.span
     ({GSTQuadricRing.quadricForm m} : Set (GSTQuadricRing.quadRing m))).IsPrime
-  exact Ideal.span_singleton_prime hp.ne_zero hp
+  exact (Ideal.span_singleton_prime hp.ne_zero).mpr hp
 
 /-! ## §2 Receipt C — the m=1 Segre row, from `Prime (quadricForm 1)`
 
@@ -216,7 +216,7 @@ theorem segre_quadric_ring_isPrime_of_prime
       (⊥ : Ideal (GSTQuadricRing.quadQuotient 1)) := by
     refine le_antisymm ?_ bot_le
     rw [Ideal.map_le_iff_le_comap, ← RingHom.ker_eq_comap_bot, Ideal.mk_ker]
-    exact le_rfl
+
   -- C3: the row — ⊥-primality in the quadric quotient, by image-primality.
   have hrow : (⊥ : Ideal (GSTQuadricRing.quadQuotient 1)).IsPrime := by
     rw [← hmapbot]

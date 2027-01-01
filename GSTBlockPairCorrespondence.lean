@@ -103,6 +103,8 @@ open GSTBlockPairCorrespondenceAbstract
 
 namespace GSTBlockPairCorrespondence
 
+attribute [local instance] MvPolynomial.gradedAlgebra
+
 /-! ## §1 The constants triangle of the block retraction -/
 
 /-- **THE BLOCK RETRACTION FIXES THE CONSTANTS** — the degree-zero
@@ -116,7 +118,9 @@ theorem blockProjGradedHom_gradedZero_algebraMap (M : ℕ) (c : Fin M) :
     (gradedZeroHom (blockProjGradedHom M c)).comp
         (algebraMap ℂ (lineGrading M 0)) =
       algebraMap ℂ (ProjectiveGrading 1 0) := by
-  ext r
+  apply RingHom.ext
+  intro r
+  apply Subtype.ext
   have hb : (blockProjQuotAt M c)
       ((algebraMap ℂ (lineGrading M 0) r : lineQuotient M)) =
       ((algebraMap ℂ (ProjectiveGrading 1 0) r : MvPolynomial (Fin 2) ℂ)) := by
@@ -187,8 +191,9 @@ GAP-B `prod.lift` of the design sketch (`GSTFiniteLineShiftSupply.lean`
 two over-base squares of §2. -/
 theorem blockPairCorrespondence_intoProduct (M : ℕ) [NeZero M] (c c' : Fin M) :
     (blockPairCorrespondence M c c').intoProduct =
-      pullback.lift (lineBlockEmbedding M c) (lineBlockEmbedding M c')
-        (by rw [lineBlockEmbedding_over_base M c, lineBlockEmbedding_over_base M c']) :=
+      pairMap (projectiveSpaceToBase 1) (finiteLineWorld M).structureMap
+        (lineBlockEmbedding M c) (lineBlockEmbedding M c')
+        (lineBlockEmbedding_over_base M c) (lineBlockEmbedding_over_base M c') :=
   rfl
 
 /-- **R3 — THE INTO-MAP IS A CLOSED IMMERSION.**  The structure field,
@@ -206,7 +211,7 @@ immersion, hence injective on points, hence each left fiber is a subsingleton. -
 theorem blockPairCorrespondence_leftFiber_finite (M : ℕ) [NeZero M] (c c' : Fin M)
     (x : (finiteLineWorld M).X) :
     ({z : (blockPairCorrespondence M c c').carrier |
-        (blockPairCorrespondence M c c').intoProduct ≫
+        ((blockPairCorrespondence M c c').intoProduct ≫
           fst (finiteLineWorld M)) z = x} : Set
         (blockPairCorrespondence M c c').carrier).Finite :=
   (blockPairCorrespondence M c c').leftFiber_finite x
@@ -265,8 +270,9 @@ finite left fibers.  One application of the abstract
 (GSTBlockPairCorrespondenceAbstract.lean:453-463). -/
 theorem blockPair_intoProduct_isCorrespondence (M : ℕ) [NeZero M] (c c' : Fin M) :
     ∃ into : Proj (ProjectiveGrading 1) ⟶ selfProduct (finiteLineWorld M),
-      into = pullback.lift (lineBlockEmbedding M c) (lineBlockEmbedding M c')
-        (by rw [lineBlockEmbedding_over_base M c, lineBlockEmbedding_over_base M c']) ∧
+      into = pairMap (projectiveSpaceToBase 1) (finiteLineWorld M).structureMap
+        (lineBlockEmbedding M c) (lineBlockEmbedding M c')
+        (lineBlockEmbedding_over_base M c) (lineBlockEmbedding_over_base M c') ∧
       IsClosedImmersion into ∧
       ∀ x : (finiteLineWorld M).X,
         ({z : Proj (ProjectiveGrading 1) | (into ≫ fst (finiteLineWorld M)) z = x} :

@@ -148,6 +148,7 @@ open GSTFiniteWorldCapacityChart
 open GSTProjectiveLinePrimePair
 open GSTProjectiveLinePrimePairTransport
 open GSTBlockPairLetterFiberRows
+attribute [local instance] MvPolynomial.gradedAlgebra
 
 namespace GSTBlockPairLetterFoldSupply
 

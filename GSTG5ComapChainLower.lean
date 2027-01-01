@@ -310,7 +310,7 @@ theorem quadTruncIdealB_eq_comap_map (m : ℕ) {q p : ℕ} (hqp : q ≤ p) :
     Ideal.comap (quadTruncMapB m q)
       (Ideal.map (quadTruncMapB m q) (quadSideIdeal m (quadTruncKeptB m p))) =
       quadSideIdeal m (quadTruncKeptB m p) := by
-  rw [Ideal.comap_map_of_surjective (quadTruncMapB_surjective m q),
+  rw [Ideal.comap_map_of_surjective (quadTruncMapB m q) (quadTruncMapB_surjective m q),
     quadTruncMapB_comap_bot m q]
   exact sup_eq_left.mpr (quadTruncIdealB_mono m hqp)
 
@@ -365,7 +365,7 @@ theorem quadricRulingIdealB_eq_comap_map (m : ℕ) {q : ℕ} (hq : q ≤ m + 1) 
     Ideal.comap (quadTruncMapB m q)
       (Ideal.map (quadTruncMapB m q) (quadricRulingIdealB m)) =
       quadricRulingIdealB m := by
-  rw [Ideal.comap_map_of_surjective (quadTruncMapB_surjective m q),
+  rw [Ideal.comap_map_of_surjective (quadTruncMapB m q) (quadTruncMapB_surjective m q),
     quadTruncMapB_comap_bot m q]
   exact sup_eq_left.mpr (quadTruncIdealB_le_rulingB m hq)
 
@@ -476,7 +476,7 @@ theorem quadTruncTowerPointB_lt (m : ℕ) (QPB : QuadricTruncationPrimalityB m)
         quadSideIdeal m (quadTruncKeptB m k) :=
       (quadricScheme_le_iff_ideal m _ _).mp hbad
     exact hnotmem (hge hmem)
-  refine lt_of_le_not_le ?_ hne
+  refine lt_of_le_not_ge ?_ hne
   exact (quadricScheme_le_iff_ideal m _ _).mpr
     (quadTruncIdealB_mono m (Nat.le_succ k))
 
@@ -487,7 +487,7 @@ point, `coheight = 0` (the landed twin `quadTruncTowerPoint_isMax`,
 theorem quadTruncTowerPointB_isMax (m : ℕ) (QPB : QuadricTruncationPrimalityB m)
     (hm : 0 < m) :
     IsMax (quadTruncTowerPointB m QPB 0 hm) := by
-  intro y
+  intro y _
   exact (quadricScheme_le_iff_ideal m y (quadTruncTowerPointB m QPB 0 hm)).mpr
     (quadTruncIdealB_zero_le m y.asHomogeneousIdeal.toIdeal)
 
@@ -518,13 +518,13 @@ theorem quadTruncTowerPointB_coheight_ge (m : ℕ)
         exact le_rfl
     | succ k ih =>
         intro hk
-        have hprev := ih (Nat.le_of_succ_le_succ hk)
+        have hprev := ih (Nat.le_of_succ_le hk)
         have hlt : quadTruncTowerPointB m QPB (k + 1) (by omega) <
             quadTruncTowerPointB m QPB k (by omega) :=
           quadTruncTowerPointB_lt m QPB (by omega)
         have hone := Order.coheight_add_one_le hlt
         rw [Nat.cast_succ]
-        exact (add_le_add_right hprev 1).trans hone
+        exact (add_le_add_left hprev 1).trans hone
   exact key p (Nat.le_refl p)
 
 /-- **THE SIDE-B RULING POINT SITS STRICTLY BELOW EVERY MIRROR TOWER POINT**
@@ -550,7 +550,7 @@ theorem quadricRulingPointB_lt_truncTowerPointB (m : ℕ)
     have hge : quadricRulingIdealB m ≤ quadSideIdeal m (quadTruncKeptB m q) :=
       (quadricScheme_le_iff_ideal m _ _).mp hbad
     exact hnotmem (hge hmem)
-  refine lt_of_le_not_le ?_ hne
+  refine lt_of_le_not_ge ?_ hne
   exact (quadricScheme_le_iff_ideal m _ _).mpr
     (quadTruncIdealB_le_rulingB m (by omega))
 
@@ -583,9 +583,9 @@ theorem quadricRulingLatticeB_coheight_ge (m : ℕ) [NeZero m]
       quadTruncTowerPointB (k + 1) QPB k (by omega) :=
     quadricRulingPointB_lt_truncTowerPointB (k + 1) QPB (by omega)
   have hone := Order.coheight_add_one_le hrult
-  have htower := quadTruncTowerPointB_coheight_ge (k + 1) QPB (by omega)
+  have htower := quadTruncTowerPointB_coheight_ge (k + 1) QPB (p := k) (by omega)
   rw [Nat.cast_succ]
-  exact (add_le_add_right htower 1).trans hone
+  exact (add_le_add_left htower 1).trans hone
 
 /-- **G5-B's CONJUNCT FIRES FROM THE UPPER BOUND ALONE** — the packaging
 receipt for the chain war's B-side successor: with this module's mirror
@@ -674,11 +674,11 @@ PORT NOTES (the designated repair points, in strike order):
   are `rfl`, so `exact` closes at default transparency; fallback: rewrite
   the goal with the asIdeal receipts first.
 * (P5) the strictness constructors (§2's `⟨_, _⟩` pair — the landed C08
-  shape `GSTG5ComapChain.lean:548-558`; §3's `lt_of_le_not_le` — the landed
+  shape `GSTG5ComapChain.lean:548-558`; §3's `lt_of_le_not_ge` — the landed
   KeptVariable shape `:347`/`:364`/`:436`): both idioms are kernel-green in
   the landed twins; fallback each for the other.
 * (P6) the additive lift of the two inductions' successor steps (§3-§4):
-  `(add_le_add_right hprev 1).trans hone` — the LANDED KeptVariable idiom
+  `(add_le_add_left hprev 1).trans hone` — the LANDED KeptVariable idiom
   (`GSTQuadricKeptVariable.lean:482`); fallback `gcongr` (the corpus's
   additive-lift law, `GSTAmbientSubspaceSource.lean:615`) or the
   `exact_mod_cast` route (`GSTQuadricCarrierGrowth.lean:373-378`).

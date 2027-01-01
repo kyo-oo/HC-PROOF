@@ -171,7 +171,7 @@ def liveCompositeOf (inp : ClassicalG0Inputs) (V : SmoothProjectiveComplexScheme
   amplitude := α
   hnav := fun c h => absurd h one_ne_zero_rat
   hdiv := fun c => rfl
-  hcarry := fun c => zero_lt_four
+  hcarry := fun c => GSTGeometricTargetSpace.zero_lt_four
 
 /-- Field receipt: the live composite lives at the chart's window depth. -/
 theorem liveCompositeOf_depth (inp : ClassicalG0Inputs) (V : SmoothProjectiveComplexScheme)
@@ -228,7 +228,7 @@ theorem live_carry_lt_four (inp : ClassicalG0Inputs) (V : SmoothProjectiveComple
     (α : CodimensionPoint V.X p →₀ ZMod ell)
     (c : CodimensionPoint V.X p) :
     (liveCompositeOf inp V p ell n b x α).carry c < 4 :=
-  zero_lt_four
+  GSTGeometricTargetSpace.zero_lt_four
 
 /-- **THE CHART-ALGEBRA RECEIPT**: the live composite's digit coordinate at
 a carrier IS the owner's `digit3` at stage zero of the amplitude — the
@@ -424,7 +424,7 @@ theorem live_defect_budget_exhausts (inp : ClassicalG0Inputs) (V : SmoothProject
     (x : ClassicalHodgeFiber V (canonicalGenuineFamilyOf inp V) p)
     (α : CodimensionPoint V.X p →₀ ZMod ell) :
     (exoticDefect^[4 ^ (n + 1)] (liveCompositeOf inp V p ell n b x α)).exotic = 0 :=
-  exotic_defect_budget_exhausts _
+  exotic_defect_budget_exhausts (liveCompositeOf inp V p ell n b x α)
 
 /-- **THE SATELLITE HAS SOURCES AT THE CHART**: the satellite read
 `id - E` of the digit-shift defect on the chart's window is surjective —
@@ -486,13 +486,13 @@ theorem sevenAxisAtRecord (inp : ClassicalG0Inputs) (V : SmoothProjectiveComplex
       (∀ c : CodimensionPoint V.X p,
           S.digit c = digit3 ((S.amplitude c).val) 0) ∧
       S.amplitude = α ∧
-      S.exotic = chartCoordinates b (b 0) ∧
+      HEq S.exotic (chartCoordinates b (b 0)) ∧
       (∃ (World : Type) (J : NegligibleWorlds World)
           (U : World → Submodule ℚ
             (ClassicalHodgeFiber V (canonicalGenuineFamilyOf inp V) p)),
           Nat.card (recurrentLabels J.negligible b U) < carryBudget (n + 1) 0) := by
   obtain ⟨World, J, n, b, U, _hdesc, _hcap, _hT⟩ := h
-  refine ⟨liveCompositeOf inp V p ell n b (b 0) α, n, b, rfl, ?_, rfl, rfl,
+  refine ⟨liveCompositeOf inp V p ell n b (b 0) α, n, b, rfl, ?_, rfl, HEq.rfl,
     World, J, U, carryBudget_swallows_population inp V p World J n b U⟩
   intro c
   exact live_digit_eq_digit3 inp V p ell n b (b 0) α c

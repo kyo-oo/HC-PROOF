@@ -197,6 +197,7 @@ open GSTProjectivePointsGate
 open GSTG0CArbitraryWorld
 open GSTWeightZeroGateDischarge
 
+open GSTFiniteLinePointsGateDischarge
 namespace GSTStratificationModelWorlds
 
 /-! ## §0 The engines -/
@@ -216,7 +217,7 @@ theorem chartHodgeStatement_of_cyclic_certificate
       C.IsKrylovCyclic) :
     ChartHodgeStatement V H p := by
   obtain ⟨C, hCyc⟩ := hcert
-  exact (chartHodgeStatement_iff_algebraicHodgeSubspace_eq_top V H p).mp
+  exact (chartHodgeStatement_iff_algebraicHodgeSubspace_eq_top V H p).mpr
     (C.algebraicHodgeSubspace_eq_top hCyc)
 
 /-- **THE WHOLE-DATUM ORBIT TRAP.**  A landed single-fold orbit law at a

@@ -210,7 +210,8 @@ theorem liveCutoff_receipt_le {k : ℕ} (κ : Fin k → ℚ) (z : Fin k → ℚ)
   have hzi : z i ≠ 0 := by
     intro h0
     exact hi (by rw [channelGate_receipt_apply, h0, mul_zero])
-  exact Finset.le_sup (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hzi⟩)
+  have hm : i ∈ (Finset.univ : Finset (Fin k)).filter (fun j => z j ≠ 0) := Finset.mem_filter.mpr ⟨Finset.mem_univ i, hzi⟩
+  exact Finset.le_sup (f := fun j : Fin k => j.val + 1) hm
 
 /-! ## §4 The cardinal wave defect at the arbitrary world — THE KILL -/
 
@@ -326,8 +327,7 @@ theorem defectAt_waveIndex_bounded {k n : ℕ}
     (χ : Fin k ≃ {x // x ∈ L}) (x : ClassicalHodgeFiber V H p) :
     waveIndexAt b κ x ≤ L.card := by
   have h1 := waveIndexAt_le b κ x
-  rw [channelChart_holes L χ] at h1
-  exact h1
+  exact h1.trans_eq (channelChart_holes L χ)
 
 /-- **NILPOTENCE AT ARBITRARY V, FROM THE CHART LAW ALONE**: the channel
 count bounds the wave index, so the world's defect operator is nilpotent
@@ -405,7 +405,7 @@ theorem defectAt_return_inverse {k n : ℕ}
     (b : Module.Basis (Fin k) ℚ (ClassicalHodgeFiber V H p))
     (κ : Fin k → ℚ) (L : Finset (Fin (n + 1) → ZMod 3))
     (χ : Fin k ≃ {x // x ∈ L}) (y : ClassicalHodgeFiber V H p) :
-    (LinearMap.id - defectAt b κ)
+    ((LinearMap.id : Module.End ℚ (ClassicalHodgeFiber V H p)) - defectAt b κ)
         (∑ j ∈ Finset.range (L.card + 1), (defectAt b κ ^ j) y) = y := by
   have h0 : (defectAt b κ ^ (L.card + 1)) y = 0 :=
     defectAt_iterates_vanish b κ L χ y
@@ -492,7 +492,7 @@ theorem cardinal_wave_termination_arbitrary_V {n : ℕ}
       (∀ x : ClassicalHodgeFiber V H p, (defectAt b κ ^ (L.card + 1)) x = 0) ∧
       Function.Surjective (satelliteRead (defectAt b κ)) ∧
       (∀ y : ClassicalHodgeFiber V H p,
-        (LinearMap.id - defectAt b κ)
+        ((LinearMap.id : Module.End ℚ (ClassicalHodgeFiber V H p)) - defectAt b κ)
           (∑ j ∈ Finset.range (L.card + 1), (defectAt b κ ^ j) y) = y) := by
   obtain ⟨L, hrec, hcard⟩ := recurrent_label_surplus J b U hcapacity
   obtain ⟨χ⟩ := hchart L hcard

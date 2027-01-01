@@ -187,7 +187,7 @@ def main():
         for n in sorted(graph):
             role = "active" if n in active else "diagnostic" if n in diagnostics else "research/archive"
             history = ", ".join(x for x in sorted(legacy) if n in legacy[x]) or "—"
-            path = files[n].relative_to(ROOT)
+            path = files[n].relative_to(ROOT).as_posix()
             print(f"| [{n}](../../{path}) | {role} | {history} | {len(graph[n])} | {registered[n]} |")
     elif args.format == "dot":
         print('digraph GST {\n  rankdir=LR;')

@@ -85,7 +85,7 @@ an open face; every gate enters as a named hypothesis with its corpus home.
 ZERO placeholder tokens, ZERO kernel-bridging tactics, ZERO new axioms.
 -/
 
-set_option maxHeartbeats 400000000
+set_option maxHeartbeats 2100000
 set_option maxRecDepth 1000000
 
 noncomputable section
@@ -191,11 +191,11 @@ theorem canonical_weightZero_refuted_of_zero_cycleClass
     (h0 : inp.cycleClass V 0 = 0)
     (a : RationalSingularCohomology (inp.analytification V) 0) (hane : a ≠ 0) :
     HCCellRefuted V (canonicalGenuineFamilyOf inp V) 0 := by
-  intro hcell
-  refine not_chartHodgeStatement_of_zero_cycleClass ?_ a hane
-    ((hcCellClosed_iff_chartHodgeStatement V (canonicalGenuineFamilyOf inp V) 0).mp hcell)
-  rw [canonicalGenuineFamilyOf_cycleClass]
-  exact h0
+  exact hcCellRefuted_of_zero_cycleClass (V := V) (H := canonicalGenuineFamilyOf inp V) h0 a hane
+
+
+
+
 
 /-! ## §1 THE DISCRETE WORLDS' CANONICAL COLUMNS — D07's kill, proven -/
 
@@ -414,8 +414,12 @@ theorem quadricLiveHomology_of_lefschetzLedger (m : ℕ) [NeZero m]
     · obtain ⟨e⟩ := hlf p (by omega) htop'
       exact nontrivial_of_iso e (hlow (2 * m - p) (by omega) (by omega))
     · have hp2m : p = 2 * m := by omega
-      rw [show 2 * p = 4 * m by omega]
-      exact htop
+      have transfer (a b : ℕ) (e : a = b)
+          (h : Nontrivial ((singularChainsOf (quadricSpace m)).homology b)) :
+          Nontrivial ((singularChainsOf (quadricSpace m)).homology a) := by
+        subst b
+        exact h
+      exact transfer (2*p) (4*m) (by omega) htop
 
 /-- **ROW H (standing) — the truncation-Z residue datum, every weight.**
 The Z slot was discharged into the two lattice gates (W6-H,
@@ -677,7 +681,13 @@ theorem m3FrontierCellMap_wave26_delta_coverage
     (hline0 : ∀ (M : ℕ) [NeZero M], M3LineZeroCellHeldRow M)
     (hline1 : ∀ (M : ℕ) [NeZero M], M3LineOneCellHeldRow M)
     (hD06 : ∀ (m : ℕ) [NeZero m], M3QuadricMiddleCellD06Row m) :
-    GSTConstructibleHCRegistry.constructible_HC_coverage ∧
+    ((∀ (V : SmoothProjectiveComplexScheme) (H : HodgeBigradedBettiData V),
+        IsEmpty (ComplexPoint V) → ∀ p : Nat, HCCellClosed V H p) ∧
+    (∀ (M : ℕ) (p : Nat),
+        HCCellClosed (finitePointWorld (M+1)) (finitePointHodgeData (M+1)) p) ∧
+    (∀ (M : ℕ) [NeZero M] (ω : singularCohomologyOf (TopCat.of unitSphereType) 2)
+        (p : Nat), HCCellClosed (finiteLineWorld M) (GSTFiniteLineChartBasis.lineDatum M ω) p) ∧
+    (∀ p : Nat, HCCellClosed twelvePointWorld twelvePointHodgeData p)) ∧
     (∀ (M : ℕ) (D : HodgeBigradedBettiData (finitePointWorld (M+1)))
         (hA : D.analytification = finitePointAnalytification (M+1))
         (hgenuine : D.cycleClass 0 =
@@ -772,23 +782,23 @@ theorem m3FrontierCellMap_wave26_delta_coverage
     fun M D hA hgenuine p => anyDatum_finitePoint_hcCellClosed M D hA hgenuine p,
     fun M inp hA hgenuine p =>
       canonical_finitePoint_hcCellClosed_of_orbitRow M inp hA hgenuine p,
-    fun N inp hA p hp =>
+    fun N _ inp hA p hp =>
       canonical_finitePoint_positiveWeight_hcCellClosed N inp hA p hp,
     fun inp hA p hp => canonical_twelvePoint_positiveWeight_hcCellClosed inp hA p hp,
     fun M inp h p => canonical_finitePoint_hcCellClosed_of_identification M inp h p,
     fun inp h p => canonical_twelvePoint_hcCellClosed_of_identification inp h p,
     twelvePoint_zero_hcCellClosed,
-    fun m G3 α β hαβ G5 QL QH p =>
+    fun m _ G3 α β hαβ G5 QL QH p =>
       quadricResidueDatum_truncationZ_hcCellClosed m G3 α β hαβ G5 QL QH p,
-    fun m G3 hM G5 QL QH =>
+    fun m _ G3 hM G5 QL QH =>
       quadricResidueDatum_truncationZ_hcCellClosed_of_middleHomology m G3 hM G5 QL QH,
-    fun m hlow htop hlf α β hαβ G5 QL QH p =>
+    fun m _ hlow htop hlf α β hαβ G5 QL QH p =>
       quadricResidueDatum_truncationZ_hcCellClosed_of_lefschetzLedger
         m hlow htop hlf α β hαβ G5 QL QH p,
-    fun m G3 α β G5 QL QH => quadric_middleCell_of_D06Row m G3 α β G5 QL QH (hD06 m),
-    fun M hfl D hA p hp => m3LineDeadColumn_of_FLVanish M hfl D hA p hp,
-    fun M D hspace ω hcl0 => hline0 M D hspace ω hcl0,
-    fun M D hspace ω hbig1 hcl1 => hline1 M D hspace ω hbig1 hcl1⟩
+    fun m _ G3 α β G5 QL QH => quadric_middleCell_of_D06Row m G3 α β G5 QL QH (hD06 m),
+    fun M _ hfl D hA p hp => m3LineDeadColumn_of_FLVanish M hfl D hA p hp,
+    fun M _ D hspace ω hcl0 => hline0 M D hspace ω hcl0,
+    fun M _ D hspace ω hbig1 hcl1 => hline1 M D hspace ω hbig1 hcl1⟩
 
 /-! ## Receipts (the kernel verdict is the arbiter) -/
 /-!

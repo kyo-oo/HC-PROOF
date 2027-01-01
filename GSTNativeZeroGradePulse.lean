@@ -41,31 +41,37 @@ theorem finite_coheight_zero (X : Scheme.{u}) [IsNoetherian X] :
   (genericPoints.finite NoetherianSpace.finite_irreducibleComponents).subset
     (fun x hx => coheight_zero_generic x hx)
 
-/-- A finite family of incomparable prime ideals admits a single affine
-function vanishing at exactly one designated prime. -/
-theorem finite_prime_zero_selector {R I : Type*} [CommRing R] [Fintype I]
+/-- One affine function vanishes precisely on the selected primes. -/
+theorem finite_prime_zero_mask {R I : Type*} [CommRing R] [Fintype I]
     (P : I → Ideal R) (hp : ∀ i, (P i).IsPrime)
-    (hincomp : ∀ i j, i ≠ j → ¬ P j ≤ P i) (w : I) :
-    ∃ v : R, ∀ i, v ∈ P i ↔ i = w := by
+    (hincomp : ∀ i j, i ≠ j → ¬ P j ≤ P i) (keep : I → Prop) :
+    ∃ v : R, ∀ i, v ∈ P i ↔ keep i := by
   obtain ⟨u,hu,hcross⟩ := GSTNativePrimeJetBank.finite_prime_separators P hp hincomp
-  refine ⟨∑ j ∈ Finset.univ.erase w, u j, ?_⟩
+  refine ⟨∑ j ∈ Finset.univ.filter (fun j => ¬ keep j), u j, ?_⟩
   intro i
-  by_cases hi : i = w
-  · subst i
-    simp only [iff_true]
+  by_cases hi : keep i
+  · simp only [hi, iff_true]
     apply Submodule.sum_mem
     intro j hj
-    exact hcross j w (Finset.mem_erase.mp hj).1
+    exact hcross j i (fun he => (Finset.mem_filter.mp hj).2 (he.symm ▸ hi))
   · simp only [hi, iff_false]
     intro hz
     apply hu i
-    have hmem : i ∈ Finset.univ.erase w := Finset.mem_erase.mpr ⟨hi,Finset.mem_univ _⟩
-    have hother : (∑ j ∈ (Finset.univ.erase w).erase i, u j) ∈ P i := by
+    have hmem : i ∈ Finset.univ.filter (fun j => ¬ keep j) := Finset.mem_filter.mpr ⟨Finset.mem_univ _,hi⟩
+    have hother : (∑ j ∈ (Finset.univ.filter (fun j => ¬ keep j)).erase i, u j) ∈ P i := by
       apply Submodule.sum_mem
       intro j hj
       exact hcross j i (Finset.mem_erase.mp hj).1
     rw [← Finset.sum_erase_add _ _ hmem] at hz
     simpa using (P i).sub_mem hz hother
+
+/-- A finite family of incomparable prime ideals admits a single affine
+function vanishing at exactly one designated prime. -/
+theorem finite_prime_zero_selector {R I : Type*} [CommRing R] [Fintype I]
+    (P : I → Ideal R) (hp : ∀ i, (P i).IsPrime)
+    (hincomp : ∀ i j, i ≠ j → ¬ P j ≤ P i) (w : I) :
+    ∃ v : R, ∀ i, v ∈ P i ↔ i = w :=
+  finite_prime_zero_mask P hp hincomp (fun i => i = w)
 
 /-- In a genuine local field, a zero normalized function yields unit length;
 a nonzero function gives the unit ideal and zero length. -/
@@ -207,27 +213,22 @@ theorem actual_projective_noetherian {σ : Type v} [Fintype σ] [Infinite K]
   letI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian g
   exact { }
 
-/-- Homogeneous numerator selection at all actual generic component points
-on any noetherian original smooth projective scheme. The actual grade-zero
-Jacobian length of the resulting section is one at the specified component
-and zero at every other grade-zero point. No pure support condition at
-higher-grade points is asserted or needed. -/
-theorem actual_zero_grade_pulse {σ : Type v} [Fintype σ] [Infinite K]
+/-- Realize every selection of generic components in one homogeneous pulse. -/
+theorem actual_zero_grade_mask {σ : Type v} [Fintype σ] [Infinite K]
     [X.IsSeparated]
     (e : X ⟶ Proj (grade (σ:=σ) (K:=K))) [IsClosedImmersion e]
     (g : X ⟶ Spec (.of K)) [Smooth g]
-    (w : X) (hw : Order.coheight w = 0) :
+    (keep : X → Prop) :
     ∃ (ell : MvPolynomial σ K) (hell : ell.IsHomogeneous 1)
       (N : ℕ) (F : MvPolynomial σ K) (hF : F.IsHomogeneous N),
       ∀ x : X, Order.coheight x = 0 →
         stalkLength (nativeJacobianSheaf e (axes ell) (axes_homogeneous ell hell) g N F hF) x =
-          if x = w then 1 else 0 := by
+          if keep x then 1 else 0 := by
   classical
   letI : IsNoetherian X := actual_projective_noetherian e g
   let B := {x : X // Order.coheight x = 0}
   letI : Finite B := Set.finite_coe_iff.mp (finite_coheight_zero X)
   letI : Fintype B := Fintype.ofFinite _
-  let w' : B := ⟨w,hw⟩
   obtain ⟨a,ha,hbank⟩ := actual_bank_common_axis X e (fun b : B => (b : X))
   let U := embeddedU X e a
   let hU : IsAffineOpen U :=
@@ -237,7 +238,7 @@ theorem actual_zero_grade_pulse {σ : Type v} [Fintype σ] [Infinite K]
   have hinc (i j : B) (hij : i ≠ j) : ¬ P j ≤ P i :=
     chartPrime_incomparable hU (y j) (y i) j.2 i.2
       (fun h => hij (Subtype.ext (congrArg Subtype.val h).symm))
-  obtain ⟨v,hv⟩ := finite_prime_zero_selector P (fun b => inferInstanceAs (P b).IsPrime) hinc w'
+  obtain ⟨v,hv⟩ := finite_prime_zero_mask P (fun b => inferInstanceAs (P b).IsPrime) hinc (fun i => keep (i : X))
   obtain ⟨N,hN⟩ := actual_linear_axis_pencil X e a ha v 0
   obtain ⟨F,G,hF,hG,hFv,_,_⟩ := hN N le_rfl
   refine ⟨a,ha,N,F,hF,?_⟩
@@ -254,17 +255,33 @@ theorem actual_zero_grade_pulse {σ : Type v} [Fintype σ] [Infinite K]
   change Module.length (Localization.AtPrime Q.asIdeal)
       ((Localization.AtPrime Q.asIdeal) ⧸ intrinsicJacobian (K:=K)
         (algebraMap Γ(X,U) (Localization.AtPrime Q.asIdeal) (actualFrac X e a ha N F hF))) =
-    if hU.fromSpec Q = w then 1 else 0
+    if keep (hU.fromSpec Q) then 1 else 0
   rw [hFv,field_jacobian_length hfield,HQ]
-  have hvalue : algebraMap Γ(X,U) (Localization.AtPrime Q.asIdeal) v = 0 ↔ x = w := by
-    change algebraMap Γ(X,U) (Localization.AtPrime (chartPrime hU (y b))) v = 0 ↔ x = w
+  have hvalue : algebraMap Γ(X,U) (Localization.AtPrime Q.asIdeal) v = 0 ↔ keep x := by
+    change algebraMap Γ(X,U) (Localization.AtPrime (chartPrime hU (y b))) v = 0 ↔ keep x
     rw [zero_grade_chart_value hU (y b) hfield]
-    change v ∈ P b ↔ x = w
-    rw [hv b]
-    exact Subtype.ext_iff
-  by_cases h : x = w
+    change v ∈ P b ↔ keep x
+    exact hv b
+  by_cases h : keep x
   · rw [if_pos h, if_pos (hvalue.mpr h)]
   · rw [if_neg h, if_neg (fun hv => h (hvalue.mp hv))]
+
+/-- Homogeneous numerator selection at all actual generic component points
+on any noetherian original smooth projective scheme. The actual grade-zero
+Jacobian length of the resulting section is one at the specified component
+and zero at every other grade-zero point. No pure support condition at
+higher-grade points is asserted or needed. -/
+theorem actual_zero_grade_pulse {σ : Type v} [Fintype σ] [Infinite K]
+    [X.IsSeparated]
+    (e : X ⟶ Proj (grade (σ:=σ) (K:=K))) [IsClosedImmersion e]
+    (g : X ⟶ Spec (.of K)) [Smooth g]
+    (w : X) (hw : Order.coheight w = 0) :
+    ∃ (ell : MvPolynomial σ K) (hell : ell.IsHomogeneous 1)
+      (N : ℕ) (F : MvPolynomial σ K) (hF : F.IsHomogeneous N),
+      ∀ x : X, Order.coheight x = 0 →
+        stalkLength (nativeJacobianSheaf e (axes ell) (axes_homogeneous ell hell) g N F hF) x =
+          if x = w then 1 else 0 :=
+  actual_zero_grade_mask e g (fun x => x = w)
 
 /-- Exact genuine codimension-zero atom from the whole finite
 coheight-zero section of an actual global homogeneous Jacobian pulse.

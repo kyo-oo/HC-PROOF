@@ -139,8 +139,8 @@ theorem realize_coeff (V : SmoothProjectiveComplexScheme) (p : ℕ)
       _ = a.sum fun c n => ev ((n : ℚ) • codimensionPointCycle V.X p c) :=
           map_finsuppSum ev a (fun c n => (n : ℚ) • codimensionPointCycle V.X p c)
       _ = a.sum fun c n => (n : ℚ) * ev (codimensionPointCycle V.X p c) := by
-          refine Finsupp.sum_congr' rfl fun c _ => ?_
-          rw [LinearMap.map_smul, smul_eq_mul]
+          simp only [map_smul, smul_eq_mul]
+
   have hpt : ∀ c : CodimensionPoint V.X p,
       ev (codimensionPointCycle V.X p c) = if x.1 = c.1 then (1 : ℚ) else 0 := by
     intro c
@@ -150,8 +150,9 @@ theorem realize_coeff (V : SmoothProjectiveComplexScheme) (p : ℕ)
   calc (realize V p a : AlgebraicCycle V.X ℚ) x.1
       = ev (realize V p a) := rfl
     _ = a.sum (fun c n => (n : ℚ) * (if x.1 = c.1 then (1 : ℚ) else 0)) := by
-        refine hev.trans (Finsupp.sum_congr' rfl fun c n _ => ?_)
-        rw [hpt c]
+        rw [hev]
+        simp only [hpt]
+
     _ = (a x : ℚ) := by
         simp only [Finsupp.sum]
         refine (Finset.sum_eq_single x ?_ ?_).trans ?_

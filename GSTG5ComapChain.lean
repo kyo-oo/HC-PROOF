@@ -135,7 +135,7 @@ tactics.  CI-only law: the kernel is the arbiter.  Designated repair
 points P1-P9 in the footer.
 -/
 
-set_option maxHeartbeats 10000000
+set_option maxHeartbeats 2400000
 set_option maxRecDepth 1000000
 
 noncomputable section
@@ -207,7 +207,7 @@ theorem quadPointEval_quadIdeal_le (m : ℕ) (a : Fin (2 * m + 2)) :
   unfold quadFormSet at hr
   rw [Set.mem_singleton_iff] at hr
   subst hr
-  rw [RingHom.mem_ker]
+
   exact quadPointEval_quadricForm m a
 
 /-- **THE DESCENDED POINT EVALUATION** — the ℂ-algebra map from the quadric
@@ -263,7 +263,7 @@ theorem quadQuotientMap_X_not_mem_quadSideIdeal_eval (m : ℕ)
     exact j.2 (by rw [hja]; exact ha)
   -- but the kept variable reads 1 at e_a
   have hk := hle hmem
-  rw [RingHom.mem_ker, quadPointQuotientEval_mk_X m a a] at hk
+  erw [RingHom.mem_ker, quadPointQuotientEval_mk_X m a a] at hk
   unfold quadEvalAssign at hk
   rw [if_pos rfl] at hk
   exact one_ne_zero hk
@@ -439,7 +439,7 @@ theorem quadTruncIdeal_eq_comap_map (m : ℕ) {q p : ℕ} (hqp : q ≤ p) :
     Ideal.comap (quadTruncMap m q)
       (Ideal.map (quadTruncMap m q) (quadSideIdeal m (quadTruncKept m p))) =
       quadSideIdeal m (quadTruncKept m p) := by
-  rw [Ideal.comap_map_of_surjective (quadTruncMap_surjective m q),
+  rw [Ideal.comap_map_of_surjective (quadTruncMap m q) (quadTruncMap_surjective m q),
     quadTruncMap_comap_bot m q]
   exact sup_eq_left.mpr (quadTruncIdeal_mono m hqp)
 
@@ -499,7 +499,7 @@ theorem quadricRulingIdealA_eq_comap_map (m : ℕ) {q : ℕ} (hq : q ≤ m + 1) 
     Ideal.comap (quadTruncMap m q)
       (Ideal.map (quadTruncMap m q) (quadricRulingIdealA m)) =
       quadricRulingIdealA m := by
-  rw [Ideal.comap_map_of_surjective (quadTruncMap_surjective m q),
+  rw [Ideal.comap_map_of_surjective (quadTruncMap m q) (quadTruncMap_surjective m q),
     quadTruncMap_comap_bot m q]
   exact sup_eq_left.mpr (quadTruncIdeal_le_rulingA m hq)
 
@@ -654,7 +654,7 @@ twin, `GSTFiniteLinePointAlgebra.lean:937-941`). -/
 theorem quadTruncTowerPoint_isMax (m : ℕ) (QP : QuadricTruncationPrimality m)
     (hm : 0 < m) :
     IsMax (quadTruncTowerPoint m QP 0 hm) := by
-  intro y
+  intro y _
   exact (quadricScheme_le_iff_ideal m y (quadTruncTowerPoint m QP 0 hm)).mpr
     (quadTruncIdeal_zero_le m y.asHomogeneousIdeal.toIdeal)
 
@@ -693,7 +693,7 @@ theorem quadTruncTowerPoint_coheight_ge (m : ℕ) (QP : QuadricTruncationPrimali
         calc ((k : ℕ) : ℕ∞) + 1 ≤
             Order.coheight (quadTruncTowerPoint m QP k (by omega)) + 1 := by
               gcongr
-              exact hprev
+
           _ ≤ Order.coheight (quadTruncTowerPoint m QP (k + 1) (by omega)) := hone
   exact key p (Nat.le_refl p)
 
@@ -747,12 +747,12 @@ theorem quadricRulingLatticeA_coheight_ge (m : ℕ) [NeZero m]
       quadTruncTowerPoint (k + 1) QP k (by omega) :=
     quadricRulingPoint_lt_truncTowerPoint (k + 1) QP (by omega)
   have hone := Order.coheight_add_one_le hrult
-  have htower := quadTruncTowerPoint_coheight_ge (k + 1) QP (by omega)
+  have htower := quadTruncTowerPoint_coheight_ge (k + 1) QP (p := k) (by omega)
   rw [Nat.cast_succ]
   calc ((k : ℕ) : ℕ∞) + 1 ≤
       Order.coheight (quadTruncTowerPoint (k + 1) QP k (by omega)) + 1 := by
         gcongr
-        exact htower
+
     _ ≤ Order.coheight (quadricRulingPointA (k + 1)) := hone
 
 /-- **G5-A'S FIRST CONJUNCT FIRES FROM THE UPPER BOUND ALONE** — the

@@ -369,10 +369,8 @@ theorem quadricDatum_sector_criterion (m : ℕ) [NeZero m]
       apply Submodule.span_le.mpr
       rintro _ ⟨i, rfl⟩
       fin_cases i
-      · exact LinearMap.mem_range.mpr
-          ⟨Z_A, quadricDatum_cycleClass_seedA m A κ α β Z Z_A Z_B hZne hZAB hswap⟩
-      · exact LinearMap.mem_range.mpr
-          ⟨Z_B, quadricDatum_cycleClass_seedB m A κ α β Z Z_A Z_B hZne hZAB hswap⟩
+      · exact ⟨Z_A, quadricDatum_cycleClass_seedA m A κ α β Z Z_A Z_B hZne hZAB hswap⟩
+      · exact ⟨Z_B, quadricDatum_cycleClass_seedB m A κ α β Z Z_A Z_B hZne hZAB hswap⟩
     · by_cases hple : p ≤ 2 * m
       · refine Or.inr (Or.inr ?_)
         rw [quadricDatum_liveFiber m A κ α β Z Z_A Z_B hZne hZAB hswap p (by omega) hple hpm]
@@ -380,8 +378,7 @@ theorem quadricDatum_sector_criterion (m : ℕ) [NeZero m]
         intro x hx
         have hx' : x = κ p := Set.mem_singleton_iff.mp hx
         rw [hx']
-        exact LinearMap.mem_range.mpr
-          ⟨Z p, quadricDatum_cycleClass_seed m A κ α β Z Z_A Z_B hZne hZAB hswap p hple hpm⟩
+        exact ⟨Z p, quadricDatum_cycleClass_seed m A κ α β Z Z_A Z_B hZne hZAB hswap p hple hpm⟩
       · exact Or.inr (Or.inl
           (quadricDatum_deadFiber m A κ α β Z Z_A Z_B hZne hZAB hswap p (by omega)))
 

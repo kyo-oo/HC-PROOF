@@ -178,7 +178,7 @@ theorem honestLine_range_one (M : ℕ) [NeZero M]
   rw [honestLine_fiber_eq_span_one M A hspace ω]
   refine Submodule.span_le.mpr ?_
   rintro _ ⟨i, rfl⟩
-  exact LinearMap.mem_range.mpr ⟨GSTFiniteLinePrimitiveXSource.finiteLineSourceOne M i,
+  exact ⟨GSTFiniteLinePrimitiveXSource.finiteLineSourceOne M i,
     GSTFiniteLinePrimitiveXSource.finiteLineSourceOne_class M A hspace ω i⟩
 
 /-- **THE DEAD WEIGHTS AT EVERY `A`.**  Every weight `p ≥ 2` of the honest
@@ -541,7 +541,7 @@ private theorem honestBigradingAlong_melt (M : ℕ) [NeZero M]
       (finiteLineHodgeDataHonest M A hspace ω).hodgeBigrading p :=
     GSTCanonicalOrbitLaws.hodgeBigradingAlong_rfl _ p
   rw [← h2]
-  rfl
+
 
 /-- **THE MELT BRIDGE (cycle class) AT THE HONEST DATUM.**  The twin. -/
 private theorem honestCycleClassAlong_melt (M : ℕ) [NeZero M]

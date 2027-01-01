@@ -73,7 +73,7 @@ are named, carried openly.  Repo law: no local Lean — the GitHub CI lane owns
 the kernel check.
 -/
 
-set_option maxHeartbeats 100000000
+set_option maxHeartbeats 1800000
 set_option maxRecDepth 1000000
 
 noncomputable section
@@ -96,6 +96,7 @@ open GSTQuadricCompositionSupply
 open GSTCorrespondenceComp
 open GSTQuadricRulingLetterSupply
 
+open GSTClassicalHodgeCycleOperatorNaturality
 namespace GSTRulingProjectorsRealized
 
 /-! ## §1 The abstract ruling-projector laws (the letter level) -/
@@ -195,7 +196,7 @@ the ROUND-5 order names): the composite pair's cohomological operator IS the
 composite of the two cohomological operators, by `rfl` (the strike's
 `pairComp_bridge`, GSTCompositionStrike.lean:241-243, restated in full). -/
 theorem pairComp_cohomologyOperator (P Q : CycleClassOperatorPair V H p) :
-    (P.comp Q).cohomologyOperator =
+    (GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra.CycleClassOperatorPair.comp P Q).cohomologyOperator =
       P.cohomologyOperator.comp Q.cohomologyOperator := rfl
 
 /-- **THE PAIR-LEVEL FIBER TRACE** — the composite pair's action on the Hodge
@@ -227,7 +228,7 @@ variable (m : ℕ) [NeZero m] (A : AnalytificationData (quadricWorld m))
   (Z_A Z_B : codimensionCycles (quadricWorld m).X m)
   (hZne : ∀ p : ℕ, p ≤ 2 * m → p ≠ m → Z p ≠ 0)
   (hZAB : LinearIndependent ℚ (![Z_A, Z_B] : Fin 2 → codimensionCycles (quadricWorld m).X m))
-  (hswap : QuadricRulingSeedSwap m Z_A Z_B)
+  (hswap : GSTQuadricRulingWordRouteC.QuadricRulingSeedSwap m Z_A Z_B)
 
 /-- **THE REALIZED FIRST RULING PROJECTOR IS A PROJECTOR.**  `P₀ = E₀₀`
 realized (`quadricDiagLetterC`, the h₀ gate's geometry with the diagonal
@@ -418,7 +419,7 @@ theorem rulingCompositePair_fiber
       RationalSingularCohomology A (2 * m)) =
       ((foldLetter (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) x :
         ClassicalHodgeFiber (quadricWorld m)
-          (quadricHodgeDataC m A κ α β Z Z_A Z_B hZne hZAB hswap) m) :
+          (quadricHodgeDataC m A κ α β Z Z_A Z_B hZne hZAB hswap) m).1 :
         RationalSingularCohomology A (2 * m)) := by
   rw [rulingCompositePair_cohomologyOperator m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap
     K₀ hK₀ K₁ hK₁]
@@ -466,7 +467,7 @@ theorem rulingProjectorsComposite_realized
             RationalSingularCohomology A (2 * m)) =
             ((foldLetter (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) x :
               ClassicalHodgeFiber (quadricWorld m)
-                (quadricHodgeDataC m A κ α β Z Z_A Z_B hZne hZAB hswap) m) :
+                (quadricHodgeDataC m A κ α β Z Z_A Z_B hZne hZAB hswap) m).1 :
               RationalSingularCohomology A (2 * m)) :=
   ⟨quadricDiagLetterC m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap K₀ hK₀,
     quadricProjLetterC m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap K₁ hK₁,
@@ -507,7 +508,7 @@ theorem rulingComposite_contrast
           ((P.cohomologyOperator x.1 : RationalSingularCohomology A (2 * m)) =
             ((foldLetter (quadricRulingBasis m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap) x :
               ClassicalHodgeFiber (quadricWorld m)
-                (quadricHodgeDataC m A κ α β Z Z_A Z_B hZne hZAB hswap) m) :
+                (quadricHodgeDataC m A κ α β Z Z_A Z_B hZne hZAB hswap) m).1 :
               RationalSingularCohomology A (2 * m))) :=
   ⟨quadric_foldLetter_not_mem_diagSwap_span m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap,
     rulingCompositePair m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap K₀ hK₀ K₁ hK₁,
@@ -752,10 +753,10 @@ theorem realizesFold_iff_realizesComposite
         (quadricFoldOperator m A α β hαβ) := by
   constructor
   · intro h
-    rw [quadricFoldOperator_eq_projSwap_comp_diag m A α β hαβ] at h
+    erw [quadricFoldOperator_eq_projSwap_comp_diag m A α β hαβ] at h
     exact h
   · intro h
-    rw [quadricFoldOperator_eq_projSwap_comp_diag m A α β hαβ]
+    erw [quadricFoldOperator_eq_projSwap_comp_diag m A α β hαβ]
     exact h
 
 /-- **THE h₁ GATE + E₁₀ GATE SUPPLY THE COMPOSITE GEOMETRY (step 1).**  From
@@ -782,7 +783,7 @@ theorem compositeGeometry_of_letterGates
   show K.RealizesAmbientOnPoints
       (H := quadricHodgeDataC m A κ α β Z Z_A Z_B hZne hZAB hswap)
       ((quadricProjOperator m A α β hαβ).comp (quadricSwapOperator m A α β hαβ))
-  rw [quadricFoldOperator_eq_proj_comp_swap m A α β hαβ]
+  erw [quadricFoldOperator_eq_proj_comp_swap m A α β hαβ]
   exact hK
 
 /-- **THE COMPOSED OPERATOR'S SINGLE-LETTER REALIZATION, FROM THE GATES.**
@@ -816,7 +817,7 @@ theorem rulingCompositeLetter_of_gates
       (H := quadricHodgeDataC m A κ α β Z Z_A Z_B hZne hZAB hswap)
       (((quadricProjOperator m A α β hαβ).comp (quadricSwapOperator m A α β hαβ)).comp
         (quadricDiagOperator m A α β hαβ))
-    rw [quadricFoldOperator_eq_projSwap_comp_diag m A α β hαβ]
+    erw [quadricFoldOperator_eq_projSwap_comp_diag m A α β hαβ]
     exact hK
   exact rulingCompositeLetter_supply m A κ α β hαβ Z Z_A Z_B hZne hZAB hswap
     K₀ hK₀ K₁ hK₁ K' hK'letter K hKtri

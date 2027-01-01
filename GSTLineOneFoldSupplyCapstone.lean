@@ -183,11 +183,11 @@ open GSTProjectiveLinePrimePair
 open GSTProjectiveLinePrimePairTransport
 open GSTBlockPairLetterFiberRows
 
-/-- The specialization order on scheme points, as B21's own local instance
+/- The specialization order on scheme points, as B21's own local instance
 mirror (GSTBlockPairLetterFiberRows.lean:145-148; the corpus's idiom at
 GSTFiniteLinePointAlgebra.lean:802) — the coheight-row applications below
 elaborate in its presence. -/
-attribute [local instance] specializationOrder
+attribute [local instance] specializationOrder MvPolynomial.gradedAlgebra
 
 namespace GSTLineOneFoldSupplyCapstone
 
