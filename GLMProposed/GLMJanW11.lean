@@ -61,8 +61,10 @@ theorem separators_of_coprime (M : Fin 3 → Ideal R)
     by_cases hij : i = j
     · exact ⟨0, fun h => absurd hij h⟩
     · obtain ⟨p, hp, q, hq, hpq⟩ := (hcop i j hij).exists
-      exact ⟨q, fun _ => ⟨hq, by have h1 : 1 - q = p := by rw [← hpq]; ring
-        rw [h1]; exact hp⟩⟩
+      refine ⟨q, fun _ => ⟨hq, ?_⟩⟩
+      have h1 : 1 - q = p := by rw [← hpq]; ring
+      rw [h1]
+      exact hp
   choose q hq using hex
   refine ⟨fun i => ∏ j ∈ Finset.univ.erase i, q i j, ?_, ?_⟩
   · intro i
@@ -175,7 +177,7 @@ theorem coprime_of_jet_contrast_pow {P Q : Ideal R} {m : ℕ} (hm : m ≠ 0) {f 
     (hf : f - 1 ∈ P ^ m) (hQ : f ∈ Q ^ m) : IsCoprime P Q :=
   have hP : P ^ m ≤ P := Ideal.pow_le_self hm
   have hQ : Q ^ m ≤ Q := Ideal.pow_le_self hm
-  exact coprime_of_jet_contrast (hP hf) (hQ hQ)
+  coprime_of_jet_contrast (hP hf) (hQ hQ)
 
 /-- NECESSITY.  If the pinned marks exist to any positive order at `M 0, M 1, M 2`, then the
 marks are pairwise coprime.  Hence at three grade-p branches of an honest X that meet inside the

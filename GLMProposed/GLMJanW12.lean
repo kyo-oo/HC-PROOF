@@ -362,7 +362,7 @@ theorem cut_eq_inf_marks (J : Ideal R) (P : B → Ideal R) (hmax : ∀ b, (P b).
       by_contra hxJ
       obtain ⟨M, hM, hJM⟩ := Ideal.exists_le_maximal J
         (fun h => hxJ (by rw [h]; exact Submodule.mem_top))
-      obtain ⟨Q, hQ, hQM⟩ := M.exists_minimalPrimes_le hJM
+      obtain ⟨Q, hQ, hQM⟩ := J.exists_minimalPrimes_le hJM
       obtain ⟨b, _⟩ := hmin Q hQ
       exact (hB.false b).elim
     · obtain ⟨b₀⟩ := not_isEmpty_iff.mp hB
@@ -382,7 +382,7 @@ theorem cut_eq_inf_marks (J : Ideal R) (P : B → Ideal R) (hmax : ∀ b, (P b).
       -- the product of the clearing elements clears `x` and avoids every mark
       have hsx : (∏ b, t b) * x ∈ J := by
         have he : (∏ b, t b) * x = (t b₀ * x) * ∏ b ∈ Finset.univ.erase b₀, t b := by
-          rw [Finset.mul_prod_erase Finset.univ t (Finset.mem_univ b₀)]
+          rw [← Finset.mul_prod_erase Finset.univ t (Finset.mem_univ b₀)]
           ring
         rw [he]
         exact J.mul_mem_right _ (htx b₀)
@@ -404,7 +404,8 @@ theorem cut_eq_inf_marks (J : Ideal R) (P : B → Ideal R) (hmax : ∀ b, (P b).
         exact J.add_mem (J.mul_mem_right _ hj) (J.mul_mem_left _ hsx)
       obtain ⟨M, hM, hleM⟩ := Ideal.exists_le_maximal (J + Ideal.span {(∏ b, t b)}) hne
       rw [Submodule.add_eq_sup] at hleM
-      obtain ⟨Q, hQ, hQM⟩ := M.exists_minimalPrimes_le (le_trans le_sup_left hleM)
+      have hJM : J ≤ M := le_trans le_sup_left hleM
+      obtain ⟨Q, hQ, hQM⟩ := J.exists_minimalPrimes_le hJM
       obtain ⟨b, hb⟩ := hmin Q hQ
       have hPb : P b = M := by
         apply (inferInstanceAs (P b).IsMaximal).eq_of_le hM.ne_top
@@ -433,13 +434,14 @@ theorem interior_is_cut_mask (ev : Fin 3 → R →+* K) (c : K →+* R) (hc : �
       IsLocalRing.maximalIdeal (Localization.AtPrime (RingHom.ker (ev i))))
     (f g v : R) (hv : v ∈ RingHom.ker (ev 2)) (hf : f ∈ RingHom.ker (ev 1))
     (hg : g ∈ RingHom.ker (ev 0)) : f * g * v ∈ J := by
+  haveI : ∀ i, (RingHom.ker (ev i)).IsPrime := fun i => mark_isPrime (ev i)
   have hcut := cut_eq_inf_marks J (fun i => RingHom.ker (ev i))
     (fun i => mark_isMaximal ev c hc i) hle hmin hlen
   apply (hcut _).mpr
   intro i
   fin_cases i
   · exact (RingHom.ker (ev 0)).mul_mem_right _ ((RingHom.ker (ev 0)).mul_mem_left _ hg)
-  · exact (RingHom.ker (ev 1)).mul_mem_right _ ((RingHom.ker (ev 1)).mul_mem_left _ hf)
+  · exact (RingHom.ker (ev 1)).mul_mem_right _ ((RingHom.ker (ev 1)).mul_mem_right _ hf)
   · exact (RingHom.ker (ev 2)).mul_mem_left _ hv
 
 /-- F2. The interior is live at the center whenever both incoming jets read one there. -/
@@ -460,6 +462,7 @@ theorem jet_masks (ev : Fin 3 → R →+* K) (c : K →+* R) (hc : ∀ i x, ev i
     (hf : ∀ i, ev i f = if i = 1 then 0 else 1) (hg : ∀ i, ev i g = if i = 0 then 0 else 1)
     (T : Finset (Fin 3)) (v : R) :
     (∑ j ∈ T, maskOf f g j) * v ∈ J ↔ ∀ i ∈ T, v ∈ RingHom.ker (ev i) := by
+  haveI : ∀ i, (RingHom.ker (ev i)).IsPrime := fun i => mark_isPrime (ev i)
   have hcut := cut_eq_inf_marks J (fun i => RingHom.ker (ev i))
     (fun i => mark_isMaximal ev c hc i) hle hmin hlen
   constructor
@@ -473,7 +476,7 @@ theorem jet_masks (ev : Fin 3 → R →+* K) (c : K →+* R) (hc : ∀ i x, ev i
     apply Submodule.sum_mem
     intro j hj
     rcases eq_or_ne j i with rfl | hne
-    · exact (RingHom.ker (ev i)).mul_mem_left _ (hv i hj)
+    · exact (RingHom.ker (ev j)).mul_mem_left _ (hv j hj)
     · have hval : ev i (maskOf f g j) = 0 := by
         rw [maskOf_val ev f g hf hg, if_neg (fun h => hne h.symm)]
       exact (RingHom.ker (ev i)).mul_mem_right _ ((RingHom.mem_ker).mpr hval)

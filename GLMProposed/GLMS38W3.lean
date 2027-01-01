@@ -59,7 +59,7 @@ theorem matrix_units_rank_one [FiniteDimensional ℚ E] {k : ℕ} (b : Module.Ba
     calc r.smulRight y x = r x • y := by rw [LinearMap.smulRight_apply]
       _ = r x • ∑ j, b.repr y j • b j := by rw [b.sum_repr y]
       _ = ∑ j, (b.repr y j) • (r x • b j) := by
-          simp only [Finset.smul_sum, mul_smul, mul_comm]
+          simp only [Finset.smul_sum, ← mul_smul, mul_comm]
       _ = (∑ j, (b.repr y j) • ∑ i, (r (b i)) • ((b.coord i).smulRight (b j))) x := by
           simp only [LinearMap.sum_apply, LinearMap.smul_apply, step1]
   rw [key]

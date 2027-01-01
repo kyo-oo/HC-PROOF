@@ -69,7 +69,7 @@ theorem word_of_carrier (K : FiniteClosedCorrespondence V)
       (⟨K, LinearMap.smulRight r (H.cycleClass p c), h⟩ :
         RealizedFiniteClosedCorrespondence V H p).operatorPair.cohomologyOperator +
       (realizedWordPair []).cohomologyOperator = _
-  rw [operatorPair_cohomology, one_smul, h0, add_zero]
+  rw [RealizedFiniteClosedCorrespondence.operatorPair_cohomology, one_smul, h0, add_zero]
 
 /-- **Evaluation of a word built from finitely many genuine carriers** on a genuine point. -/
 theorem word_eval_of_letters {ι : Type*} (q : ι → ℚ) (K : ι → FiniteClosedCorrespondence V)
@@ -89,20 +89,19 @@ theorem word_eval_of_letters {ι : Type*} (q : ι → ℚ) (K : ι → FiniteClo
     simp only [LinearMap.zero_apply, List.map_nil, List.sum_nil]
   | cons a l ih =>
     intro x
-    have h0 : (realizedWordPair ([] : RealizedCorrespondenceWord V H p)).cohomologyOperator = 0 := rfl
-    have ha : (realizedWordPair [(q a, ⟨K a, T a, hK a⟩)]).cohomologyOperator
+    -- `RealizesAmbientOnPoints` is stated as `cl (image) = T (cl (point))`; `.symm` orients it
+    -- the way the point identity reads it.
+    have ha : ((⟨K a, T a, hK a⟩ : RealizedFiniteClosedCorrespondence V H p).cohomologyOperator)
         (H.cycleClass p (codimensionPointCycle V.X p x)) =
-        q a • H.cycleClass p ((K a).nativePointImage p x) := by
-      change (q a) •
-          (⟨K a, T a, hK a⟩ : RealizedFiniteClosedCorrespondence V H p).operatorPair.cohomologyOperator
-            (H.cycleClass p (codimensionPointCycle V.X p x)) +
-          (realizedWordPair []).cohomologyOperator _ = _
-      rw [operatorPair_cohomology, hK a x, h0, zero_add]
-    change (realizedWordPair [(q a, ⟨K a, T a, hK a⟩)]).cohomologyOperator
-        (H.cycleClass p (codimensionPointCycle V.X p x)) +
-      (realizedWordPair (List.map (fun i => (q i, ⟨K i, T i, hK i⟩)) l)).cohomologyOperator
-        (H.cycleClass p (codimensionPointCycle V.X p x)) = _
-    rw [ha, ih x, List.map_cons, List.sum_cons]
+        H.cycleClass p ((K a).nativePointImage p x) := (hK a x).symm
+    simp only [List.map_cons]
+    change ((q a) •
+          ((⟨K a, T a, hK a⟩ : RealizedFiniteClosedCorrespondence V H p).operatorPair.cohomologyOperator)
+            (H.cycleClass p (codimensionPointCycle V.X p x))) +
+        (realizedWordPair (List.map (fun i => (q i, ⟨K i, T i, hK i⟩)) l)).cohomologyOperator
+          (H.cycleClass p (codimensionPointCycle V.X p x)) = _
+    rw [RealizedFiniteClosedCorrespondence.operatorPair_cohomology, LinearMap.smul_apply, ha,
+      ih x, List.sum_cons]
 
 /-- **Finitely many carriers composing to the signed word on points give the point identity**
 (the matrix-unit supply of W3, in the owner's carrier language). -/
@@ -157,7 +156,7 @@ theorem licensed_of_pointIdentityToWord (hP : PointIdentityToWord V H p)
 
 /-- The typed target (identical to W1's `Deliverable`). -/
 structure Deliverable (V : SmoothProjectiveComplexScheme) (H : HodgeBigradedBettiData V)
-    (p : ℕ) : Prop where
+    (p : ℕ) : Type* where
   B : codimensionCycles V.X p
   c : codimensionCycles V.X p
   hB : H.cycleClass p B ≠ 0
@@ -169,6 +168,11 @@ structure Deliverable (V : SmoothProjectiveComplexScheme) (H : HodgeBigradedBett
   point_identity : ∀ x : CodimensionPoint V.X p,
     (realizedWordPair W).cohomologyOperator (H.cycleClass p (codimensionPointCycle V.X p x)) =
       r (H.cycleClass p (codimensionPointCycle V.X p x)) • H.cycleClass p c
+
+/-- The Prop-valued form of the typed target (identical to W1's `DeliverableHolds`). -/
+def DeliverableHolds (V : SmoothProjectiveComplexScheme) (H : HodgeBigradedBettiData V)
+    (p : ℕ) : Prop :=
+  Nonempty (Deliverable V H p)
 
 /-- **Separation:** a nonzero class has a read that sees it (W00 shape). -/
 theorem exists_read_of_ne_zero
@@ -212,7 +216,7 @@ theorem pointCycles_span (V : SmoothProjectiveComplexScheme) (p : ℕ) :
 `finiteNativeEquiv V p`, applied to an element of `codimensionCycles V.X p`. -/
 theorem points_span_top (V : SmoothProjectiveComplexScheme) (p : ℕ) :
     Submodule.span ℚ (Set.range (codimensionPointCycle V.X p)) = ⊤ := by
-  rw [Submodule.eq_top_iff]
+  rw [Submodule.eq_top_iff']
   intro y
   obtain ⟨φ, hφ⟩ := (finiteNativeEquiv V p).surjective y
   have heq : finiteNativeEquiv V p φ = realizeFiniteCodimensionPresentation V.X p φ := rfl
@@ -237,7 +241,7 @@ theorem point_identity_extends
       T (H.cycleClass p y) = r (H.cycleClass p y) • H.cycleClass p c := by
     intro y
     have hy : y ∈ Submodule.span ℚ (Set.range (codimensionPointCycle V.X p)) :=
-      Submodule.eq_top_iff.mp (points_span_top V p) y
+      Submodule.eq_top_iff'.mp (points_span_top V p) y
     induction hy using Submodule.span_induction with
     | mem x hx =>
         obtain ⟨z, rfl⟩ := hx
@@ -250,9 +254,9 @@ theorem point_identity_extends
         simp only [map_smul, hx, smul_smul, smul_eq_mul]
   exact key Z
 
-/-- The delivered word agrees with `r (·) • cl c` on EVERY actual cycle. -/
 namespace Deliverable
 
+/-- The delivered word agrees with `r (·) • cl c` on EVERY actual cycle. -/
 theorem onRange (h : Deliverable V H p) (Z : codimensionCycles V.X p) :
     (realizedWordPair h.W).cohomologyOperator (H.cycleClass p Z) =
       h.r (H.cycleClass p Z) • H.cycleClass p h.c :=

@@ -48,14 +48,14 @@ theorem apply_decomp (T : E →ₗ[ℚ] E) (x : E) : T x = x 0 • T (e 0) + x 1
 #print axioms GLMS38W09.apply_decomp
 /-! ### (1) The probe read on `B = v − h` -/
 /-- **The complementary read.** `r = ⟨·, V⟩` reads the class `V − H` of W5's `B` as `−1`. -/
-theorem probe_read_B : LinearMap.proj 0 (v - h) = -1 := by
+theorem probe_read_B : (LinearMap.proj 0 : E →ₗ[ℚ] ℚ) (v - h) = -1 := by
   simp [LinearMap.proj_apply, Pi.sub_apply, h_zero, h_one, v_zero, v_one]
 /-- The other coordinate read `⟨·, H⟩` sees `B` too (it reads the V-coefficient). -/
-theorem probe_read_B_H : LinearMap.proj 1 (v - h) = 1 := by
+theorem probe_read_B_H : (LinearMap.proj 1 : E →ₗ[ℚ] ℚ) (v - h) = 1 := by
   simp [LinearMap.proj_apply, Pi.sub_apply, h_zero, h_one, v_zero, v_one]
 theorem h_ne_zero : h ≠ 0 := by
   intro hc
-  have hr : LinearMap.proj 0 h = 0 := by rw [hc, map_zero]
+  have hr : (LinearMap.proj 0 : E →ₗ[ℚ] ℚ) h = 0 := by rw [hc, map_zero]
   simp [LinearMap.proj_apply, h_zero] at hr
 theorem B_ne_zero : v - h ≠ 0 := by
   intro hc
@@ -69,7 +69,7 @@ theorem B_ne_zero : v - h ≠ 0 := by
 /-- The four carrier actions (matrix units `(e j)^* ⊗ e i`). -/
 def unit (i j : Fin 2) : Module.End ℚ E := LinearMap.smulRight (LinearMap.proj j) (e i)
 /-- Each unit IS the scalar word of its read `proj j` and its output `e i` (W00 `scalarWord_apply`). -/
-theorem unit_apply (i j : Fin 2) (x : E) : unit i j x = (LinearMap.proj j x) • e i :=
+theorem unit_apply (i j : Fin 2) (x : E) : unit i j x = ((LinearMap.proj j : E →ₗ[ℚ] ℚ) x) • e i :=
   LinearMap.smulRight_apply _ _ _
 #print axioms GLMS38W09.unit_apply
 /-! ### (2) Every operator is a combination of the four carrier actions -/
@@ -93,10 +93,10 @@ theorem matrix_units_generate (T : Module.End ℚ E) :
   simp only [map_add, map_smul]
   have k0 : (∑ i, ∑ j, T (e j) i • unit i j) (e 0) = T (e 0) := by
     rw [sum_unit_basis]
-    exact (decomp' (T (e 0))).symm
+    exact decomp' (T (e 0))
   have k1 : (∑ i, ∑ j, T (e j) i • unit i j) (e 1) = T (e 1) := by
     rw [sum_unit_basis]
-    exact (decomp' (T (e 1))).symm
+    exact decomp' (T (e 1))
   rw [k0, k1]
 /-- **Every rank-one operator is a combination of carrier actions** — the abstract content of
 "every read is realized on P¹×P¹" (W6 §4). -/
@@ -109,14 +109,21 @@ theorem rank_one_formula (r : E →ₗ[ℚ] ℚ) (w : E) :
   refine LinearMap.ext (fun x => ?_)
   rw [sum_unit_apply, LinearMap.smulRight_apply]
   have hx : r x = ∑ j, x j • r (e j) := by
-    conv_lhs => rw [← decomp' x]
-    rw [map_sum, map_smul]
-  have hw : w = ∑ i, w i • e i := decomp' w
-  rw [hx]
-  conv_lhs => rw [hw]
-  rw [Finset.sum_smul, Finset.smul_sum, Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  simp only [smul_smul, smul_eq_mul, mul_comm, mul_left_comm, mul_assoc]
+    calc r x = r (∑ j, x j • e j) := by rw [decomp' x]
+      _ = ∑ j, x j • r (e j) := by simp only [map_sum, map_smul]
+  calc r x • w = r x • ∑ i, w i • e i := by rw [decomp' w]
+    _ = ∑ i, r x • (w i • e i) := by simp only [Finset.smul_sum]
+    _ = ∑ i, ∑ j, (x j • r (e j)) • (w i • e i) := by
+          rw [hx]
+          simp only [Finset.sum_smul]
+    _ = ∑ i, ∑ j, (r (e j) * w i) • (x j • e i) := by
+          refine Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun j _ => ?_))
+          calc (x j • r (e j)) • (w i • e i) = (x j * r (e j)) • (w i • e i) :=
+                by rw [smul_eq_mul x j (r (e j))]
+            _ = ((x j * r (e j)) * w i) • e i := by
+                rw [← smul_assoc, smul_eq_mul (x j * r (e j)) (w i)]
+            _ = (r (e j) * w i * x j) • e i := by simp only [mul_comm, mul_left_comm, mul_assoc]
+            _ = (r (e j) * w i) • (x j • e i) := mul_smul _ _ _
 #print axioms GLMS38W09.sum_unit_apply
 #print axioms GLMS38W09.sum_unit_basis
 #print axioms GLMS38W09.matrix_units_generate
@@ -129,12 +136,12 @@ theorem smulRight_h_B_ne_zero (r : E →ₗ[ℚ] ℚ) (hr : r (v - h) ≠ 0) :
   rw [LinearMap.smulRight_apply]
   exact smul_ne_zero hr h_ne_zero
 /-- The probe word `r ⊗ cl c` (`r = ⟨·, V⟩`, `cl c = H`) evaluated on `cl B = V − H`. -/
-theorem probeWord_B : LinearMap.smulRight (LinearMap.proj 0) h (v - h) = -1 • h := by
+theorem probeWord_B : LinearMap.smulRight (LinearMap.proj 0 : E →ₗ[ℚ] ℚ) h (v - h) = -1 • h := by
   rw [LinearMap.smulRight_apply, probe_read_B]
-theorem probeWord_B_ne_zero : LinearMap.smulRight (LinearMap.proj 0) h (v - h) ≠ 0 :=
+theorem probeWord_B_ne_zero : LinearMap.smulRight (LinearMap.proj 0 : E →ₗ[ℚ] ℚ) h (v - h) ≠ 0 :=
   smulRight_h_B_ne_zero _ (by rw [probe_read_B]; norm_num)
 /-- Same for the other coordinate read `⟨·, H⟩` (W6's `v* ⊗ h`, the letter of graph (ii)). -/
-theorem probeWord_H_ne_zero : LinearMap.smulRight (LinearMap.proj 1) h (v - h) ≠ 0 :=
+theorem probeWord_H_ne_zero : LinearMap.smulRight (LinearMap.proj 1 : E →ₗ[ℚ] ℚ) h (v - h) ≠ 0 :=
   smulRight_h_B_ne_zero _ (by rw [probe_read_B_H]; norm_num)
 #print axioms GLMS38W09.smulRight_h_B_ne_zero
 #print axioms GLMS38W09.probeWord_B
@@ -153,10 +160,10 @@ def Z2 : Fin 3 → ℚ := ![0, 1, 1]
 def readR : (Fin 3 → ℚ) →ₗ[ℚ] ℚ := coordRead ![2, 2, 2]
 /-- The detector `q = ⟨·, h₂h₃ − h₂h₄⟩` of W8 §3: `1, 0, −1` on the basis. -/
 def readQ : (Fin 3 → ℚ) →ₗ[ℚ] ℚ := coordRead ![1, 0, -1]
-theorem readR_Z1 : readR Z1 = 2 := by norm_num [readR, coordRead_apply, Z1]
-theorem readR_Z2 : readR Z2 = 4 := by norm_num [readR, coordRead_apply, Z2]
-theorem readQ_Z1 : readQ Z1 = 1 := by norm_num [readQ, coordRead_apply, Z1]
-theorem readQ_Z2 : readQ Z2 = -1 := by norm_num [readQ, coordRead_apply, Z2]
+theorem readR_Z1 : readR Z1 = 2 := by norm_num [readR, coordRead_apply, Z1, Fin.sum_univ_three]
+theorem readR_Z2 : readR Z2 = 4 := by norm_num [readR, coordRead_apply, Z2, Fin.sum_univ_three]
+theorem readQ_Z1 : readQ Z1 = 1 := by norm_num [readQ, coordRead_apply, Z1, Fin.sum_univ_three]
+theorem readQ_Z2 : readQ Z2 = -1 := by norm_num [readQ, coordRead_apply, Z2, Fin.sum_univ_three]
 /-- **Cancellation is between components:** `q` kills the ambient cut `Z₁ + Z₂` … -/
 theorem readQ_Z : readQ (Z1 + Z2) = 0 := by
   rw [map_add, readQ_Z1, readQ_Z2]
