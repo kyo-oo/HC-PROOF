@@ -123,8 +123,14 @@ supplying exactly the Hodge statement. None constructs a cycle on arbitrary `X`.
 
 ## 3. Native construction on the original X — the honest answer
 
-**None was obtained.** BOSS's priority ("a real acquisition theorem over more reductions") is
-not met, and this section states exactly why, with the witnesses.
+**None was obtained in this session.** BOSS's priority ("a real acquisition theorem over more
+reductions") is not met. Scope of this statement, corrected on BOSS's instruction: the forty
+derivations each STOP at a named missing input (a visible seed, honest letters, a supplied bank,
+a supplied blow-up or pushforward); that shows where the work stops. The zero record refutes only
+the unguarded `∀ inp` quantifier. NEITHER settles the genuine family: whether a complementary
+read and a realized word exist on the canonical family with genuine G0 data is open and is the
+object of session 038 (`research/glm/session-038/`). The witnesses below are the exact stopping
+points, not impossibility proofs.
 
 * **Universal breaker (W32, W08, K2).** Any construction whose supplied cycles lie in a set
   `S` with `S.map q = ⊥` is invisible to `q`. The zero cycle-class record is such a set for
@@ -177,8 +183,8 @@ Witnesses: (1) Lean — `GLMW62.glmZeroInputs` breaks the unguarded statement (k
 (W32). The owner's ledger already names the obstruction
 (`GSTCanonicalGenuineFamily.lean:246-248`: surjectivity of the cycle-class map onto the
 rational (p,p) classes "is the Hodge conjecture"; `:365-366`: "C-2 itself is chart-Hodge (HC)
-∧ fold supply — never a mere technical gate"). This session's contribution is the proof that
-no construction listed in BOSS's forty tasks escapes that gate, each by its own witness.
+∧ fold supply — never a mere technical gate"). This session's contribution is the exact location at which each of the forty listed
+derivations stops, with its witness. It is NOT a proof that none of them can be completed.
 
 ## 5. Corrections made to statements that were false (disclosed)
 
