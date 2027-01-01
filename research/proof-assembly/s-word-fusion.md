@@ -46,7 +46,13 @@ The additional theorem `failure_split` assumes no cyclic word exists for that se
 g = (r − r(α) q / q(α)) / r(u).
 ```
 
-Then g(u)=1 and g(α)=0. The cycle map x ↦ g(cl(x))c sends b to c. The cohomology map y ↦ g(y)α preserves the Hodge fiber. Both square to zero and commute with cl. Any realized word with this cohomology map would contradict the detector at u. This identifies the specific failure of geometric realization even though the two algebraic maps commute exactly. The two alternatives need not be exclusive.
+Then g(u)=1 and g(α)=0. The cycle map x ↦ g(cl(x))c sends b to c. The cohomology map y ↦ g(y)α preserves the Hodge fiber. Both square to zero and commute with cl. Any realized word with this cohomology map would contradict the detector at u. In fact, for each word there is a codimension-p point at which its action disagrees with that map. The point may depend on the word. The two alternatives need not be exclusive.
+
+## Why the obstruction survives changing an extension
+
+[DOT's audit](https://github.com/kyo-oo/HC-PROOF/pull/5#issuecomment-8272549180) identifies the freedom in `RealizesAmbientOnPoints`. A point-compatible word does not authenticate the canonical action on classes outside the native range. The positive construction takes every step inside that range.
+
+For the negative result suppose a nonempty word W with operator A agrees with a proposed operator D on every point class. Pick one of its letters R. Give its geometry a second point-compatible operator R + (D−A). The signed pair of this letter and minus R contributes exactly zero to the native operator. Prepending the pair to W leaves its native operator unchanged and gives cohomology operator D. The Lean proof `point_adjust` uses this freedom solely to test agreement. For the empty word, agreement would make D zero on the native range by the atomic span theorem, contradicting D(cl(b)) = cl(c) ≠ 0. Thus `point_gap` detects a disagreement on an actual point regardless of any off-range choices.
 
 The construction uses Lean's classical choice for existence. It gives a finite bound for the repetition search once the geometric letters and readings are available. It does not construct the canonical family, a live seed on every nonempty chart, or rule out every geometric obstruction. Universal GST still requires those obligations or a different direct construction.
 

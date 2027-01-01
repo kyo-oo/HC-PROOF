@@ -563,6 +563,65 @@ def transferPair (g : E →ₗ[ℚ] ℚ) (c : codimensionCycles V.X p) :
     intro x
     simp only [LinearMap.comp_apply,LinearMap.smulRight_apply,map_smul]
 
+
+open GSTNativeCodimensionCyclePresentation GSTClassicalHodgeAtomicSpan
+
+/-- Agreement on every native point can be extended to exact agreement
+by a signed pair with zero native action. Only the pointwise license
+permits this adjustment. It says nothing about canonical action off range. -/
+theorem point_adjust (D : Module.End ℚ E)
+    (W : RealizedCorrespondenceWord V H p)
+    (R : RealizedFiniteClosedCorrespondence V H p)
+    (matchOn : ∀ x : CodimensionPoint V.X p,
+      (realizedWordPair W).cohomologyOperator (H.cycleClass p (codimensionPointCycle V.X p x)) =
+        D (H.cycleClass p (codimensionPointCycle V.X p x))) :
+    ∃ W' : RealizedCorrespondenceWord V H p,
+      (realizedWordPair W').cycleOperator = (realizedWordPair W).cycleOperator ∧
+      (realizedWordPair W').cohomologyOperator = D := by
+  let A := (realizedWordPair W).cohomologyOperator
+  let S : RealizedFiniteClosedCorrespondence V H p :=
+    ⟨R.geometry,R.cohomologyOperator + (D - A),by
+      intro x
+      rw [R.realizes_on_points x,LinearMap.add_apply,LinearMap.sub_apply]
+      unfold A
+      rw [matchOn x,sub_self,add_zero]⟩
+  refine ⟨(1,S) :: (-1,R) :: W,?_,?_⟩
+  · change (1 : ℚ) • R.operatorPair.cycleOperator +
+      ((-1 : ℚ) • R.operatorPair.cycleOperator + (realizedWordPair W).cycleOperator) = _
+    rw [one_smul,neg_one_smul]
+    abel
+  · change (1 : ℚ) • (R.cohomologyOperator + (D - A)) +
+      ((-1 : ℚ) • R.cohomologyOperator + A) = D
+    rw [one_smul,neg_one_smul]
+    abel
+
+/-- Any obstruction to a transfer acting nontrivially on native cycles
+already has a witness on an actual codimension-p point for each word. -/
+theorem point_gap (D : Module.End ℚ E) (b : codimensionCycles V.X p)
+    (hit : D (H.cycleClass p b) ≠ 0)
+    (absent : ∀ W : RealizedCorrespondenceWord V H p,
+      (realizedWordPair W).cohomologyOperator ≠ D)
+    (W : RealizedCorrespondenceWord V H p) :
+    ∃ x : CodimensionPoint V.X p,
+      (realizedWordPair W).cohomologyOperator (H.cycleClass p (codimensionPointCycle V.X p x)) ≠
+        D (H.cycleClass p (codimensionPointCycle V.X p x)) := by
+  classical
+  by_contra! h
+  cases W with
+  | nil =>
+    have sub : LinearMap.range (H.cycleClass p) ≤ LinearMap.ker D := by
+      rw [smoothProjective_cycleClass_range_eq_atomic_span V H p]
+      apply Submodule.span_le.mpr
+      rintro _ ⟨x,rfl⟩
+      exact LinearMap.mem_ker.mpr (h x).symm
+    exact hit (LinearMap.mem_ker.mp (sub ⟨b,rfl⟩))
+  | cons a w =>
+    obtain ⟨W',_,eq⟩ := point_adjust H p D (a :: w) a.2 h
+    exact absent W' eq
+
+#print axioms point_adjust
+#print axioms point_gap
+
 /-- Failure splits into a class outside the native range, or an
 explicit square-zero map with no matching correspondence word. -/
 theorem failure_split [FiniteDimensional ℚ (ClassicalHodgeFiber V H p)]
@@ -579,8 +638,10 @@ theorem failure_split [FiniteDimensional ℚ (ClassicalHodgeFiber V H p)]
       (∀ x, (transferPair H p g c).cohomologyOperator
         ((transferPair H p g c).cohomologyOperator x) = 0) ∧
       ∀ W : RealizedCorrespondenceWord V H p,
-        (realizedWordPair W).cohomologyOperator ≠
-          (transferPair H p g c).cohomologyOperator := by
+        ∃ x : CodimensionPoint V.X p,
+          (realizedWordPair W).cohomologyOperator (H.cycleClass p (codimensionPointCycle V.X p x)) ≠
+            (transferPair H p g c).cohomologyOperator
+              (H.cycleClass p (codimensionPointCycle V.X p x)) := by
   classical
   obtain ⟨α,q,b,see,hb,nz,blind,trap⟩ :=
     (word_or_native_trap H p a ha hz).resolve_left fail
@@ -608,7 +669,9 @@ theorem failure_split [FiniteDimensional ℚ (ClassicalHodgeFiber V H p)]
     · intro x
       simp only [transferPair,LinearMap.smulRight_apply,map_smul,
         gc,smul_zero,zero_smul]
-    · intro W hw
+    · refine point_gap H p (transferPair H p g c).cohomologyOperator b ?_ ?_
+      · simpa only [transferPair,LinearMap.smulRight_apply,gb,one_smul] using live
+      intro W hw
       have ok : licensed H p (g.smulRight (H.cycleClass p c)) :=
         ⟨⟨W,hw⟩,fun x _ => Submodule.smul_mem _ (g x) inside⟩
       apply vc
