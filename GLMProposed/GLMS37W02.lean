@@ -1,11 +1,12 @@
 /-
-GLM-PROPOSED — ABSTRACT-LEAN-UNCHECKED (session 037, W02)
+GLM-PROPOSED — PROVED-CI (session 037, W02): elaborated by GitHub Actions, run 53108040899 on
+136ef5b9, job verify-glm-proposed-mathlib (GLMS37W02); axioms [propext, Classical.choice, Quot.sound]
 GLMS37W02.lean — the independent detector from a residual Hodge direction, and the
 equivalence it forces (Boss's task A.2, abstract form).
 
 Self-contained: `import Mathlib` only (Mathlib v4.33.0-rc2), no repository import.
-Written in a sandbox WITHOUT a Lean toolchain: this file has never been compiled.
-Label: ABSTRACT-LEAN-UNCHECKED. No placeholders, no decision procedures, no new axiom.
+Written in a sandbox without a Lean toolchain, then elaborated on GitHub Actions (see above).
+Label: PROVED-CI (abstract content); the reduction it carries is HODGE-STRENGTH by itself. No placeholders, no decision procedures, no new axiom.
 
 Abstract content. `F` is a ℚ-vector space (the rational cohomology of one chart), `C` a
 ℚ-vector space (the genuine codimension-p cycles), `cl : C →ₗ[ℚ] F` the cycle-class map of
@@ -14,7 +15,7 @@ genuine cycles, `U : Submodule ℚ F` the rational Hodge classes.
 * `AcceptanceTarget U cl` — the January 5 acceptance target at one chart: for every Hodge
   ticket `α ∈ U` and every independent detector `q` with `q α ≠ 0`, a genuine cycle `c`
   read by `q`, i.e. `q (cl c) ≠ 0`. It mirrors `AcceptanceTarget V H p`
-  (`GLMProposed/GLMJanAcceptance.lean:83`, the repo-typed formalisation of the work order
+  (`GLMProposed/GLMJanAcceptance.lean:67-71`, the repo-typed formalisation of the work order
   `research/proof-assembly/gst-january-5-closure-work-order.md`).
 * `HodgeSlice U cl` — the p-slice of the rational Hodge statement: every Hodge class is a
   cycle class. It mirrors the OWNER definition `ChartHodgeStatement V H p`
@@ -46,7 +47,7 @@ variable {F C : Type*} [AddCommGroup F] [Module ℚ F] [AddCommGroup C] [Module 
 /-- **The acceptance target at one chart (abstract form).** For every rational Hodge
 ticket `α ∈ U` and every independent detector `q : F →ₗ[ℚ] ℚ` with `q α ≠ 0`, a genuine
 cycle `c : C` whose class is read by `q`: `q (cl c) ≠ 0`. Mirrors `AcceptanceTarget V H p`
-(`GLMProposed/GLMJanAcceptance.lean:83`): with `cl := H.cycleClass p` (a linear map on
+(`GLMProposed/GLMJanAcceptance.lean:67-71`): with `cl := H.cycleClass p` (a linear map on
 the free ℚ-space of genuine cycles) the clause `∃ Z, q (H.cycleClass p Z) ≠ 0` is exactly
 `∃ c, q (cl c) ≠ 0`. -/
 def AcceptanceTarget (U : Submodule ℚ F) (cl : C →ₗ[ℚ] F) : Prop :=

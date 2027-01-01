@@ -27,7 +27,7 @@ def Invariant (K : Submodule ℚ F) (W : F →ₗ[ℚ] F) : Prop := ∀ x ∈ K,
 /-- The commutator, unfolded at one point. -/
 theorem commutator_apply (A B : F →ₗ[ℚ] F) (x : F) :
     (A * B - B * A) x = A (B x) - B (A x) := by
-  simp only [LinearMap.mul_apply, LinearMap.sub_apply]
+  simp only [Module.End.mul_apply, LinearMap.sub_apply]
 
 /-- (a) COMMUTATOR LAW. If both operators preserve the prior span, their commutator lands in the
 prior span at every point of the prior span. -/
@@ -88,7 +88,7 @@ theorem escape_of_hit (Lic : (F →ₗ[ℚ] F) → Prop) (K : Submodule ℚ F) (
   have h1 : (W ^ 1) x ∈ Set.range (fun n => (W ^ n) x) := by
     refine ⟨1, ?_⟩
     simp only [pow_one]
-  have h2 : (W ^ 1) x ∈ K := Submodule.span_le.mp hs _ (Submodule.subset_span h1)
+  have h2 : (W ^ 1) x ∈ K := Submodule.span_le.mp hs _ h1
   rw [pow_one] at h2
   exact hout h2
 
@@ -136,10 +136,14 @@ theorem invariant_of_commute_of_hit (T A : F →ₗ[ℚ] F) (x : ℕ → F)
     (h0 : A (x 0) ∈ Submodule.span ℚ (Set.range x)) :
     Invariant (Submodule.span ℚ (Set.range x)) A := by
   have hT : ∀ z ∈ Submodule.span ℚ (Set.range x), T z ∈ Submodule.span ℚ (Set.range x) := by
-    apply Submodule.span_le.mpr
     intro z hz
-    obtain ⟨n, rfl⟩ := hz
-    exact Submodule.subset_span ⟨n + 1, step n⟩
+    induction hz using Submodule.span_induction with
+    | mem y hy =>
+        obtain ⟨n, rfl⟩ := hy
+        exact Submodule.subset_span ⟨n + 1, step n⟩
+    | zero => rw [map_zero]; exact (Submodule.span ℚ (Set.range x)).zero_mem
+    | add a b _ _ ia ib => rw [map_add]; exact (Submodule.span ℚ (Set.range x)).add_mem ia ib
+    | smul c a _ ia => rw [map_smul]; exact (Submodule.span ℚ (Set.range x)).smul_mem _ ia
   have hstep : ∀ n, A (x n) ∈ Submodule.span ℚ (Set.range x) := by
     intro n
     induction n with
@@ -152,16 +156,16 @@ theorem invariant_of_commute_of_hit (T A : F →ₗ[ℚ] F) (x : ℕ → F)
   | mem z hz =>
       obtain ⟨n, rfl⟩ := hz
       exact hstep n
-  | zero => exact (Submodule.span ℚ (Set.range x)).zero_mem
-  | add a b _ _ ia ib => exact (Submodule.span ℚ (Set.range x)).add_mem ia ib
-  | smul c a _ ia => exact (Submodule.span ℚ (Set.range x)).smul_mem _ ia
+  | zero => rw [map_zero]; exact (Submodule.span ℚ (Set.range x)).zero_mem
+  | add a b _ _ ia ib => rw [map_add]; exact (Submodule.span ℚ (Set.range x)).add_mem ia ib
+  | smul c a _ ia => rw [map_smul]; exact (Submodule.span ℚ (Set.range x)).smul_mem _ ia
 
 /-- Rank-one licensed transfers (`transferPair`): the commutator of two detector multiples is a
 cross-reading of the two carriers by the two detectors. -/
 theorem commutator_smulRight (g g' : F →ₗ[ℚ] ℚ) (β β' : F) (x : F) :
     ((g.smulRight β) * (g'.smulRight β') - (g'.smulRight β') * (g.smulRight β)) x =
       g' x • (g β' • β) - g x • (g' β • β') := by
-  simp only [LinearMap.mul_apply, LinearMap.sub_apply, LinearMap.smulRight_apply, map_smul,
+  simp only [Module.End.mul_apply, LinearMap.sub_apply, LinearMap.smulRight_apply, map_smul,
     smul_smul]
 
 /-- Two transfers built from detectors that vanish at `x` commute at `x`: two transfers built from

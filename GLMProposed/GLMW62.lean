@@ -1,5 +1,7 @@
 /-
-GLM-PROPOSED (unchecked: never compiled in this audit; no sorry/admit/native_decide/new axioms).
+GLM-PROPOSED — PROVED-CI: elaborated by GitHub Actions on every run of session 037 (latest
+53108040899 on 136ef5b9, job verify-glm-proposed-repo (GLMProposed.GLMW62)); axioms
+[propext, Classical.choice, Quot.sound]. No sorry/admit/native_decide/new axioms.
 
 Wave 6, audit 2 — original-X geometry.  Exhibit: a `ClassicalG0Inputs` record
 built from free data (honest analytification, stash bigrading, zero cycle-class

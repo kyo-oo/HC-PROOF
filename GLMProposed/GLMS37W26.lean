@@ -55,11 +55,11 @@ def bankInSpan (s : Finset F) (x : ↥s) :
 theorem span_bankInSpan (s : Finset F) :
     Submodule.span ℚ (Set.range (bankInSpan s)) = ⊤ := by
   classical
-  rw [Submodule.eq_top_iff]
+  rw [Submodule.eq_top_iff']
   intro x
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℚ).mp x.2
   have hxe : x = ∑ i : ↥s, c i • bankInSpan s i := by
-    apply Submodule.coe_injective
+    apply Subtype.ext
     simpa only [Submodule.coe_sum, Submodule.coe_smul, bankInSpan_coe] using hc.symm
   rw [hxe]
   exact Submodule.sum_mem _ fun i _ =>

@@ -70,11 +70,10 @@ theorem contact_constant {x y : ℤ × ℤ} (h : x ≈ y) : x.1 - x.2 = y.1 - y.
   linarith
 
 /-- The ruling contact induces a map on the contact quotient. -/
-def contactMap : ℤ × ℤ ⧸ contactSetoid → ℤ :=
+def contactMap : Quotient contactSetoid → ℤ :=
   Quotient.lift (fun x : ℤ × ℤ => x.1 - x.2) (fun _ _ h => contact_constant h)
 
-theorem contactMap_mk (x : ℤ × ℤ) : contactMap ⟦x⟧ = x.1 - x.2 :=
-  Quotient.lift_mk (fun x : ℤ × ℤ => x.1 - x.2) (fun _ _ h => contact_constant h) x
+theorem contactMap_mk (x : ℤ × ℤ) : contactMap ⟦x⟧ = x.1 - x.2 := rfl
 
 /-- `Cl(Q²)`-style ruling contact: the induced map on the quotient by `k ↦ (k, k)` is
 injective, so the contact is a complete invariant of the twist class (`Cl(R) ↪ ℤ`). -/
@@ -115,7 +114,7 @@ theorem det_nodal_sector_blind (cl : C →ₗ[ℚ] F) (W : C) {h : F} {c : ℚ}
 `A i` is blind on every rational signed combination `∑ i, c i • A i` of them. -/
 theorem blind_components_blind_signed {n : ℕ} (A : Fin n → F) (q : F →ₗ[ℚ] ℚ)
     (hA : ∀ i, q (A i) = 0) (c : Fin n → ℚ) : q (∑ i, c i • A i) = 0 := by
-  rw [LinearMap.map_sum]
+  rw [map_sum]
   simp only [LinearMap.map_smul, hA, smul_zero, Finset.sum_const_zero]
 
 /-- A READ signed cycle forces a READ component. -/

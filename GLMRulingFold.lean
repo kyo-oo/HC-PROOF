@@ -49,8 +49,7 @@ theorem hodgeOrbit_val_eq_pow
   | zero => rfl
   | succ n ih =>
       show (realizedWordPair C.word).cohomologyOperator (C.hodgeOrbit n).1 = _
-      rw [ih]
-      rfl
+      rw [ih, pow_succ', Module.End.mul_apply]
 
 /-- **Obstruction on any rank-one word.** A certificate whose word operator is a rank-one
 operator `v ↦ f v • β` is cyclic only on a Hodge fibre of rank at most two. In particular
@@ -89,7 +88,8 @@ theorem rank_le_two_of_cyclic_rank_one
   haveI hfin : FiniteDimensional ℚ (Submodule.span ℚ (Set.range
       (![H.cycleClass p C.seedCycle, β] :
         Fin 2 → RationalSingularCohomology H.analytification (2 * p)))) :=
-    FiniteDimensional.span_of_finite (Set.finite_range _)
+    FiniteDimensional.span_of_finite ℚ (Set.finite_range (![H.cycleClass p C.seedCycle, β] :
+      Fin 2 → RationalSingularCohomology H.analytification (2 * p)))
   have h2 := Submodule.finrank_mono (R := ℚ) hle
   have hcard := finrank_span_le_card (R := ℚ) (Set.range (![H.cycleClass p C.seedCycle, β] :
     Fin 2 → RationalSingularCohomology H.analytification (2 * p)))

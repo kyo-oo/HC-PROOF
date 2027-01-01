@@ -19,41 +19,39 @@ abbrev F : Type := Fin 2 → ℚ
 
 /-- The symplectic (hyperbolic) pairing `B x y = x₀ y₁ − x₁ y₀` as a curried ℚ-linear map.
 `B α` is the abstract form of DOT's trace detector `q_α`. -/
-def B : F →ₗ[ℚ] F →ₗ[ℚ] ℚ :=
-  LinearMap.mk
-    (fun x =>
-      LinearMap.mk (fun y => x 0 * y 1 - x 1 * y 0)
-        (by
-          intro y z
-          simp only [Pi.add_apply]
-          ring)
-        (by
-          intro c y
-          simp only [Pi.smul_apply, smul_eq_mul]
-          ring))
-    (by
-      intro x z
-      apply LinearMap.ext
-      intro y
-      show (x + z) 0 * y 1 - (x + z) 1 * y 0
-          = (x 0 * y 1 - x 1 * y 0) + (z 0 * y 1 - z 1 * y 0)
-      simp only [Pi.add_apply]
-      ring)
-    (by
-      intro c x
-      apply LinearMap.ext
-      intro y
-      show (c • x) 0 * y 1 - (c • x) 1 * y 0 = c • (x 0 * y 1 - x 1 * y 0)
-      simp only [Pi.smul_apply, smul_eq_mul]
-      ring)
+def B : F →ₗ[ℚ] F →ₗ[ℚ] ℚ where
+  toFun x :=
+    { toFun := fun y : F => x 0 * y 1 - x 1 * y 0
+      map_add' := by
+        intro y z
+        simp only [Pi.add_apply]
+        ring
+      map_smul' := by
+        intro c y
+        simp only [Pi.smul_apply, smul_eq_mul]
+        ring }
+  map_add' := by
+    intro x z
+    apply LinearMap.ext
+    intro y
+    show (x + z) 0 * y 1 - (x + z) 1 * y 0
+      = (x 0 * y 1 - x 1 * y 0) + (z 0 * y 1 - z 1 * y 0)
+    simp only [Pi.add_apply]
+    ring
+  map_smul' := by
+    intro c x
+    apply LinearMap.ext
+    intro y
+    show (c • x) 0 * y 1 - (c • x) 1 * y 0 = c • (x 0 * y 1 - x 1 * y 0)
+    simp only [Pi.smul_apply, smul_eq_mul]
+    ring
 
 /-- The pairing, applied. -/
 theorem B_apply (x y : F) : B x y = x 0 * y 1 - x 1 * y 0 := rfl
 /-- Coordinates of `![a, b]` (owner lemmas `Matrix.cons_val_zero/succ`, `GSTCubicNilpotentDressing.lean:158`). -/
 theorem vec_zero (a b : ℚ) : (![a, b] : Fin 2 → ℚ) 0 = a := by simp only [Matrix.cons_val_zero]
 theorem vec_one (a b : ℚ) : (![a, b] : Fin 2 → ℚ) 1 = b := by
-  show Matrix.cons a (![b] : Fin 1 → ℚ) (Fin.succ 0) = b
-  rw [Matrix.cons_val_succ, Matrix.cons_val_zero]
+  simp only [Matrix.cons_val_one, Matrix.cons_val_zero]
 
 /-- The class of the algebraic cycle: the only algebraic direction of the bank. -/
 def β : F := ![0, 1]

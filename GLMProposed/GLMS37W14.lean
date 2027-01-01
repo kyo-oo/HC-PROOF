@@ -58,7 +58,7 @@ theorem decode_zero_range (w : ℕ → ℕ) (ε : ℕ → ℤ) (hε : ∀ i, |ε
       have h1 : ε n * (w n : ℤ) = -(∑ j ∈ Finset.range n, ε j * w j) := by linarith
       have h2 : |ε n| * (w n : ℤ) ≤ |ε n * (w n : ℤ)| :=
         le_trans (mul_le_mul_of_nonneg_left (le_abs_self _) (abs_nonneg _)) (abs_mul _ _).symm.le
-      rw [h1, neg_abs] at h2
+      rw [h1, abs_neg] at h2
       have h3 : (1 : ℤ) ≤ |ε n| := by have hpos := abs_pos.mpr hne; linarith
       have h4 : (1 : ℤ) * (w n : ℤ) ≤ |ε n| * (w n : ℤ) :=
         mul_le_mul_of_nonneg_right h3 (by positivity : (0 : ℤ) ≤ (w n : ℕ))
@@ -66,7 +66,11 @@ theorem decode_zero_range (w : ℕ → ℕ) (ε : ℕ → ℤ) (hε : ∀ i, |ε
       linarith
     rw [hzn] at h
     simp only [zero_mul, add_zero] at h
-    exact ih (fun k hk => hw k (Nat.lt_succ_of_lt hk)) h i (Nat.lt_succ_of_lt hi)
+    -- `i` is the top index itself, or it lies below `n` and the induction hypothesis applies
+    by_cases hin : i = n
+    · rw [hin]
+      exact hzn
+    · exact ih (fun k hk => hw k (by omega)) h i (by omega)
 
 /-! ### The `Fin n` form -/
 
@@ -87,7 +91,7 @@ theorem sum_filter_val {n : ℕ} (W : ℕ → ℕ) (i : Fin n) :
   · intro j _ l _ h
     exact Fin.val_injective h
   · intro k hk
-    exact ⟨⟨k, Nat.lt_of_lt_of_le (Finset.mem_range.mp hk) i.isLt⟩,
+    exact ⟨⟨k, Nat.lt_trans (Finset.mem_range.mp hk) i.isLt⟩,
       Finset.mem_filter.mpr ⟨Finset.mem_univ _, Fin.lt_def.mpr (Finset.mem_range.mp hk)⟩, rfl⟩
   · intro j _
     rfl
@@ -127,12 +131,14 @@ theorem decode_zero_fin {n : ℕ} (w : Fin n → ℕ) (hw : SuperincreasingFin w
     by_cases hk : k < n
     · simp only [pull, dif_pos hk]
       exact hε _
-    · simp only [pull, dif_neg hk, abs_zero, zero_le]
+    · simp only [pull, dif_neg hk, abs_zero]
+      norm_num
   have h' : (∑ k ∈ Finset.range n, pull n ε k * pull n w k) = 0 := by
     rw [← sum_fin_eq_sum_range_pull]
     exact h
   intro i
-  have hz := decode_zero_range (pull n w) (pull n ε) hb n (superincreasing_pull w hw) h' i.val
+  have hz := decode_zero_range (pull n w) (pull n ε) hb n
+    (fun i hi => superincreasing_pull w hw hi) h' i.val
     i.isLt
   rw [show pull n ε i.val = ε i from dif_pos i.isLt] at hz
   exact hz
@@ -148,7 +154,7 @@ theorem decode_injective_fin {n : ℕ} (w : Fin n → ℕ) (hw : Superincreasing
   have hb : ∀ i, |ε i - ε' i| ≤ 2 := by
     intro i
     calc |ε i - ε' i| = |ε i + -ε' i| := by rw [sub_eq_add_neg]
-      _ ≤ |ε i| + |-ε' i| := abs_add _ _
+      _ ≤ |ε i| + |-ε' i| := abs_add_le _ _
       _ = |ε i| + |ε' i| := by rw [abs_neg]
       _ ≤ 2 := by linarith [hε i, hε' i]
   have hz := decode_zero_fin w hw (fun i => ε i - ε' i) hb hd
@@ -178,7 +184,7 @@ theorem pow_superincreasing (m : ℕ) (hm : 3 ≤ m) : Superincreasing (fun i : 
     calc 2 * (∑ j ∈ Finset.range i, m ^ (j + 1)) + 2 * m ^ (i + 1)
         < m ^ (i + 1) + 2 * m ^ (i + 1) := add_lt_add_right ih _
       _ = m ^ (i + 1) * 3 := by ring
-      _ ≤ m ^ (i + 1) * m := Nat.mul_le_mul_right _ hm
+      _ ≤ m ^ (i + 1) * m := Nat.mul_le_mul_left _ hm
 
 theorem pow_superincreasing_fin (n m : ℕ) (hm : 3 ≤ m) :
     SuperincreasingFin (fun i : Fin n => m ^ (i.val + 1)) :=

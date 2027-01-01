@@ -114,7 +114,7 @@ theorem cancellation_witness_inhabited :
       (A : Fin 2 → (Fin 2 → ℚ)) (B : Fin 2 → ℚ),
       q (cl (A 0)) = 1 ∧ q (cl (A 1)) = 1 ∧ q (cl B) = 0 ∧
         cl B = ∑ i, (![1, -1] : Fin 2 → ℚ) i • cl (A i) := by
-  refine ⟨LinearMap.id, LinearMap.proj 0 + LinearMap.proj 1,
+  refine ⟨LinearMap.id, (LinearMap.proj 0 : (Fin 2 → ℚ) →ₗ[ℚ] ℚ) + LinearMap.proj 1,
     fun i => Pi.single i 1, ![1, -1], ?_, ?_, ?_, ?_⟩
   · simp
   · simp

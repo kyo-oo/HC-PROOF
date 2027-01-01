@@ -70,7 +70,7 @@ theorem radical_pair_zero (B : F →ₗ[ℚ] F →ₗ[ℚ] ℚ) {u : F} (hu : In
 def pairSection (B : F →ₗ[ℚ] F →ₗ[ℚ] ℚ) (w : F) : F →ₗ[ℚ] ℚ where
   toFun x := B x w
   map_add' x y := by simp only [map_add, LinearMap.add_apply]
-  map_smul' c x := by simp only [map_smul, LinearMap.smul_apply]
+  map_smul' c x := by simp only [map_smul, LinearMap.smul_apply, RingHom.id_apply]
 
 theorem pairSection_apply (B : F →ₗ[ℚ] F →ₗ[ℚ] ℚ) (w x : F) : pairSection B w x = B x w := rfl
 
@@ -87,7 +87,7 @@ theorem pairing_detectors_vanish_on_radical (B : F →ₗ[ℚ] F →ₗ[ℚ] ℚ
 theorem pairing_detectors_vanish (B : F →ₗ[ℚ] F →ₗ[ℚ] ℚ) (u : F) (hu : InRadical B u)
     {q : F →ₗ[ℚ] ℚ} (hq : q ∈ {r : F →ₗ[ℚ] ℚ | ∃ w : F, ∀ x, r x = B x w}) : q u = 0 := by
   obtain ⟨w, hw⟩ := hq
-  exact pairing_detectors_vanish_on_radical B u Set.univ (fun v _ => hu v) q
+  exact pairing_detectors_vanish_on_radical B u Set.univ (fun v _ => hu v) (q := q)
     ⟨w, Set.mem_univ w, hw⟩
 
 end General
@@ -97,17 +97,19 @@ end General
 section Witness
 
 /-- The zeroth coordinate functional (Mathlib's `LinearMap.proj 0`), read as a scalar. -/
-theorem proj_zero_apply (z : Fin 2 → ℚ) : LinearMap.proj (0 : Fin 2) z = z 0 := rfl
+theorem proj_zero_apply (z : Fin 2 → ℚ) :
+    (LinearMap.proj (0 : Fin 2) : (Fin 2 → ℚ) →ₗ[ℚ] ℚ) z = z 0 := rfl
 
 /-- The degenerate diagonal form `B x y = x 0 * y 0`: it drops the second coordinate. -/
 def B : (Fin 2 → ℚ) →ₗ[ℚ] (Fin 2 → ℚ) →ₗ[ℚ] ℚ where
   toFun x := x 0 • (LinearMap.proj (0 : Fin 2) : (Fin 2 → ℚ) →ₗ[ℚ] ℚ)
   map_add' x y := by
-    ext z
+    refine LinearMap.ext (fun z => ?_)
     simp only [LinearMap.smul_apply, LinearMap.add_apply, Pi.add_apply, proj_zero_apply, smul_add]
   map_smul' c x := by
-    ext z
-    simp only [LinearMap.smul_apply, Pi.smul_apply, proj_zero_apply, smul_smul]
+    refine LinearMap.ext (fun z => ?_)
+    simp only [LinearMap.smul_apply, Pi.smul_apply, proj_zero_apply, RingHom.id_apply,
+      smul_eq_mul, mul_assoc]
 
 theorem B_apply (x y : Fin 2 → ℚ) : B x y = x 0 * y 0 := by
   show (x 0 • (LinearMap.proj (0 : Fin 2) : (Fin 2 → ℚ) →ₗ[ℚ] ℚ)) y = x 0 * y 0
@@ -164,7 +166,7 @@ theorem q_u_ne_zero : q u ≠ 0 := by
 theorem radical_has_pairing_blindness_but_separate_detector :
     u ≠ 0 ∧ InRadical B u ∧ ¬ (∃ v, B u v ≠ 0) ∧ q u ≠ 0 ∧
       q ∉ {r : (Fin 2 → ℚ) →ₗ[ℚ] ℚ | ∃ w : Fin 2 → ℚ, ∀ x, r x = B x w} :=
-  ⟨u_ne_zero, radical_u, (radical_iff_no_probe B u).mpr radical_u, q_u_ne_zero,
+  ⟨u_ne_zero, radical_u, (radical_iff_no_probe B u).mp radical_u, q_u_ne_zero,
     fun hq => q_u_ne_zero (pairing_detectors_vanish B u radical_u hq)⟩
 
 end Witness

@@ -85,7 +85,7 @@ theorem coeff_eq_zero_of_orthogonal (B : F →ₗ[ℚ] F →ₗ[ℚ] ℚ) {k : �
   have hvec : Matrix.vecMul c (gram B v) = 0 := by
     funext i
     show Matrix.vecMul c (gram B v) i = (0 : ℚ)
-    rw [pair_eq_vecMul_gram B v c i, hc]
+    rw [← pair_eq_vecMul_gram B v c i, hc]
     exact horth i
   have hunit : IsUnit (Matrix.transpose (gram B v)) := by
     rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_transpose, isUnit_iff_ne_zero]

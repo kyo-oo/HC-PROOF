@@ -91,11 +91,13 @@ theorem chartRead_surjective_iff (s : GSTNCohomology.NShape) (κ : Fin s.holes �
       simp [GSTNCohomologyV3.independentHoleBasis]
     have hci := congrArg (fun v : GSTNCohomologyV3.HoleCoordinates s => v i) hc
     rw [GSTHZColumnsDivision.chartRead_apply s κ c i, hi] at hci
-    exact ne_of_mul_eq_one_left hci
+    intro h0
+    rw [h0] at hci
+    simp at hci
   · intro h y
     refine ⟨fun i => (κ i)⁻¹ * y i, ?_⟩
     funext i
-    rw [GSTHZColumnsDivision.chartRead_apply s κ _ i, mul_inv_cancel₀ (h i), one_mul]
+    rw [GSTHZColumnsDivision.chartRead_apply s κ _ i, ← mul_assoc, mul_inv_cancel₀ (h i), one_mul]
 
 end ChartRead
 

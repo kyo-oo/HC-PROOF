@@ -23,11 +23,12 @@ namespace GLMS37W35
 section Obstruction
 
 variable {F : Type*} [AddCommGroup F] [Module ℚ F] {d : ℕ}
-variable (π : Fin d → Module.End ℚ F) (hidem : ∀ i, π i * π i = π i)
-  (horth : ∀ i j, i ≠ j → π i * π j = 0) (hsum : ∑ i, π i = 1)
+variable (π : Fin d → Module.End ℚ F)
 
-/-- Diagonal operators multiply coordinatewise. -/
-theorem diag_mul (c b : Fin d → ℚ) :
+/-- Diagonal operators multiply coordinatewise. (The idempotence and orthogonality of the
+projectors are explicit arguments, so the statement is self-contained.) -/
+theorem diag_mul (hidem : ∀ i, π i * π i = π i) (horth : ∀ i j, i ≠ j → π i * π j = 0)
+    (c b : Fin d → ℚ) :
     (∑ i, c i • π i) * (∑ j, b j • π j) = ∑ i, (c i * b i) • π i := by
   rw [Finset.sum_mul]
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -38,7 +39,8 @@ theorem diag_mul (c b : Fin d → ℚ) :
   · rw [smul_mul_smul, hidem i]
 
 /-- (a) Every power of a diagonal word is diagonal. -/
-theorem diag_pow {W : Module.End ℚ F} {c : Fin d → ℚ} (hW : W = ∑ i, c i • π i) (n : ℕ) :
+theorem diag_pow (hidem : ∀ i, π i * π i = π i) (horth : ∀ i j, i ≠ j → π i * π j = 0)
+    (hsum : ∑ i, π i = 1) {W : Module.End ℚ F} {c : Fin d → ℚ} (hW : W = ∑ i, c i • π i) (n : ℕ) :
     W ^ n = ∑ i, (c i ^ n) • π i := by
   induction n with
   | zero => simp [pow_zero, one_smul, hsum]
@@ -47,7 +49,8 @@ theorem diag_pow {W : Module.End ℚ F} {c : Fin d → ℚ} (hW : W = ∑ i, c i
       exact Finset.sum_congr rfl fun i _ => by rw [pow_succ']
 
 /-- (b) The Krylov span of a diagonal word is carried by the `d` projector orbits. -/
-theorem diag_orbit_le {W : Module.End ℚ F} {c : Fin d → ℚ} (hW : W = ∑ i, c i • π i) (z : F) :
+theorem diag_orbit_le (hidem : ∀ i, π i * π i = π i) (horth : ∀ i j, i ≠ j → π i * π j = 0)
+    (hsum : ∑ i, π i = 1) {W : Module.End ℚ F} {c : Fin d → ℚ} (hW : W = ∑ i, c i • π i) (z : F) :
     Submodule.span ℚ (Set.range (fun n : ℕ => (W ^ n) z)) ≤
       Submodule.span ℚ (Set.range (fun i : Fin d => π i z)) := by
   refine Submodule.span_le.2 (Set.range_subset_iff.2 fun n => ?_)
@@ -58,7 +61,9 @@ theorem diag_orbit_le {W : Module.End ℚ F} {c : Fin d → ℚ} (hW : W = ∑ i
 
 /-- (c) **Obstruction.** A projector-type letter supply is cyclic on a fibre only if the
 fibre has rank ≤ `d`; no Hodge-theoretic input changes this. -/
-theorem diag_cyclic_rank_le [FiniteDimensional ℚ F] {W : Module.End ℚ F} {c : Fin d → ℚ}
+theorem diag_cyclic_rank_le [FiniteDimensional ℚ F] (hidem : ∀ i, π i * π i = π i)
+    (horth : ∀ i j, i ≠ j → π i * π j = 0) (hsum : ∑ i, π i = 1)
+    {W : Module.End ℚ F} {c : Fin d → ℚ}
     (hW : W = ∑ i, c i • π i) (U : Submodule ℚ F) (z : F) (_hz : z ∈ U)
     (hcyc : Submodule.span ℚ (Set.range (fun n : ℕ => (W ^ n) z)) = U) :
     Module.finrank ℚ U ≤ d := by
@@ -80,7 +85,10 @@ section Supply
 
 variable {F : Type*} [AddCommGroup F] [Module ℚ F] {k : ℕ}
 variable (α : Fin (k + 1) → F) (e : Fin (k + 1) → (F →ₗ[ℚ] ℚ))
-variable (hα : ∀ i j, e i (α j) = if i = j then 1 else 0)
+/- The duality hypothesis `∀ i j, e i (α j) = if i = j then 1 else 0` is an explicit argument
+`(hα : ...)` of every theorem below that needs it, so each statement is self-contained.  The
+abbreviations `shift`, `shiftWord`, `shift_apply`, `shiftWord_apply` and the invariance lemma
+`pow_apply_mem_of_invariant` do not need it. -/
 /-- The nilpotent shift: the sum of the `k` rank-one shift letters `(e i).smulRight (α (i+1))`
 (the `LinearMap.smulRight` shape of `quadricFoldOperatorOf`, GSTQuadricRulingLetterSupply.lean:139-140). -/
 noncomputable def shift : Module.End ℚ F := ∑ i : Fin k, (e i.castSucc).smulRight (α i.succ)
@@ -91,7 +99,8 @@ theorem shift_apply (v : F) : shift α e v = ∑ i : Fin k, e i.castSucc v • �
 theorem shiftWord_apply (v : F) : shiftWord α e v = v + shift α e v := by
   simp only [shiftWord, LinearMap.add_apply, Module.End.one_apply]
 /-- (d) `S α_i = α_{i+1}` for `i < k`. -/
-theorem shift_apply_castSucc (j : Fin k) : shift α e (α j.castSucc) = α j.succ := by
+theorem shift_apply_castSucc (hα : ∀ i j, e i (α j) = if i = j then 1 else 0) (j : Fin k) :
+    shift α e (α j.castSucc) = α j.succ := by
   rw [shift_apply]; simp only [hα]
   refine (Finset.sum_eq_single_of_mem j (Finset.mem_univ j) fun b _ hb => ?_).trans ?_
   · have hne : b.castSucc ≠ j.castSucc := fun h => hb (Fin.ext (by
@@ -99,20 +108,23 @@ theorem shift_apply_castSucc (j : Fin k) : shift α e (α j.castSucc) = α j.suc
     rw [if_neg hne, zero_smul]
   · rw [if_pos rfl, one_smul]
 /-- (d) `S α_k = 0`: the shift is nilpotent. -/
-theorem shift_apply_last : shift α e (α (Fin.last k)) = 0 := by
+theorem shift_apply_last (hα : ∀ i j, e i (α j) = if i = j then 1 else 0) :
+    shift α e (α (Fin.last k)) = 0 := by
   have hne : ∀ i : Fin k, i.castSucc ≠ Fin.last k := fun i h => by
     have hv := congrArg Fin.val h; rw [Fin.val_castSucc, Fin.val_last] at hv
     have hi := i.isLt; omega
   rw [shift_apply]; simp only [hα]
   exact Finset.sum_eq_zero fun i _ => by rw [if_neg (hne i), zero_smul]
 /-- (d) `S x` in index form, below the top. -/
-theorem shift_apply_lt (x : Fin (k + 1)) (hx : x.val + 1 < k + 1) :
+theorem shift_apply_lt (hα : ∀ i j, e i (α j) = if i = j then 1 else 0) (x : Fin (k + 1))
+    (hx : x.val + 1 < k + 1) :
     shift α e (α x) = α ⟨x.val + 1, hx⟩ := by
-  revert hx; refine Fin.lastCases (fun i : Fin k => ?_) ?_ x
-  · intro _; rw [shift_apply_castSucc α e i]; exact congrArg α (Fin.ext (by simp))
+  revert hx; refine Fin.lastCases ?_ (fun i : Fin k => ?_) x
   · intro h; rw [Fin.val_last] at h; omega
+  · intro _; rw [shift_apply_castSucc α e hα i]; exact congrArg α (Fin.ext (by simp))
 /-- (d′) `S^p α_j = α_{j+p}` while `j + p ≤ k`, and `0` above. -/
-theorem shift_pow_apply_lt : ∀ (p : ℕ) (j : Fin (k + 1)) (h : j.val + p < k + 1),
+theorem shift_pow_apply_lt (hα : ∀ i j, e i (α j) = if i = j then 1 else 0) :
+    ∀ (p : ℕ) (j : Fin (k + 1)) (h : j.val + p < k + 1),
     (shift α e ^ p) (α j) = α ⟨j.val + p, h⟩ := by
   intro p; induction p with
   | zero => intro j _; simp only [pow_zero, Module.End.one_apply]; exact congrArg α (Fin.ext (by simp))
@@ -120,17 +132,26 @@ theorem shift_pow_apply_lt : ∀ (p : ℕ) (j : Fin (k + 1)) (h : j.val + p < k 
       intro j h
       have hp : j.val + p < k + 1 := by have hj := j.isLt; omega
       rw [pow_succ', Module.End.mul_apply, ih j hp,
-        shift_apply_lt α e ⟨j.val + p, hp⟩ (by show j.val + p + 1 < k + 1; omega)]
+        shift_apply_lt α e hα ⟨j.val + p, hp⟩ (by show j.val + p + 1 < k + 1; omega)]
       exact congrArg α (Fin.ext (by show j.val + p + 1 = j.val + (p + 1); omega))
-theorem shift_pow_apply_ge : ∀ (p : ℕ) (j : Fin (k + 1)) (h : k + 1 ≤ j.val + p),
+theorem shift_pow_apply_ge (hα : ∀ i j, e i (α j) = if i = j then 1 else 0) :
+    ∀ (p : ℕ) (j : Fin (k + 1)) (h : k + 1 ≤ j.val + p),
     (shift α e ^ p) (α j) = 0 := by
   intro p; induction p with
   | zero => intro j h; have hj := j.isLt; omega
   | succ p ih =>
       intro j h
-      rw [pow_succ', Module.End.mul_apply, ih j (by have hj := j.isLt; omega), map_zero]
+      by_cases hlt : j.val + p < k + 1
+      · have hk : (⟨j.val + p, hlt⟩ : Fin (k + 1)) = Fin.last k := by
+          refine Fin.ext ?_
+          simp only [Fin.val_mk, Fin.val_last]
+          omega
+        rw [pow_succ', Module.End.mul_apply, shift_pow_apply_lt α e hα p j hlt, hk,
+          shift_apply_last α e hα]
+      · rw [pow_succ', Module.End.mul_apply, ih j (by omega), map_zero]
 /-- Dual-basis expansion: every `x ∈ U` is `∑ i, e i x • α i`. -/
-theorem dual_expansion (U : Submodule ℚ F) (hU : Submodule.span ℚ (Set.range α) = U) :
+theorem dual_expansion (hα : ∀ i j, e i (α j) = if i = j then 1 else 0)
+    (U : Submodule ℚ F) (hU : Submodule.span ℚ (Set.range α) = U) :
     ∀ x ∈ U, x = ∑ i, e i x • α i := by
   intro x hx
   refine Submodule.span_induction (fun y hy => ?_) ?_ ?_ ?_ (hU.ge hx)
@@ -143,7 +164,8 @@ theorem dual_expansion (U : Submodule ℚ F) (hU : Submodule.span ℚ (Set.range
   · intro x y _ _ hx hy
     simp only [map_add, add_smul, Finset.sum_add_distrib]; rw [← hx, ← hy]
   · intro a x _ hx
-    simp only [map_smul, Finset.smul_sum, smul_smul]; rw [← hx]
+    conv_lhs => rw [hx]
+    simp only [map_smul, Finset.smul_sum, smul_smul, smul_eq_mul]
 /-- Orbit membership from invariance (the idiom of `GLMSingleWord`). -/
 theorem pow_apply_mem_of_invariant (T : Module.End ℚ F) (K : Submodule ℚ F) {z : F} (hz : z ∈ K)
     (hinv : ∀ w ∈ K, T w ∈ K) (n : ℕ) : (T ^ n) z ∈ K := by
@@ -151,35 +173,38 @@ theorem pow_apply_mem_of_invariant (T : Module.End ℚ F) (K : Submodule ℚ F) 
   | zero => simpa [pow_zero, Module.End.one_apply] using hz
   | succ n ih => simpa [pow_succ', Module.End.mul_apply] using hinv _ ih
 /-- `U` is invariant under the shift. -/
-theorem shift_mem_U (U : Submodule ℚ F) (hU : Submodule.span ℚ (Set.range α) = U) :
+theorem shift_mem_U (hα : ∀ i j, e i (α j) = if i = j then 1 else 0)
+    (U : Submodule ℚ F) (hU : Submodule.span ℚ (Set.range α) = U) :
     ∀ x ∈ U, shift α e x ∈ U := by
   intro x hx
   refine Submodule.span_induction (fun y hy => ?_) ?_ ?_ ?_ (hU.ge hx)
   · obtain ⟨j, rfl⟩ := hy
-    refine Fin.lastCases (fun i : Fin k => ?_) ?_ j
-    · rw [shift_apply_castSucc α e i]; exact Submodule.subset_span (Set.mem_range_self _)
-    · rw [shift_apply_last α e]; exact Submodule.zero_mem U
+    refine Fin.lastCases ?_ (fun i : Fin k => ?_) j
+    · rw [shift_apply_last α e hα]; exact Submodule.zero_mem U
+    · rw [shift_apply_castSucc α e hα i]; exact Submodule.subset_span (Set.mem_range_self _)
   · rw [map_zero]; exact Submodule.zero_mem U
   · intro x y _ _ hx hy; rw [map_add]; exact Submodule.add_mem _ hx hy
   · intro a x _ hx; rw [map_smul]; exact Submodule.smul_mem _ _ hx
 /-- `S^p z = ∑ j, e j z • S^p α_j`. -/
-theorem shift_pow_z (U : Submodule ℚ F) (hU : Submodule.span ℚ (Set.range α) = U) {z : F}
+theorem shift_pow_z (hα : ∀ i j, e i (α j) = if i = j then 1 else 0)
+    (U : Submodule ℚ F) (hU : Submodule.span ℚ (Set.range α) = U) {z : F}
     (hz : z ∈ U) (p : ℕ) : (shift α e ^ p) z = ∑ j, e j z • (shift α e ^ p) (α j) := by
   conv_lhs => rw [dual_expansion α e hα U hU z hz]
   rw [map_sum]
   exact Finset.sum_congr rfl fun j _ => by rw [map_smul]
 /-- Triangular step: the coefficient of `α i` in `S^i z` is `e 0 z ≠ 0`, and every other
 basis vector occurring in `S^i z` lies above `α i`. -/
-theorem tri_step (U : Submodule ℚ F) (hU : Submodule.span ℚ (Set.range α) = U) {z : F} (hz : z ∈ U)
+theorem tri_step (hα : ∀ i j, e i (α j) = if i = j then 1 else 0)
+    (U : Submodule ℚ F) (hU : Submodule.span ℚ (Set.range α) = U) {z : F} (hz : z ∈ U)
     (h0 : e 0 z ≠ 0) (i : Fin (k + 1)) (hknown : ∀ l : Fin (k + 1), i.val < l.val →
       α l ∈ Submodule.span ℚ (Set.range (fun p : ℕ => (shift α e ^ p) z))) :
     α i ∈ Submodule.span ℚ (Set.range (fun p : ℕ => (shift α e ^ p) z)) := by
   have hi := i.isLt
   have hterm0 : (shift α e ^ i.val) (α 0) = α i := by
-    rw [shift_pow_apply_lt α e i.val 0 (by simpa using hi)]; exact congrArg α (Fin.ext (by simp))
+    rw [shift_pow_apply_lt α e hα i.val 0 (by simpa using hi)]; exact congrArg α (Fin.ext (by simp))
   have hsplit : e 0 z • α i = (shift α e ^ i.val) z -
       ∑ j ∈ Finset.univ.erase 0, e j z • (shift α e ^ i.val) (α j) := by
-    rw [shift_pow_z α e hα U hU hz, ← Finset.sum_erase_add Finset.univ
+    rw [shift_pow_z α e hα U hU hz i.val, ← Finset.sum_erase_add Finset.univ
       (fun j => e j z • (shift α e ^ i.val) (α j)) (Finset.mem_univ 0), hterm0, add_sub_cancel_left]
   have hmem : e 0 z • α i ∈ Submodule.span ℚ (Set.range (fun p : ℕ => (shift α e ^ p) z)) := by
     rw [hsplit]
@@ -189,14 +214,15 @@ theorem tri_step (U : Submodule ℚ F) (hU : Submodule.span ℚ (Set.range α) =
     have hj0 : j.val ≠ 0 := fun h => hj.1 (Fin.ext (by simpa using h))
     have hjlt := j.isLt
     by_cases hlt : j.val + i.val < k + 1
-    · rw [shift_pow_apply_lt α e i.val j hlt]
+    · rw [shift_pow_apply_lt α e hα i.val j hlt]
       exact Submodule.smul_mem _ _ (hknown ⟨j.val + i.val, hlt⟩ (by show i.val < j.val + i.val; omega))
-    · rw [shift_pow_apply_ge α e i.val j (by omega), smul_zero]; exact Submodule.zero_mem _
+    · rw [shift_pow_apply_ge α e hα i.val j (by omega), smul_zero]; exact Submodule.zero_mem _
   rw [← inv_smul_smul₀ h0 (α i)]
   exact Submodule.smul_mem _ _ hmem
 /-- Every basis vector is a rational combination of the shift orbit of `z`: downward
 induction on the basis, by co-distance `k - i` from the top. -/
-theorem all_basis_mem (U : Submodule ℚ F) (hU : Submodule.span ℚ (Set.range α) = U) {z : F}
+theorem all_basis_mem (hα : ∀ i j, e i (α j) = if i = j then 1 else 0)
+    (U : Submodule ℚ F) (hU : Submodule.span ℚ (Set.range α) = U) {z : F}
     (hz : z ∈ U) (h0 : e 0 z ≠ 0) :
     ∀ i : Fin (k + 1), α i ∈ Submodule.span ℚ (Set.range (fun p : ℕ => (shift α e ^ p) z)) := by
   have key : ∀ n : ℕ, ∀ i : Fin (k + 1), k - i.val ≤ n →
@@ -236,16 +262,16 @@ theorem shift_pow_mem_span (z : F) : ∀ m : ℕ, (shift α e ^ m) z ∈
 the licensed letters include the rank-one shift letters, then the ONE word `W = 1 + S` is
 cyclic on `U` from every seed `z ∈ U` with `e 0 z ≠ 0`.  (The `W`-orbit of `z` stays in
 `U`, so the Krylov span is `≤ U`; the reverse inclusion is the triangular argument.) -/
-theorem cyclic_of_shift_supply (U : Submodule ℚ F) (hU : Submodule.span ℚ (Set.range α) = U)
+theorem cyclic_of_shift_supply (hα : ∀ i j, e i (α j) = if i = j then 1 else 0)
+    (U : Submodule ℚ F) (hU : Submodule.span ℚ (Set.range α) = U)
     {z : F} (hz : z ∈ U) (h0 : e 0 z ≠ 0) :
     Submodule.span ℚ (Set.range (fun n : ℕ => (shiftWord α e ^ n) z)) = U := by
   have hW : ∀ x ∈ U, shiftWord α e x ∈ U := fun x hx => by
     rw [shiftWord_apply]; exact Submodule.add_mem U hx (shift_mem_U α e hα U hU x hx)
   refine le_antisymm (Submodule.span_le.2 (Set.range_subset_iff.2
     fun n => pow_apply_mem_of_invariant (shiftWord α e) U hz hW n)) ?_
-  have hA : U ≤ Submodule.span ℚ (Set.range (fun p : ℕ => (shift α e ^ p) z)) := by
-    rw [hU]
-    exact Submodule.span_le.2 (Set.range_subset_iff.2 (all_basis_mem α e hα U hU hz h0))
+  have hA : U ≤ Submodule.span ℚ (Set.range (fun p : ℕ => (shift α e ^ p) z)) :=
+    hU.le.trans (Submodule.span_le.2 (Set.range_subset_iff.2 (all_basis_mem α e hα U hU hz h0)))
   refine hA.trans (Submodule.span_le.2 (Set.range_subset_iff.2 ?_))
   exact shift_pow_mem_span α e z
 

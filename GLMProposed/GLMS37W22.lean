@@ -70,9 +70,10 @@ theorem pairDet_eq (q : F →ₗ[ℚ] ℚ) (A : F →ₗ[ℚ] F) (x y : F) :
   simp only [readingMatrix, Matrix.det_fin_two_of]
 
 /-- Multiplying the reading matrix by coefficients is the linear combination of the two
-reading vectors `(q x, q (A x))` and `(q y, q (A y))`. -/
+reading vectors `(q x, q (A x))` and `(q y, q (A y))`.  (`Matrix.mulVec`, written `*ᵥ` under
+`open scoped Matrix`.) -/
 theorem mulVec_readingMatrix (q : F →ₗ[ℚ] ℚ) (A : F →ₗ[ℚ] F) (x y : F) (g : Fin 2 → ℚ) :
-    readingMatrix q A x y *ᵥ g =
+    Matrix.mulVec (readingMatrix q A x y) g =
       g 0 • (![q x, q (A x)] : Fin 2 → ℚ) + g 1 • (![q y, q (A y)] : Fin 2 → ℚ) := by
   funext i
   fin_cases i <;>
@@ -120,7 +121,7 @@ theorem pairSignal_iff_independent (q : F →ₗ[ℚ] ℚ) (A : F →ₗ[ℚ] F)
     intro g hg
     rw [Fin.sum_univ_two] at hg
     have hg0 : g = 0 :=
-      hinj (show readingMatrix q A x y *ᵥ g = readingMatrix q A x y *ᵥ 0 by
+      hinj (show Matrix.mulVec (readingMatrix q A x y) g = Matrix.mulVec (readingMatrix q A x y) 0 by
         rw [mulVec_readingMatrix, Matrix.mulVec_zero]
         simpa only [Matrix.cons_val_zero, Matrix.cons_val_one] using hg)
     intro i
@@ -129,7 +130,7 @@ theorem pairSignal_iff_independent (q : F →ₗ[ℚ] ℚ) (A : F →ₗ[ℚ] F)
   · intro hind hdet
     have hinj : Function.Injective (readingMatrix q A x y).mulVec := by
       intro u v huv
-      have hsub : readingMatrix q A x y *ᵥ (u - v) = 0 := by
+      have hsub : Matrix.mulVec (readingMatrix q A x y) (u - v) = 0 := by
         rw [Matrix.mulVec_sub, huv, sub_self]
       have hsum : ∑ i : Fin 2, (u - v) i •
           (![![q x, q (A x)], ![q y, q (A y)]] : Fin 2 → (Fin 2 → ℚ)) i = 0 := by
@@ -138,7 +139,7 @@ theorem pairSignal_iff_independent (q : F →ₗ[ℚ] ℚ) (A : F →ₗ[ℚ] F)
         rw [← mulVec_readingMatrix]
         exact hsub
       exact sub_eq_zero.mp (funext (Fintype.linearIndependent_iff.mp hind _ hsum))
-    exact hdet (isUnit_iff_ne_zero.mp ((Matrix.isUnit_iff_isUnit_det _).mp
+    exact absurd hdet (isUnit_iff_ne_zero.mp ((Matrix.isUnit_iff_isUnit_det _).mp
       (Matrix.mulVec_injective_iff_isUnit.mp hinj)))
 
 /-- (e) A supply on the two atoms is a cycle read by the detector: choose that atom. -/

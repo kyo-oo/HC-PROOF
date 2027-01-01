@@ -192,20 +192,23 @@ read in the abstract vocabulary. -/
 theorem witness_blocked :
     AbstractBlocked (LinearMap.id : Wit →ₗ[ℚ] Wit) ⊤
       (Set.range fun x : ℚ × ℚ × ℚ => GLMSingleWord.word x.1 x.2.1 x.2.2) := by
-  refine ⟨⟨![1, 0, 0], Submodule.mem_top _⟩, LinearMap.proj 0, LinearMap.proj 1, ![0, 1, 0],
-    ?_, Submodule.mem_top _, ?_, ?_, ?_⟩
+  refine ⟨⟨![1, 0, 0], Submodule.mem_top⟩, LinearMap.proj 0, LinearMap.proj 1, ![0, 1, 0],
+    ?_, Submodule.mem_top, ?_, ?_, ?_⟩
   · simp
   · simp
   · simp
-  · rintro A ⟨⟨x, rfl⟩, _quiet⟩
-    obtain ⟨c, a, b⟩ := x
+  · rintro A hA _quiet
+    obtain ⟨y, hy⟩ := hA
+    obtain ⟨c, a, b⟩ := y
+    have hy' : GLMSingleWord.word c a b = A := hy
+    subst hy'
     exact (GLMSingleWord.witness_no_push).2.2.2 c a b
 
 /-- GLM-PROPOSED: at the same witness world the push fails although `Start` holds and the
 fibre is finite-dimensional. -/
 theorem witness_start :
     AbstractStart (LinearMap.id : Wit →ₗ[ℚ] Wit) ⊤ := by
-  refine Or.inr ⟨![1, 0, 0], Submodule.mem_top _, ?_⟩
+  refine Or.inr ⟨![1, 0, 0], Submodule.mem_top, ?_⟩
   intro h
   have h0 := congrFun h 0
   simp at h0

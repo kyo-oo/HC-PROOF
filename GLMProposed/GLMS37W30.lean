@@ -96,7 +96,7 @@ theorem target_sensitive (M : Matrix (Fin n) (Fin n) ℚ) (b b' : Fin n → ℚ)
     x ≠ y := by
   intro hxy
   subst hxy
-  exact hne (hx.trans hy.symm)
+  exact hne (hx.symm.trans hy)
 
 /-- A prescribed target outside the range of the system is reached by no solution.
 Hence no existence statement about a prescribed target follows from invertibility

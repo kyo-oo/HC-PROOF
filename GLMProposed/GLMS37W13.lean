@@ -25,11 +25,13 @@ theorem binomial_sum_two_pow (p : ℕ) : ∑ j ∈ Finset.range (p + 1), p.choos
   | zero => norm_num
   | succ p ih =>
     have hA : (∑ i ∈ Finset.range p, p.choose i) + 1 = 2 ^ p := by
-      have h := (Finset.sum_range_succ (p.choose) p).trans ih
+      have h : (∑ i ∈ Finset.range p, p.choose i) + p.choose p = 2 ^ p :=
+        (Finset.sum_range_succ p.choose p).trans ih
       rw [Nat.choose_self] at h
       exact h
-    have hB : 1 + ∑ i ∈ Finset.range p, p.choose (i + 1) = 2 ^ p := by
-      have h := (Finset.sum_range_succ' (p.choose) p).symm.trans ih
+    have hB : (∑ i ∈ Finset.range p, p.choose (i + 1)) + 1 = 2 ^ p := by
+      have h : (∑ i ∈ Finset.range p, p.choose (i + 1)) + p.choose 0 = 2 ^ p :=
+        (Finset.sum_range_succ' p.choose p).symm.trans ih
       rw [Nat.choose_zero_right] at h
       exact h
     have hP : ∑ i ∈ Finset.range p, (p + 1).choose (i + 1)
@@ -41,7 +43,7 @@ theorem binomial_sum_two_pow (p : ℕ) : ∑ j ∈ Finset.range (p + 1), p.choos
 
 /-- `range (p + 1) = {0} ∪ {p} ∪ {1, …, p - 1}` when `1 ≤ p` (pure set algebra). -/
 theorem range_eq_insert_Ico {p : ℕ} (hp : 1 ≤ p) :
-    Finset.range (p + 1) = Finset.insert 0 (Finset.insert p (Finset.Ico 1 p)) := by
+    Finset.range (p + 1) = insert 0 (insert p (Finset.Ico 1 p)) := by
   ext j
   simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Ico]
   omega
@@ -49,7 +51,7 @@ theorem range_eq_insert_Ico {p : ℕ} (hp : 1 ≤ p) :
 /-- **The excess coefficient law (ℕ).**  `2 ^ p` is the two pure terms plus the excess. -/
 theorem two_pow_sub_two {p : ℕ} (hp : 1 ≤ p) :
     2 ^ p = 2 + ∑ j ∈ Finset.Ico 1 p, p.choose j := by
-  have h0 : 0 ∉ Finset.insert p (Finset.Ico 1 p) := by
+  have h0 : 0 ∉ insert p (Finset.Ico 1 p) := by
     simp only [Finset.mem_insert, Finset.mem_Ico]
     omega
   have h1 : p ∉ Finset.Ico 1 p := by
@@ -57,9 +59,9 @@ theorem two_pow_sub_two {p : ℕ} (hp : 1 ≤ p) :
     omega
   have h : 2 ^ p = p.choose 0 + (p.choose p + ∑ j ∈ Finset.Ico 1 p, p.choose j) := by
     calc 2 ^ p = ∑ j ∈ Finset.range (p + 1), p.choose j := (binomial_sum_two_pow p).symm
-      _ = ∑ j ∈ Finset.insert 0 (Finset.insert p (Finset.Ico 1 p)), p.choose j := by
+      _ = ∑ j ∈ insert 0 (insert p (Finset.Ico 1 p)), p.choose j := by
           rw [range_eq_insert_Ico hp]
-      _ = p.choose 0 + ∑ j ∈ Finset.insert p (Finset.Ico 1 p), p.choose j :=
+      _ = p.choose 0 + ∑ j ∈ insert p (Finset.Ico 1 p), p.choose j :=
           Finset.sum_insert h0
       _ = p.choose 0 + (p.choose p + ∑ j ∈ Finset.Ico 1 p, p.choose j) := by
           rw [Finset.sum_insert h1]
@@ -114,7 +116,7 @@ theorem reading_visibility_iff {F : Type*} [AddCommGroup F] [Module ℚ F]
     q ((2 ^ p - 2 : ℕ) • v) ≠ 0 ↔ q v ≠ 0 := by
   constructor
   · intro h hv
-    exact reading_of_excess_ne_zero q v hp hv h
+    exact h (by rw [reading_of_excess q v p, hv, mul_zero])
   · intro hv
     exact reading_of_excess_ne_zero q v hp hv
 
@@ -124,7 +126,8 @@ theorem reading_of_neg_excess_ne_zero {F : Type*} [AddCommGroup F] [Module ℚ F
     (q : F →ₗ[ℚ] ℚ) (v : F) {p : ℕ} (hp : 2 ≤ p) (hv : q v ≠ 0) :
     q ((-((2 ^ p - 2 : ℕ) : ℤ)) • v) ≠ 0 := by
   have hpos : 0 < 2 ^ p - 2 := excess_coeff_pos hp
-  have hneg : -((2 ^ p - 2 : ℕ) : ℤ) ≠ 0 := neg_ne_zero.mpr (Nat.cast_ne_zero.mpr (by omega))
+  have hneg : (((-((2 ^ p - 2 : ℕ) : ℤ)) : ℚ)) ≠ 0 :=
+    Int.cast_ne_zero.mpr (neg_ne_zero.mpr (Nat.cast_ne_zero.mpr (by omega)))
   rw [map_zsmul, zsmul_eq_mul]
   refine' mul_ne_zero ?_ ?_
   · first | exact hv | exact hneg

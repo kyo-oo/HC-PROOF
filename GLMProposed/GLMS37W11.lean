@@ -40,7 +40,7 @@ theorem ratio_ge_seven_quarters (d p : ℕ) (hd : 6 * p ≤ d) (hp : 1 ≤ p) :
     (7 : ℚ) / 4 ≤ ((d + p : ℕ) : ℚ) / (((d / 2 + p : ℕ)) : ℚ) := by
   have he : 3 * p ≤ d / 2 := (Nat.le_div_iff_mul_le (by omega : 0 < 2)).2 (by omega)
   have hde : d / 2 * 2 ≤ d := Nat.div_mul_le_self d 2
-  have hpos : (0 : ℚ) < ((d / 2 + p : ℕ) : ℚ) := Nat.cast_lt.mpr (by omega)
+  have hpos : (0 : ℚ) < ((d / 2 + p : ℕ) : ℚ) := Nat.cast_lt.mpr (by omega : 0 < d / 2 + p)
   refine' (div_le_div_iff₀ ?_ ?_).2 ?_
   · norm_num
   · exact hpos
@@ -91,11 +91,14 @@ theorem seven_quarters_pow_le_prod (f : ℕ → ℚ) :
   | zero => simp
   | succ p ih =>
     intro h
+    have hnn : (0 : ℚ) ≤ ∏ i ∈ Finset.range p, f i :=
+      Finset.prod_nonneg
+        (fun i hi => le_trans (by positivity : (0 : ℚ) ≤ 7 / 4)
+          (h i (Nat.lt_succ_of_lt (Finset.mem_range.mp hi))))
     rw [Finset.prod_range_succ, pow_succ]
     exact ((mul_le_mul_of_nonneg_right (ih fun i hi => h i (Nat.lt_succ_of_lt hi))
         (by positivity : (0 : ℚ) ≤ 7 / 4)).trans
-      (mul_le_mul_of_nonneg_left (h p (Nat.lt_succ_self p))
-        (by positivity : (0 : ℚ) ≤ ∏ i ∈ Finset.range p, f i)))
+      (mul_le_mul_of_nonneg_left (h p (Nat.lt_succ_self p)) hnn))
 
 /-- The product of `p` ratios each at least `7/4` exceeds `p+1` (DOT: "product > p+1"). -/
 theorem prod_gt_of_ratio (f : ℕ → ℚ) (p : ℕ) (hp : 2 ≤ p) (h : ∀ i, i < p → (7 : ℚ) / 4 ≤ f i) :
@@ -108,8 +111,8 @@ theorem prod_gt_of_ratio (f : ℕ → ℚ) (p : ℕ) (hp : 2 ≤ p) (h : ∀ i, 
 theorem binom_ratio_mono (d p e e' : ℕ) (h : e ≤ e') (hp : 0 < p) :
     ((d + p : ℕ) : ℚ) / ((e' + p : ℕ) : ℚ) ≤ ((d + p : ℕ) : ℚ) / ((e + p : ℕ) : ℚ) := by
   refine' (div_le_div_iff₀ ?_ ?_).2 ?_
-  · exact Nat.cast_lt.mpr (by omega)
-  · exact Nat.cast_lt.mpr (by omega)
+  · exact Nat.cast_lt.mpr (by omega : 0 < e' + p)
+  · exact Nat.cast_lt.mpr (by omega : 0 < e + p)
   · have hN := Nat.cast_le.mpr (Nat.mul_le_mul_left (d + p) (Nat.add_le_add_right h p))
     push_cast at hN ⊢
     exact hN
@@ -127,8 +130,8 @@ theorem binom_ratio_ge_seven_quarters (d p e : ℕ) (hd : 6 * p ≤ d) (hp : 1 �
 theorem two_le_binom (e p : ℕ) (he : 1 ≤ e) (hp : 2 ≤ p) : 2 ≤ (e + p - 1).choose (p - 1) := by
   obtain ⟨f, rfl⟩ := Nat.exists_eq_add_of_le he
   obtain ⟨q, rfl⟩ := Nat.exists_eq_add_of_le hp
-  have hN : f + 1 + (q + 2) - 1 = (f + q + 1) + 1 := by omega
-  have hK : q + 2 - 1 = q + 1 := by omega
+  have hN : 1 + f + (2 + q) - 1 = f + q + 1 + 1 := by omega
+  have hK : 2 + q - 1 = q + 1 := by omega
   rw [hN, hK, Nat.choose_succ_succ]
   have h1 := Nat.choose_pos (show q ≤ f + q + 1 by omega)
   have h2 := Nat.choose_pos (show q + 1 ≤ f + q + 1 by omega)
