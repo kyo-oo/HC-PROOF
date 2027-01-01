@@ -452,4 +452,128 @@ theorem ticks (T : Module.End ℚ M) (n : ℕ) (P : Submodule ℚ M)
 
 end Termination
 
+
+section Graph
+open GSTClassicalHodgeProjectivePointTransport GSTClassicalHodgeFiniteClosedCorrespondence
+variable (inp : ClassicalG0Inputs) (V : SmoothProjectiveComplexScheme) (p : ℕ)
+local notation "H" => canonicalGenuineFamilyOf inp V
+local notation "U" => ClassicalHodgeFiber V H p
+local notation "d" => Module.finrank ℚ (ClassicalHodgeFiber V H p)
+
+/-- A late nonzero class and one zero tick close the chart if the tick
+count meets the independent upper bound. Native range equality and
+Hodge compatibility of the word both follow in the proof. -/
+theorem last_tick [FiniteDimensional ℚ (U)] (n : ℕ) (bound : d ≤ n+1)
+    (R : RealizedFiniteClosedCorrespondence V H p) (a : codimensionCycles V.X p)
+    (last : (R.cohomologyOperator ^ n) ((H).cycleClass p a) ≠ 0)
+    (stop : (R.cohomologyOperator ^ (n+1)) ((H).cycleClass p a) = 0) :
+    ∃ C : RealizedCorrespondenceKrylovCertificate V H p,
+      C.word = [(1,R)] ∧ C.seedCycle = a ∧ C.IsKrylovCyclic := by
+  let A := LinearMap.range ((H).cycleClass p)
+  let _ : FiniteDimensional ℚ A := Submodule.finiteDimensional_of_le (native_le inp V p)
+  have cap : n+1 ≤ Module.finrank ℚ A :=
+    ticks R.cohomologyOperator n A R.cycleClass_range_stable _ ⟨a,rfl⟩ last stop
+  have full : A = U := Submodule.eq_of_le_of_finrank_le (native_le inp V p)
+    (bound.trans cap)
+  let W : RealizedCorrespondenceWord V H p := [(1,R)]
+  have act : (realizedWordPair W).cohomologyOperator = R.cohomologyOperator := by
+    change (1 : ℚ) • R.cohomologyOperator + 0 = _
+    rw [one_smul,add_zero]
+  have keep : ∀ α : ClassicalHodgeFiber V H p,
+      (realizedWordPair W).cohomologyOperator α.val ∈ U := by
+    intro α
+    have hα : α.val ∈ A := by rw [full]; exact α.property
+    exact native_le inp V p (realizedWord_range_stable W _ hα)
+  let C : RealizedCorrespondenceKrylovCertificate V H p :=
+    ⟨W,keep,a,canonical_algebraic_is_hodge inp V p a⟩
+  refine ⟨C,rfl,rfl,?_⟩
+  have sync (j : ℕ) : ((C.hodgeOperator ^ j) C.seed).val =
+      (R.cohomologyOperator ^ j) ((H).cycleClass p a) := by
+    induction j with
+    | zero => rfl
+    | succ j ih =>
+      rw [pow_succ' C.hodgeOperator,Module.End.mul_apply,
+        pow_succ' R.cohomologyOperator,Module.End.mul_apply,← ih]
+      exact DFunLike.congr_fun act _
+  let P := Submodule.span ℚ (Set.range C.hodgeOrbit)
+  have stable : ∀ x ∈ P, C.hodgeOperator x ∈ P := by
+    have sub : P ≤ P.comap C.hodgeOperator := by
+      apply Submodule.span_le.mpr
+      rintro _ ⟨j,rfl⟩
+      exact (show C.hodgeOrbit (j+1) ∈ P from Submodule.subset_span ⟨j+1,rfl⟩)
+    exact fun _ hx => sub hx
+  have start : C.seed ∈ P := Submodule.subset_span ⟨0,rfl⟩
+  have late : (C.hodgeOperator ^ n) C.seed ≠ 0 := by
+    intro dead
+    apply last
+    rw [← sync,dead]
+    rfl
+  have done : (C.hodgeOperator ^ (n+1)) C.seed = 0 :=
+    Subtype.ext ((sync (n+1)).trans stop)
+  have size := ticks C.hodgeOperator n P stable C.seed start late done
+  change P = ⊤
+  apply Submodule.eq_of_le_of_finrank_le le_top
+  rw [finrank_top]
+  exact bound.trans size
+
+variable (f : ComplexSchemeEndomorphism V)
+local notation "R" => canonicalGraphLetter inp V f p
+
+theorem atom_step (x y : CodimensionPoint V.X p) (next : f.hom x.1 = y.1) :
+    (R).cohomologyOperator ((H).cycleClass p (codimensionPointCycle V.X p x)) =
+      pointResidueWeight f.hom x.1 • (H).cycleClass p (codimensionPointCycle V.X p y) := by
+  have grade : Order.coheight (f.hom x.1) = p := by rw [next]; exact y.property
+  have eq : (⟨f.hom x.1,grade⟩ : CodimensionPoint V.X p) = y := Subtype.ext next
+  rw [← (R).realizes_on_points x]
+  change (H).cycleClass p ((FiniteClosedCorrespondence.graphCorrespondence f).nativePointImage p x) = _
+  rw [FiniteClosedCorrespondence.graphCorrespondence_nativePointImage_eq,
+    nativePointPushforward_eq f.hom p x grade,eq,map_smul]
+
+theorem atom_exit (x : CodimensionPoint V.X p) (exitGrade : Order.coheight (f.hom x.1) ≠ p) :
+    (R).cohomologyOperator ((H).cycleClass p (codimensionPointCycle V.X p x)) = 0 := by
+  rw [← (R).realizes_on_points x]
+  change (H).cycleClass p ((FiniteClosedCorrespondence.graphCorrespondence f).nativePointImage p x) = _
+  rw [FiniteClosedCorrespondence.graphCorrespondence_nativePointImage_eq,
+    nativePointPushforward,pointPushforwardPresentation_eq_zero f.hom p x exitGrade]
+  simp [realizeFiniteCodimensionPresentation]
+
+/-- One actual graph and one atom suffice in any dimension when its point
+path keeps its grade for n edges and then exits. Only the final atom is
+tested for nonvanishing. No intermediate independence tests are needed. -/
+theorem graph_exit [FiniteDimensional ℚ (U)] (n : ℕ) (bound : d ≤ n+1)
+    (x : ℕ → CodimensionPoint V.X p)
+    (edge : ∀ i < n, f.hom (x i).1 = (x (i+1)).1)
+    (weight : ∀ i < n, pointResidueWeight f.hom (x i).1 ≠ 0)
+    (live : (H).cycleClass p (codimensionPointCycle V.X p (x n)) ≠ 0)
+    (exitGrade : Order.coheight (f.hom (x n).1) ≠ p) :
+    ∃ C : RealizedCorrespondenceKrylovCertificate V H p,
+      C.word = [(1,R)] ∧ C.seedCycle = codimensionPointCycle V.X p (x 0) ∧
+      C.IsKrylovCyclic := by
+  let v := fun i => (H).cycleClass p (codimensionPointCycle V.X p (x i))
+  have track (i : ℕ) (hi : i ≤ n) :
+      ∃ s : ℚ, s ≠ 0 ∧ ((R).cohomologyOperator ^ i) (v 0) = s • v i := by
+    induction i with
+    | zero => exact ⟨1,one_ne_zero,(one_smul ℚ (v 0)).symm⟩
+    | succ i ih =>
+      obtain ⟨s,hs,eq⟩ := ih (Nat.le_of_succ_le hi)
+      refine ⟨s * pointResidueWeight f.hom (x i).1,mul_ne_zero hs (weight i hi),?_⟩
+      rw [pow_succ',Module.End.mul_apply,eq,map_smul]
+      have tick : (R).cohomologyOperator (v i) =
+          pointResidueWeight f.hom (x i).1 • v (i+1) :=
+        atom_step inp V p f (x i) (x (i+1)) (edge i hi)
+      rw [tick,smul_smul]
+  obtain ⟨s,hs,eq⟩ := track n le_rfl
+  apply last_tick inp V p n bound (R) (codimensionPointCycle V.X p (x 0))
+  · change ((R).cohomologyOperator ^ n) (v 0) ≠ 0
+    rw [eq]
+    exact smul_ne_zero hs live
+  · change ((R).cohomologyOperator ^ (n+1)) (v 0) = 0
+    have finalTick : (R).cohomologyOperator (v n) = 0 :=
+      atom_exit inp V p f (x n) exitGrade
+    rw [pow_succ',Module.End.mul_apply,eq,map_smul,finalTick,smul_zero]
+
+#print axioms ticks
+#print axioms last_tick
+#print axioms graph_exit
+end Graph
 end GSTSConstructionField.QuantaFlux.Return
