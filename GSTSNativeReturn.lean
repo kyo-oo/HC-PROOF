@@ -617,14 +617,14 @@ The proof computes the right residue coefficient on the live edge. -/
 theorem section_reset [FiniteDimensional ℚ (U)] (bound : Module.finrank ℚ (U) ≤ 2)
     {Y : Scheme} (a b : Y ⟶ V.X) (π ρ : V.X ⟶ Y)
     (first : a ≫ π = 𝟙 Y) (second : b ≫ ρ = 𝟙 Y)
-    (over : (π ≫ b) ≫ V.structureMap = V.structureMap)
+    (baseEq : (π ≫ b) ≫ V.structureMap = V.structureMap)
     (s : Y) (ha : Order.coheight (a s) = p) (hb : Order.coheight (b s) = p)
     (drop : Order.coheight (b (π (b s))) ≠ p)
     (live : (H).cycleClass p (codimensionPointCycle V.X p ⟨b s,hb⟩) ≠ 0) :
     ∃ C : RealizedCorrespondenceKrylovCertificate V H p,
-      C.word = [(1,canonicalGraphLetter inp V ⟨π ≫ b,over⟩ p)] ∧
+      C.word = [(1,canonicalGraphLetter inp V ⟨π ≫ b,baseEq⟩ p)] ∧
       C.seedCycle = codimensionPointCycle V.X p ⟨a s,ha⟩ ∧ C.IsKrylovCyclic := by
-  let f : ComplexSchemeEndomorphism V := ⟨π ≫ b,over⟩
+  let f : ComplexSchemeEndomorphism V := ⟨π ≫ b,baseEq⟩
   have path : a ≫ f.hom = b := by
     change a ≫ π ≫ b = b
     rw [← Category.assoc,first,Category.id_comp]
