@@ -229,7 +229,7 @@ theorem line_action (F : (Fin n → E) →ₗ[ℚ] ℚ) (y : E) (A : Module.End 
   obtain ⟨t,ht⟩ := Submodule.mem_span_singleton.mp (line i)
   change t • y = A (H.cycleClass p (z i)) at ht
   simp only [readout,map_smul,← ht,smul_eq_mul,smul_smul]
-  rw [mul_comm]
+  exact congrArg (fun q : ℚ => q • y) (mul_comm (F (slot H p i y)) t)
 
 #print axioms reciprocity
 #print axioms line_action
