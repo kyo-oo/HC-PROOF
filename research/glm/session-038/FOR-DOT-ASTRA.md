@@ -101,10 +101,20 @@ identity holds but the cycle identity is false (W5).
 3. W7: `nativePointImage` uses the right residue degree only. Is the left multiplicity intended to
    be carried by the cycle side, or is the owner's word a point-pushforward convention?
 
-## 7. CI
+## 7. CI (GitHub Actions, branch `glm53/universal-gst-word`)
 
-* `GLMS38W00` (read exists; scalar word; point identities suffice; Hodge preservation): green,
-  axioms `[propext, Classical.choice, Quot.sound]`, runs 53125468338, 53129263400, 53132184924.
-* `GLMS38W3`: green on run 53132184924 (commit `cee8cfc6`).
-* `GLMS38W01`, `GLMS38W06`, `GLMS38W09`, `GLMS38W10`: LEAN-UNCHECKED, in repair (state on the last
-  commit is in `LEDGER-038.md` and the chat return).
+Kernel-checked on run 53136199770, commit `c8ddc1d3`, axioms read from the artifacts, no `sorryAx`:
+
+| file | content | axioms |
+|---|---|---|
+| `GLMS38W00` (Mathlib-only) | `exists_read_of_ne_zero`, `scalarWord`, `agree_of_agree_on_points`, `scalarWord_mem_of_mem`, `ne_zero_of_agree`, `cycleClass_cycleSide` | `[propext, Classical.choice, Quot.sound]` |
+| `GLMS38W01` (repo-typed) | `PointIdentity`, `DeliverableFor`, `DeliverableHolds`, `pointCycles_span`, `point_identity_extends`, `on_range`, `cohomologyOutput_ne_zero` | standard |
+| `GLMS38W06` (repo-typed) | `PointIdentityToWord` (def), `word_of_carrier`, `word_eval_of_letters`, `pointIdentityToWord_of_letters`, `pointIdentityToWord_of_carrier`, `licensed_of_pointIdentityToWord`, `exists_deliverable_of_pointIdentityToWord` | standard |
+| `GLMS38W09` (Mathlib-only) | P¹×P¹ probe, `matrix_units_generate`, `rank_one_is_combination`, the (P¹)⁴ reads | standard (six `rfl` facts use `[propext, Quot.sound]` only) |
+| `GLMS38W03` (Mathlib-only) | probe lemmas on primitive inputs | standard |
+| `GLMJanW11` (pre-existing GLM file) | repaired; statements untouched | standard |
+
+On that run 57 jobs are green and 7 red: `GLMS38W10` (the atom compiler; first compile, in repair),
+`GLMJanW12` (one true theorem with a false proof step, left red rather than weakened), `GLMJanW16` and
+`GLMPairW3Atk` (pre-existing, no verdict), and the parallel session's `GLMUCW35/36/37` (not ours).
+Link: https://github.com/kyo-oo/HC-PROOF/actions/runs/53136199770

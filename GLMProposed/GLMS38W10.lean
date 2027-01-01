@@ -29,15 +29,29 @@ realized word, at the level of the owner's own carriers (`FiniteClosedCorrespond
   right side from a read fixed in advance), the owner's word built from those carriers
   realizes the BRIEF point identity.  `licensed_of_graph_word` adds the Hodge half.
   Every carrier in the family must be a LETTER (`IsCarrierLetter`): a pinned G0 input.
+
+REPAIR NOTE (R-E, session 038): `open` block copied from W06 (its compile-green form), plus
+`GSTClassicalHodgeProjectivePointTransport` (`pointResidueWeight`, `nativePointPushforward`,
+`pointPushforwardPresentation_*`) and the nested namespace
+`GSTClassicalHodgeFiniteClosedCorrespondence.FiniteClosedCorrespondence` (`graphCorrespondence`).
+`List.sum` takes no function in this Mathlib: every sum is written `(l.map f).sum` as in W06.
+Statements are unchanged in meaning.
 -/
 
 open GSTProjectiveOverC
 open AlgebraicGeometry
+open GSTGeometricRealizationStage2D
+open GSTGeometricRealizationStage2F
+open GSTGeometricRealizationStage2G
 open GSTNativeCodimensionCyclePresentation
+open GSTClassicalHodgeCycleOperatorNaturality
+open GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra
+open GSTClassicalHodgeCoherentNativeDescent
 open GSTClassicalHodgeFiniteClosedCorrespondence
 open GSTClassicalHodgeFiniteClosedCorrespondenceOperator
-open GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra
 open GSTPermanentDivision.S
+open GSTClassicalHodgeProjectivePointTransport
+open GSTClassicalHodgeFiniteClosedCorrespondence.FiniteClosedCorrespondence
 
 namespace GLMS38W10
 
@@ -46,14 +60,14 @@ variable {V : SmoothProjectiveComplexScheme} {H : HodgeBigradedBettiData V} {p :
 /-! ### (1) Linearity of the point action -/
 
 /-- Point image of a finite ℚ-word in carriers: the weighted sum of the carriers' point images. -/
-def wordPointImage (W : List (ℚ × FiniteClosedCorrespondence V)) (x : CodimensionPoint V.X p) :
+noncomputable def wordPointImage (W : List (ℚ × FiniteClosedCorrespondence V)) (x : CodimensionPoint V.X p) :
     codimensionCycles V.X p :=
-  List.sum W (fun w => w.1 • w.2.nativePointImage p x)
+  (W.map fun w => w.1 • w.2.nativePointImage p x).sum
 
 /-- The same ℚ-combination of point actions `K ↦ (x ↦ H.cycleClass p (K.nativePointImage p x))`. -/
-def wordPointAction (W : List (ℚ × FiniteClosedCorrespondence V)) (x : CodimensionPoint V.X p) :
+noncomputable def wordPointAction (W : List (ℚ × FiniteClosedCorrespondence V)) (x : CodimensionPoint V.X p) :
     RationalSingularCohomology H.analytification (2 * p) :=
-  List.sum W (fun w => w.1 • H.cycleClass p (w.2.nativePointImage p x))
+  (W.map fun w => w.1 • H.cycleClass p (w.2.nativePointImage p x)).sum
 
 /-- **(1) LINEARITY OF THE POINT ACTION.** The class of the point image of a finite ℚ-word in
 carriers is the same ℚ-combination of the point actions. -/
@@ -61,9 +75,14 @@ theorem cycleClass_pointImage_of_sum (W : List (ℚ × FiniteClosedCorrespondenc
     (x : CodimensionPoint V.X p) :
     H.cycleClass p (wordPointImage W x) = wordPointAction W x := by
   induction W with
-  | nil => simp [wordPointImage, wordPointAction]
+  | nil => simp only [wordPointImage, wordPointAction, List.map_nil, List.sum_nil, map_zero]
   | cons w t ih =>
-    simp only [wordPointImage, wordPointAction, List.sum_cons, map_add, map_smul, ih]
+    obtain ⟨a, K⟩ := w
+    have h1 : wordPointImage ((a, K) :: t) x =
+        a • K.nativePointImage p x + wordPointImage t x := rfl
+    have h2 : wordPointAction ((a, K) :: t) x =
+        a • H.cycleClass p (K.nativePointImage p x) + wordPointAction t x := rfl
+    rw [h1, h2, map_add, map_smul, ih]
 
 /-- **Bridge to the owner's word sum.** The owner's `realizedWordPair` folds a word of
 letters with `CycleClassOperatorPair.add`/`smul`; on a genuine point class the result is
@@ -72,30 +91,24 @@ theorem realizedWord_pointAction (W : RealizedCorrespondenceWord V H p)
     (x : CodimensionPoint V.X p) :
     (realizedWordPair W).cohomologyOperator (H.cycleClass p (codimensionPointCycle V.X p x)) =
       wordPointAction (W.map (fun w => (w.1, w.2.geometry))) x := by
-  have h0 : (realizedWordPair ([] : RealizedCorrespondenceWord V H p)).cohomologyOperator = 0 := rfl
   induction W with
   | nil =>
-    rw [h0]
-    simp [wordPointAction]
-  | cons (q, R) t ih =>
-    have ha : (realizedWordPair [(q, R)]).cohomologyOperator
-        (H.cycleClass p (codimensionPointCycle V.X p x)) =
-        q • H.cycleClass p (R.geometry.nativePointImage p x) := by
-      change (q : ℚ) • R.operatorPair.cohomologyOperator
-          (H.cycleClass p (codimensionPointCycle V.X p x)) +
-          (realizedWordPair []).cohomologyOperator
-            (H.cycleClass p (codimensionPointCycle V.X p x)) = _
-      rw [R.operatorPair_cohomology, R.realizes_on_points x, h0]
-      simp
-    change (realizedWordPair [(q, R)]).cohomologyOperator
-        (H.cycleClass p (codimensionPointCycle V.X p x)) +
-      (realizedWordPair t).cohomologyOperator
-        (H.cycleClass p (codimensionPointCycle V.X p x)) = _
-    rw [ha, ih]
-    simp [wordPointAction, List.map_cons, List.sum_cons]
+    change (0 : RationalSingularCohomology H.analytification (2 * p) →ₗ[ℚ]
+      RationalSingularCohomology H.analytification (2 * p)) _ = _
+    simp only [LinearMap.zero_apply, wordPointAction, List.map_nil, List.sum_nil]
+  | cons w t ih =>
+    obtain ⟨q, R⟩ := w
+    have ha : R.cohomologyOperator (H.cycleClass p (codimensionPointCycle V.X p x)) =
+        H.cycleClass p (R.geometry.nativePointImage p x) := (R.realizes_on_points x).symm
+    change (q • R.operatorPair.cohomologyOperator
+        (H.cycleClass p (codimensionPointCycle V.X p x))) +
+        (realizedWordPair t).cohomologyOperator
+          (H.cycleClass p (codimensionPointCycle V.X p x)) = _
+    rw [RealizedFiniteClosedCorrespondence.operatorPair_cohomology, ha, ih]
+    simp only [wordPointAction, List.map_cons, List.sum_cons]
 
-/-- Combined form: the owner's word acts on a point by the class of the point image of
-the ℚ-combination of its carriers. -/
+/-- Combined form: the owner's word acts on a point by the class of the point image of the
+ℚ-combination of its carriers. -/
 theorem realizedWord_pointAction' (W : RealizedCorrespondenceWord V H p)
     (x : CodimensionPoint V.X p) :
     (realizedWordPair W).cohomologyOperator (H.cycleClass p (codimensionPointCycle V.X p x)) =
@@ -111,11 +124,9 @@ theorem graph_nativePointImage_eq_zero
     (φ : GSTClassicalHodgeAnalytificationFunctoriality.ComplexSchemeEndomorphism V)
     (x : CodimensionPoint V.X p) (h : Order.coheight (φ.hom x.1) ≠ p) :
     (graphCorrespondence φ).nativePointImage p x = 0 := by
-  rw [FiniteClosedCorrespondence.graphCorrespondence_nativePointImage_eq]
-  simp only [nativePointPushforward, pointPushforwardPresentation]
-  split
-  · exact absurd (by assumption) h
-  · simp
+  rw [FiniteClosedCorrespondence.graphCorrespondence_nativePointImage_eq, nativePointPushforward,
+    pointPushforwardPresentation_eq_zero φ.hom p x h, realizeFiniteCodimensionPresentation,
+    Finsupp.sum, Finsupp.support_zero, Finset.sum_empty]
 
 /-- **On the stratum the point image of a graph carrier is the residue-degree multiple of the
 image point.**  ONLY the right residue degree `[κ(x) : κ(φ x)]` occurs; there is no left
@@ -125,11 +136,8 @@ theorem graph_nativePointImage_eq_smul
     (x : CodimensionPoint V.X p) (h : Order.coheight (φ.hom x.1) = p) :
     (graphCorrespondence φ).nativePointImage p x =
       pointResidueWeight φ.hom x.1 • codimensionPointCycle V.X p ⟨φ.hom x.1, h⟩ := by
-  rw [FiniteClosedCorrespondence.graphCorrespondence_nativePointImage_eq]
-  simp only [nativePointPushforward, pointPushforwardPresentation]
-  split
-  · exact realizeFiniteCodimensionPresentation_single V.X p _ _
-  · exact absurd h (by assumption)
+  rw [FiniteClosedCorrespondence.graphCorrespondence_nativePointImage_eq, nativePointPushforward,
+    pointPushforwardPresentation_eq_single φ.hom p x h, realizeFiniteCodimensionPresentation_single]
 
 /-- The graph residue law at the class level: the point action of `graphCorrespondence φ` is
 `x ↦ pointResidueWeight φ x • cl [φ x]` on the stratum `coheight (φ x) = p` and `0` off it. -/
@@ -142,8 +150,10 @@ theorem graph_pointAction
           H.cycleClass p (codimensionPointCycle V.X p ⟨φ.hom x.1, h⟩)
       else 0) := by
   by_cases h : Order.coheight (φ.hom x.1) = p
-  · rw [graph_nativePointImage_eq_smul φ x h, map_smul, dif_pos h]
-  · rw [graph_nativePointImage_eq_zero φ x h, map_zero, dif_neg h]
+  · rw [graph_nativePointImage_eq_smul φ x h, map_smul]
+    simp only [dif_pos h]
+  · rw [graph_nativePointImage_eq_zero φ x h, map_zero]
+    simp only [dif_neg h]
 
 /-- **ABSTRACT RESIDUE LAW (interface for a general carrier).** A carrier `K` obeys the graph
 residue law with target map `φ : V.X → V.X` and multiplicity `m : V.X → ℚ` when its point image
@@ -165,8 +175,10 @@ theorem graphResidueLaw_graph
     GraphResidueLaw V p (graphCorrespondence φ) φ.hom (fun y => pointResidueWeight φ.hom y) := by
   intro x
   by_cases h : Order.coheight (φ.hom x.1) = p
-  · rw [graph_nativePointImage_eq_smul φ x h, dif_pos h]
-  · rw [graph_nativePointImage_eq_zero φ x h, dif_neg h]
+  · rw [graph_nativePointImage_eq_smul φ x h]
+    exact (dif_pos h).symm
+  · rw [graph_nativePointImage_eq_zero φ x h]
+    exact (dif_neg h).symm
 
 /-- **Consequence of the residue law:** the point action of `K` is `m_x • cl [φ x]` on the
 stratum and `0` off it. -/
@@ -178,8 +190,8 @@ theorem pointAction_of_graphResidueLaw {K : FiniteClosedCorrespondence V} {φ : 
       else 0) := by
   rw [hK x]
   by_cases h : Order.coheight (φ x.1) = p
-  · rw [dif_pos h, map_smul, dif_pos h]
-  · rw [dif_neg h, map_zero, dif_neg h]
+  · simp only [dif_pos h, map_smul]
+  · simp only [dif_neg h, map_zero]
 
 /-- **Realization from the residue law.** If on the stratum `m_x • cl [φ x]` is the scalar
 word `r (cl x) • cl c`, and off the stratum the scalar word vanishes on the point classes,
@@ -197,8 +209,10 @@ theorem realizes_of_graphResidueLaw {K : FiniteClosedCorrespondence V} {φ : V.X
   intro x
   rw [pointAction_of_graphResidueLaw hK x, LinearMap.smulRight_apply]
   by_cases h : Order.coheight (φ x.1) = p
-  · rw [dif_pos h, hstratum x h]
-  · rw [dif_neg h, hoff x h]
+  · simp only [dif_pos h, map_smul]
+    exact hstratum x h
+  · simp only [dif_neg h, map_zero]
+    exact hoff x h
 
 /-- Hence a carrier obeying the residue law gives the EXACT owner word for `r ⊗ cl c`
 (W6's `word_of_carrier`). -/
@@ -242,7 +256,7 @@ theorem point_identity_of_carrier_word {ι : Type*} (q : ι → ℚ)
     (c : codimensionCycles V.X p)
     (l : List ι)
     (hspec : ∀ x : CodimensionPoint V.X p,
-      List.sum l (fun i => q i • H.cycleClass p ((K i).nativePointImage p x)) =
+      (l.map fun i => q i • H.cycleClass p ((K i).nativePointImage p x)).sum =
         r (H.cycleClass p (codimensionPointCycle V.X p x)) • H.cycleClass p c) :
     ∃ W : RealizedCorrespondenceWord V H p,
       ∀ x : CodimensionPoint V.X p,
@@ -259,14 +273,16 @@ theorem point_identity_of_word {ι : Type*} (l : List ι) (q : ι → ℚ)
     (r : RationalSingularCohomology H.analytification (2 * p) →ₗ[ℚ] ℚ)
     (c : codimensionCycles V.X p)
     (hspec : ∀ x : CodimensionPoint V.X p,
-      List.sum l (fun i => q i • H.cycleClass p ((K i).nativePointImage p x)) =
+      (l.map fun i => q i • H.cycleClass p ((K i).nativePointImage p x)).sum =
         r (H.cycleClass p (codimensionPointCycle V.X p x)) • H.cycleClass p c) :
     ∃ W : RealizedCorrespondenceWord V H p,
       ∀ x : CodimensionPoint V.X p,
         (realizedWordPair W).cohomologyOperator (H.cycleClass p (codimensionPointCycle V.X p x)) =
           r (H.cycleClass p (codimensionPointCycle V.X p x)) • H.cycleClass p c := by
-  simp only [IsCarrierLetter] at hlet
-  choose T hK using hlet
+  have h : ∀ i, ∃ T : RationalSingularCohomology H.analytification (2 * p) →ₗ[ℚ]
+      RationalSingularCohomology H.analytification (2 * p),
+      (K i).RealizesAmbientOnPoints (H := H) T := hlet
+  choose T hK using h
   exact point_identity_of_carrier_word q K T hK r c l hspec
 
 /-- The point action of a family of GRAPH carriers, written with the residue degrees:
@@ -274,13 +290,13 @@ theorem point_identity_of_word {ι : Type*} (l : List ι) (q : ι → ℚ)
 theorem graph_word_pointAction {ι : Type*} (l : List ι) (q : ι → ℚ)
     (φ : ι → GSTClassicalHodgeAnalytificationFunctoriality.ComplexSchemeEndomorphism V)
     (x : CodimensionPoint V.X p) :
-    List.sum l (fun i => q i •
-        H.cycleClass p ((graphCorrespondence (φ i)).nativePointImage p x)) =
-      List.sum l (fun i => q i •
+    (l.map fun i => q i •
+        H.cycleClass p ((graphCorrespondence (φ i)).nativePointImage p x)).sum =
+      (l.map fun i => q i •
         (if h : Order.coheight ((φ i).hom x.1) = p then
           pointResidueWeight (φ i).hom x.1 •
             H.cycleClass p (codimensionPointCycle V.X p ⟨(φ i).hom x.1, h⟩)
-        else 0)) := by
+        else 0)).sum := by
   simp only [graph_pointAction]
 
 /-- **(3) SCALAR-WORD CRITERION FOR GRAPHS (residue form).** For a finite family of graph
@@ -295,11 +311,11 @@ theorem point_identity_of_graph_word {ι : Type*} (l : List ι) (q : ι → ℚ)
     (r : RationalSingularCohomology H.analytification (2 * p) →ₗ[ℚ] ℚ)
     (c : codimensionCycles V.X p)
     (hspec : ∀ x : CodimensionPoint V.X p,
-      List.sum l (fun i => q i •
+      (l.map fun i => q i •
         (if h : Order.coheight ((φ i).hom x.1) = p then
           pointResidueWeight (φ i).hom x.1 •
             H.cycleClass p (codimensionPointCycle V.X p ⟨(φ i).hom x.1, h⟩)
-        else 0)) =
+        else 0)).sum =
         r (H.cycleClass p (codimensionPointCycle V.X p x)) • H.cycleClass p c) :
     ∃ W : RealizedCorrespondenceWord V H p,
       ∀ x : CodimensionPoint V.X p,
@@ -320,11 +336,11 @@ theorem licensed_of_graph_word {ι : Type*} (l : List ι) (q : ι → ℚ)
     (c : codimensionCycles V.X p)
     (hcHodge : H.cycleClass p c ∈ rationalHodgeSubspace (H.hodgeBigrading p))
     (hspec : ∀ x : CodimensionPoint V.X p,
-      List.sum l (fun i => q i •
+      (l.map fun i => q i •
         (if h : Order.coheight ((φ i).hom x.1) = p then
           pointResidueWeight (φ i).hom x.1 •
             H.cycleClass p (codimensionPointCycle V.X p ⟨(φ i).hom x.1, h⟩)
-        else 0)) =
+        else 0)).sum =
         r (H.cycleClass p (codimensionPointCycle V.X p x)) • H.cycleClass p c) :
     licensed H p (LinearMap.smulRight r (H.cycleClass p c)) := by
   obtain ⟨W, hW⟩ := point_identity_of_graph_word l q φ hlet r c hspec
@@ -334,7 +350,7 @@ theorem licensed_of_graph_word {ι : Type*} (l : List ι) (q : ι → ℚ)
       (LinearMap.smulRight r (H.cycleClass p c)) W R hW
   refine ⟨⟨W', hW'⟩, ?_⟩
   intro y _
-  rw [hW', LinearMap.smulRight_apply]
+  rw [LinearMap.smulRight_apply]
   exact (rationalHodgeSubspace (H.hodgeBigrading p)).smul_mem (r y) hcHodge
 
 end GLMS38W10
