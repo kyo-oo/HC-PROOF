@@ -118,12 +118,7 @@ theorem rank_one_formula (r : E →ₗ[ℚ] ℚ) (w : E) :
           simp only [Finset.sum_smul]
     _ = ∑ i, ∑ j, (r (e j) * w i) • (x j • e i) := by
           refine Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun j _ => ?_))
-          calc (x j • r (e j)) • (w i • e i) = (x j * r (e j)) • (w i • e i) :=
-                by rw [smul_eq_mul x j (r (e j))]
-            _ = ((x j * r (e j)) * w i) • e i := by
-                rw [← smul_assoc, smul_eq_mul (x j * r (e j)) (w i)]
-            _ = (r (e j) * w i * x j) • e i := by simp only [mul_comm, mul_left_comm, mul_assoc]
-            _ = (r (e j) * w i) • (x j • e i) := mul_smul _ _ _
+          simp only [smul_eq_mul, smul_smul, mul_comm, mul_left_comm, mul_assoc]
 #print axioms GLMS38W09.sum_unit_apply
 #print axioms GLMS38W09.sum_unit_basis
 #print axioms GLMS38W09.matrix_units_generate
@@ -138,6 +133,7 @@ theorem smulRight_h_B_ne_zero (r : E →ₗ[ℚ] ℚ) (hr : r (v - h) ≠ 0) :
 /-- The probe word `r ⊗ cl c` (`r = ⟨·, V⟩`, `cl c = H`) evaluated on `cl B = V − H`. -/
 theorem probeWord_B : LinearMap.smulRight (LinearMap.proj 0 : E →ₗ[ℚ] ℚ) h (v - h) = -1 • h := by
   rw [LinearMap.smulRight_apply, probe_read_B]
+  first | rfl | simp
 theorem probeWord_B_ne_zero : LinearMap.smulRight (LinearMap.proj 0 : E →ₗ[ℚ] ℚ) h (v - h) ≠ 0 :=
   smulRight_h_B_ne_zero _ (by rw [probe_read_B]; norm_num)
 /-- Same for the other coordinate read `⟨·, H⟩` (W6's `v* ⊗ h`, the letter of graph (ii)). -/
@@ -160,10 +156,20 @@ def Z2 : Fin 3 → ℚ := ![0, 1, 1]
 def readR : (Fin 3 → ℚ) →ₗ[ℚ] ℚ := coordRead ![2, 2, 2]
 /-- The detector `q = ⟨·, h₂h₃ − h₂h₄⟩` of W8 §3: `1, 0, −1` on the basis. -/
 def readQ : (Fin 3 → ℚ) →ₗ[ℚ] ℚ := coordRead ![1, 0, -1]
-theorem readR_Z1 : readR Z1 = 2 := by norm_num [readR, coordRead_apply, Z1, Fin.sum_univ_three]
-theorem readR_Z2 : readR Z2 = 4 := by norm_num [readR, coordRead_apply, Z2, Fin.sum_univ_three]
-theorem readQ_Z1 : readQ Z1 = 1 := by norm_num [readQ, coordRead_apply, Z1, Fin.sum_univ_three]
-theorem readQ_Z2 : readQ Z2 = -1 := by norm_num [readQ, coordRead_apply, Z2, Fin.sum_univ_three]
+theorem readR_Z1 : readR Z1 = 2 := by
+  rw [readR, coordRead_apply, Fin.sum_univ_three, show Z1 2 = 0 from rfl]
+  norm_num [Z1]
+theorem readR_Z2 : readR Z2 = 4 := by
+  rw [readR, coordRead_apply, Fin.sum_univ_three, show Z2 2 = 1 from rfl,
+    show (![2, 2, 2] : Fin 3 → ℚ) 2 = 2 from rfl]
+  norm_num [Z2]
+theorem readQ_Z1 : readQ Z1 = 1 := by
+  rw [readQ, coordRead_apply, Fin.sum_univ_three, show Z1 2 = 0 from rfl]
+  norm_num [Z1]
+theorem readQ_Z2 : readQ Z2 = -1 := by
+  rw [readQ, coordRead_apply, Fin.sum_univ_three, show Z2 2 = 1 from rfl,
+    show (![1, 0, -1] : Fin 3 → ℚ) 2 = -1 from rfl]
+  norm_num [Z2]
 /-- **Cancellation is between components:** `q` kills the ambient cut `Z₁ + Z₂` … -/
 theorem readQ_Z : readQ (Z1 + Z2) = 0 := by
   rw [map_add, readQ_Z1, readQ_Z2]

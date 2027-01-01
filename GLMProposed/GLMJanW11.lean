@@ -176,8 +176,8 @@ theorem coprime_of_jet_contrast {P Q : Ideal R} {f : R} (hf : f - 1 ∈ P) (hQ :
 theorem coprime_of_jet_contrast_pow {P Q : Ideal R} {m : ℕ} (hm : m ≠ 0) {f : R}
     (hf : f - 1 ∈ P ^ m) (hQ : f ∈ Q ^ m) : IsCoprime P Q :=
   have hP : P ^ m ≤ P := Ideal.pow_le_self hm
-  have hQ : Q ^ m ≤ Q := Ideal.pow_le_self hm
-  coprime_of_jet_contrast (hP hf) (hQ hQ)
+  have hQle : Q ^ m ≤ Q := Ideal.pow_le_self hm
+  coprime_of_jet_contrast (hP hf) (hQle hQ)
 
 /-- NECESSITY.  If the pinned marks exist to any positive order at `M 0, M 1, M 2`, then the
 marks are pairwise coprime.  Hence at three grade-p branches of an honest X that meet inside the

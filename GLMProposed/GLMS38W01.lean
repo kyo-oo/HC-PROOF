@@ -31,28 +31,37 @@ namespace GLMS38W01
 
 variable {V : SmoothProjectiveComplexScheme} {H : HodgeBigradedBettiData V} {p : ℕ}
 
-/-- **The typed target** (session 038). On the original `X = V.X`: actual cycles
-`B c`, with `cl B ≠ 0`, `cl c ≠ 0`, `cl c` Hodge, ONE read `r` and ONE realized word
-`W` (owner's `RealizedCorrespondenceWord`) such that `r (cl B) ≠ 0` and the point
-identity holds at EVERY actual codimension-`p` point of `V.X`. -/
-structure Deliverable (V : SmoothProjectiveComplexScheme) (H : HodgeBigradedBettiData V)
-    (p : ℕ) : Type* where
-  B : codimensionCycles V.X p
-  c : codimensionCycles V.X p
-  hB : H.cycleClass p B ≠ 0
-  hc : H.cycleClass p c ≠ 0
-  hcHodge : H.cycleClass p c ∈ rationalHodgeSubspace (H.hodgeBigrading p)
-  r : RationalSingularCohomology H.analytification (2 * p) →ₗ[ℚ] ℚ
-  W : RealizedCorrespondenceWord V H p
-  hrB : r (H.cycleClass p B) ≠ 0
-  point_identity : ∀ x : CodimensionPoint V.X p,
+/-- **The point identity** of one read `r` and one realized word `W` with the output
+cycle `c` (owner's `RealizedCorrespondenceWord`): at EVERY actual codimension-`p` point
+of `V.X`, the word's cohomology operator sends the unit point class to `r (·) • cl c`. -/
+def PointIdentity (V : SmoothProjectiveComplexScheme) (H : HodgeBigradedBettiData V)
+    (p : ℕ)
+    (r : RationalSingularCohomology H.analytification (2 * p) →ₗ[ℚ] ℚ)
+    (c : codimensionCycles V.X p) (W : RealizedCorrespondenceWord V H p) : Prop :=
+  ∀ x : CodimensionPoint V.X p,
     (realizedWordPair W).cohomologyOperator (H.cycleClass p (codimensionPointCycle V.X p x)) =
       r (H.cycleClass p (codimensionPointCycle V.X p x)) • H.cycleClass p c
 
-/-- The Prop-valued form of the typed target: the data structure is inhabited. -/
+/-- **The deliverable for FIXED actual cycles** `B`, `c` (BOSS's quantifier order: fix
+`B` and `c`, then produce ONE read and ONE word): one read `r` that sees `B`, and one
+realized word `W` with the point identity for the output cycle `c`. -/
+def DeliverableFor (V : SmoothProjectiveComplexScheme) (H : HodgeBigradedBettiData V)
+    (p : ℕ) (B c : codimensionCycles V.X p)
+    (r : RationalSingularCohomology H.analytification (2 * p) →ₗ[ℚ] ℚ)
+    (W : RealizedCorrespondenceWord V H p) : Prop :=
+  r (H.cycleClass p B) ≠ 0 ∧ PointIdentity V H p r c W
+
+/-- **The typed target** (session 038), as a proposition (identical to W6's
+`DeliverableHolds`). On the original `X = V.X`: for EVERY pair of actual cycles `B c`
+with `cl B ≠ 0`, `cl c ≠ 0`, `cl c` Hodge there are ONE read `r` and ONE realized word
+`W` (owner's `RealizedCorrespondenceWord`) such that `r (cl B) ≠ 0` and the point
+identity holds at EVERY actual codimension-`p` point of `V.X`. -/
 def DeliverableHolds (V : SmoothProjectiveComplexScheme) (H : HodgeBigradedBettiData V)
     (p : ℕ) : Prop :=
-  Nonempty (Deliverable V H p)
+  ∀ B c : codimensionCycles V.X p, H.cycleClass p B ≠ 0 → H.cycleClass p c ≠ 0 →
+    H.cycleClass p c ∈ rationalHodgeSubspace (H.hodgeBigrading p) →
+    ∃ r : RationalSingularCohomology H.analytification (2 * p) →ₗ[ℚ] ℚ,
+      ∃ W : RealizedCorrespondenceWord V H p, DeliverableFor V H p B c r W
 
 /-- Every actual codimension-`p` cycle is a finite ℚ-combination of genuine unit
 point cycles: the unit point cycles span the whole Stage-2D submodule (owner's
@@ -128,34 +137,35 @@ theorem realizedWord_point_identity_extends
       r (H.cycleClass p Z) • H.cycleClass p c :=
   point_identity_extends (realizedWordPair W).cohomologyOperator r c hpoint Z
 
-namespace Deliverable
-
 /-- The delivered word agrees with `r (·) • cl c` on the WHOLE cycle-class range. -/
-theorem onRange (h : Deliverable V H p) :
-    ∀ Z : codimensionCycles V.X p,
-      (realizedWordPair h.W).cohomologyOperator (H.cycleClass p Z) =
-        h.r (H.cycleClass p Z) • H.cycleClass p h.c :=
-  realizedWord_point_identity_extends h.r h.c h.W h.point_identity
+theorem on_range (r : RationalSingularCohomology H.analytification (2 * p) →ₗ[ℚ] ℚ)
+    (c : codimensionCycles V.X p) (W : RealizedCorrespondenceWord V H p)
+    (hpoint : PointIdentity V H p r c W) (Z : codimensionCycles V.X p) :
+    (realizedWordPair W).cohomologyOperator (H.cycleClass p Z) =
+      r (H.cycleClass p Z) • H.cycleClass p c :=
+  realizedWord_point_identity_extends r c W hpoint Z
 
 /-- Corollary (d): the delivered word reads `B` with a NONZERO Hodge output
-`r (cl B) • cl c`, although `r ⊗ cl c` is realized on the whole cycle-class range. -/
-theorem cohomologyOutput_ne_zero (h : Deliverable V H p) :
-    (realizedWordPair h.W).cohomologyOperator (H.cycleClass p h.B) ≠ 0 := by
-  rw [h.onRange h.B]
+`r (cl B) • cl c`, although `r ⊗ cl c` is realized on the whole cycle-class range.
+The hypothesis `hc` (`cl c ≠ 0`) is the former structure field `Deliverable.hc`. -/
+theorem cohomologyOutput_ne_zero (B c : codimensionCycles V.X p)
+    (r : RationalSingularCohomology H.analytification (2 * p) →ₗ[ℚ] ℚ)
+    (W : RealizedCorrespondenceWord V H p) (hc : H.cycleClass p c ≠ 0)
+    (h : DeliverableFor V H p B c r W) :
+    (realizedWordPair W).cohomologyOperator (H.cycleClass p B) ≠ 0 := by
+  rw [on_range r c W h.2 B]
   intro h0
-  apply h.hc
-  have hscale : (h.r (H.cycleClass p h.B))⁻¹ •
-      (h.r (H.cycleClass p h.B) • H.cycleClass p h.c) = H.cycleClass p h.c := by
-    rw [smul_smul, inv_mul_cancel₀ h.hrB, one_smul]
+  apply hc
+  have hscale : (r (H.cycleClass p B))⁻¹ •
+      (r (H.cycleClass p B) • H.cycleClass p c) = H.cycleClass p c := by
+    rw [smul_smul, inv_mul_cancel₀ h.1, one_smul]
   rw [← hscale, h0, smul_zero]
-
-end Deliverable
 
 #print axioms pointCycles_span
 #print axioms points_span_top
 #print axioms point_identity_extends
 #print axioms realizedWord_point_identity_extends
-#print axioms Deliverable.onRange
-#print axioms Deliverable.cohomologyOutput_ne_zero
+#print axioms on_range
+#print axioms cohomologyOutput_ne_zero
 
 end GLMS38W01

@@ -103,4 +103,8 @@ identity holds but the cycle identity is false (W5).
 
 ## 7. CI
 
-_Filled in `LEDGER-038.md` after the run on the final commit._
+* `GLMS38W00` (read exists; scalar word; point identities suffice; Hodge preservation): green,
+  axioms `[propext, Classical.choice, Quot.sound]`, runs 53125468338, 53129263400, 53132184924.
+* `GLMS38W3`: green on run 53132184924 (commit `cee8cfc6`).
+* `GLMS38W01`, `GLMS38W06`, `GLMS38W09`, `GLMS38W10`: LEAN-UNCHECKED, in repair (state on the last
+  commit is in `LEDGER-038.md` and the chat return).

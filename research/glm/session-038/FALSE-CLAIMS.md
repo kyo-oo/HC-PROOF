@@ -41,3 +41,16 @@ Status: left UNREPAIRED in this session (time); the whole proof needs replacing 
 names unknown; several W16 errors are unknown constants created by that cascade
 (`threeMark_interaction`, `silent_under_word`, `silent_under_products`, `witness_target_true`).
 No truth verdict is claimed for W16 / W3Atk statements.
+
+## R-D follow-up (session 038, run 53132184924 / cee8cfc6) — `cut_eq_inf_marks` still UNREPAIRED
+
+The false step `hsP` is still in `GLMProposed/GLMJanW12.lean` (now line ~392) and the theorem stays
+red on it, by decision: the rewrite (Bézout mod `J` + `n ∈ √J`) could not be written with lemma
+names confirmed in the repo before the deadline, so nothing was guessed. Lemmas CONFIRMED in the
+pins (`research/pin/mathlib-51e6992/`): `Ideal.mem_radical_iff` (Operations:805), `Ideal.le_radical`
+(Operations:811), `Ideal.radical_eq_sInf` (Operations:932), `Ideal.mem_sInf` (Ideal_Lattice:82),
+`Ideal.exists_minimalPrimes_le` (MinimalPrime_Basic:75, already compiles in this proof).
+Lemma with NO pin/owner hit, needed for the Bézout step "P maximal, t ∉ P ⇒ ∃ p ∈ P, r, p + r*t = 1":
+`Ideal.IsMaximal.eq_of_le` (argument order unconfirmed; the same unconfirmed order is what the
+existing line 411 uses) and any `Ideal.exists_add_eq_one…`/maximal-Bézout lemma. The correct proof
+was NOT attempted in Lean. See RD-repairs.md for the per-error table.

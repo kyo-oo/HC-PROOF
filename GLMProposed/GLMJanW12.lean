@@ -408,7 +408,9 @@ theorem cut_eq_inf_marks (J : Ideal R) (P : B → Ideal R) (hmax : ∀ b, (P b).
       obtain ⟨Q, hQ, hQM⟩ := J.exists_minimalPrimes_le hJM
       obtain ⟨b, hb⟩ := hmin Q hQ
       have hPb : P b = M := by
-        apply (inferInstanceAs (P b).IsMaximal).eq_of_le hM.ne_top
+        -- R-D (038): the instance is the hypothesis `hmax b`, not `inferInstanceAs` (whose
+        -- expected type carried metavariables, CI 411:15).
+        apply (hmax b).eq_of_le hM.ne_top
         rw [← hb]
         exact hQM
       have hsM : (∏ b, t b) ∈ M :=
@@ -422,6 +424,12 @@ end E
 
 section F
 variable {R K : Type*} [CommRing R] [Field K]
+
+-- R-D (038): the STATEMENTS of F1/F3 write `Localization.AtPrime (RingHom.ker (ev i))`, which
+-- needs the instance `(RingHom.ker (ev i)).IsPrime` at statement-elaboration time (D1, `mark_isPrime`).
+-- The `haveI` inside the proofs comes too late for that (CI 433/434/459/460). Owner pattern,
+-- e.g. GSTNativeHomogeneousBilinearPencil.lean:20. Statements below are textually untouched.
+attribute [local instance] RingHom.ker_isPrime
 
 /-- F1. Under (H1) and (H2) at the three mark ideals, the interacting interior clears the
 center's mark ideal into the cut: `f*g*v ∈ J` for every `v` in the center's mark ideal,

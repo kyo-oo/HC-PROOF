@@ -46,5 +46,7 @@ simp step failed (`smul_eq_mul` missing); fixed; green on run 53125468338.
 |---|---|---|
 | 53123522829 | `3b22e731` | W00 red (one simp step); rest as before |
 | 53125468338 | `ed1d22f0` | 52 green / 10 red: session reds W01 (13), W06 (31), W3 (8); pre-existing GLMJanW11, W12, W16, PairW3Atk; parallel session's GLMUCW35/36/37 |
+| 53129263400 | `814c4d7e` | 52 green / 12 red: session reds W01, W06, W09, W03, W10 (first compile of W09/W10); pre-existing four; parallel GLMUCW35/36/37 |
+| 53132184924 | `cee8cfc6` | **53 green / 11 red**: session green `GLMS38W00`, `GLMS38W3`; session reds W01 (6), W06 (8), W09 (13), W10 (1: imports W06); GLMJanW11 (1), GLMJanW12 (false proof step in `cut_eq_inf_marks`, by design not weakened); GLMJanW16, PairW3Atk (no verdict); parallel GLMUCW35/36/37 |
 
-Later runs are recorded in the chat return; a pending or cancelled run is never called green.
+The typed target is now the plain definition `DeliverableHolds V H p` (`∀ B c, cl B ≠ 0 → cl c ≠ 0 → cl c Hodge → ∃ r W, …`), after a Prop-structure and then a Type-structure both failed on Lean's projection and universe rules. Later runs are recorded in the chat return; a pending or cancelled run is never called green.
