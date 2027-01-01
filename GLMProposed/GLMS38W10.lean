@@ -175,10 +175,8 @@ theorem graphResidueLaw_graph
     GraphResidueLaw V p (graphCorrespondence φ) φ.hom (fun y => pointResidueWeight φ.hom y) := by
   intro x
   by_cases h : Order.coheight (φ.hom x.1) = p
-  · rw [graph_nativePointImage_eq_smul φ x h]
-    exact (dif_pos h).symm
-  · rw [graph_nativePointImage_eq_zero φ x h]
-    exact (dif_neg h).symm
+  · rw [graph_nativePointImage_eq_smul φ x h, dif_pos h]
+  · rw [graph_nativePointImage_eq_zero φ x h, dif_neg h]
 
 /-- **Consequence of the residue law:** the point action of `K` is `m_x • cl [φ x]` on the
 stratum and `0` off it. -/
@@ -212,7 +210,7 @@ theorem realizes_of_graphResidueLaw {K : FiniteClosedCorrespondence V} {φ : V.X
   · simp only [dif_pos h, map_smul]
     exact hstratum x h
   · simp only [dif_neg h, map_zero]
-    exact hoff x h
+    exact (hoff x h).symm
 
 /-- Hence a carrier obeying the residue law gives the EXACT owner word for `r ⊗ cl c`
 (W6's `word_of_carrier`). -/
