@@ -198,7 +198,7 @@ theorem le_range_cl_of_cyclic_frame_fold
   rw [Submodule.span_le]
   rintro v ⟨k, rfl⟩
   obtain ⟨w, hw⟩ := LinearMap.mem_range.mp (frame_fold_pow_mem F x k)
-  show cl ((F.nativeFold ^ k) (F.nativeCombination x)) ∈ ↑LinearMap.range cl
+  show cl ((F.nativeFold ^ k) (F.nativeCombination x)) ∈ LinearMap.range cl
   rw [← hw]
   exact hmem w
 

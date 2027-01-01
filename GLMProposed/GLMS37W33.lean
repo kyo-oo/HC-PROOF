@@ -81,7 +81,7 @@ theorem span_coe_eq_top_iff (U : Submodule ℚ F) (v : ℕ → U) :
     · intro hy
       obtain ⟨n, rfl⟩ := Set.mem_range.mp hy
       exact (Set.mem_image _ _ _).mpr
-        ⟨v n, Set.mem_range.mpr ⟨n, rfl⟩, Submodule.subtype_apply U (v n)⟩
+        ⟨v n, Set.mem_range.mpr ⟨n, rfl⟩, rfl⟩
   have hmap : Submodule.map U.subtype (Submodule.span ℚ (Set.range v)) =
       Submodule.span ℚ (Set.range (fun n => (v n : F))) := by
     rw [Submodule.map_span, himg]

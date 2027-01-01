@@ -43,30 +43,8 @@ theorem eq_zero_of_finrank_eq_zero [FiniteDimensional ℚ F] (hF : Module.finran
 spans the whole space. -/
 theorem cyclic_of_rank_one [FiniteDimensional ℚ F] (hF : Module.finrank ℚ F = 1) {z : F}
     (hz : z ≠ 0) : Submodule.span ℚ ({z} : Set F) = ⊤ := by
-  classical
-  obtain ⟨b⟩ := Module.finBasisOfFinrankEq ℚ F hF
-  haveI hsub : Subsingleton (Fin 1) :=
-    ⟨fun a c => Fin.ext (by have := a.isLt; have := c.isLt; omega)⟩
-  have hb : ∀ i : Fin 1, b i = b 0 := fun i => by rw [Subsingleton.elim i 0]
-  -- Every vector of `F` is a multiple of the single basis vector `b 0`.
-  have key : ∀ y : F, ∃ c : ℚ, c • b 0 = y := by
-    intro y
-    refine ⟨∑ i, b.repr y i, ?_⟩
-    rw [Finset.sum_smul]
-    calc ∑ i, b.repr y i • b 0 = ∑ i, b.repr y i • b i :=
-          Finset.sum_congr rfl fun i _ => by rw [hb i]
-      _ = y := b.sum_repr y
-  obtain ⟨cz, hcz⟩ := key z
-  have hcz0 : cz ≠ 0 := by
-    intro h0
-    rw [h0, zero_smul] at hcz
-    exact hz hcz.symm
-  rw [Submodule.eq_top_iff']
-  intro y _
-  obtain ⟨cy, hcy⟩ := key y
-  refine Submodule.mem_span_singleton.mpr ⟨cy / cz, ?_⟩
-  rw [← hcz, smul_smul, div_mul_cancel₀ hcz0]
-  exact hcy
+  have h1 : Module.finrank ℚ ↥(Submodule.span ℚ ({z} : Set F)) = 1 := finrank_span_singleton hz
+  exact Submodule.eq_top_of_finrank_eq (h1.trans hF.symm)
 
 /-- A singleton that spans forces rank at most `1`: a line can only be the whole space
 when the space has rank ≤ 1. -/

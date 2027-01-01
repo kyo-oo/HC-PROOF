@@ -127,8 +127,7 @@ theorem reading_of_neg_excess_ne_zero {F : Type*} [AddCommGroup F] [Module ℚ F
     q ((-((2 ^ p - 2 : ℕ) : ℤ)) • v) ≠ 0 := by
   have hpos : 0 < 2 ^ p - 2 := excess_coeff_pos hp
   have hneg : (((-((2 ^ p - 2 : ℕ) : ℤ)) : ℚ)) ≠ 0 := by
-    rw [Int.cast_neg, Int.cast_natCast]
-    exact neg_ne_zero (Nat.cast_ne_zero.mpr (Nat.ne_of_gt hpos))
+    exact neg_ne_zero.mpr (Int.cast_ne_zero.mpr (Nat.cast_ne_zero.mpr (Nat.ne_of_gt hpos)))
   rw [map_zsmul, zsmul_eq_mul]
   refine' mul_ne_zero ?_ ?_
   · first | exact hv | exact hneg

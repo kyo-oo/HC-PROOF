@@ -182,7 +182,10 @@ theorem shift_mem_U (hα : ∀ i j, e i (α j) = if i = j then 1 else 0)
     refine Fin.lastCases ?_ (fun i : Fin k => ?_) j
     · rw [shift_apply_last α e hα]; exact Submodule.zero_mem U
     · rw [shift_apply_castSucc α e hα i]
-      exact hU.ge (Submodule.subset_span (Set.mem_range_self i.succ))
+      have hmem : α i.succ ∈ Submodule.span ℚ (Set.range α) :=
+        Submodule.subset_span (Set.mem_range_self i.succ)
+      rw [hU]
+      exact hmem
   · rw [map_zero]; exact Submodule.zero_mem U
   · intro x y _ _ hx hy; rw [map_add]; exact Submodule.add_mem _ hx hy
   · intro a x _ hx; rw [map_smul]; exact Submodule.smul_mem _ _ hx
