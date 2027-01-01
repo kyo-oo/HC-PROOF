@@ -35,3 +35,17 @@ Run `lake build GSTSNativeReturn` for the module and its printed axiom receipts.
 `section_reset` builds the endomorphism f = b ∘ π directly from morphisms between X and a parameter scheme Y. Let a and b be sections of π and ρ respectively. Then f ∘ a = b and ρ ∘ f ∘ a is the identity. On residue fields the composite is surjective, while the map of residue fields for a is injective. Hence the residue map for f at a(s) is surjective. The Lean lemma `split_weight` proves its right residue degree is one.
 
 If a(s) and b(s) have grade p and b(π(b(s))) leaves it, the graph sends the first atom to the second and the second to zero. Only the second class needs a nonvanishing check. Under the independent upper bound of two on Hodge dimension the actual certificate uses one seed and one graph. This covers a reset on two factors whenever the specified sections, grades, base compatibility, bound and final class are available. No particular product's Hodge data are postulated in the proof.
+
+## The product construction and geometric return
+
+[GSTSProductShift.lean](../../GSTSProductShift.lean) works on a smooth projective X identified over the complex base with the (n+1)-fold scheme product of a pointed factor Y. DOT's [coordinate maps](../../GSTNativeProductGraphReset.lean) construct the morphisms on the product. The identification brings each one back to the original X.
+
+Choose a scheme point s of Y. Write xᵢ for the point with s on axis i and the marked base section on the other coordinates. The chart assumptions are that all xᵢ have codimension p, the fully reset point has a different codimension, at least one axis class is nonzero, and the independent Hodge fiber is finite dimensional with dimension at most n+1. The family input is the repository's `ClassicalG0Inputs`.
+
+The shift inserts the marked point at the front and drops the final coordinate. On successive live axes a coordinate projection gives the inverse on the section, so every right residue weight is one. The final shift lands at the fully reset point and has zero action in grade p.
+
+For indices i and j, `route` reads coordinate i and inserts it on axis j, resetting everything else. On the actual classes vₖ of xₖ its graph sends vᵢ to vⱼ and every other vₖ to zero. Applying these graphs to a relation between the vₖ isolates each coefficient on the one known live axis. This proves independence. The dimension bound and the canonical Hodge-type law then force the span to equal the entire Hodge fiber.
+
+The same graphs generate independent responses in every slot of the S bank. The word given by `compile_axes` agrees with a prescribed Hodge-preserving linear map on every native class. The proof makes no claim about the ambient complement. In `orbit_and_return` the first part is the cyclic certificate from one graph and the initial atom. The second produces a read r with r(cl B)=1 for any nonzero input class and a word implementing x ↦ r(x)cl(b) on every actual cycle class. In particular it satisfies the requested point identities. The chart assumptions are still necessary inputs to this construction. The proof does not extend the product presentation to arbitrary smooth projective varieties.
+
+Run `lake build GSTSProductShift` for the product proofs.

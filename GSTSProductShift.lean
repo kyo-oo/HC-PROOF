@@ -142,7 +142,7 @@ theorem product_orbit [FiniteDimensional ℚ (U)] (bound : Module.finrank ℚ (U
 /-! ## Independent control of every axis by genuine graphs -/
 open GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra
 open GSTSConstructionField.QuantaFlux.UniversalRead GSTNativeActualPulseRange
-open GSTGeometricRealizationStage2F
+open GSTGeometricRealizationStage2D GSTGeometricRealizationStage2F GSTGeometricRealizationStage2G
 
 def takeCoord (i : Fin (n+1)) : V.X ⟶ Y := e.hom ≫ coord σ (n+1) i
 
@@ -319,4 +319,34 @@ theorem every_read [FiniteDimensional ℚ (U)] (bound : Module.finrank ℚ (U) �
 #print axioms axes_span
 #print axioms compile_axes
 #print axioms every_read
+
+include baseEq drop j₀ live in
+/-- The cyclic seed and the return requested for each pair (B,b) follow
+from any one nonzero axis class, whichever axis it is. -/
+theorem orbit_and_return [FiniteDimensional ℚ (U)] (bound : Module.finrank ℚ (U) ≤ n+1) :
+    (∃ C : RealizedCorrespondenceKrylovCertificate V H p,
+      C.word = [(1,canonicalGraphLetter inp V (onX σ c hc n V e baseEq) p)] ∧
+      C.seedCycle = z 0 ∧ C.IsKrylovCyclic) ∧
+    ∀ B b : codimensionCycles V.X p, (H).cycleClass p B ≠ 0 →
+      ∃ (r : E →ₗ[ℚ] ℚ) (W : RealizedCorrespondenceWord V H p),
+        r ((H).cycleClass p B) = 1 ∧
+        ∀ a : codimensionCycles V.X p,
+          (realizedWordPair W).cohomologyOperator ((H).cycleClass p a) =
+            r ((H).cycleClass p a) • (H).cycleClass p b := by
+  constructor
+  · have terminal : (H).cycleClass p (z (Fin.last n)) ≠ 0 := by
+      intro dead
+      have h := unit_action σ c hc n V e baseEq inp p s grade drop (Fin.last n) j₀ (Fin.last n)
+      rw [if_pos rfl,dead,map_zero] at h
+      exact live h.symm
+    exact product_orbit σ c hc n V e baseEq inp p bound s grade drop terminal
+  · intro B b hB
+    obtain ⟨q,_,hit⟩ :=
+      GSTClassicalHodgeAtomicAnnihilator.exists_linearFunctional_separating_submodule
+        (⊥ : Submodule ℚ E) ((H).cycleClass p B) (by simpa using hB)
+    let r := (q ((H).cycleClass p B))⁻¹ • q
+    obtain ⟨W,eq⟩ := every_read σ c hc n V e baseEq inp p s grade drop j₀ live bound r b
+    exact ⟨r,W,inv_mul_cancel₀ hit,eq⟩
+
+#print axioms orbit_and_return
 end GSTSConstructionField.QuantaFlux.ProductShift
