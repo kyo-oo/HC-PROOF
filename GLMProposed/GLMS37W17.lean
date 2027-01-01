@@ -88,10 +88,23 @@ theorem escape_forces_noninvariance (K : Submodule ℚ F) (u : F) (hu : u ∈ K)
     by_contra no
     push_neg at no
     apply h
-    apply Submodule.span_le.mpr
-    rintro _ ⟨n, rfl⟩
-    have hn : (W ^ (n + 1)) u ∈ K := no (n + 1)
-    rwa [pow_succ', Module.End.mul_apply] at hn
+    -- Every native output `(W ^ n) u` lies in `K`, hence so does the orbit span.
+    have hspan : Submodule.span ℚ (Set.range fun n : ℕ => (W ^ n) u) ≤ K := by
+      apply Submodule.span_le.mpr
+      rintro _ ⟨n, rfl⟩
+      exact no n
+    -- The orbit span is `W`-invariant: `W` sends the generator `(W ^ n) u` to the generator
+    -- `(W ^ (n + 1)) u` (same shape as `GSTPositiveDimensionalLawLanding.lean:274-281`).
+    have hinv : Submodule.span ℚ (Set.range fun n : ℕ => (W ^ n) u) ≤
+        Submodule.comap W (Submodule.span ℚ (Set.range fun n : ℕ => (W ^ n) u)) := by
+      apply Submodule.span_le.mpr
+      rintro _ ⟨n, rfl⟩
+      have hn : (W ^ (n + 1)) u ∈ Submodule.span ℚ (Set.range fun m : ℕ => (W ^ m) u) :=
+        Submodule.subset_span ⟨n + 1, rfl⟩
+      rw [pow_succ', Module.End.mul_apply] at hn
+      exact Submodule.mem_comap.mpr hn
+    intro x hx
+    exact hspan (Submodule.mem_comap.mp (hinv hx))
 
 /-- (d') Plain reading: a native output escaping the prior range is evidence that the word
 does not preserve the prior range. -/

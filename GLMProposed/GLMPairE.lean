@@ -234,12 +234,12 @@ theorem seed_class_ne_zero_of_cyclic {V : SmoothProjectiveComplexScheme}
       Submodule ℚ (ClassicalHodgeFiber V H p)) = ⊥ :=
     le_antisymm
       (Submodule.span_le.2
-        (by rintro x ⟨n, rfl⟩; exact Submodule.mem_bot.mp (horbit n)))
+        (by rintro x ⟨n, rfl⟩; exact (Submodule.mem_bot ℚ).mp (horbit n)))
       bot_le
   have hcyc' : (Submodule.span ℚ (Set.range C.hodgeOrbit) :
       Submodule ℚ (ClassicalHodgeFiber V H p)) = ⊤ := hcyc
   have hx : ∀ x ∈ (⊤ : Submodule ℚ (ClassicalHodgeFiber V H p)), x = 0 :=
-    Submodule.eq_bot_iff.mp (hcyc'.trans hspan.symm)
+    (Submodule.eq_bot_iff ℚ).mp (hcyc'.trans hspan.symm)
   obtain ⟨x, y, hxy⟩ := htriv.exists_pair_ne
   exact hxy ((hx x Submodule.mem_top).trans (hx y Submodule.mem_top).symm)
 

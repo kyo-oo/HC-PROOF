@@ -69,7 +69,10 @@ theorem N_cyclic :
   rw [expand v]
   refine Submodule.add_mem _ (Submodule.add_mem _ ?_ ?_) ?_
   · exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨0, by simp⟩)
-  · exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨1, by rw [pow_one]; exact N_e0⟩)
+  · exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨1, by
+       show ((N ^ 1) (![1, 0, 0] : Wit) : Wit) = _
+       rw [pow_one]
+       exact N_e0⟩)
   · exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨2, N_sq_e0⟩)
 
 /-- GLM-PROPOSED: the licensed algebra of the nilpotent-shift world, `c + aN + bN²`. -/
@@ -187,13 +190,15 @@ the identity, every class Hodge, every word `GLMSingleWord.word c a b` licensed)
 holds at `(α, q, d, z) = (e₀, proj₀, proj₁, e₁)`. This is `GLMSingleWord.witness_no_push`
 read in the abstract vocabulary. -/
 theorem witness_blocked :
-    AbstractBlocked (LinearMap.id : Wit →ₗ[ℚ] Wit) ⊤ (Set.range GLMSingleWord.word) := by
+    AbstractBlocked (LinearMap.id : Wit →ₗ[ℚ] Wit) ⊤
+      (Set.range fun x : ℚ × ℚ × ℚ => GLMSingleWord.word x.1 x.2.1 x.2.2) := by
   refine ⟨⟨![1, 0, 0], Submodule.mem_top _⟩, LinearMap.proj 0, LinearMap.proj 1, ![0, 1, 0],
     ?_, Submodule.mem_top _, ?_, ?_, ?_⟩
   · simp
   · simp
   · simp
-  · rintro A ⟨⟨c, a, b⟩, rfl⟩ _quiet
+  · rintro A ⟨⟨x, rfl⟩, _quiet⟩
+    obtain ⟨c, a, b⟩ := x
     exact (GLMSingleWord.witness_no_push).2.2.2 c a b
 
 /-- GLM-PROPOSED: at the same witness world the push fails although `Start` holds and the

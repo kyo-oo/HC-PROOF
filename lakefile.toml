@@ -2798,6 +2798,14 @@ roots = [
   "GLMProposed.GLMS37W17",
   "GLMProposed.GLMS37W19",
   "GLMProposed.GLMS37W38",
+  "GLMProposed.GLMS37W04",
+  "GLMProposed.GLMS37W18",
+  "GLMProposed.GLMS37W20",
+  "GLMProposed.GLMS37W21",
+  "GLMProposed.GLMS37W05",
+  "GLMProposed.GLMS37W22",
+  "GLMProposed.GLMS37W23",
+  "GLMProposed.GLMS37W24",
 ]
 
 # GLM (January closure): owner modules that GLM-PROPOSED files import but that no
@@ -2809,7 +2817,7 @@ roots = [
 name = "GLMOwnerSupportLib"
 roots = [
   "GSTQuantaFluxClosure", "GSTHodgeWaveAllNGeometricLanding",
-  "GSTNativeActualQFSL",
+  "GSTNativeActualQFSL", "GSTHodgeWaveAllNHoleReadout",
 ]
 
 

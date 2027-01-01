@@ -96,7 +96,8 @@ theorem zeroDatum_birth_iff_zero (H : HodgeBigradedBettiData V) (p : ℕ)
     exact hZ.symm
   · intro h
     refine ⟨0, ?_⟩
-    rw [zeroDatum_apply, h]
+    rw [zeroDatum_apply]
+    exact h.symm
 
 /-- GLM-PROPOSED (no birth from the space alone). Let `P` be ANY property of the bare
 topological space (the analytification's space lives in `TopCat`, universe 0). If `P`
@@ -145,6 +146,7 @@ theorem zeroDatum_algebraic_iff_trivial (H : HodgeBigradedBettiData V) (p : ℕ)
     have h0 : alpha = 0 := by
       simpa using hmem
     refine ⟨0, ?_⟩
-    rw [zeroDatum_cycleClass, LinearMap.zero_apply, h0]
+    rw [zeroDatum_cycleClass, LinearMap.zero_apply]
+    exact h0.symm
 
 end GLMPairC

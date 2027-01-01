@@ -48,6 +48,7 @@ import GSTG0CArbitraryWorld
 import GSTPositiveDimensionalLiveCoreKit
 import GSTFinitePointHodgeData
 import GSTHodgeProofScope
+import GSTDegenerateFamilyRefutation
 
 /-! ## §A Abstract spine laws on a linear map (Mathlib only) -/
 
@@ -200,7 +201,10 @@ theorem exists_hodgePreserving_principalCutPair (cl : ∀ p, C p →ₗ[ℚ] H p
   · intro Z
     rw [LinearMap.comp_apply, hproj_left Z]
     exact hP Z
-  · intro alpha _
+  · intro alpha
+    -- The goal is `GradedPair.cohomologyOperator ⟨S, P ∘ₗ proj, _⟩ alpha ∈ Hodge (p + 1)`; the
+    -- projection of an explicit constructor reduces definitionally, which `show` exposes.
+    show (P ∘ₗ (LinearMap.range (cl p)).projection Q hQ) alpha ∈ Hodge (p + 1)
     obtain ⟨Z, hZ⟩ := LinearMap.mem_range.mp (hproj_mem alpha)
     have hPZ : P (cl p Z) = cl (p + 1) (S Z) := (hP Z).symm
     rw [LinearMap.comp_apply, ← hZ, hPZ]
@@ -303,11 +307,15 @@ theorem not_GSTHypothesis_degenerateInputs (V : SmoothProjectiveComplexScheme)
       (zeroCycleClassData (canonicalGenuineFamilyOf degenerateInputs V)) := by
     rw [zeroCycleClassData_degenerateInputs]
     exact h V
+  -- Degree-zero membership is the owner's generic law, applied with a VARIABLE Hodge datum
+  -- (on the concrete analytification term `Submodule.mem_top` cannot synthesise the
+  -- `Module ℚ` instance).  The element's type is definitionally
+  -- `RationalSingularCohomology (canonicalGenuineFamilyOf degenerateInputs V).analytification 0`.
   have ha : arbitraryFundamentalClass V (g0A_analytification_unconditional V) ∈
-      rationalHodgeSubspace ((canonicalGenuineFamilyOf degenerateInputs V).hodgeBigrading 0) := by
-    rw [rationalHodgeSubspace_eq_top_of_degree_zero
-      (canonicalGenuineFamilyOf degenerateInputs V)]
-    exact Submodule.mem_top
+      rationalHodgeSubspace ((canonicalGenuineFamilyOf degenerateInputs V).hodgeBigrading 0) :=
+    GSTDegenerateFamilyRefutation.mem_rationalHodgeSubspace_of_degree_zero
+      (canonicalGenuineFamilyOf degenerateInputs V)
+      (arbitraryFundamentalClass V (g0A_analytification_unconditional V))
   exact noOrbitLawForZeroCycleClass (canonicalGenuineFamilyOf degenerateInputs V) 0
     (arbitraryFundamentalClass V (g0A_analytification_unconditional V)) ha
     (arbitraryFundamentalClass_ne_zero V (g0A_analytification_unconditional V) hne) hlaw

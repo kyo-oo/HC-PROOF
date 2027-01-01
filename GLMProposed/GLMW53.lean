@@ -143,17 +143,30 @@ theorem finrank_past_eq (x : ℕ → F) (h0 : x 0 ≠ 0) {n : ℕ} (hf : Fresh x
           show Module.finrank ℚ (past x 0) = 1
           rw [past_zero x, finrank_span_singleton h0]
       | succ i =>
-          haveI : FiniteDimensional ℚ (past x (i+1)) :=
-            Submodule.finiteDimensional_of_le ((past_mono x hi).trans hU)
+          -- Every submodule entering the rank bookkeeping below sits inside `U`.
+          have hi_le : i ≤ n := by omega
+          have h_i : past x i ≤ U := (past_mono x hi_le).trans hU
+          have hleU : past x (i+1) ≤ U := (past_mono x hi).trans hU
+          have hxU : x (i+1) ∈ U := hleU (Submodule.subset_span ⟨i+1, le_rfl, rfl⟩)
+          have hsingle : (ℚ ∙ x (i+1)) ≤ U :=
+            Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hxU)
+          haveI : FiniteDimensional ℚ (past x i) := Submodule.finiteDimensional_of_le h_i
+          haveI : FiniteDimensional ℚ (past x (i+1)) := Submodule.finiteDimensional_of_le hleU
+          haveI : FiniteDimensional ℚ (ℚ ∙ x (i+1)) :=
+            Submodule.finiteDimensional_of_le hsingle
+          haveI : FiniteDimensional ℚ (past x i ⊔ ℚ ∙ x (i+1)) :=
+            Submodule.finiteDimensional_of_le (sup_le h_i hsingle)
           have prev : Module.finrank ℚ (past x i) = i + 1 :=
             ih i (Nat.lt_succ_self i) (by omega)
           have hlt : past x i < past x (i+1) := past_lt_past x (hf i (by omega))
           have hne : x (i+1) ≠ 0 := by
             intro e
             exact hf i (by omega) (by rw [e]; exact Submodule.zero_mem _)
+          -- `past x i < past x (i+1)` is a strict rank increase; `prev` names the smaller rank.
           have lower : i + 1 < Module.finrank ℚ (past x (i+1)) := by
-            rw [prev]
-            exact Submodule.finrank_lt_finrank_of_lt hlt
+            have hlt' := Submodule.finrank_lt_finrank_of_lt hlt
+            rw [prev] at hlt'
+            exact hlt'
           have upper : Module.finrank ℚ (past x (i+1)) ≤ i + 1 + 1 := by
             have hle : past x (i+1) ≤ past x i ⊔ ℚ ∙ x (i+1) := le_of_eq (past_succ x i)
             have hsup := Submodule.finrank_add_le_finrank_add_finrank (past x i) (ℚ ∙ x (i+1))
