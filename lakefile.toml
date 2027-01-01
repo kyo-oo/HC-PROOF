@@ -2830,6 +2830,8 @@ roots = [
   "GLMProposed.GLMS38W01",
   "GLMProposed.GLMS38W3",
   "GLMProposed.GLMS38W06",
+  "GLMProposed.GLMS38W09",
+  "GLMProposed.GLMS38W10",
 ]
 
 # GLM (January closure): owner modules that GLM-PROPOSED files import but that no

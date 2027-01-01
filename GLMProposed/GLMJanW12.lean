@@ -348,7 +348,7 @@ theorem cut_eq_inf_marks (J : Ideal R) (P : B → Ideal R) (hmax : ∀ b, (P b).
     (hle : ∀ b, J ≤ P b)
     (hmin : ∀ Q ∈ J.minimalPrimes, ∃ b, Q = P b)
     (hlen : ∀ b, J.map (algebraMap R (Localization.AtPrime (P b))) =
-      maximalIdeal (Localization.AtPrime (P b))) :
+      IsLocalRing.maximalIdeal (Localization.AtPrime (P b))) :
     ∀ x, x ∈ J ↔ ∀ b, x ∈ P b := by
   classical
   haveI : ∀ b, (P b).IsMaximal := hmax
@@ -371,7 +371,7 @@ theorem cut_eq_inf_marks (J : Ideal R) (P : B → Ideal R) (hmax : ∀ b, (P b).
       have hclear : ∀ b, ∃ t : R, t ∉ P b ∧ t * x ∈ J := by
         intro b
         have h1 : algebraMap R (Localization.AtPrime (P b)) x ∈
-            maximalIdeal (Localization.AtPrime (P b)) :=
+            IsLocalRing.maximalIdeal (Localization.AtPrime (P b)) :=
           (IsLocalization.AtPrime.to_map_mem_maximal_iff (Localization.AtPrime (P b)) (P b) x).mpr
             (hx b)
         rw [← hlen b] at h1
@@ -381,9 +381,10 @@ theorem cut_eq_inf_marks (J : Ideal R) (P : B → Ideal R) (hmax : ∀ b, (P b).
       choose t ht htx using hclear
       -- the product of the clearing elements clears `x` and avoids every mark
       have hsx : (∏ b, t b) * x ∈ J := by
-        rw [Finset.mul_prod_erase Finset.univ t (Finset.mem_univ b₀),
-          show (t b₀ * ∏ b ∈ Finset.univ.erase b₀, t b) * x =
-            (t b₀ * x) * ∏ b ∈ Finset.univ.erase b₀, t b from by ring]
+        have he : (∏ b, t b) * x = (t b₀ * x) * ∏ b ∈ Finset.univ.erase b₀, t b := by
+          rw [Finset.mul_prod_erase Finset.univ t (Finset.mem_univ b₀)]
+          ring
+        rw [he]
         exact J.mul_mem_right _ (htx b₀)
       have hsP : ∀ b, (∏ c, t c) ∉ P b := by
         intro b hb
@@ -429,7 +430,7 @@ theorem interior_is_cut_mask (ev : Fin 3 → R →+* K) (c : K →+* R) (hc : �
     (hle : ∀ i, J ≤ RingHom.ker (ev i))
     (hmin : ∀ Q ∈ J.minimalPrimes, ∃ i, Q = RingHom.ker (ev i))
     (hlen : ∀ i, J.map (algebraMap R (Localization.AtPrime (RingHom.ker (ev i)))) =
-      maximalIdeal (Localization.AtPrime (RingHom.ker (ev i))))
+      IsLocalRing.maximalIdeal (Localization.AtPrime (RingHom.ker (ev i))))
     (f g v : R) (hv : v ∈ RingHom.ker (ev 2)) (hf : f ∈ RingHom.ker (ev 1))
     (hg : g ∈ RingHom.ker (ev 0)) : f * g * v ∈ J := by
   have hcut := cut_eq_inf_marks J (fun i => RingHom.ker (ev i))
@@ -454,7 +455,7 @@ theorem jet_masks (ev : Fin 3 → R →+* K) (c : K →+* R) (hc : ∀ i x, ev i
     (hle : ∀ i, J ≤ RingHom.ker (ev i))
     (hmin : ∀ Q ∈ J.minimalPrimes, ∃ i, Q = RingHom.ker (ev i))
     (hlen : ∀ i, J.map (algebraMap R (Localization.AtPrime (RingHom.ker (ev i)))) =
-      maximalIdeal (Localization.AtPrime (RingHom.ker (ev i))))
+      IsLocalRing.maximalIdeal (Localization.AtPrime (RingHom.ker (ev i))))
     (f g : R)
     (hf : ∀ i, ev i f = if i = 1 then 0 else 1) (hg : ∀ i, ev i g = if i = 0 then 0 else 1)
     (T : Finset (Fin 3)) (v : R) :

@@ -61,7 +61,8 @@ theorem separators_of_coprime (M : Fin 3 → Ideal R)
     by_cases hij : i = j
     · exact ⟨0, fun h => absurd hij h⟩
     · obtain ⟨p, hp, q, hq, hpq⟩ := (hcop i j hij).exists
-      exact ⟨q, fun _ => ⟨hq, by rw [← hpq]; ring⟩⟩
+      exact ⟨q, fun _ => ⟨hq, by have h1 : 1 - q = p := by rw [← hpq]; ring
+        rw [h1]; exact hp⟩⟩
   choose q hq using hex
   refine ⟨fun i => ∏ j ∈ Finset.univ.erase i, q i j, ?_, ?_⟩
   · intro i
@@ -172,8 +173,9 @@ theorem coprime_of_jet_contrast {P Q : Ideal R} {f : R} (hf : f - 1 ∈ P) (hQ :
 
 theorem coprime_of_jet_contrast_pow {P Q : Ideal R} {m : ℕ} (hm : m ≠ 0) {f : R}
     (hf : f - 1 ∈ P ^ m) (hQ : f ∈ Q ^ m) : IsCoprime P Q :=
-  coprime_of_jet_contrast (Ideal.pow_le_self hm : P ^ m ≤ P) hf
-    (Ideal.pow_le_self hm : Q ^ m ≤ Q) hQ
+  have hP : P ^ m ≤ P := Ideal.pow_le_self hm
+  have hQ : Q ^ m ≤ Q := Ideal.pow_le_self hm
+  exact coprime_of_jet_contrast (hP hf) (hQ hQ)
 
 /-- NECESSITY.  If the pinned marks exist to any positive order at `M 0, M 1, M 2`, then the
 marks are pairwise coprime.  Hence at three grade-p branches of an honest X that meet inside the
@@ -189,13 +191,13 @@ theorem marks_coprime_of_jets (M : Fin 3 → Ideal R) {m : ℕ} (hm : m ≠ 0) (
   intro i j hij
   fin_cases i <;> fin_cases j
   all_goals first
-    · exact absurd rfl hij
-    · exact h01
-    · exact h02
-    · exact h12
-    · exact h01.symm
-    · exact h02.symm
-    · exact h12.symm
+    | exact absurd rfl hij
+    | exact h01
+    | exact h02
+    | exact h12
+    | exact h01.symm
+    | exact h02.symm
+    | exact h12.symm
 
 /-- Closed points of an affine chart: distinct maximal ideals are always coprime. -/
 theorem coprime_of_distinct_maximal (P : Fin 3 → Ideal R) (hmax : ∀ i, (P i).IsMaximal)
@@ -295,7 +297,7 @@ theorem centered_map (φ : R →+* S) (H f g a b : R) :
 theorem sevenReturn_map (φ : R →+* S) (H f g : R) :
     φ (sevenReturn H f g) = sevenReturn (φ H) (φ f) (φ g) := by
   rw [sevenReturn_eq, sevenReturn_eq]
-  simp only [map_mul, map_natCast]
+  simp only [map_mul, map_ofNat]
 
 /-- Images of the two families under a ring homomorphism are families for the image marks. -/
 theorem coprime_marks_interaction_map (M : Fin 3 → Ideal R)
@@ -335,7 +337,7 @@ theorem jets_transport {K : Type*} [CommRing K] (ev : Fin 3 → R →+* K) (φ :
   have hker : RingHom.ker (ev i) = (RingHom.ker (ψ i)).comap φ := by
     rw [← hcomp, ← RingHom.comap_ker (ψ i) φ]
   rw [hker] at hx
-  have h := Ideal.le_comap_pow φ (RingHom.ker (ψ i)) m hx
+  have h := Ideal.le_comap_pow (K := RingHom.ker (ψ i)) φ m hx
   rwa [Ideal.mem_comap] at h
 
 /-- The transported section has the transported jet. -/
@@ -356,6 +358,10 @@ open AlgebraicGeometry GSTNativeLinearAxisChart GSTNativeEmbeddedLinearAxisPenci
   GSTNativeActualPrimeBank
 
 universe u
+
+-- The `GradedRing (grade σ K)` instance is not global (owner files do the same); this
+-- changes instance resolution only, not the statement below.
+attribute [local instance] MvPolynomial.gradedAlgebra Classical.decEq
 
 variable {σ K : Type u} [Field K]
 

@@ -20,6 +20,7 @@ pair definitions, plus the linear-extension lemma "point identities suffice".
 open GSTProjectiveOverC
 open AlgebraicGeometry
 open GSTGeometricRealizationStage2D
+open GSTGeometricRealizationStage2F
 open GSTGeometricRealizationStage2G
 open GSTNativeCodimensionCyclePresentation
 open GSTClassicalHodgeCycleOperatorNaturality
@@ -57,14 +58,17 @@ theorem pointCycles_span (V : SmoothProjectiveComplexScheme) (p : ℕ) :
         (Set.range fun x : CodimensionPoint V.X p =>
           (codimensionPointCycle V.X p x : AlgebraicCycle V.X ℚ)) := by
   intro Z hZ
-  obtain ⟨φ, hφ⟩ := (finiteNativeEquiv V p).surjective Z
-  have heq : (finiteNativeEquiv V p φ : codimensionCycles V.X p) =
-      realizeFiniteCodimensionPresentation V.X p φ :=
-    GSTClassicalHodgePointKernelOperatorLift.realizePresentationLinear_apply V.X p φ
-  rw [← hφ, heq]
-  simp only [realizeFiniteCodimensionPresentation, AddMemClass.coe_sum, AddMemClass.coe_smul]
+  obtain ⟨φ, hφ⟩ := (finiteNativeEquiv V p).surjective ⟨Z, hZ⟩
+  have hco : ((finiteNativeEquiv V p φ : codimensionCycles V.X p) : AlgebraicCycle V.X ℚ) = Z :=
+    congrArg (fun z : codimensionCycles V.X p => (z : AlgebraicCycle V.X ℚ)) hφ
+  have heq : ((finiteNativeEquiv V p φ : codimensionCycles V.X p) : AlgebraicCycle V.X ℚ) =
+      (realizeFiniteCodimensionPresentation V.X p φ : AlgebraicCycle V.X ℚ) :=
+    congrArg (fun z : codimensionCycles V.X p => (z : AlgebraicCycle V.X ℚ))
+      (GSTClassicalHodgePointKernelOperatorLift.realizePresentationLinear_apply V.X p φ)
+  rw [← hco, heq]
+  simp only [realizeFiniteCodimensionPresentation, Submodule.coe_sum, Submodule.coe_smul]
   exact Submodule.sum_mem _ fun x _ =>
-    Submodule.smul_mem _ _ (Submodule.subset_span ⟨x.1, rfl⟩)
+    Submodule.smul_mem _ _ (Submodule.subset_span ⟨x, rfl⟩)
 
 /-- **Point identities suffice.** If a ℚ-linear operator `T` (e.g. the cohomology
 operator of a realized word) and a read `r` satisfy the point identity at every
@@ -111,7 +115,9 @@ theorem realizedWord_point_identity_extends
   point_identity_extends (realizedWordPair W).cohomologyOperator r c hpoint Z
 
 /-- The delivered word agrees with `r (·) • cl c` on the WHOLE cycle-class range. -/
-theorem Deliverable.onRange (h : Deliverable V H p) :
+namespace Deliverable
+
+theorem onRange (h : Deliverable V H p) :
     ∀ Z : codimensionCycles V.X p,
       (realizedWordPair h.W).cohomologyOperator (H.cycleClass p Z) =
         h.r (H.cycleClass p Z) • H.cycleClass p h.c :=
@@ -123,6 +129,8 @@ theorem Deliverable.cohomologyOutput_ne_zero (h : Deliverable V H p) :
     (realizedWordPair h.W).cohomologyOperator (H.cycleClass p h.B) ≠ 0 := by
   rw [h.onRange h.B]
   exact smul_ne_zero h.hrB h.hc
+
+end Deliverable
 
 #print axioms pointCycles_span
 #print axioms point_identity_extends
