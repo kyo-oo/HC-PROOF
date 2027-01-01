@@ -19,7 +19,8 @@ Contents.
 §1  the owner's section identities (`centered_eq`, `sevenReturn_eq`, `sevenReturn_states`).
 §2  physical boundary additivity with localized interaction under EVERY ring homomorphism out
     of the carrier ring (in particular every jet read `R → R ⧸ P^m`), and the ideal form.
-§3  the integer coefficient form with the `+7` baseline at energy `0`, and the exact value
+§3  the integer coefficient form (no baseline term, total coefficient `-7`; the earlier
+    `+7 * P 0` statements were false and are corrected in session 037), and the exact value
     `+4` of the seven-return read on the owner's Wave-II amplitude at `t = 2`.
 §4  the owner's telescoping boundary law, for arbitrary charge/carry data.
 §5  the joint pair 34506/38940 and the calibration pair 61/79, by kernel `decide`.
@@ -152,25 +153,32 @@ theorem sevenReturn_additivity {R S : Type*} [CommRing R] [CommRing S]
   rw [sevenReturn_eq]
   simp only [map_mul, map_natCast, map_ofNat]
 
-/-! ### §3 Integer coefficient form with the `+7` baseline -/
+/-! ### §3 Integer coefficient form (corrected in session 037: no baseline term) -/
 
 /-- The owner's mixed contrast on an arbitrary integer read `P` of an energy
 (`GSTNativeWaveIIExteriorBirth.mixed`, line 7). -/
 def mixedRead (P : ℕ → ℤ) (a b : ℕ) : ℤ := P (a + 9*b) - P a - P (9*b)
 
-/-- `4 Δ_21 + 3 Δ_12` (`GSTNativeWaveIIExteriorBirth.exterior`, line 8).  The baseline
-`P 0` enters `+4 + 3 = +7` times. -/
+/-- `4 Δ_21 + 3 Δ_12` (`GSTNativeWaveIIExteriorBirth.exterior`, line 8).  Each mixed
+contrast has coefficient sum `-1`, so the seven-return read has NO `P 0` term and total
+coefficient `-7`.  (Session 037, W39: the earlier `+7 * P 0` form was FALSE — for the
+constant read `P ≡ 1` the read is `-7`, not `0`.  The `+7` belongs to the carrier-ring
+`sectionAt H f g 0 0 = H`, which has no analogue for this integer read.) -/
 def sevenRead (P : ℕ → ℤ) : ℤ := 4 * mixedRead P 2 1 + 3 * mixedRead P 1 2
 
-/-- Six-term contrast without the baseline (the 23:23 form): its coefficient sum is `-7`. -/
+/-- Six-term contrast (the 23:23 form): it is exactly the seven-return read. -/
 def sixRead (P : ℕ → ℤ) : ℤ := 4 * (P 11 - P 2 - P 9) + 3 * (P 19 - P 1 - P 18)
 
-/-- The seven energies are `0, 1, 2, 9, 11, 18, 19`; the coefficient of the baseline `0`
-is `+7`. -/
+/-- The six energies `1, 2, 9, 11, 18, 19` with coefficient sum `-7`; there is no
+baseline term. -/
 theorem sevenRead_coefficients (P : ℕ → ℤ) :
-    sevenRead P = 7 * P 0 - 3 * P 1 - 4 * P 2 - 4 * P 9 + 4 * P 11 - 3 * P 18 + 3 * P 19 := by
+    sevenRead P = -4 * P 2 - 3 * P 1 - 4 * P 9 + 4 * P 11 - 3 * P 18 + 3 * P 19 := by
+  have h1 : (2 + 9 * 1 : ℕ) = 11 := by decide
+  have h2 : (9 * 1 : ℕ) = 9 := by decide
+  have h3 : (1 + 9 * 2 : ℕ) = 19 := by decide
+  have h4 : (9 * 2 : ℕ) = 18 := by decide
   unfold sevenRead mixedRead
-  ring
+  simp only [h1, h2, h3, h4]
   ring
 
 theorem sixRead_coefficients (P : ℕ → ℤ) :
@@ -178,21 +186,20 @@ theorem sixRead_coefficients (P : ℕ → ℤ) :
   unfold sixRead
   ring
 
-/-- Adding the zero return with coefficient `+7` to the six-term contrast gives the
-seven-return read. -/
-theorem sevenRead_plus_baseline (P : ℕ → ℤ) : sevenRead P = sixRead P + 7 * P 0 := by
-  rw [sevenRead_coefficients, sixRead_coefficients]
+/-- The seven-return read equals the six-term contrast: no baseline is added. -/
+theorem sevenRead_eq_sixRead (P : ℕ → ℤ) : sevenRead P = sixRead P := by
+  simp only [sevenRead_coefficients, sixRead_coefficients]
+
+/-- Total coefficient: `-7`.  The seven-return read sends every constant read `c` to `-7 * c`
+(it is invisible for the owner's amplitude only because `W 0 t i = 0` there). -/
+theorem sevenRead_constant (c : ℤ) : sevenRead (fun _ => c) = -7 * c := by
+  simp only [sevenRead_coefficients]
   ring
 
-/-- Total coefficient: zero.  The seven-return read annihilates every constant read. -/
-theorem sevenRead_constant (c : ℤ) : sevenRead (fun _ => c) = 0 := by
-  rw [sevenRead_coefficients]
-  ring
-
-/-- First energy moment: zero.  The seven-return read annihilates every affine read. -/
-theorem sevenRead_affine (c k : ℤ) : sevenRead (fun e => c + k * (e : ℤ)) = 0 := by
-  rw [sevenRead_coefficients]
-  norm_num
+/-- First energy moment: `-7` on the constant part.  The seven-return read sends every affine
+read `e ↦ c + k * e` to `-7 * c`. -/
+theorem sevenRead_affine (c k : ℤ) : sevenRead (fun e => c + k * (e : ℤ)) = -7 * c := by
+  simp only [sevenRead_coefficients]
   ring
 
 /-- Any separable seam `s a b = u a + v b` (even nonlinear in each patch) has zero mixed
@@ -216,7 +223,7 @@ def W (r t i : ℕ) : ℤ := waveIIAmplitude (4^t*r) (2*i)
 /-- The seven-return read of the owner's Wave-II amplitude at the smallest instance
 (`j = 0`, `t ≤ 2`, channels `i = 0,1,2`).  Rows are `t = 0,1,2`.  The exterior amplitude `+4`
 sits at `t = 2`, channel `2`, exactly as in `exterior_init`, `exterior_extinction` and
-`exterior_birth` (lines 11-13).  The `+7` baseline changes nothing because `W 0 t i = 0`. -/
+`exterior_birth` (lines 11-13). -/
 theorem sevenRead_W_grid :
     ((sevenRead (fun e => W e 0 0), sevenRead (fun e => W e 0 1), sevenRead (fun e => W e 0 2)),
      (sevenRead (fun e => W e 1 0), sevenRead (fun e => W e 1 1), sevenRead (fun e => W e 1 2)),
@@ -224,9 +231,8 @@ theorem sevenRead_W_grid :
       = ((0, 0, 0), (0, 0, 0), (0, 0, 4)) := by
   decide
 
-/-- Six-term read of the same amplitude: the constant offset `-7` is visible as `-7`
-times the (constant-in-`i`) value of the read at the baseline... here it is simply the
-seven-return value, since the baseline term `7 * W 0 t i` vanishes. -/
+/-- Six-term read of the same amplitude: identical to the seven-return read
+(`sevenRead_eq_sixRead`). -/
 theorem sixRead_W_grid :
     ((sixRead (fun e => W e 0 0), sixRead (fun e => W e 0 1), sixRead (fun e => W e 0 2)),
      (sixRead (fun e => W e 1 0), sixRead (fun e => W e 1 1), sixRead (fun e => W e 1 2)),
@@ -554,7 +560,7 @@ theorem reads_do_not_force_hit (cl : Z →ₗ[ℚ] C) (q : C →ₗ[ℚ] ℚ) (h
 #print axioms sevenReturn_additivity
 #print axioms sevenRead_coefficients
 #print axioms sixRead_coefficients
-#print axioms sevenRead_plus_baseline
+#print axioms sevenRead_eq_sixRead
 #print axioms sevenRead_constant
 #print axioms sevenRead_affine
 #print axioms sevenReturn_annihilates_separable_seam

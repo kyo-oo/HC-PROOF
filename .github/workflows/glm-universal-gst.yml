@@ -87,7 +87,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        file: [GLMPairA, GLMPairB, GLMPairW3B, GLMPairW3C, GLMPairW3D, GLMW53, GLMJanW12, GLMJanW13, GLMJanW14, GLMS37W02]
+        file: [GLMPairA, GLMPairB, GLMPairW3B, GLMPairW3C, GLMPairW3D, GLMW53, GLMJanW12, GLMJanW13, GLMJanW14, GLMS37W02, GLMS37W03, GLMS37W08, GLMS37W17, GLMS37W19, GLMS37W38]
     steps:
       - uses: actions/checkout@v5
       - name: Restore pinned Lean toolchain

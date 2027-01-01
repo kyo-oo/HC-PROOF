@@ -83,8 +83,11 @@ theorem glmZeroInputs_zeroCycleClassData (V : SmoothProjectiveComplexScheme) :
       canonicalGenuineFamilyOf glmZeroInputs V := rfl
 
 /-- At every nonempty world the canonical family of `glmZeroInputs` fails
-`GSTHypothesis`: weight `0`, the nonzero fundamental class, the zero class map. -/
-set_option maxHeartbeats 4000000 in
+`GSTHypothesis`: weight `0`, the nonzero fundamental class, the zero class map.
+REPAIR (session 037, W08): the forbidden heartbeat-limit option line is gone (it also broke
+the docstring attachment), and the Hodge datum is passed EXPLICITLY to `mem_weight_zero_fiber`
+(the `_` left `?H` unassigned while the class argument was checked, which forced the unifier to
+unfold the abbreviation `RationalSingularCohomology` — the deterministic `whnf` timeout). -/
 theorem glmZeroInputs_not_GSTHypothesis (V : SmoothProjectiveComplexScheme)
     (hne : Nonempty ↥(glmAnalytification V).space) :
     ¬ GSTHypothesis (canonicalGenuineFamilyOf glmZeroInputs) :=
@@ -92,7 +95,8 @@ theorem glmZeroInputs_not_GSTHypothesis (V : SmoothProjectiveComplexScheme)
     (canonicalGenuineFamilyOf glmZeroInputs) V
     (glmZeroInputs_zeroCycleClassData V) 0
     (arbitraryFundamentalClass V (glmAnalytification V))
-    (mem_weight_zero_fiber V _ (arbitraryFundamentalClass V (glmAnalytification V)))
+    (mem_weight_zero_fiber V (canonicalGenuineFamilyOf glmZeroInputs V)
+      (arbitraryFundamentalClass V (glmAnalytification V)))
     (arbitraryFundamentalClass_ne_zero V (glmAnalytification V) hne)
 
 /-- The record type `ClassicalG0Inputs` does not exclude the zero-cycle-class

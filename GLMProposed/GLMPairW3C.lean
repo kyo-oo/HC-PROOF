@@ -221,9 +221,9 @@ section Q3
 
 /-- `(x, y, z) ↦ (0, y, x)` on `ℚ × ℚ × ℚ`. -/
 def shift3 : ℚ × ℚ × ℚ →ₗ[ℚ] ℚ × ℚ × ℚ :=
-  (0 : ℚ × ℚ × ℚ →ₗ[ℚ] ℚ).prod
-    ((LinearMap.fst ℚ ℚ ℚ).comp (LinearMap.snd ℚ ℚ (ℚ × ℚ))).prod
-      (LinearMap.fst ℚ ℚ (ℚ × ℚ))
+  LinearMap.prod (0 : ℚ × ℚ × ℚ →ₗ[ℚ] ℚ)
+    (LinearMap.prod ((LinearMap.fst ℚ ℚ ℚ) ∘ₗ (LinearMap.snd ℚ ℚ (ℚ × ℚ)))
+      (LinearMap.fst ℚ ℚ (ℚ × ℚ)))
 
 theorem shift3_apply (x y z : ℚ) : shift3 (x, y, z) = (0, y, x) := by
   simp [shift3]

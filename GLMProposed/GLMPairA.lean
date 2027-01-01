@@ -254,7 +254,7 @@ lemma x2y_totalDegree :
 /-- GLM-proposed: the prefix has the class of a cubic. -/
 theorem prefix_totalDegree : prefixPoly.totalDegree = 3 := by
   have h := MvPolynomial.totalDegree_add_eq_left_of_totalDegree_lt
-    (p := MvPolynomial.X (0 : Fin 2) ^ 2 * MvPolynomial.X 1) (q := -(MvPolynomial.X 1))
+    (p := (MvPolynomial.X (0 : Fin 2) ^ 2 * MvPolynomial.X 1 : P)) (q := (-(MvPolynomial.X 1) : P))
     (by rw [MvPolynomial.totalDegree_neg, MvPolynomial.totalDegree_X, x2y_totalDegree]; norm_num)
   rw [x2y_totalDegree] at h
   unfold prefixPoly x y

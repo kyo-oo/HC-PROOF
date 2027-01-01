@@ -72,16 +72,15 @@ theorem exists_functional_vanishing_on {M : Type*} [AddCommGroup M] [Module ℚ 
     (K : Submodule ℚ M) {α : M} (hα : α ∉ K) :
     ∃ q : M →ₗ[ℚ] ℚ, (∀ z ∈ K, q z = 0) ∧ q α ≠ 0 := by
   classical
-  have h0 : (Submodule.Quotient.mk K α : M ⧸ K) ≠ 0 := by
-    rw [Submodule.Quotient.mk_eq_zero]
-    exact hα
+  have h0 : (Submodule.mkQ K α : M ⧸ K) ≠ 0 := by
+    intro h
+    exact hα ((Submodule.Quotient.mk_eq_zero K).mp h)
   obtain ⟨φ, hφ⟩ := exists_functional_ne_zero (M := M ⧸ K) h0
   refine ⟨φ.comp (Submodule.mkQ K), ?_, ?_⟩
   · intro z hz
-    have hz0 : (Submodule.Quotient.mk K z : M ⧸ K) = 0 :=
-      Submodule.Quotient.mk_eq_zero.mpr hz
-    rw [LinearMap.comp_apply, Submodule.mkQ_apply, hz0, map_zero]
-  · rw [LinearMap.comp_apply, Submodule.mkQ_apply]
+    have hz0 : Submodule.mkQ K z = 0 := (Submodule.Quotient.mk_eq_zero K).mpr hz
+    rw [LinearMap.comp_apply, hz0, map_zero]
+  · rw [LinearMap.comp_apply]
     exact hφ
 
 theorem past_mono (x : ℕ → F) {i j : ℕ} (h : i ≤ j) : past x i ≤ past x j := by
@@ -145,7 +144,7 @@ theorem finrank_past_eq (x : ℕ → F) (h0 : x 0 ≠ 0) {n : ℕ} (hf : Fresh x
           rw [past_zero x, finrank_span_singleton h0]
       | succ i =>
           haveI : FiniteDimensional ℚ (past x (i+1)) :=
-            Submodule.finiteDimensional_of_le hU
+            Submodule.finiteDimensional_of_le ((past_mono x hi).trans hU)
           have prev : Module.finrank ℚ (past x i) = i + 1 :=
             ih i (Nat.lt_succ_self i) (by omega)
           have hlt : past x i < past x (i+1) := past_lt_past x (hf i (by omega))
@@ -242,7 +241,7 @@ theorem krylov_eq_past (x : ℕ → F) (n : ℕ) (T : F →ₗ[ℚ] F)
             intro e
             apply l i (by omega)
             simpa only [e, zero_smul, sub_zero] using hq
-          have hsub : q • x (i+1) ∈ K :=
+          have hsub : q • x (i+1) ∈ K := by
             simpa only [sub_sub_cancel] using K.sub_mem (hK _ hxi) (hKpast hq)
           exact reserve_scale hne hsub
   apply le_antisymm

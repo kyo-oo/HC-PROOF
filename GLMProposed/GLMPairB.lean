@@ -137,7 +137,7 @@ theorem exists_combination_of_mem_span {ι : Type*} [Fintype ι] (P : ι → C)
   | smul a x _ ih =>
       obtain ⟨w, hw⟩ := ih
       refine ⟨fun t => a * w t, ?_⟩
-      simp only [← smul_smul, Finset.smul_sum, hw]
+      simp only [← hw, Finset.smul_sum, ← smul_smul]
 
 end Reduction
 

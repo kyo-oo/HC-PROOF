@@ -143,7 +143,7 @@ theorem incoming_right_mem (P : Ideal R) (m : ℕ) (H f g a b : R)
     ring
   rw [he]
   exact (P ^ m).add_mem ((P ^ m).mul_mem_left _ hg)
-    ((P ^ m).mul_mem_left _ ((P ^ m).mul_mem_right _ hf))
+    ((P ^ m).mul_mem_right _ ((P ^ m).mul_mem_left _ hf))
 
 /-- C5. Sharpness at a mark where `f` reads one: `f*g ∈ P^m` exactly when `g ∈ P^m`.
 The interior inherits the incoming order at that mark and adds none. -/
@@ -242,7 +242,7 @@ theorem separation_iff_distinct (ev : Fin 3 → R →+* K) (c : K →+* R)
       apply Ideal.ext
       intro x
       rw [RingHom.mem_ker, RingHom.mem_ker, h x]
-    exact hij (hne i j hij hker)
+    exact hne i j hij hker
 
 /-- D4. An order-`m` receipt with `1 ≤ m` determines the value at the mark. -/
 theorem val_of_pow_mem (ev : R →+* K) (m : ℕ) (hm : 1 ≤ m) {x y : R}
@@ -307,7 +307,7 @@ theorem fourteen_val (ev : R →+* K) (m : ℕ) (hm : 1 ≤ m) (f g : R)
   have h1 : ev f = 1 := by rw [val_of_pow_mem ev m hm hf, map_one]
   have h2 : ev g = 1 := by rw [val_of_pow_mem ev m hm hg, map_one]
   rw [map_mul, map_mul, h1, h2, mul_one, mul_one]
-  simp
+  exact map_ofNat ev 14
 
 theorem fourteen_live (ev : R →+* K) (m : ℕ) (hm : 1 ≤ m) (f g : R)
     (hf : f - 1 ∈ (RingHom.ker ev) ^ m) (hg : g - 1 ∈ (RingHom.ker ev) ^ m)

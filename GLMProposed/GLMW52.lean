@@ -11,6 +11,23 @@ file contains no proof placeholder, no kernel-bridging tactic, no native decisio
 postulate, no changed target, no image-defined target and no renamed completeness premise. The
 target `GSTHypothesis (canonicalGenuineFamilyOf inp)` is not redefined or restated.
 
+REPAIR (session 037, W08; CI errors of run for job `verify-glm-proposed-repo`, GLMW52.log):
+(1) `AbstractSpineLaws` is a `Prop`-valued structure, so it cannot carry the data field
+    `principalCutPair : ∀ p, GradedPair cl p (p+1)` (CI: "field must be a proof").  Laws 3–4 are now
+    the existential statement `∃ T : GradedPair .., T.cycleOperator = succ p` and law 5 the
+    existential statement about such a native pair; this is the same proposition as before (the
+    pair of law 3 was only ever used through laws 4 and 5).  Every theorem statement is unchanged.
+(2) `Submodule.mem_bot` takes its element explicitly; the range argument now goes through
+    `LinearMap.mem_range`.
+(3) `exists_extension_of_kernel_stable` is generalised to two codomains (`Hp`, `Hq`), which its two
+    graded uses require; `Submodule.liftQ_apply` replaced by `rfl`.
+(4) `LinearMap.range_projection` does not exist; the Mathlib name is `Submodule.range_projection`.
+    The last bullet of `exists_hodgePreserving_principalCutPair` now introduces the Hodge
+    hypothesis (`intro alpha _`).
+(5) The forbidden heartbeat-limit option line is removed; in §B the datum is passed EXPLICITLY to
+    `noOrbitLawForZeroCycleClass` (the `_` left `?H` unassigned and forced the unifier to unfold
+    `RationalSingularCohomology`, the deterministic `whnf` timeout at 4 000 000 heartbeats).
+
 THE ABSTRACT FACT. The five laws of `GeometricCycleClassSpine`
 (`GSTClassicalHodgeGeometricCycleClassSpine.lean:60-92`), read as abstract laws on a family of
 ℚ-linear maps `cl p : C p →ₗ[ℚ] H p`, are satisfied by the zero map (`zeroCycleClassMap`), whose
@@ -52,7 +69,9 @@ abstract weight-`p` Hodge fibre, `push e p` the abstract pushforward along an en
 `succ p` the abstract principal-cut successor.  Field by field this is
 `GeometricCycleClassSpine` with the geometric carriers replaced by vector spaces; law 2 is the
 unpacked form of `GeometricPushforwardNaturality` (its cohomological operator is a field of a
-structure, hence existentially quantified). -/
+structure, hence existentially quantified).  `GradedPair` is data, so in this `Prop`-valued
+structure the pair of laws 3–4 and the pair of law 5 are quantified existentially; the
+proposition is the one expressed by the five laws of `GeometricCycleClassSpine`. -/
 structure AbstractSpineLaws (cl : ∀ p, C p →ₗ[ℚ] H p) (Hodge : ∀ p, Submodule ℚ (H p))
     (push : End → ∀ p, C p →ₗ[ℚ] C p) (succ : ∀ p, C p →ₗ[ℚ] C (p + 1)) : Prop where
   /-- Law 1: algebraic ⇒ Hodge. -/
@@ -60,14 +79,12 @@ structure AbstractSpineLaws (cl : ∀ p, C p →ₗ[ℚ] H p) (Hodge : ∀ p, Su
   /-- Law 2: pushforward naturality (the operator is existential). -/
   pushforward_naturality :
     ∀ (p : ℕ) (e : End), ∃ P : H p →ₗ[ℚ] H p, ∀ Z : C p, cl p (push e p Z) = P (cl p Z)
-  /-- Law 3: a graded pair exists. -/
-  principalCutPair : ∀ p : ℕ, GradedPair cl p (p + 1)
-  /-- Law 4: its native side is the successor. -/
-  principalCutPair_native : ∀ p : ℕ, (principalCutPair p).cycleOperator = succ p
-  /-- Law 5: the cohomological side preserves the Hodge fibres. -/
+  /-- Laws 3 + 4: a graded pair exists whose native side is the successor. -/
+  principalCutPair : ∀ p : ℕ, ∃ T : GradedPair cl p (p + 1), T.cycleOperator = succ p
+  /-- Law 5: such a native pair exists whose cohomological side preserves the Hodge fibres. -/
   principalCut_hodge :
-    ∀ (p : ℕ) (alpha : H p), alpha ∈ Hodge p →
-      (principalCutPair p).cohomologyOperator alpha ∈ Hodge (p + 1)
+    ∀ p : ℕ, ∃ T : GradedPair cl p (p + 1), T.cycleOperator = succ p ∧
+      ∀ (alpha : H p), alpha ∈ Hodge p → T.cohomologyOperator alpha ∈ Hodge (p + 1)
 
 /-- The zero cycle-class map. -/
 def zeroCycleClassMap : ∀ p, C p →ₗ[ℚ] H p := fun _ => 0
@@ -87,9 +104,9 @@ theorem zeroCycleClassMap_satisfies_spine_laws (Hodge : ∀ p, Submodule ℚ (H 
     AbstractSpineLaws (zeroCycleClassMap (C := C) (H := H)) Hodge push succ where
   algebraic_is_hodge := fun p Z => Submodule.zero_mem _
   pushforward_naturality := fun p e => ⟨0, fun Z => rfl⟩
-  principalCutPair := fun p => ⟨succ p, 0, fun Z => rfl⟩
-  principalCutPair_native := fun p => rfl
-  principalCut_hodge := fun p alpha _ => Submodule.zero_mem _
+  principalCutPair := fun p => ⟨⟨succ p, 0, fun Z => rfl⟩, rfl⟩
+  principalCut_hodge :=
+    fun p => ⟨⟨succ p, 0, fun Z => rfl⟩, rfl, fun alpha _ => Submodule.zero_mem _⟩
 
 /-- The abstract degenerate-input refutation: at a weight with a nonzero Hodge fibre, the
 range of the zero map does not contain the fibre, although all five laws hold. -/
@@ -98,25 +115,26 @@ theorem not_hodge_le_range_zeroCycleClassMap {Hodge : ∀ p, Submodule ℚ (H p)
     ¬ Hodge p ≤ LinearMap.range (zeroCycleClassMap (C := C) (H := H) p) := by
   intro hle
   obtain ⟨b, hb, hb0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot h
-  have hmem := hle hb
-  rw [range_zeroCycleClassMap] at hmem
-  exact hb0 (Submodule.mem_bot.mp hmem)
+  obtain ⟨Z, hZ⟩ := LinearMap.mem_range.mp (hle hb)
+  exact hb0 (hZ.symm.trans (zeroCycleClassMap_apply p Z))
 
 /-- Kernel-stable extension: a linear map `ψ` vanishing on `ker f` factors through `f` on the
-range of `f`, and that factor extends to the whole ambient space (vector spaces over `ℚ`). -/
-theorem exists_extension_of_kernel_stable {Cp Hp : Type*} [AddCommGroup Cp] [Module ℚ Cp]
-    [AddCommGroup Hp] [Module ℚ Hp] (f : Cp →ₗ[ℚ] Hp) (ψ : Cp →ₗ[ℚ] Hp)
+range of `f`, and that factor extends to the whole ambient space (vector spaces over `ℚ`).
+The codomain `Hq` of `ψ` may differ from the codomain `Hp` of `f` (the graded uses need this). -/
+theorem exists_extension_of_kernel_stable {Cp Hp Hq : Type*} [AddCommGroup Cp] [Module ℚ Cp]
+    [AddCommGroup Hp] [Module ℚ Hp] [AddCommGroup Hq] [Module ℚ Hq] (f : Cp →ₗ[ℚ] Hp)
+    (ψ : Cp →ₗ[ℚ] Hq)
     (hψ : ∀ Z, f Z = 0 → ψ Z = 0) :
-    ∃ P : Hp →ₗ[ℚ] Hp, ∀ Z, ψ Z = P (f Z) := by
+    ∃ P : Hp →ₗ[ℚ] Hq, ∀ Z, ψ Z = P (f Z) := by
   have hk : LinearMap.ker f ≤ LinearMap.ker ψ := fun Z hZ => hψ Z hZ
-  let φ : LinearMap.range f →ₗ[ℚ] Hp :=
+  let φ : LinearMap.range f →ₗ[ℚ] Hq :=
     LinearMap.comp ((LinearMap.ker f).liftQ ψ hk) (LinearMap.quotKerEquivRange f).symm.toLinearMap
   have hφ : ∀ Z : Cp, φ ⟨f Z, LinearMap.mem_range_self f Z⟩ = ψ Z := by
     intro Z
     show (LinearMap.ker f).liftQ ψ hk
         ((LinearMap.quotKerEquivRange f).symm.toLinearMap ⟨f Z, LinearMap.mem_range_self f Z⟩) = ψ Z
-    rw [LinearEquiv.coe_toLinearMap, LinearMap.quotKerEquivRange_symm_apply_image,
-      Submodule.liftQ_apply]
+    rw [LinearEquiv.coe_toLinearMap, LinearMap.quotKerEquivRange_symm_apply_image]
+    rfl
   obtain ⟨P, hP⟩ := LinearMap.exists_extend φ
   refine ⟨P, fun Z => ?_⟩
   calc ψ Z = φ ⟨f Z, LinearMap.mem_range_self f Z⟩ := (hφ Z).symm
@@ -169,22 +187,23 @@ theorem exists_hodgePreserving_principalCutPair (cl : ∀ p, C p →ₗ[ℚ] H p
       ∀ alpha : H p, T.cohomologyOperator alpha ∈ Hodge (p + 1) := by
   obtain ⟨P, hP⟩ := exists_extension_of_kernel_stable (cl p)
     (LinearMap.comp (cl (p + 1)) S) (fun Z hZ => by rw [LinearMap.comp_apply]; exact hS Z hZ)
-  obtain ⟨Q, hQ⟩ := (LinearMap.range (cl p)).exists_isCompl
-  let proj : H p →ₗ[ℚ] H p := (LinearMap.range (cl p)).projection Q hQ
-  have hproj_left : ∀ Z : C p, proj (cl p Z) = cl p Z := fun Z =>
+  obtain ⟨Q, hQ⟩ := Submodule.exists_isCompl (LinearMap.range (cl p))
+  have hproj_left : ∀ Z : C p,
+      (LinearMap.range (cl p)).projection Q hQ (cl p Z) = cl p Z := fun Z =>
     Submodule.projection_apply_of_mem_left hQ (LinearMap.mem_range_self (cl p) Z)
-  have hproj_mem : ∀ alpha : H p, proj alpha ∈ LinearMap.range (cl p) := by
+  have hproj_mem : ∀ alpha : H p,
+      (LinearMap.range (cl p)).projection Q hQ alpha ∈ LinearMap.range (cl p) := by
     intro alpha
-    have h := LinearMap.mem_range_self proj alpha
-    rwa [show LinearMap.range proj = LinearMap.range (cl p) from
-      LinearMap.range_projection hQ] at h
-  refine ⟨⟨S, LinearMap.comp P proj, ?_⟩, rfl, ?_⟩
+    have hmem := LinearMap.mem_range_self ((LinearMap.range (cl p)).projection Q hQ) alpha
+    rwa [Submodule.range_projection hQ] at hmem
+  refine ⟨⟨S, LinearMap.comp P ((LinearMap.range (cl p)).projection Q hQ), ?_⟩, rfl, ?_⟩
   · intro Z
     rw [LinearMap.comp_apply, hproj_left Z]
     exact hP Z
-  · intro alpha
+  · intro alpha _
     obtain ⟨Z, hZ⟩ := LinearMap.mem_range.mp (hproj_mem alpha)
-    rw [LinearMap.comp_apply, ← hZ, ← hP Z]
+    have hPZ : P (cl p Z) = cl (p + 1) (S Z) := (hP Z).symm
+    rw [LinearMap.comp_apply, ← hZ, hPZ]
     exact h1 (S Z)
 
 theorem abstractSpineLaws_of (cl : ∀ p, C p →ₗ[ℚ] H p) (Hodge : ∀ p, Submodule ℚ (H p))
@@ -198,13 +217,10 @@ theorem abstractSpineLaws_of (cl : ∀ p, C p →ₗ[ℚ] H p) (Hodge : ∀ p, S
     fun p => exists_hodgePreserving_principalCutPair cl Hodge p (succ p)
       (fun W => h1 (p + 1) W) (h3 p)
   choose T hTn hTh using hpair
-  exact
-    { algebraic_is_hodge := h1
-      pushforward_naturality := fun p e =>
-        (pushforward_naturality_iff_kernelStable cl p (push e p)).mpr (h2 p e)
-      principalCutPair := T
-      principalCutPair_native := hTn
-      principalCut_hodge := fun p alpha _ => hTh p alpha }
+  exact ⟨h1,
+    fun p e => (pushforward_naturality_iff_kernelStable cl p (push e p)).mpr (h2 p e),
+    fun p => ⟨T p, hTn p⟩,
+    fun p => ⟨T p, hTn p, fun alpha _ => hTh p alpha⟩⟩
 
 /-- **WHAT THE FIVE LAWS PIN DOWN.**  The five spine laws hold for `cl` iff: every class is
 Hodge (law 1); `ker (cl p)` is stable under every abstract pushforward (law 2); and `ker (cl p)`
@@ -224,8 +240,8 @@ theorem abstractSpineLaws_iff (cl : ∀ p, C p →ₗ[ℚ] H p) (Hodge : ∀ p, 
       exact (pushforward_naturality_iff_kernelStable cl p (push e p)).mp
         (L.pushforward_naturality p e)
     · intro p
-      exact (principalCutPair_iff_kernelStable cl p (succ p)).mp
-        ⟨L.principalCutPair p, L.principalCutPair_native p⟩
+      obtain ⟨T, hT⟩ := L.principalCutPair p
+      exact (principalCutPair_iff_kernelStable cl p (succ p)).mp ⟨T, hT⟩
   · rintro ⟨h1, h2, h3⟩
     exact abstractSpineLaws_of cl Hodge push succ h1 h2 h3
 
@@ -277,8 +293,8 @@ theorem zeroCycleClassData_degenerateInputs (V : SmoothProjectiveComplexScheme) 
 is nonempty, the weight-`0` orbit law fails for `degenerateInputs`: the weight-`0` rational Hodge
 fibre is all of `H⁰` for any Hodge data (`rationalHodgeSubspace_eq_top_of_degree_zero`), the
 fundamental component class is nonzero (`arbitraryFundamentalClass_ne_zero`), and the zero
-cycle-class map has no nonzero class in its range (`noOrbitLawForZeroCycleClass`). -/
-set_option maxHeartbeats 4000000 in
+cycle-class map has no nonzero class in its range (`noOrbitLawForZeroCycleClass`).  The datum is
+passed to every step EXPLICITLY so that no type has to be inferred through a metavariable. -/
 theorem not_GSTHypothesis_degenerateInputs (V : SmoothProjectiveComplexScheme)
     (hne : Nonempty ↥(g0A_analytification_unconditional V).space) :
     ¬ GSTHypothesis (canonicalGenuineFamilyOf degenerateInputs) := by
@@ -287,10 +303,14 @@ theorem not_GSTHypothesis_degenerateInputs (V : SmoothProjectiveComplexScheme)
       (zeroCycleClassData (canonicalGenuineFamilyOf degenerateInputs V)) := by
     rw [zeroCycleClassData_degenerateInputs]
     exact h V
-  exact noOrbitLawForZeroCycleClass _ 0
-    (arbitraryFundamentalClass V (g0A_analytification_unconditional V))
-    (by rw [rationalHodgeSubspace_eq_top_of_degree_zero]; exact Submodule.mem_top)
-    (arbitraryFundamentalClass_ne_zero V _ hne) hlaw
+  have ha : arbitraryFundamentalClass V (g0A_analytification_unconditional V) ∈
+      rationalHodgeSubspace ((canonicalGenuineFamilyOf degenerateInputs V).hodgeBigrading 0) := by
+    rw [rationalHodgeSubspace_eq_top_of_degree_zero
+      (canonicalGenuineFamilyOf degenerateInputs V)]
+    exact Submodule.mem_top
+  exact noOrbitLawForZeroCycleClass (canonicalGenuineFamilyOf degenerateInputs V) 0
+    (arbitraryFundamentalClass V (g0A_analytification_unconditional V)) ha
+    (arbitraryFundamentalClass_ne_zero V (g0A_analytification_unconditional V) hne) hlaw
 
 /-- **THE RECORD TYPE DOES NOT CARRY THE TARGET.**  If some world has a nonempty honest
 analytification, then the target is not a theorem about the type `ClassicalG0Inputs`: it holds
