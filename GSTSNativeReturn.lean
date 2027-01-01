@@ -16,7 +16,7 @@ open GSTClassicalHodgeRealizedCorrespondenceKrylovFinale
 open GSTNativeCodimensionCyclePresentation GSTNativeActualPulseRange
 open GSTHodgeProofSpine GSTCanonicalGenuineFamily
 open GSTClassicalHodgeAnalytificationFunctoriality
-open GSTSConstructionField.QuantaFlux.UniversalRead
+open GSTSConstructionField.QuantaFlux.UniversalRead GSTSConstructionField.QuantaFlux.Native
 set_option maxHeartbeats 8000000
 
 section
@@ -109,7 +109,7 @@ section
 variable (inp : ClassicalG0Inputs) (V : SmoothProjectiveComplexScheme) (p : ℕ)
 local notation "H" => canonicalGenuineFamilyOf inp V
 local notation "E" => RationalSingularCohomology (inp.analytification V) (2*p)
-local notation "U" => rationalHodgeSubspace (inp.hodgeBigrading V p)
+local notation "U" => ClassicalHodgeFiber V H p
 local notation "Z" => codimensionCycles V.X p
 local notation "d" => Module.finrank ℚ (ClassicalHodgeFiber V H p)
 
@@ -145,7 +145,7 @@ theorem inspect_chart [FiniteDimensional ℚ (ClassicalHodgeFiber V H p)] :
   let _ : FiniteDimensional ℚ (LinearMap.range ((H).cycleClass p)) :=
     Submodule.finiteDimensional_of_le (native_le inp V p)
   have bank : ∃ z : Fin d → Z, Bank H p z := by
-    have make := build H p
+    have make := GSTSConstructionField.QuantaFlux.UniversalRead.build H p
     rw [eq] at make
     exact make
   obtain ⟨z,hz⟩ := bank
@@ -198,7 +198,7 @@ theorem same_rate (T : Module.End ℚ M) (x y : M) (t : ℚ)
   obtain ⟨v,hv⟩ := Submodule.mem_span_singleton.mp es
   rw [map_add,ex,← hu,smul_add] at hv
   have test := congrArg r hv
-  simp only [map_add,map_smul,rx,smul_zero,zero_add,smul_eq_mul] at test
+  simp only [map_add,map_smul,rx,smul_eq_mul,mul_zero,zero_add] at test
   have vu : v = u := mul_right_cancel₀ see test
   subst v
   have ut : u = t := by
@@ -252,9 +252,9 @@ theorem two_point_test (T : Module.End ℚ M) :
   · have sub : LinearMap.range cl ≤ (⊥ : Submodule ℚ M) := by
       apply atoms_cover V p cl
       intro y
-      exact Submodule.mem_bot.mpr (Classical.byContradiction fun ne => active ⟨y,ne⟩)
+      exact (Submodule.mem_bot ℚ).mpr (Classical.byContradiction fun ne => active ⟨y,ne⟩)
     refine ⟨0,fun a => ?_⟩
-    have eq : cl a = 0 := Submodule.mem_bot.mp (sub ⟨a,rfl⟩)
+    have eq : cl a = 0 := (Submodule.mem_bot ℚ).mp (sub ⟨a,rfl⟩)
     rw [eq,map_zero,smul_zero]
 
 #print axioms two_point_test
@@ -277,7 +277,7 @@ theorem plane_fill (U P : Submodule ℚ M) [FiniteDimensional ℚ U]
   have start : (⊥ : Submodule ℚ M) < L := by
     refine lt_of_le_not_ge bot_le ?_
     intro back
-    exact nz (Submodule.mem_bot.mp (back (Submodule.subset_span (Set.mem_singleton _))))
+    exact nz ((Submodule.mem_bot ℚ).mp (back (Submodule.subset_span (Set.mem_singleton _))))
   let _ : FiniteDimensional ℚ P := Submodule.finiteDimensional_of_le sub
   let _ : FiniteDimensional ℚ L := Submodule.finiteDimensional_of_le lp
   have h₁ := Submodule.finrank_lt_finrank_of_lt start
@@ -286,7 +286,7 @@ theorem plane_fill (U P : Submodule ℚ M) [FiniteDimensional ℚ U]
 
 variable (inp : ClassicalG0Inputs) (V : SmoothProjectiveComplexScheme) (p : ℕ)
 local notation "H" => canonicalGenuineFamilyOf inp V
-local notation "U" => rationalHodgeSubspace (inp.hodgeBigrading V p)
+local notation "U" => ClassicalHodgeFiber V H p
 local notation "d" => Module.finrank ℚ (ClassicalHodgeFiber V H p)
 
 /-- In Hodge dimension at most two, every single realized correspondence
@@ -408,4 +408,48 @@ theorem compress_plane [FiniteDimensional ℚ (ClassicalHodgeFiber V H p)] (two 
 
 #print axioms compress_plane
 end Plane
+
+section Termination
+variable {M : Type*} [AddCommGroup M] [Module ℚ M]
+
+/-- A last nonzero tick followed by zero forces a strict loss of one
+dimension at each restriction to the remaining kernel. -/
+theorem ticks (T : Module.End ℚ M) (n : ℕ) (P : Submodule ℚ M)
+    [FiniteDimensional ℚ P] (keep : ∀ x ∈ P, T x ∈ P)
+    (x : M) (hx : x ∈ P) (last : (T ^ n) x ≠ 0) (stop : (T ^ (n+1)) x = 0) :
+    n+1 ≤ Module.finrank ℚ P := by
+  induction n generalizing P x with
+  | zero =>
+    have lt : (⊥ : Submodule ℚ M) < P := by
+      refine lt_of_le_not_ge bot_le ?_
+      intro back
+      exact last (by simpa using ((Submodule.mem_bot ℚ).mp (back hx) : x = 0))
+    exact Nat.succ_le_of_lt (lt_of_le_of_lt (Nat.zero_le _)
+      (Submodule.finrank_lt_finrank_of_lt lt))
+  | succ n ih =>
+    let Q := P ⊓ LinearMap.ker (T ^ (n+1))
+    have lt : Q < P := by
+      refine lt_of_le_not_ge inf_le_left ?_
+      intro back
+      exact last (LinearMap.mem_ker.mp (back hx).2)
+    let _ : FiniteDimensional ℚ Q := Submodule.finiteDimensional_of_le lt.le
+    have stable : ∀ a ∈ Q, T a ∈ Q := by
+      intro a ha
+      refine ⟨keep a ha.1,LinearMap.mem_ker.mpr ?_⟩
+      have e := LinearMap.mem_ker.mp ha.2
+      calc
+        _ = (T ^ (n+1+1)) a := by rw [pow_succ T (n+1),Module.End.mul_apply]
+        _ = T ((T ^ (n+1)) a) := by rw [pow_succ' T (n+1),Module.End.mul_apply]
+        _ = 0 := by rw [e,map_zero]
+    have done : (T ^ (n+1)) (T x) = 0 := by
+      rw [pow_succ T (n+1),Module.End.mul_apply] at stop
+      exact stop
+    have alive : (T ^ n) (T x) ≠ 0 := by
+      rw [pow_succ T n,Module.End.mul_apply] at last
+      exact last
+    have recBound := ih Q stable (T x) ⟨keep x hx,LinearMap.mem_ker.mpr done⟩ alive done
+    exact Nat.succ_le_of_lt (lt_of_le_of_lt recBound (Submodule.finrank_lt_finrank_of_lt lt))
+
+end Termination
+
 end GSTSConstructionField.QuantaFlux.Return
