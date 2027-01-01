@@ -32,13 +32,13 @@ namespace GLMS37W31
 variable {E F : Type*} [AddCommGroup E] [Module ℚ E] [AddCommGroup F] [Module ℚ F]
 variable {ι : Type*} [DecidableEq ι]
 
-/-- Linear pushforward: on the geometry, the Gysin maps of the divisors followed by the trace. -/
+/- Linear pushforward: on the geometry, the Gysin maps of the divisors followed by the trace. -/
 variable (π : E →ₗ[ℚ] F)
 
-/-- Detector: a linear read of the pushed class on the original space. -/
+/- Detector: a linear read of the pushed class on the original space. -/
 variable (q : F →ₗ[ℚ] ℚ)
 
-/-- The components: restrictions of the class to the divisors `D_i`, `i ∈ s`. -/
+/- The components: restrictions of the class to the divisors `D_i`, `i ∈ s`. -/
 variable (s : Finset ι) (β : ι → E)
 
 /-- (a) A nonzero total class has at least one nonzero component. -/
@@ -83,8 +83,7 @@ theorem not_transport_lower_grade_source
   obtain ⟨v, hv⟩ := hv
   intro himp
   obtain ⟨⟨i, hi, w, hw, hwr⟩, hzero⟩ := transport_lower_grade_source_is_false π q v hv
-  apply hzero
-  exact himp {0, 1} (fun i => if i = 0 then v else -v) 1 ⟨i, hi, w, hw, hwr⟩
+  exact himp {0, 1} (fun i => if i = 0 then v else -v) 1 ⟨i, hi, w, hw, hwr⟩ hzero
 
 /-- (c') SUFFICIENT CONVERSE.  If `i₀ ∈ s` is read and every other component of `s` is unread,
 the pushed total class is read. -/

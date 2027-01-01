@@ -73,7 +73,10 @@ theorem contact_constant {x y : ℤ × ℤ} (h : x ≈ y) : x.1 - x.2 = y.1 - y.
 def contactMap : Quotient contactSetoid → ℤ :=
   Quotient.lift (fun x : ℤ × ℤ => x.1 - x.2) (fun _ _ h => contact_constant h)
 
-theorem contactMap_mk (x : ℤ × ℤ) : contactMap ⟦x⟧ = x.1 - x.2 := rfl
+/-- The contact is read off a representative. Written with `Quotient.mk contactSetoid x`
+(explicit setoid) rather than the `⟦x⟧` notation: `contactMap ⟦x⟧` parses ambiguously
+(Mathlib's scoped shift-object notation `X ⟦n⟧` also matches). -/
+theorem contactMap_mk (x : ℤ × ℤ) : contactMap (Quotient.mk contactSetoid x) = x.1 - x.2 := rfl
 
 /-- `Cl(Q²)`-style ruling contact: the induced map on the quotient by `k ↦ (k, k)` is
 injective, so the contact is a complete invariant of the twist class (`Cl(R) ↪ ℤ`). -/

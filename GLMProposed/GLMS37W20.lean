@@ -105,7 +105,7 @@ def B : (Fin 2 → ℚ) →ₗ[ℚ] (Fin 2 → ℚ) →ₗ[ℚ] ℚ where
   toFun x := x 0 • (LinearMap.proj (0 : Fin 2) : (Fin 2 → ℚ) →ₗ[ℚ] ℚ)
   map_add' x y := by
     refine LinearMap.ext (fun z => ?_)
-    simp only [LinearMap.smul_apply, LinearMap.add_apply, Pi.add_apply, proj_zero_apply, smul_add]
+    simp only [LinearMap.smul_apply, LinearMap.add_apply, Pi.add_apply, proj_zero_apply, add_smul]
   map_smul' c x := by
     refine LinearMap.ext (fun z => ?_)
     simp only [LinearMap.smul_apply, Pi.smul_apply, proj_zero_apply, RingHom.id_apply,

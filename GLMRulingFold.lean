@@ -98,6 +98,8 @@ theorem rank_le_two_of_cyclic_rank_one
     simpa using Fintype.card_range_le (![H.cycleClass p C.seedCycle, β] :
       Fin 2 → RationalSingularCohomology H.analytification (2 * p))
   rw [Set.toFinset_card] at hcard
+  have hg : Module.finrank ℚ ↥(ClassicalHodgeFiber V H p) =
+      Module.finrank ℚ ↥(rationalHodgeSubspace (H.hodgeBigrading p)) := rfl
   omega
 
 #print axioms quadricFoldOperator_span_le

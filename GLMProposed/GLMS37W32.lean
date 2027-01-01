@@ -149,7 +149,7 @@ theorem blind_detector_unique (S : Submodule ℚ F) (α : F)
   have hqs : q s = 0 := detector_blind_on_submodule S q hq hs
   have hq's : q' s = 0 := detector_blind_on_submodule S q' hq' hs
   simp only [LinearMap.smul_apply, map_add, map_smul, smul_eq_mul, hqs, hq's, zero_add]
-  field_simp [hqα]
+  field_simp [hqα] <;> ring
 
 /-! ## §5 DOT's example `P¹ × P¹`: a blind seed is a legal seed -/
 
@@ -190,9 +190,14 @@ theorem witness_cyclic :
   rw [Submodule.eq_top_iff']
   intro x
   obtain ⟨a, b⟩ := x
-  have hab : (a, b : ℚ × ℚ) = a • witnessSeed + (b - a) • (0, 1) := by
-    rw [Prod.ext_iff]
-    constructor <;> simp [witnessSeed] <;> ring
+  have hab : ((a, b) : ℚ × ℚ) = a • witnessSeed + (b - a) • (0, 1) := by
+    have h₁ : ((a, b) : ℚ × ℚ).1 = (a • witnessSeed + (b - a) • ((0, 1) : ℚ × ℚ)).1 := by
+      show a = a * (1 : ℚ) + (b - a) * 0
+      ring
+    have h₂ : ((a, b) : ℚ × ℚ).2 = (a • witnessSeed + (b - a) • ((0, 1) : ℚ × ℚ)).2 := by
+      show b = a * (1 : ℚ) + (b - a) * 1
+      ring
+    exact Prod.ext h₁ h₂
   rw [hab]
   exact Submodule.add_mem _ (Submodule.smul_mem _ _ hz) (Submodule.smul_mem _ _ hv)
 

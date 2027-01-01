@@ -77,8 +77,8 @@ theorem mulVec_readingMatrix (q : F →ₗ[ℚ] ℚ) (A : F →ₗ[ℚ] F) (x y 
       g 0 • (![q x, q (A x)] : Fin 2 → ℚ) + g 1 • (![q y, q (A y)] : Fin 2 → ℚ) := by
   funext i
   fin_cases i <;>
-    simp [readingMatrix, Matrix.mulVec_apply, Fin.sum_univ_two, Matrix.cons_val_zero,
-      Matrix.cons_val_one, mul_comm]
+    simp [readingMatrix, Matrix.mulVec_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      mul_comm] <;> rfl
 
 /-- (b) A pair hit needs an atom that the detector reads. -/
 theorem hit_needs_a_read_atom (q : F →ₗ[ℚ] ℚ) (A : F →ₗ[ℚ] F) (x y : F)

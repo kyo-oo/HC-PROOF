@@ -88,7 +88,7 @@ theorem escape_of_hit (Lic : (F →ₗ[ℚ] F) → Prop) (K : Submodule ℚ F) (
   have h1 : (W ^ 1) x ∈ Set.range (fun n => (W ^ n) x) := by
     refine ⟨1, ?_⟩
     simp only [pow_one]
-  have h2 : (W ^ 1) x ∈ K := Submodule.span_le.mp hs _ h1
+  have h2 : (W ^ 1) x ∈ K := Submodule.span_le.mp hs h1
   rw [pow_one] at h2
   exact hout h2
 

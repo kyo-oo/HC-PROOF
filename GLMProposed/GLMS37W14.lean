@@ -182,7 +182,7 @@ theorem pow_superincreasing (m : ℕ) (hm : 3 ≤ m) : Superincreasing (fun i : 
   | succ i ih =>
     rw [Finset.sum_range_succ, mul_add, Nat.pow_succ m (i + 1)]
     calc 2 * (∑ j ∈ Finset.range i, m ^ (j + 1)) + 2 * m ^ (i + 1)
-        < m ^ (i + 1) + 2 * m ^ (i + 1) := add_lt_add_right ih _
+        < m ^ (i + 1) + 2 * m ^ (i + 1) := by omega
       _ = m ^ (i + 1) * 3 := by ring
       _ ≤ m ^ (i + 1) * m := Nat.mul_le_mul_left _ hm
 

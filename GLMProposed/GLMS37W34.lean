@@ -32,44 +32,29 @@ variable {F : Type*} [AddCommGroup F] [Module ℚ F]
 
 /-! ## 1. The rank-one span law -/
 
-/-- In a ℚ-vector space of rank zero every vector is zero (a basis is indexed by an
-empty set, so its expansions are empty sums). -/
+/-- In a ℚ-vector space of rank zero every vector is zero (a finite-dimensional space of
+rank zero is a subsingleton). -/
 theorem eq_zero_of_finrank_eq_zero [FiniteDimensional ℚ F] (hF : Module.finrank ℚ F = 0)
     (x : F) : x = 0 := by
-  classical
-  obtain ⟨s, ⟨b⟩⟩ := Module.exists_basis ℚ F
-  haveI : Finite s := Module.Finite.finite_basis b
-  haveI : Fintype s := Fintype.ofFinite s
-  haveI : IsEmpty s :=
-    Fintype.card_eq_zero_iff.mp (by rw [← Module.finrank_eq_card_basis b, hF])
-  have h := b.sum_repr x
-  simp only [Finset.univ_eq_empty, Finset.sum_empty] at h
-  exact h.symm
+  haveI : Subsingleton F := Module.finrank_zero_iff.mp hF
+  exact Subsingleton.elim x 0
 
 /-- **Rank-one span law.** On a ℚ-vector space of dimension `1`, every nonzero vector
 spans the whole space. -/
 theorem cyclic_of_rank_one [FiniteDimensional ℚ F] (hF : Module.finrank ℚ F = 1) {z : F}
     (hz : z ≠ 0) : Submodule.span ℚ ({z} : Set F) = ⊤ := by
   classical
-  obtain ⟨s, ⟨b⟩⟩ := Module.exists_basis ℚ F
-  haveI : Finite s := Module.Finite.finite_basis b
-  haveI : Fintype s := Fintype.ofFinite s
-  have hcard : Fintype.card s = 1 := by rw [← Module.finrank_eq_card_basis b, hF]
-  let e : s ≃ Fin 1 := Fintype.equivFinOfCardEq hcard
+  obtain ⟨b⟩ := Module.finBasisOfFinrankEq ℚ F hF
   haveI hsub : Subsingleton (Fin 1) :=
     ⟨fun a c => Fin.ext (by have := a.isLt; have := c.isLt; omega)⟩
-  have hs : ∀ i : s, i = e.symm 0 := by
-    intro i
-    have he : e i = 0 := Subsingleton.elim _ _
-    calc i = e.symm (e i) := (e.symm_apply_apply i).symm
-      _ = e.symm 0 := by rw [he]
-  -- Every vector of `F` is a multiple of the single basis vector `b (e.symm 0)`.
-  have key : ∀ y : F, ∃ c : ℚ, c • b (e.symm 0) = y := by
+  have hb : ∀ i : Fin 1, b i = b 0 := fun i => by rw [Subsingleton.elim i 0]
+  -- Every vector of `F` is a multiple of the single basis vector `b 0`.
+  have key : ∀ y : F, ∃ c : ℚ, c • b 0 = y := by
     intro y
     refine ⟨∑ i, b.repr y i, ?_⟩
     rw [Finset.sum_smul]
-    calc ∑ i, b.repr y i • b (e.symm 0) = ∑ i, b.repr y i • b i :=
-          Finset.sum_congr rfl fun i _ => by rw [hs i]
+    calc ∑ i, b.repr y i • b 0 = ∑ i, b.repr y i • b i :=
+          Finset.sum_congr rfl fun i _ => by rw [hb i]
       _ = y := b.sum_repr y
   obtain ⟨cz, hcz⟩ := key z
   have hcz0 : cz ≠ 0 := by
@@ -89,7 +74,7 @@ theorem finrank_le_one_of_span_singleton_eq_top [FiniteDimensional ℚ F] {z : F
     (h : Submodule.span ℚ ({z} : Set F) = ⊤) : Module.finrank ℚ F ≤ 1 := by
   by_contra hle
   have hlt : 1 < Module.finrank ℚ F := by omega
-  haveI : Nontrivial F := Module.nontrivial_of_finrank_pos (by omega)
+  haveI : Nontrivial F := Module.nontrivial_of_finrank_pos (by omega : 0 < Module.finrank ℚ F)
   have hz : z ≠ 0 := by
     intro h0
     obtain ⟨z₀, hz₀⟩ := exists_ne (0 : F)
@@ -104,7 +89,7 @@ theorem finrank_le_one_of_span_singleton_eq_top [FiniteDimensional ℚ F] {z : F
   have h2 : v ≠ 0 ∧ ∀ r : ℚ, r • v ≠ z := by simpa using (linearIndependent_fin2.mp hli)
   rcases eq_or_ne c 0 with h0 | h0
   · exact h2.1 (by rw [← hc, h0, zero_smul])
-  · exact h2.2 c⁻¹ (by rw [← hc, inv_smul h0])
+  · exact h2.2 c⁻¹ (by rw [← hc, inv_smul_smul₀ h0])
 
 /-- **Rank-one chart law.** For a nonzero finite-dimensional ℚ-vector space `F`:
 `F` has dimension `1` iff for every vector `z`, the singleton `{z}` spans exactly
@@ -122,7 +107,7 @@ theorem rank_one_iff_span_singleton [FiniteDimensional ℚ F] [Nontrivial F] :
       obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hv
       rw [smul_zero] at ha
       exact (hz₀ ha.symm).elim
-    · exact ⟨fun _ => cyclic_of_rank_one hF hz, fun _ => hz⟩
+    · exact ⟨fun _ => hz, fun _ => cyclic_of_rank_one hF hz⟩
   · intro hall
     by_contra hF
     have hpos : Module.finrank ℚ F ≠ 0 := by
@@ -169,7 +154,7 @@ theorem not_cyclic_zero_seed [Nontrivial F] (T : Module.End ℚ F) :
   have hbt : (⊥ : Submodule ℚ F) = ⊤ := by rw [← hle]; exact hcyc
   obtain ⟨x, hx⟩ := exists_ne (0 : F)
   have hx' : x ∈ (⊥ : Submodule ℚ F) := by rw [hbt]; exact Submodule.mem_top
-  exact hx (Submodule.mem_bot.mp hx')
+  exact hx ((Submodule.mem_bot ℚ).mp hx')
 
 /-- The span of an orbit contained in a line, which contains its seed, is the seed line. -/
 theorem span_orbit_of_mem_line {T : Module.End ℚ F} {z : F}
@@ -195,15 +180,18 @@ theorem span_orbit_zero (z : F) :
   refine span_orbit_of_mem_line fun n => ?_
   cases n with
   | zero => exact Submodule.subset_span rfl
-  | succ n => rw [orbit_succ, map_zero]; exact Submodule.zero_mem _
+  | succ n =>
+      have hz0 : (0 : Module.End ℚ F) (orbit (0 : Module.End ℚ F) z n) = 0 := by simp
+      rw [orbit_succ, hz0]
+      exact Submodule.zero_mem _
 
 /-- **The identity letter at a monogenic chart.** On a fibre of rank one the identity
 letter is cyclic from a seed iff the seed is nonzero. -/
 theorem cyclic_iff_ne_zero_of_rank_one [FiniteDimensional ℚ F] (hF : Module.finrank ℚ F = 1)
     (z : F) : Submodule.span ℚ (Set.range (orbit (1 : Module.End ℚ F) z)) = ⊤ ↔ z ≠ 0 := by
-  haveI : Nontrivial F := Module.nontrivial_of_finrank_pos (by omega)
+  haveI : Nontrivial F := Module.nontrivial_of_finrank_pos (by omega : 0 < Module.finrank ℚ F)
   rw [span_orbit_one]
-  exact (rank_one_iff_span_singleton.mpr hF) z
+  exact (rank_one_iff_span_singleton.mp hF) z
 
 /-- **Degenerate record check (zero letter).** On a fibre of rank ≥ 2 the zero operator
 has no cyclic seed.  (On a rank-one fibre the zero letter IS cyclic from every nonzero

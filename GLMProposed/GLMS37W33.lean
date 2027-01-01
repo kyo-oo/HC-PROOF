@@ -74,13 +74,13 @@ theorem span_coe_eq_top_iff (U : Submodule ℚ F) (v : ℕ → U) :
   have himg : U.subtype '' Set.range v = Set.range (fun n => (v n : F)) := by
     refine Set.ext fun y => ⟨?_, ?_⟩
     · intro hy
-      obtain ⟨z, hz, rfl⟩ := Set.mem_image.mp hy
+      obtain ⟨z, hz, rfl⟩ := (Set.mem_image _ _ _).mp hy
       obtain ⟨n, rfl⟩ := Set.mem_range.mp hz
       rw [Submodule.subtype_apply]
       exact ⟨n, rfl⟩
     · intro hy
       obtain ⟨n, rfl⟩ := Set.mem_range.mp hy
-      exact Set.mem_image.mpr
+      exact (Set.mem_image _ _ _).mpr
         ⟨v n, Set.mem_range.mpr ⟨n, rfl⟩, Submodule.subtype_apply U (v n)⟩
   have hmap : Submodule.map U.subtype (Submodule.span ℚ (Set.range v)) =
       Submodule.span ℚ (Set.range (fun n => (v n : F))) := by
@@ -94,7 +94,7 @@ theorem span_coe_eq_top_iff (U : Submodule ℚ F) (v : ℕ → U) :
     obtain ⟨y, hy, hxy⟩ := Submodule.mem_map.mp hx
     rw [Submodule.subtype_apply] at hxy
     have hyx : y = x := Subtype.ext hxy
-    rw [hyx]
+    rw [hyx] at hy
     exact hy
   · intro h
     rw [← hmap, h, Submodule.map_top]

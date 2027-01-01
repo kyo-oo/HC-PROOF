@@ -26,7 +26,7 @@ theorem binomial_sum_two_pow (p : ℕ) : ∑ j ∈ Finset.range (p + 1), p.choos
   | succ p ih =>
     have hA : (∑ i ∈ Finset.range p, p.choose i) + 1 = 2 ^ p := by
       have h : (∑ i ∈ Finset.range p, p.choose i) + p.choose p = 2 ^ p :=
-        (Finset.sum_range_succ p.choose p).trans ih
+        (Finset.sum_range_succ p.choose p).symm.trans ih
       rw [Nat.choose_self] at h
       exact h
     have hB : (∑ i ∈ Finset.range p, p.choose (i + 1)) + 1 = 2 ^ p := by
@@ -99,7 +99,7 @@ theorem excess_coeff_pos {p : ℕ} (hp : 2 ≤ p) : 0 < 2 ^ p - 2 := by
 theorem reading_of_excess {F : Type*} [AddCommGroup F] [Module ℚ F]
     (q : F →ₗ[ℚ] ℚ) (v : F) (p : ℕ) :
     q ((2 ^ p - 2 : ℕ) • v) = ((2 ^ p - 2 : ℕ) : ℚ) * q v := by
-  simp only [map_nsmul, nsmul_eq_mul, mul_comm]
+  simp only [map_nsmul, nsmul_eq_mul]
 
 /-- The excess reading of a visible class is visible: the reading is multiplied by `2^p - 2 > 0`. -/
 theorem reading_of_excess_ne_zero {F : Type*} [AddCommGroup F] [Module ℚ F]
@@ -126,8 +126,9 @@ theorem reading_of_neg_excess_ne_zero {F : Type*} [AddCommGroup F] [Module ℚ F
     (q : F →ₗ[ℚ] ℚ) (v : F) {p : ℕ} (hp : 2 ≤ p) (hv : q v ≠ 0) :
     q ((-((2 ^ p - 2 : ℕ) : ℤ)) • v) ≠ 0 := by
   have hpos : 0 < 2 ^ p - 2 := excess_coeff_pos hp
-  have hneg : (((-((2 ^ p - 2 : ℕ) : ℤ)) : ℚ)) ≠ 0 :=
-    Int.cast_ne_zero.mpr (neg_ne_zero.mpr (Nat.cast_ne_zero.mpr (by omega)))
+  have hneg : (((-((2 ^ p - 2 : ℕ) : ℤ)) : ℚ)) ≠ 0 := by
+    rw [Int.cast_neg, Int.cast_natCast]
+    exact neg_ne_zero (Nat.cast_ne_zero.mpr (Nat.ne_of_gt hpos))
   rw [map_zsmul, zsmul_eq_mul]
   refine' mul_ne_zero ?_ ?_
   · first | exact hv | exact hneg

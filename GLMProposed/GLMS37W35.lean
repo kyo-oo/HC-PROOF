@@ -35,7 +35,7 @@ theorem diag_mul (hidem : ∀ i, π i * π i = π i) (horth : ∀ i j, i ≠ j �
   rw [Finset.mul_sum]
   refine Eq.trans (Finset.sum_eq_single i (fun j _ hj => ?_)
     fun h => absurd (Finset.mem_univ i) h) ?_
-  · rw [smul_mul_smul, horth i j hj, smul_zero]
+  · rw [smul_mul_smul, horth i j (Ne.symm hj), smul_zero]
   · rw [smul_mul_smul, hidem i]
 
 /-- (a) Every power of a diagonal word is diagonal. -/
@@ -156,10 +156,10 @@ theorem dual_expansion (hα : ∀ i j, e i (α j) = if i = j then 1 else 0)
   intro x hx
   refine Submodule.span_induction (fun y hy => ?_) ?_ ?_ ?_ (hU.ge hx)
   · obtain ⟨j, rfl⟩ := hy
-    simp only [hα]
-    refine (Finset.sum_eq_single_of_mem j (Finset.mem_univ j) fun b _ hb => ?_).trans ?_
-    · rw [if_neg hb, zero_smul]
-    · rw [if_pos rfl, one_smul]
+    have hsingle : ∑ i, e i (α j) • α i = e j (α j) • α j :=
+      Finset.sum_eq_single_of_mem j (Finset.mem_univ j) fun b _ hb => by
+        rw [hα b j, if_neg hb, zero_smul]
+    rw [hsingle, hα j j, if_pos rfl, one_smul]
   · simp
   · intro x y _ _ hx hy
     simp only [map_add, add_smul, Finset.sum_add_distrib]; rw [← hx, ← hy]
@@ -181,7 +181,8 @@ theorem shift_mem_U (hα : ∀ i j, e i (α j) = if i = j then 1 else 0)
   · obtain ⟨j, rfl⟩ := hy
     refine Fin.lastCases ?_ (fun i : Fin k => ?_) j
     · rw [shift_apply_last α e hα]; exact Submodule.zero_mem U
-    · rw [shift_apply_castSucc α e hα i]; exact Submodule.subset_span (Set.mem_range_self _)
+    · rw [shift_apply_castSucc α e hα i]
+      exact hU.ge (Submodule.subset_span (Set.mem_range_self i.succ))
   · rw [map_zero]; exact Submodule.zero_mem U
   · intro x y _ _ hx hy; rw [map_add]; exact Submodule.add_mem _ hx hy
   · intro a x _ hx; rw [map_smul]; exact Submodule.smul_mem _ _ hx
@@ -271,7 +272,7 @@ theorem cyclic_of_shift_supply (hα : ∀ i j, e i (α j) = if i = j then 1 else
   refine le_antisymm (Submodule.span_le.2 (Set.range_subset_iff.2
     fun n => pow_apply_mem_of_invariant (shiftWord α e) U hz hW n)) ?_
   have hA : U ≤ Submodule.span ℚ (Set.range (fun p : ℕ => (shift α e ^ p) z)) :=
-    hU.le.trans (Submodule.span_le.2 (Set.range_subset_iff.2 (all_basis_mem α e hα U hU hz h0)))
+    hU.ge.trans (Submodule.span_le.2 (Set.range_subset_iff.2 (all_basis_mem α e hα U hU hz h0)))
   refine hA.trans (Submodule.span_le.2 (Set.range_subset_iff.2 ?_))
   exact shift_pow_mem_span α e z
 

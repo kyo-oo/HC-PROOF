@@ -28,7 +28,7 @@ def B : F →ₗ[ℚ] F →ₗ[ℚ] ℚ where
         ring
       map_smul' := by
         intro c y
-        simp only [Pi.smul_apply, smul_eq_mul]
+        simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
         ring }
   map_add' := by
     intro x z
@@ -112,7 +112,7 @@ theorem proj_blind {Z : F} (hZ : Z ∈ A) : (LinearMap.proj 0 : F →ₗ[ℚ] �
 
 theorem independent_detector_blind :
     ∃ q : F →ₗ[ℚ] ℚ, q α ≠ 0 ∧ ∀ Z ∈ A, q Z = 0 :=
-  ⟨LinearMap.proj 0, proj_reads_alpha, fun Z hZ => proj_blind hZ⟩
+  ⟨LinearMap.proj 0, proj_reads_alpha, fun _ hZ => proj_blind hZ⟩
 
 /-- (e) Conclusion: the pairing hit (c) for `α`'s own detector does not meet the acceptance
 target at `α` (through `cl` this is the BRIEF-F1 shape, since `cl Z = Z`). -/
@@ -133,7 +133,8 @@ theorem pushed_pairing_hit_does_not_pay :
     ¬ (∀ π : F →ₗ[ℚ] F, (∃ Z ∈ A, B α (π Z) ≠ 0) →
         ∀ q : F →ₗ[ℚ] ℚ, q α ≠ 0 → ∃ Z ∈ A, q (π Z) ≠ 0) := by
   intro h
-  have hex : ∃ Z ∈ A, B α (LinearMap.id Z) ≠ 0 := pairing_visibility_is_weaker.1
+  have hex : ∃ Z ∈ A, B α ((LinearMap.id : F →ₗ[ℚ] F) Z) ≠ 0 :=
+    pairing_visibility_is_weaker.1
   exact pairing_hit_does_not_pay (h LinearMap.id hex)
 
 #print axioms B_apply

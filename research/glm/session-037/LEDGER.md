@@ -6,20 +6,23 @@ Owner: BOSS (GitHub `kyo-oo`). Integrator: the GLM coordinator of this chat. Bra
 GitHub Actions only). Every worker ran alone (no sub-agents), wrote only its own report and at
 most one new `GLMProposed/GLMS37W<NN>.lean`, never touched git or credentials.
 
-## Counts (as of 07:40 UTC)
+## Counts (as of 08:15 UTC)
 
 | quantity | value |
 |---|---|
 | distinct worker tasks ordered | 40 (A.1–8, B.9–16, C.17–24, D.25–32, E.33–40) |
 | simultaneous limit observed | 4 |
-| completed | 35 (W01–W09, W11–W31, W35, W37, W38, W39) |
-| stopped and reassigned | 1 (W10: 15+ min sympy/Groebner sweep, killed; lighter re-run launched) |
-| running | 4 (W32, W33, W34, repair worker R1) |
-| not yet launched | 3 (W40, W10 re-run, repair worker R2 for repo-typed reds) |
+| launched | 40 of 40 |
+| completed | 40 (W10 by a lighter re-run after the first run was stopped) |
+| stopped and reassigned | 1 (W10: first run killed after 15+ min on a sympy/Groebner sweep) |
 | failed launches (API limit) | 0 |
-| repair workers (not among the 40) | R1 (Mathlib-only reds of run 53105773707), R2 (repo-typed reds) |
+| repair workers (not among the 40) | R1 (W35, W20, W23, W13, W11, W22: 79 errors addressed), R2 (W16, W14, W27, W26, W28: 37 errors addressed); integrator repairs on W06, W07, W09, W15, W18, W24, W30, W53, PairD, PairE, PairW3A, RulingFold |
 
 ## Per-worker record
+
+State on run 53108040899 (commit `136ef5b9`); the final state on the last commit is the table in
+`SESSION-037-RETURN.md` §6/§7b.
+
 
 "Lean" = the worker's Mathlib-only file (all labelled `ABSTRACT-LEAN-UNCHECKED` until CI
 elaborates them). "CI" refers to the run on the commit that first carried the file; the final

@@ -113,7 +113,8 @@ theorem binom_ratio_mono (d p e e' : ℕ) (h : e ≤ e') (hp : 0 < p) :
   refine' (div_le_div_iff₀ ?_ ?_).2 ?_
   · exact Nat.cast_lt.mpr (by omega : 0 < e' + p)
   · exact Nat.cast_lt.mpr (by omega : 0 < e + p)
-  · have hN := Nat.cast_le.mpr (Nat.mul_le_mul_left (d + p) (Nat.add_le_add_right h p))
+  · have hN : (((d + p) * (e + p) : ℕ) : ℚ) ≤ (((d + p) * (e' + p) : ℕ) : ℚ) :=
+      Nat.cast_le.mpr (Nat.mul_le_mul_left (d + p) (Nat.add_le_add_right h p))
     push_cast at hN ⊢
     exact hN
 
@@ -135,7 +136,7 @@ theorem two_le_binom (e p : ℕ) (he : 1 ≤ e) (hp : 2 ≤ p) : 2 ≤ (e + p - 
   rw [hN, hK, Nat.choose_succ_succ]
   have h1 := Nat.choose_pos (show q ≤ f + q + 1 by omega)
   have h2 := Nat.choose_pos (show q + 1 ≤ f + q + 1 by omega)
-  omega
+  exact Nat.add_le_add h1 h2
 
 /-- The necessary codimension `p * binom(e+p-1, p-1)` exceeds `p` when `e >= 1`, `p >= 2`. -/
 theorem support_codim_gt_p (e p : ℕ) (he : 1 ≤ e) (hp : 2 ≤ p) :
