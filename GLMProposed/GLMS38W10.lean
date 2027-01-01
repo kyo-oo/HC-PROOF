@@ -1,4 +1,4 @@
-import GLMS38W06
+import GLMProposed.GLMS38W06
 import GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra
 import GSTClassicalHodgeCoherentNativeDescent
 
