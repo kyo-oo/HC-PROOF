@@ -588,8 +588,7 @@ theorem point_adjust (D : Module.End ℚ E)
   refine ⟨(1,S) :: (-1,R) :: W,?_,?_⟩
   · change (1 : ℚ) • R.operatorPair.cycleOperator +
       ((-1 : ℚ) • R.operatorPair.cycleOperator + (realizedWordPair W).cycleOperator) = _
-    rw [one_smul,neg_one_smul]
-    abel
+    erw [← add_assoc,← add_smul,add_neg_cancel,zero_smul,zero_add]
   · change (1 : ℚ) • (R.cohomologyOperator + (D - A)) +
       ((-1 : ℚ) • R.cohomologyOperator + A) = D
     rw [one_smul,neg_one_smul]
