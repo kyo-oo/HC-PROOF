@@ -77,7 +77,7 @@ theorem map_span_nativeOrbit (z : C) :
     simp only [Set.mem_image, Set.mem_range]
     constructor
     · rintro ⟨w, ⟨n, rfl⟩, rfl⟩
-      exact ⟨n, (hodgeOrbit_eq cl T z n).symm⟩
+      exact ⟨n, hodgeOrbit_eq cl T z n⟩
     · rintro ⟨n, rfl⟩
       exact ⟨nativeOrbit cl T z n, ⟨n, rfl⟩, (hodgeOrbit_eq cl T z n).symm⟩
   rw [Submodule.map_span, himg]
@@ -137,11 +137,7 @@ theorem exists_combination_of_mem_span {ι : Type*} [Fintype ι] (P : ι → C)
   | smul a x _ ih =>
       obtain ⟨w, hw⟩ := ih
       refine ⟨fun t => a * w t, ?_⟩
-      simp only
-      calc ∑ s, (a * w s) • P s = ∑ s, a • (w s • P s) :=
-              Finset.sum_congr rfl fun s _ => smul_smul _ _ _
-        _ = a • ∑ s, w s • P s := (Finset.smul_sum _ _ _).symm
-        _ = a • x := by rw [hw]
+      simp only [← smul_smul, Finset.smul_sum, hw]
 
 end Reduction
 

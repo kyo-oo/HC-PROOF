@@ -179,10 +179,10 @@ section Q2
 
 /-- `(x, y) ↦ (0, x)`. -/
 def nilp : ℚ × ℚ →ₗ[ℚ] ℚ × ℚ :=
-  (0 : ℚ × ℚ →ₗ[ℚ] ℚ).prod (LinearMap.fst : ℚ × ℚ →ₗ[ℚ] ℚ)
+  (0 : ℚ × ℚ →ₗ[ℚ] ℚ).prod (LinearMap.fst ℚ ℚ ℚ)
 
 /-- The `x`-coordinate reading. -/
-def qx : ℚ × ℚ →ₗ[ℚ] ℚ := LinearMap.fst
+def qx : ℚ × ℚ →ₗ[ℚ] ℚ := LinearMap.fst ℚ ℚ ℚ
 
 theorem nilp_apply (x y : ℚ) : nilp (x, y) = (0, x) := by
   simp [nilp]
@@ -202,7 +202,7 @@ theorem nilp_no_pair_signal (u v : ℚ × ℚ) (hu : u = (1, 0) ∨ u = (0, 1))
 
 /-- `(x, y) ↦ (x, 2 y)`: every atom stays on its own line … -/
 def diag : ℚ × ℚ →ₗ[ℚ] ℚ × ℚ :=
-  (LinearMap.fst : ℚ × ℚ →ₗ[ℚ] ℚ).prod ((2 : ℚ) • (LinearMap.snd : ℚ × ℚ →ₗ[ℚ] ℚ))
+  (LinearMap.fst ℚ ℚ ℚ).prod ((2 : ℚ) • (LinearMap.snd ℚ ℚ ℚ))
 
 theorem diag_atoms_stay_on_their_lines :
     diag (1, 0) = (1 : ℚ) • (1, 0) ∧ diag (0, 1) = (2 : ℚ) • (0, 1) := by
@@ -210,7 +210,7 @@ theorem diag_atoms_stay_on_their_lines :
 
 /-- … and still the reading `x + y` gives a nonzero signal on that same pair. -/
 theorem diag_pair_signal_ne_zero :
-    pairSignal (qx + LinearMap.snd : ℚ × ℚ →ₗ[ℚ] ℚ) diag (1, 0) (0, 1) = 1 := by
+    pairSignal (qx + LinearMap.snd ℚ ℚ ℚ : ℚ × ℚ →ₗ[ℚ] ℚ) diag (1, 0) (0, 1) = 1 := by
   norm_num [pairSignal, diag, qx, LinearMap.prod_apply, LinearMap.add_apply]
 
 end Q2
@@ -222,8 +222,8 @@ section Q3
 /-- `(x, y, z) ↦ (0, y, x)` on `ℚ × ℚ × ℚ`. -/
 def shift3 : ℚ × ℚ × ℚ →ₗ[ℚ] ℚ × ℚ × ℚ :=
   (0 : ℚ × ℚ × ℚ →ₗ[ℚ] ℚ).prod
-    ((LinearMap.fst.comp (LinearMap.snd : ℚ × ℚ × ℚ →ₗ[ℚ] ℚ × ℚ)).prod
-      (LinearMap.fst : ℚ × ℚ × ℚ →ₗ[ℚ] ℚ))
+    ((LinearMap.fst ℚ ℚ ℚ).comp (LinearMap.snd ℚ ℚ (ℚ × ℚ))).prod
+      (LinearMap.fst ℚ ℚ (ℚ × ℚ))
 
 theorem shift3_apply (x y z : ℚ) : shift3 (x, y, z) = (0, y, x) := by
   simp [shift3]
@@ -239,7 +239,7 @@ theorem shift3_moves_atom_off_its_line (c : ℚ) : shift3 (1, 0, 0) ≠ c • (1
 theorem shift3_no_pair_signal (u v : ℚ × ℚ × ℚ)
     (hu : u = (1, 0, 0) ∨ u = (0, 1, 0) ∨ u = (0, 0, 1))
     (hv : v = (1, 0, 0) ∨ v = (0, 1, 0) ∨ v = (0, 0, 1)) :
-    pairSignal (LinearMap.fst : ℚ × ℚ × ℚ →ₗ[ℚ] ℚ) shift3 u v = 0 := by
+    pairSignal (LinearMap.fst ℚ ℚ (ℚ × ℚ)) shift3 u v = 0 := by
   rcases hu with rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl <;>
     norm_num [pairSignal, shift3, LinearMap.prod_apply]
 

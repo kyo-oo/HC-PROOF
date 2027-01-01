@@ -170,7 +170,7 @@ is `+7`. -/
 theorem sevenRead_coefficients (P : ℕ → ℤ) :
     sevenRead P = 7 * P 0 - 3 * P 1 - 4 * P 2 - 4 * P 9 + 4 * P 11 - 3 * P 18 + 3 * P 19 := by
   unfold sevenRead mixedRead
-  norm_num
+  ring
   ring
 
 theorem sixRead_coefficients (P : ℕ → ℤ) :

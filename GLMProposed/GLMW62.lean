@@ -84,6 +84,7 @@ theorem glmZeroInputs_zeroCycleClassData (V : SmoothProjectiveComplexScheme) :
 
 /-- At every nonempty world the canonical family of `glmZeroInputs` fails
 `GSTHypothesis`: weight `0`, the nonzero fundamental class, the zero class map. -/
+set_option maxHeartbeats 4000000 in
 theorem glmZeroInputs_not_GSTHypothesis (V : SmoothProjectiveComplexScheme)
     (hne : Nonempty ↥(glmAnalytification V).space) :
     ¬ GSTHypothesis (canonicalGenuineFamilyOf glmZeroInputs) :=

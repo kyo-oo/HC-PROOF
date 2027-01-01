@@ -54,6 +54,36 @@ def Stopped (x : ℕ → F) (n : ℕ) : Prop :=
 
 /-! ### The past -/
 
+/-- A nonzero vector of a rational vector space is seen by some linear functional. -/
+theorem exists_functional_ne_zero {M : Type*} [AddCommGroup M] [Module ℚ M] {z : M}
+    (hz : z ≠ 0) : ∃ φ : M →ₗ[ℚ] ℚ, φ z ≠ 0 := by
+  classical
+  let b := Module.Free.chooseBasis ℚ M
+  have hr : b.repr z ≠ 0 := fun h => hz (b.repr.map_eq_zero_iff.mp h)
+  have hs : (b.repr z).support.Nonempty := Finsupp.support_nonempty_iff.mpr hr
+  let i := hs.choose
+  have hi : (b.repr z) i ≠ 0 := Finsupp.mem_support_iff.mp hs.choose_spec
+  refine ⟨(Finsupp.lapply i).comp b.repr.toLinearMap, ?_⟩
+  simp only [LinearMap.comp_apply, Finsupp.lapply_apply]
+  exact hi
+
+/-- A vector outside a rational submodule `K` is seen by a functional that kills `K`. -/
+theorem exists_functional_vanishing_on {M : Type*} [AddCommGroup M] [Module ℚ M]
+    (K : Submodule ℚ M) {α : M} (hα : α ∉ K) :
+    ∃ q : M →ₗ[ℚ] ℚ, (∀ z ∈ K, q z = 0) ∧ q α ≠ 0 := by
+  classical
+  have h0 : (Submodule.Quotient.mk K α : M ⧸ K) ≠ 0 := by
+    rw [Submodule.Quotient.mk_eq_zero]
+    exact hα
+  obtain ⟨φ, hφ⟩ := exists_functional_ne_zero (M := M ⧸ K) h0
+  refine ⟨φ.comp (Submodule.mkQ K), ?_, ?_⟩
+  · intro z hz
+    have hz0 : (Submodule.Quotient.mk K z : M ⧸ K) = 0 :=
+      Submodule.Quotient.mk_eq_zero.mpr hz
+    rw [LinearMap.comp_apply, Submodule.mkQ_apply, hz0, map_zero]
+  · rw [LinearMap.comp_apply, Submodule.mkQ_apply]
+    exact hφ
+
 theorem past_mono (x : ℕ → F) {i j : ℕ} (h : i ≤ j) : past x i ≤ past x j := by
   apply Submodule.span_mono
   rintro _ ⟨k, hk, rfl⟩
@@ -66,10 +96,9 @@ theorem past_zero (x : ℕ → F) : past x 0 = ℚ ∙ x 0 := by
     have hj0 : j = 0 := by omega
     rw [hj0]
     exact Submodule.mem_span_singleton_self _
-  · apply Submodule.span_le.2
-    intro v hv
-    obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hv
-    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨0, le_rfl, rfl⟩)
+  · rw [Submodule.span_le]
+    rintro _ rfl
+    exact Submodule.subset_span ⟨0, le_rfl, rfl⟩
 
 theorem past_lt_past (x : ℕ → F) {i : ℕ} (h : x (i+1) ∉ past x i) : past x i < past x (i+1) :=
   lt_of_le_not_ge (past_mono x (Nat.le_succ i))
@@ -88,7 +117,7 @@ theorem past_succ (x : ℕ → F) (i : ℕ) : past x (i+1) = past x i ⊔ ℚ �
   · apply sup_le
     · apply Submodule.span_mono
       rintro _ ⟨j, hj, rfl⟩
-      exact ⟨j, Nat.succ_le_succ hj, rfl⟩
+      exact ⟨j, hj.trans (Nat.le_succ i), rfl⟩
     · intro v hv
       obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hv
       exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i+1, le_rfl, rfl⟩)
@@ -116,7 +145,7 @@ theorem finrank_past_eq (x : ℕ → F) (h0 : x 0 ≠ 0) {n : ℕ} (hf : Fresh x
           rw [past_zero x, finrank_span_singleton h0]
       | succ i =>
           haveI : FiniteDimensional ℚ (past x (i+1)) :=
-            Submodule.finiteDimensional_of_le ((past_mono x (Nat.le_succ i)).trans hU)
+            Submodule.finiteDimensional_of_le hU
           have prev : Module.finrank ℚ (past x i) = i + 1 :=
             ih i (Nat.lt_succ_self i) (by omega)
           have hlt : past x i < past x (i+1) := past_lt_past x (hf i (by omega))
@@ -208,7 +237,7 @@ theorem krylov_eq_past (x : ℕ → F) (n : ℕ) (T : F →ₗ[ℚ] F)
           have hKpast : past x i ≤ K := by
             apply Submodule.span_le.2
             rintro _ ⟨j, hj, rfl⟩
-            exact ih j (by omega) (by omega) hj
+            exact ih j (by omega) (by omega)
           have hne : q ≠ 0 := by
             intro e
             apply l i (by omega)
@@ -235,7 +264,7 @@ theorem cyclic_iff_finrank (x : ℕ → F) (n : ℕ) (T : F →ₗ[ℚ] F) (h0 :
   · intro h
     rw [eq] at h
     have h2 : Module.finrank ℚ (past x n) = Module.finrank ℚ U := by rw [h]
-    exact hrank.trans h2
+    exact h2.symm.trans hrank
   · intro h
     rw [eq]
     exact Submodule.eq_of_le_of_finrank_eq hU (by rw [hrank]; exact h.symm)
@@ -255,8 +284,8 @@ theorem stopped_state (x : ℕ → F) (n : ℕ) (T : F →ₗ[ℚ] F) (h0 : x 0 
   have hPn : past x n ≠ U := fun e => hα (by rw [e]; exact hαU)
   have hlt : past x n < U := lt_of_le_of_ne hU hPn
   have eq := krylov_eq_past x n T r l (stop T r)
-  obtain ⟨q, hq, hker⟩ := Submodule.exists_le_ker_of_notMem hα
-  have blind : ∀ v ∈ past x n, q v = 0 := fun v hv => LinearMap.mem_ker.mp (hker hv)
+  obtain ⟨q, hq0, hq⟩ := exists_functional_vanishing_on (past x n) hα
+  have blind : ∀ v ∈ past x n, q v = 0 := hq0
   refine ⟨q, ?_, ?_, hq, ?_, ?_⟩
   · intro j
     refine blind _ ?_

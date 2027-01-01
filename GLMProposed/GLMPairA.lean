@@ -23,20 +23,20 @@ namespace GLMPairA
 abbrev P := MvPolynomial (Fin 2) ℚ
 
 /-- GLM-proposed: the forced variable x (the owner's `x 0` at n = 1). -/
-def x : P := MvPolynomial.X 0
+noncomputable def x : P := MvPolynomial.X 0
 
 /-- GLM-proposed: the residual variable y. -/
-def y : P := MvPolynomial.X 1
+noncomputable def y : P := MvPolynomial.X 1
 
 /-- GLM-proposed: the affine line x = a.  `line 1` and `line (-1)` are the generators of the
 two sign ideals of the owner's forced-two algebra at n = 1, a 0 = 1, u 0 = 1/2. -/
-def line (a : ℚ) : P := x - MvPolynomial.C a
+noncomputable def line (a : ℚ) : P := x - MvPolynomial.C a
 
 /-- GLM-proposed: the residual component, the line y = 0. -/
-def residual : P := y
+noncomputable def residual : P := y
 
 /-- GLM-proposed: the prefix polynomial (a cubic). -/
-def prefix : P := x ^ 2 * y - y
+noncomputable def prefixPoly : P := x ^ 2 * y - y
 
 /-! ### 1. The prefix is the product of the two forced components and the residual -/
 
@@ -50,14 +50,14 @@ lemma line_neg_one : line (-1 : ℚ) = x + 1 := by
   ring
 
 /-- GLM-proposed: the prefix polynomial is forced × forced × residual. -/
-theorem prefix_factorization : prefix = line 1 * line (-1) * residual := by
+theorem prefix_factorization : prefixPoly = line 1 * line (-1) * residual := by
   rw [line_one, line_neg_one]
-  unfold prefix residual
+  unfold prefixPoly residual
   ring
 
 /-- GLM-proposed: the prefix ideal is the product of the three component ideals. -/
 theorem prefix_ideal_eq_product :
-    Ideal.span {prefix} = Ideal.span {line 1} * Ideal.span {line (-1)} * Ideal.span {residual} := by
+    Ideal.span {prefixPoly} = Ideal.span {line 1} * Ideal.span {line (-1)} * Ideal.span {residual} := by
   rw [Ideal.span_singleton_mul_span_singleton, Ideal.span_singleton_mul_span_singleton,
     prefix_factorization]
 
@@ -66,14 +66,14 @@ theorem prefix_ideal_eq_product :
 /-- GLM-proposed: the difference of two lines is a constant. -/
 lemma line_sub_line (a b : ℚ) : line a - line b = MvPolynomial.C (b - a) := by
   unfold line
-  rw [← MvPolynomial.C_sub]
+  rw [MvPolynomial.C_sub]
   ring
 
 /-- GLM-proposed: two distinct lines x = a and x = b are comaximal in Q[x, y]. -/
 theorem lines_coprime {a b : ℚ} (hab : a ≠ b) :
     IsCoprime (Ideal.span {line a}) (Ideal.span {line b}) := by
   have key : MvPolynomial.C (b - a)⁻¹ * (line a - line b) = 1 := by
-    rw [line_sub_line, ← MvPolynomial.C_mul, inv_mul_cancel₀ (show b - a ≠ 0 by linarith),
+    rw [line_sub_line, ← MvPolynomial.C_mul, inv_mul_cancel₀ (sub_ne_zero.mpr hab.symm),
       MvPolynomial.C_1]
   apply Ideal.isCoprime_iff_exists.mpr
   refine ⟨MvPolynomial.C (b - a)⁻¹ * line a, Ideal.mem_span_singleton'.mpr ⟨_, rfl⟩,
@@ -248,16 +248,16 @@ lemma monomial_x2y : MvPolynomial.X (0 : Fin 2) ^ 2 * MvPolynomial.X 1
 
 /-- GLM-proposed: the total degree of x^2 y is 3. -/
 lemma x2y_totalDegree :
-    (MvPolynomial.X (0 : Fin 2) ^ 2 * MvPolynomial.X 1).totalDegree = 3 := by
+    (MvPolynomial.X (0 : Fin 2) ^ 2 * (MvPolynomial.X 1 : P)).totalDegree = 3 := by
   rw [monomial_x2y, MvPolynomial.totalDegree_monomial _ (one_ne_zero), sum_x2y]
 
 /-- GLM-proposed: the prefix has the class of a cubic. -/
-theorem prefix_totalDegree : prefix.totalDegree = 3 := by
+theorem prefix_totalDegree : prefixPoly.totalDegree = 3 := by
   have h := MvPolynomial.totalDegree_add_eq_left_of_totalDegree_lt
     (p := MvPolynomial.X (0 : Fin 2) ^ 2 * MvPolynomial.X 1) (q := -(MvPolynomial.X 1))
     (by rw [MvPolynomial.totalDegree_neg, MvPolynomial.totalDegree_X, x2y_totalDegree]; norm_num)
   rw [x2y_totalDegree] at h
-  unfold prefix x y
+  unfold prefixPoly x y
   rw [sub_eq_add_neg]
   exact h
 
@@ -270,7 +270,7 @@ theorem cls_components : cls (line 1) = 1 ∧ cls (line (-1)) = 1 ∧ cls residu
   ⟨line_one_totalDegree, line_neg_one_totalDegree, residual_totalDegree⟩
 
 /-- GLM-proposed: the class of the prefix is the sum of the three component classes. -/
-theorem cls_prefix : cls prefix = cls (line 1) + cls (line (-1)) + cls residual := by
+theorem cls_prefix : cls prefixPoly = cls (line 1) + cls (line (-1)) + cls residual := by
   have h1 := line_one_totalDegree
   have h2 := line_neg_one_totalDegree
   have h3 := residual_totalDegree

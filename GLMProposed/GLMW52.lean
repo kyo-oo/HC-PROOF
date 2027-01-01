@@ -54,7 +54,7 @@ abstract weight-`p` Hodge fibre, `push e p` the abstract pushforward along an en
 unpacked form of `GeometricPushforwardNaturality` (its cohomological operator is a field of a
 structure, hence existentially quantified). -/
 structure AbstractSpineLaws (cl : ∀ p, C p →ₗ[ℚ] H p) (Hodge : ∀ p, Submodule ℚ (H p))
-    (push : End → ∀ p, C p →ₗ[ℚ] C p) (succ : ∀ p, C p →ₗ[ℚ] C (p + 1)) where
+    (push : End → ∀ p, C p →ₗ[ℚ] C p) (succ : ∀ p, C p →ₗ[ℚ] C (p + 1)) : Prop where
   /-- Law 1: algebraic ⇒ Hodge. -/
   algebraic_is_hodge : ∀ (p : ℕ) (Z : C p), cl p Z ∈ Hodge p
   /-- Law 2: pushforward naturality (the operator is existential). -/
@@ -115,8 +115,8 @@ theorem exists_extension_of_kernel_stable {Cp Hp : Type*} [AddCommGroup Cp] [Mod
     intro Z
     show (LinearMap.ker f).liftQ ψ hk
         ((LinearMap.quotKerEquivRange f).symm.toLinearMap ⟨f Z, LinearMap.mem_range_self f Z⟩) = ψ Z
-    rw [LinearEquiv.coe_toLinearMap, LinearMap.quotKerEquivRange_symm_apply_image]
-    exact Submodule.liftQ_apply ψ Z
+    rw [LinearEquiv.coe_toLinearMap, LinearMap.quotKerEquivRange_symm_apply_image,
+      Submodule.liftQ_apply]
   obtain ⟨P, hP⟩ := LinearMap.exists_extend φ
   refine ⟨P, fun Z => ?_⟩
   calc ψ Z = φ ⟨f Z, LinearMap.mem_range_self f Z⟩ := (hφ Z).symm
@@ -137,7 +137,7 @@ theorem pushforward_naturality_iff_kernelStable (cl : ∀ p, C p →ₗ[ℚ] H p
     rw [hP Z, hZ, map_zero]
   · intro hK
     obtain ⟨P, hP⟩ := exists_extension_of_kernel_stable (cl p) (LinearMap.comp (cl p) A)
-      (fun Z hZ => hK Z hZ)
+      (fun Z hZ => by rw [LinearMap.comp_apply]; exact hK Z hZ)
     exact ⟨P, fun Z => hP Z⟩
 
 /-- **LAWS 3 + 4 ARE EXACTLY GRADED KERNEL STABILITY.**  A graded pair with native side `S`
@@ -153,7 +153,7 @@ theorem principalCutPair_iff_kernelStable (cl : ∀ p, C p →ₗ[ℚ] H p) (p :
     rw [← hT, T.cycleClass_natural Z, hZ, map_zero]
   · intro hK
     obtain ⟨P, hP⟩ := exists_extension_of_kernel_stable (cl p)
-      (LinearMap.comp (cl (p + 1)) S) (fun Z hZ => hK Z hZ)
+      (LinearMap.comp (cl (p + 1)) S) (fun Z hZ => by rw [LinearMap.comp_apply]; exact hK Z hZ)
     exact ⟨⟨S, P, fun Z => hP Z⟩, rfl⟩
 
 /-- **LAW 5 IS FREE UNDER LAW 1 AT THE NEXT WEIGHT.**  Composing any naturality operator with a
@@ -168,7 +168,7 @@ theorem exists_hodgePreserving_principalCutPair (cl : ∀ p, C p →ₗ[ℚ] H p
     ∃ T : GradedPair cl p (p + 1), T.cycleOperator = S ∧
       ∀ alpha : H p, T.cohomologyOperator alpha ∈ Hodge (p + 1) := by
   obtain ⟨P, hP⟩ := exists_extension_of_kernel_stable (cl p)
-    (LinearMap.comp (cl (p + 1)) S) (fun Z hZ => hS Z hZ)
+    (LinearMap.comp (cl (p + 1)) S) (fun Z hZ => by rw [LinearMap.comp_apply]; exact hS Z hZ)
   obtain ⟨Q, hQ⟩ := (LinearMap.range (cl p)).exists_isCompl
   let proj : H p →ₗ[ℚ] H p := (LinearMap.range (cl p)).projection Q hQ
   have hproj_left : ∀ Z : C p, proj (cl p Z) = cl p Z := fun Z =>
@@ -204,7 +204,7 @@ theorem abstractSpineLaws_of (cl : ∀ p, C p →ₗ[ℚ] H p) (Hodge : ∀ p, S
         (pushforward_naturality_iff_kernelStable cl p (push e p)).mpr (h2 p e)
       principalCutPair := T
       principalCutPair_native := hTn
-      principalCut_hodge := hTh }
+      principalCut_hodge := fun p alpha _ => hTh p alpha }
 
 /-- **WHAT THE FIVE LAWS PIN DOWN.**  The five spine laws hold for `cl` iff: every class is
 Hodge (law 1); `ker (cl p)` is stable under every abstract pushforward (law 2); and `ker (cl p)`
@@ -253,28 +253,39 @@ namespace GLMW5_2
 bigrading at every weight (`stashBigrading`, the `(⊤, ⊥, …, ⊥)` bigrading), the zero
 cycle-class map, and the zero spine.  It is a term of `ClassicalG0Inputs`: the type of the input
 record does not exclude it. -/
+noncomputable def degenerateDatum (V : SmoothProjectiveComplexScheme) :
+    HodgeBigradedBettiData V :=
+  canonicalGenuineHodgeDataOf g0A_analytification_unconditional
+    (fun V p =>
+      stashBigrading (RationalSingularCohomology (g0A_analytification_unconditional V) (2 * p)) (2 * p))
+    (fun _ _ => 0) V
+
 noncomputable def degenerateInputs : ClassicalG0Inputs where
   analytification := g0A_analytification_unconditional
-  hodgeBigrading := fun V p => stashBigrading _ (2 * p)
+  hodgeBigrading := fun V p =>
+    stashBigrading (RationalSingularCohomology (g0A_analytification_unconditional V) (2 * p)) (2 * p)
   cycleClass := fun _ _ => 0
-  spine := by
-    intro V
-    show GeometricCycleClassSpine V
-      (zeroCycleClassData (canonicalGenuineHodgeDataOf _ _ _ V))
-    exact zeroCycleClassSpine _
+  spine := fun V => zeroCycleClassSpine (degenerateDatum V)
+
+/-- The canonical family of `degenerateInputs` is its own zero-cycle-class erasure
+(definitional; the same reduction as `GSTDegenerateFamilyRefutation.zeroCycleClassData_degenerateFamily`). -/
+theorem zeroCycleClassData_degenerateInputs (V : SmoothProjectiveComplexScheme) :
+    zeroCycleClassData (canonicalGenuineFamilyOf degenerateInputs V) =
+      canonicalGenuineFamilyOf degenerateInputs V := rfl
 
 /-- **THE TARGET FAILS AT THE DEGENERATE RECORD.**  At every world whose honest analytification
 is nonempty, the weight-`0` orbit law fails for `degenerateInputs`: the weight-`0` rational Hodge
 fibre is all of `H⁰` for any Hodge data (`rationalHodgeSubspace_eq_top_of_degree_zero`), the
 fundamental component class is nonzero (`arbitraryFundamentalClass_ne_zero`), and the zero
 cycle-class map has no nonzero class in its range (`noOrbitLawForZeroCycleClass`). -/
+set_option maxHeartbeats 4000000 in
 theorem not_GSTHypothesis_degenerateInputs (V : SmoothProjectiveComplexScheme)
     (hne : Nonempty ↥(g0A_analytification_unconditional V).space) :
     ¬ GSTHypothesis (canonicalGenuineFamilyOf degenerateInputs) := by
   intro h
   have hlaw : NativeGSTSingleFoldOrbitLaw V
       (zeroCycleClassData (canonicalGenuineFamilyOf degenerateInputs V)) := by
-    show NativeGSTSingleFoldOrbitLaw V (canonicalGenuineFamilyOf degenerateInputs V)
+    rw [zeroCycleClassData_degenerateInputs]
     exact h V
   exact noOrbitLawForZeroCycleClass _ 0
     (arbitraryFundamentalClass V (g0A_analytification_unconditional V))

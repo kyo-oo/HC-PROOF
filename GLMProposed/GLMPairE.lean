@@ -73,9 +73,9 @@ native-seed statement is the nonvanishing of the class. -/
 theorem nativeSeedAt_of_nonzero_class (inp : ClassicalG0Inputs)
     (V : SmoothProjectiveComplexScheme) (p : Nat) (Z : codimensionCycles V.X p)
     (hZ : (canonicalGenuineFamilyOf inp V).cycleClass p Z ≠ 0) :
-    NativeSeedAt inp V p :=
-  (⟨Z, canonical_algebraic_is_hodge inp V p Z, hZ⟩ :
-    ∃ Z : codimensionCycles V.X p, _ ∧ _)
+    NativeSeedAt inp V p := by
+  refine ⟨Z, ?_, hZ⟩
+  exact canonical_algebraic_is_hodge inp V p Z
 
 /-- GLM-PROPOSED.  THE SMALLEST LEMMA turning the native source construction into a native
 seed at (V, p).  `D` is the owner's datum (`GSTOwnerNativeSource.OwnerSourceDatum`) with its
@@ -113,10 +113,12 @@ theorem native_seed_of_factored_read (inp : ClassicalG0Inputs)
       rfl
     have hzero : ev ((canonicalGenuineFamilyOf inp V).cycleClass p (D.Z j)) i =
         (0 : Fin c → ℚ) i := by
-      rw [h0, map_zero]
+      have e : (canonicalGenuineFamilyOf inp V).cycleClass p (D.Z j) =
+          (0 : RationalSingularCohomology (inp.analytification V) (2 * p)) := h0
+      rw [e, map_zero]
     exact hcl (hi.trans hzero)
-  exact (⟨D.Z j, canonical_algebraic_is_hodge inp V p (D.Z j), hclass⟩ :
-    ∃ Z : codimensionCycles V.X p, _ ∧ _)
+  refine ⟨D.Z j, ?_, hclass⟩
+  exact canonical_algebraic_is_hodge inp V p (D.Z j)
 
 /-! ## §2 The every-weight quantifier structure -/
 
@@ -171,7 +173,7 @@ theorem nativeSeedLaw_of_inputs (inp : ClassicalG0Inputs) (h : NativeSeedLawInpu
   intro V p htriv
   obtain ⟨Hs, inst, c, D, ⟨ev, hev⟩, ⟨j, i, hne⟩, hZ⟩ := h V p htriv
   haveI := inst
-  exact native_seed_of_factored_read inp V p D ⟨ev, hev⟩ j i hne hZ
+  exact @native_seed_of_factored_read inp V p Hs inst c D ⟨ev, hev⟩ j i hne hZ
 
 /-! ## §3 What the target asks at (V, p), and what a seed does not give -/
 
@@ -198,7 +200,8 @@ seed".  The seed's only constraint is `seed_hodge` (membership in U); no nonzero
 condition is imposed on it by the target. -/
 theorem orbit_law_at_weight_iff_certificate_at_some_seed
     (V : SmoothProjectiveComplexScheme) (H : HodgeBigradedBettiData V) (p : Nat) :
-    NativeGSTSingleFoldOrbitLaw V H p ↔ CertificateAtSomeSeed V H p := by
+    (∃ C : RealizedCorrespondenceKrylovCertificate V H p, C.IsKrylovCyclic) ↔
+      CertificateAtSomeSeed V H p := by
   constructor
   · intro h
     obtain ⟨C, hcyc⟩ := h
@@ -231,14 +234,14 @@ theorem seed_class_ne_zero_of_cyclic {V : SmoothProjectiveComplexScheme}
       Submodule ℚ (ClassicalHodgeFiber V H p)) = ⊥ :=
     le_antisymm
       (Submodule.span_le.2
-        (by rintro x ⟨n, rfl⟩; exact Submodule.mem_bot.2 (horbit n)))
+        (by rintro x ⟨n, rfl⟩; exact Submodule.mem_bot.mp (horbit n)))
       bot_le
   have hcyc' : (Submodule.span ℚ (Set.range C.hodgeOrbit) :
       Submodule ℚ (ClassicalHodgeFiber V H p)) = ⊤ := hcyc
   have hx : ∀ x ∈ (⊤ : Submodule ℚ (ClassicalHodgeFiber V H p)), x = 0 :=
-    Submodule.eq_bot_iff.1 (hcyc'.trans hspan.symm)
+    Submodule.eq_bot_iff.mp (hcyc'.trans hspan.symm)
   obtain ⟨x, y, hxy⟩ := htriv.exists_pair_ne
-  exact hxy ((hx x (Submodule.mem_top x)).trans (hx y (Submodule.mem_top y)).symm)
+  exact hxy ((hx x Submodule.mem_top).trans (hx y Submodule.mem_top).symm)
 
 /-- GLM-PROPOSED.  At a weight with nontrivial Hodge fibre the target yields the native
 seed: the certificate's `seedCycle`.  The seed statement discards `word`, `word_hodge` and
@@ -249,8 +252,8 @@ theorem nativeSeedAt_of_orbit_law (inp : ClassicalG0Inputs)
     (htriv : Nontrivial (ClassicalHodgeFiber V (canonicalGenuineFamilyOf inp V) p)) :
     NativeSeedAt inp V p := by
   obtain ⟨C, hcyc⟩ := h p
-  exact (⟨C.seedCycle, C.seed_hodge, seed_class_ne_zero_of_cyclic C hcyc htriv⟩ :
-    ∃ Z : codimensionCycles V.X p, _ ∧ _)
+  refine ⟨C.seedCycle, ?_, seed_class_ne_zero_of_cyclic C hcyc htriv⟩
+  exact C.seed_hodge
 
 end GLMPairE
 
