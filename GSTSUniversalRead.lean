@@ -177,4 +177,139 @@ theorem whole_chart [FiniteDimensional ℚ (ClassicalHodgeFiber V H p)]
 
 #print axioms chart
 #print axioms whole_chart
+
+/-! ## Pull the joint test back to an actual native cycle -/
+
+/-- Place one class in the i-th slot of the simultaneous test. -/
+def slot (i : Fin n) : E →ₗ[ℚ] (Fin n → E) where
+  toFun y j := if j = i then y else 0
+  map_add' a b := by
+    funext j
+    by_cases h : j = i <;> simp [h]
+  map_smul' t a := by
+    funext j
+    by_cases h : j = i <;> simp [h]
+
+theorem split_slots (F : (Fin n → E) →ₗ[ℚ] ℚ) (w : Fin n → E) :
+    F w = ∑ i : Fin n, F (slot H p i (w i)) := by
+  have hw : (∑ i : Fin n, slot H p i (w i)) = w := by
+    funext j
+    simp [Finset.sum_apply,slot]
+  rw [← map_sum,hw]
+
+/-- A native cycle depends linearly on the intended output class y.
+Its coefficients are evaluations of the one fixed test F. -/
+def fluxCycle (F : (Fin n → E) →ₗ[ℚ] ℚ) : E →ₗ[ℚ] Z :=
+  ∑ i : Fin n, (F.comp (slot H p i)).smulRight (z i)
+
+theorem pull_apply (F : (Fin n → E) →ₗ[ℚ] ℚ) (y : E) :
+    fluxCycle H p z F y = ∑ i : Fin n, F (slot H p i y) • z i := by
+  unfold fluxCycle
+  rw [LinearMap.sum_apply]
+  rfl
+
+/-- The same cycle works for every input probe, chosen after the cycle. -/
+theorem reciprocity (F : (Fin n → E) →ₗ[ℚ] ℚ) (y : E) (r : E →ₗ[ℚ] ℚ) :
+    r (H.cycleClass p (fluxCycle H p z F y)) =
+      F (readout H p z (r.smulRight y)) := by
+  rw [pull_apply,map_sum,map_sum,split_slots H p F]
+  apply Finset.sum_congr rfl
+  intro i _
+  simp only [readout,LinearMap.smulRight_apply,map_smul,smul_eq_mul]
+  exact mul_comm _ _
+
+/-- Exact action on the fluxCycle whenever each of the finitely many bank
+responses lies on the output line. No global rank condition on A. -/
+theorem line_action (F : (Fin n → E) →ₗ[ℚ] ℚ) (y : E) (A : Module.End ℚ E)
+    (line : ∀ i, A (H.cycleClass p (z i)) ∈ Submodule.span ℚ {y}) :
+    A (H.cycleClass p (fluxCycle H p z F y)) = F (readout H p z A) • y := by
+  rw [pull_apply,map_sum,map_sum,split_slots H p F,Finset.sum_smul]
+  apply Finset.sum_congr rfl
+  intro i _
+  obtain ⟨t,ht⟩ := Submodule.mem_span_singleton.mp (line i)
+  change t • y = A (H.cycleClass p (z i)) at ht
+  simp only [readout,map_smul,← ht,smul_eq_mul,smul_smul]
+  rw [mul_comm]
+
+#print axioms reciprocity
+#print axioms line_action
+
+/-- A nonzero native class, independent of the output direction, defeated
+by every realized word whose bank responses all hit that line. -/
+structure SilentLine (B c : Z) (g : E →ₗ[ℚ] ℚ) : Prop where
+  output : H.cycleClass p c ∈ U ∧ H.cycleClass p c ≠ 0
+  unitRead : g (H.cycleClass p B) = 1
+  zeroRead : g (H.cycleClass p c) = 0
+  outside : H.cycleClass p B ∉ Submodule.span ℚ {H.cycleClass p c}
+  killed : ∀ W : RealizedCorrespondenceWord V H p,
+    (∀ i, (realizedWordPair W).cohomologyOperator (H.cycleClass p (z i)) ∈
+      Submodule.span ℚ {H.cycleClass p c}) →
+    (realizedWordPair W).cohomologyOperator (H.cycleClass p B) = 0
+
+theorem extract_cycle (b c : Z) (g : E →ₗ[ℚ] ℚ) (F : (Fin n → E) →ₗ[ℚ] ℚ)
+    (h : Blocked H p z b c g F) :
+    SilentLine H p z (fluxCycle H p z F (H.cycleClass p c)) c g := by
+  let B := fluxCycle H p z F (H.cycleClass p c)
+  have one : g (H.cycleClass p B) = 1 :=
+    (reciprocity H p z F (H.cycleClass p c) g).trans h.active
+  have zero : g (H.cycleClass p c) = 0 := by
+    have sq := h.squareClass (H.cycleClass p B)
+    simp only [transferPair,LinearMap.smulRight_apply,one,one_smul] at sq
+    exact (smul_eq_zero.mp sq).resolve_right h.output.2
+  refine ⟨h.output,one,zero,?_,?_⟩
+  · intro hin
+    obtain ⟨t,ht⟩ := Submodule.mem_span_singleton.mp hin
+    have he := congrArg g ht
+    change g (t • H.cycleClass p c) = g (H.cycleClass p B) at he
+    rw [map_smul,zero,smul_zero,one] at he
+    exact zero_ne_one he
+  · intro W line
+    rw [line_action H p z F _ _ line,h.silent W,zero_smul]
+
+/-- The geometric handoff requires only point identities. Agreement on
+the rest of the ambient cohomology is irrelevant. -/
+theorem probe_zero (B c : Z) (g : E →ₗ[ℚ] ℚ) (h : SilentLine H p z B c g)
+    (r : E →ₗ[ℚ] ℚ) (W : RealizedCorrespondenceWord V H p)
+    (atoms : ∀ x : CodimensionPoint V.X p,
+      (realizedWordPair W).cohomologyOperator (H.cycleClass p (codimensionPointCycle V.X p x)) =
+      r (H.cycleClass p (codimensionPointCycle V.X p x)) • H.cycleClass p c) :
+    r (H.cycleClass p B) = 0 := by
+  let A := (realizedWordPair W).cohomologyOperator
+  let D := r.smulRight (H.cycleClass p c)
+  have sub : LinearMap.range (H.cycleClass p) ≤ LinearMap.ker (A - D) := by
+    apply atoms_cover V p (H.cycleClass p)
+    intro x
+    rw [LinearMap.mem_ker,LinearMap.sub_apply]
+    exact sub_eq_zero.mpr (atoms x)
+  have act (a : Z) : A (H.cycleClass p a) = r (H.cycleClass p a) • H.cycleClass p c := by
+    have he := LinearMap.mem_ker.mp (sub ⟨a,rfl⟩)
+    rw [LinearMap.sub_apply] at he
+    exact sub_eq_zero.mp he
+  have killed : A (H.cycleClass p B) = 0 := by
+    apply h.killed W
+    intro i
+    exact Submodule.mem_span_singleton.mpr ⟨r (H.cycleClass p (z i)),(act (z i)).symm⟩
+  rw [act] at killed
+  exact (smul_eq_zero.mp killed).resolve_right h.output.2
+
+/-- The pulse bank precedes the choice of B and c. If neither a cyclic
+certificate nor an outside Hodge class is returned, a single native
+input is killed by all words landing in the selected line on that bank. -/
+theorem native_alternative [FiniteDimensional ℚ (ClassicalHodgeFiber V H p)]
+    [FiniteDimensional ℚ (LinearMap.range (H.cycleClass p))] :
+    ∃ z : Fin dA → Z, Bank H p z ∧
+      ((∃ C : RealizedCorrespondenceKrylovCertificate V H p, C.IsKrylovCyclic) ∨
+      (∃ α : ClassicalHodgeFiber V H p, α.val ∉ LinearMap.range (H.cycleClass p)) ∨
+      ∃ (B c : Z) (g : E →ₗ[ℚ] ℚ), SilentLine H p z B c g) := by
+  obtain ⟨pulses,hp,caseSplit⟩ := whole_chart H p
+  refine ⟨pulses,hp,?_⟩
+  rcases caseSplit with ok|miss|⟨b,c,g,F,h⟩
+  · exact Or.inl ok
+  · exact Or.inr (Or.inl miss)
+  · exact Or.inr (Or.inr ⟨_,c,g,extract_cycle H p pulses b c g F h⟩)
+
+#print axioms extract_cycle
+#print axioms probe_zero
+#print axioms native_alternative
+
 end GSTSConstructionField.QuantaFlux.UniversalRead
