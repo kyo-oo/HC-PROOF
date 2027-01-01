@@ -2792,6 +2792,7 @@ roots = [
   "GLMProposed.GLMW51", "GLMProposed.GLMW52", "GLMProposed.GLMW62",
   "GLMProposed.GLMJanW11", "GLMProposed.GLMJanW12", "GLMProposed.GLMJanW13",
   "GLMProposed.GLMJanW14", "GLMProposed.GLMJanW16", "GLMProposed.GLMJanAcceptance",
+  "GLMProposed.GLMS37W02",
 ]
 
 # GLM (January closure): owner modules that GLM-PROPOSED files import but that no

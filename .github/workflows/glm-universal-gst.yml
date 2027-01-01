@@ -87,7 +87,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        file: [GLMPairA, GLMPairB, GLMPairW3B, GLMPairW3C, GLMPairW3D, GLMW53, GLMJanW12, GLMJanW13, GLMJanW14]
+        file: [GLMPairA, GLMPairB, GLMPairW3B, GLMPairW3C, GLMPairW3D, GLMW53, GLMJanW12, GLMJanW13, GLMJanW14, GLMS37W02]
     steps:
       - uses: actions/checkout@v5
       - name: Restore pinned Lean toolchain
@@ -139,7 +139,7 @@ jobs:
     timeout-minutes: 330
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 8
       matrix:
         target: [GLMRulingFold, GLMProposed.GLMPairC, GLMProposed.GLMPairD, GLMProposed.GLMPairE, GLMProposed.GLMPairW3A, GLMProposed.GLMPairW3Atk, GLMProposed.GLMW51, GLMProposed.GLMW52, GLMProposed.GLMW62, GLMProposed.GLMJanW11, GLMProposed.GLMJanW16, GLMProposed.GLMJanAcceptance]
     steps:

@@ -35,7 +35,7 @@ import GSTCanonicalGenuineFamily
 import GSTGeometricRealizationStage2G
 
 open AlgebraicGeometry
-open GSTProjectiveOverC GSTGeometricRealizationStage2F GSTGeometricRealizationStage2G
+open GSTProjectiveOverC GSTGeometricRealizationStage2D GSTGeometricRealizationStage2F GSTGeometricRealizationStage2G
 open GSTClassicalHodgeExactClayStatement GSTStratificationGate GSTCanonicalGenuineFamily
 open GSTHodgeProofSpine GSTHodgeSingleHypothesisConditional
 
@@ -43,35 +43,19 @@ namespace GLMJanAcceptance
 
 /-! ## Separating functionals (Mathlib only) -/
 
-/-- A nonzero vector of a rational vector space is seen by some linear functional. -/
-theorem exists_functional_ne_zero {M : Type*} [AddCommGroup M] [Module ℚ M] {z : M}
-    (hz : z ≠ 0) : ∃ φ : M →ₗ[ℚ] ℚ, φ z ≠ 0 := by
-  classical
-  let b := Module.Free.chooseBasis ℚ M
-  have hr : b.repr z ≠ 0 := fun h => hz (b.repr.map_eq_zero_iff.mp h)
-  have hs : (b.repr z).support.Nonempty := Finsupp.support_nonempty_iff.mpr hr
-  let i := hs.choose
-  have hi : (b.repr z) i ≠ 0 := Finsupp.mem_support_iff.mp hs.choose_spec
-  refine ⟨(Finsupp.lapply i).comp b.repr.toLinearMap, ?_⟩
-  simp only [LinearMap.comp_apply, Finsupp.lapply_apply]
-  exact hi
-
-/-- A vector outside a rational submodule `K` is seen by a functional that kills `K`. -/
+/-- A vector outside a rational submodule `K` is seen by a functional that kills `K`.
+This is Mathlib's `Submodule.exists_dual_map_eq_bot_of_notMem`: it returns a functional
+`q` with `q α ≠ 0` and `K.map q = ⊥`, hence `q z = 0` on `K`. (Same idiom as the owner's
+`GSTRelativeGramTrace.lean` and `GSTNativeComplexAxisContact.lean`.) -/
 theorem exists_functional_vanishing_on {M : Type*} [AddCommGroup M] [Module ℚ M]
     (K : Submodule ℚ M) {α : M} (hα : α ∉ K) :
     ∃ q : M →ₗ[ℚ] ℚ, (∀ z ∈ K, q z = 0) ∧ q α ≠ 0 := by
-  classical
-  have h0 : (Submodule.Quotient.mk K α : M ⧸ K) ≠ 0 := by
-    rw [Submodule.Quotient.mk_eq_zero]
-    exact hα
-  obtain ⟨φ, hφ⟩ := exists_functional_ne_zero (M := M ⧸ K) h0
-  refine ⟨φ.comp (Submodule.mkQ K), ?_, ?_⟩
-  · intro z hz
-    have hz0 : (Submodule.Quotient.mk K z : M ⧸ K) = 0 :=
-      Submodule.Quotient.mk_eq_zero.mpr hz
-    rw [LinearMap.comp_apply, Submodule.mkQ_apply, hz0, map_zero]
-  · rw [LinearMap.comp_apply, Submodule.mkQ_apply]
-    exact hφ
+  obtain ⟨q, hqα, hqmap⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hα inferInstance
+  refine ⟨q, ?_, hqα⟩
+  intro z hz
+  have hmem : q z ∈ K.map q := ⟨z, hz, rfl⟩
+  rw [hqmap] at hmem
+  exact (Submodule.mem_bot ℚ).mp hmem
 
 /-! ## The January 5 acceptance target at one chart -/
 
@@ -148,7 +132,6 @@ theorem hodge_of_GSTHypothesis_canonical (inp : ClassicalG0Inputs)
 
 end GLMJanAcceptance
 
-#print axioms GLMJanAcceptance.exists_functional_ne_zero
 #print axioms GLMJanAcceptance.exists_functional_vanishing_on
 #print axioms GLMJanAcceptance.acceptanceTarget_iff_chartHodgeStatement
 #print axioms GLMJanAcceptance.acceptanceTarget_of_orbitLaw
