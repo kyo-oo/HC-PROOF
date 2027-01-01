@@ -195,7 +195,7 @@ def axisLetter (i j : Fin (n+1)) : RealizedFiniteClosedCorrespondence V H p :=
 
 local notation "z" => axisCycle σ c hc n V e p s grade
 local notation "L" => axisLetter σ c hc n V e baseEq inp p
-local notation "E" => RationalSingularCohomology (inp.analytification V) (2*p)
+local notation "E" => RationalSingularCohomology (HodgeBigradedBettiData.analytification H) (2*p)
 
 include drop in
 theorem unit_action (i j k : Fin (n+1)) :
@@ -229,9 +229,11 @@ theorem unit_action (i j k : Fin (n+1)) :
 
 #print axioms unit_action
 
-variable (j₀ : Fin (n+1)) (live : (H).cycleClass p (z j₀) ≠ 0)
+variable (j₀ : Fin (n+1))
+  (live : (canonicalGenuineFamilyOf inp V).cycleClass p
+    (axisCycle σ c hc n V e p s grade j₀) ≠ 0)
 
-include baseEq drop j₀ live in
+include baseEq grade drop j₀ live in
 theorem axes_independent :
     LinearIndependent ℚ (fun i : Fin (n+1) => (H).cycleClass p (z i)) := by
   apply Fintype.linearIndependent_iff.mpr
@@ -247,7 +249,7 @@ theorem axes_independent :
     · simp
   exact (smul_eq_zero.mp one).resolve_right live
 
-include baseEq drop j₀ live in
+include baseEq grade drop j₀ live in
 theorem axes_span [FiniteDimensional ℚ (U)] (bound : Module.finrank ℚ (U) ≤ n+1) :
     Submodule.span ℚ (Set.range (fun i => (H).cycleClass p (z i))) = U := by
   apply Submodule.eq_of_le_of_finrank_le
@@ -259,7 +261,7 @@ theorem axes_span [FiniteDimensional ℚ (U)] (bound : Module.finrank ℚ (U) �
     rw [size,Fintype.card_fin]
     exact bound
 
-include baseEq drop j₀ live in
+include baseEq grade drop j₀ live in
 /-- Independent axis routing compiles any Hodge-preserving map on the
 native range. The word is a finite sum of actual signed correspondences. -/
 theorem compile_axes [FiniteDimensional ℚ (U)] (bound : Module.finrank ℚ (U) ≤ n+1)
@@ -302,7 +304,7 @@ theorem compile_axes [FiniteDimensional ℚ (U)] (bound : Module.finrank ℚ (U)
       exact hp i
   exact ⟨W,all_cycles H p (z) bank _ T hW⟩
 
-include baseEq drop j₀ live in
+include baseEq grade drop j₀ live in
 /-- All reads, all output cycles, all native inputs. The scalar read is
 chosen before the word and needs no separate geometric realization. -/
 theorem every_read [FiniteDimensional ℚ (U)] (bound : Module.finrank ℚ (U) ≤ n+1)
@@ -320,7 +322,7 @@ theorem every_read [FiniteDimensional ℚ (U)] (bound : Module.finrank ℚ (U) �
 #print axioms compile_axes
 #print axioms every_read
 
-include baseEq drop j₀ live in
+include baseEq grade drop j₀ live in
 /-- The cyclic seed and the return requested for each pair (B,b) follow
 from any one nonzero axis class, whichever axis it is. -/
 theorem orbit_and_return [FiniteDimensional ℚ (U)] (bound : Module.finrank ℚ (U) ≤ n+1) :
@@ -343,7 +345,7 @@ theorem orbit_and_return [FiniteDimensional ℚ (U)] (bound : Module.finrank ℚ
   · intro B b hB
     obtain ⟨q,_,hit⟩ :=
       GSTClassicalHodgeAtomicAnnihilator.exists_linearFunctional_separating_submodule
-        (⊥ : Submodule ℚ E) ((H).cycleClass p B) (by simpa using hB)
+        (⊥ : Submodule ℚ E) ((H).cycleClass p B) (fun h => hB ((Submodule.mem_bot ℚ).mp h))
     let r := (q ((H).cycleClass p B))⁻¹ • q
     obtain ⟨W,eq⟩ := every_read σ c hc n V e baseEq inp p s grade drop j₀ live bound r b
     exact ⟨r,W,inv_mul_cancel₀ hit,eq⟩
