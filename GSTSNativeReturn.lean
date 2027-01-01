@@ -108,8 +108,8 @@ end
 section
 variable (inp : ClassicalG0Inputs) (V : SmoothProjectiveComplexScheme) (p : ℕ)
 local notation "H" => canonicalGenuineFamilyOf inp V
-local notation "E" => RationalSingularCohomology (H).analytification (2*p)
-local notation "U" => rationalHodgeSubspace ((H).hodgeBigrading p)
+local notation "E" => RationalSingularCohomology (inp.analytification V) (2*p)
+local notation "U" => rationalHodgeSubspace (inp.hodgeBigrading V p)
 local notation "Z" => codimensionCycles V.X p
 local notation "d" => Module.finrank ℚ (ClassicalHodgeFiber V H p)
 
@@ -177,4 +177,235 @@ theorem family_alternative (inp : ClassicalG0Inputs)
   exact (inspect_chart inp V p).resolve_right (fun h => bad ⟨V,p,h⟩)
 
 #print axioms family_alternative
+
+section TwoPoints
+
+variable {M : Type*} [AddCommGroup M] [Module ℚ M]
+
+/-- If two inputs and their sum keep their own lines, they have the same
+multiplier as soon as the first input is nonzero. -/
+theorem same_rate (T : Module.End ℚ M) (x y : M) (t : ℚ)
+    (hx : x ≠ 0) (ex : T x = t • x)
+    (ey : T y ∈ Submodule.span ℚ {y})
+    (es : T (x+y) ∈ Submodule.span ℚ {x+y}) : T y = t • y := by
+  classical
+  by_cases inside : y ∈ Submodule.span ℚ {x}
+  · obtain ⟨k,rfl⟩ := Submodule.mem_span_singleton.mp inside
+    rw [map_smul,ex,smul_comm]
+  obtain ⟨r,blind,see⟩ := exists_linearFunctional_separating_submodule _ _ inside
+  have rx : r x = 0 := blind x (Submodule.subset_span (Set.mem_singleton _))
+  obtain ⟨u,hu⟩ := Submodule.mem_span_singleton.mp ey
+  obtain ⟨v,hv⟩ := Submodule.mem_span_singleton.mp es
+  rw [map_add,ex,← hu,smul_add] at hv
+  have test := congrArg r hv
+  simp only [map_add,map_smul,rx,smul_zero,zero_add,smul_eq_mul] at test
+  have vu : v = u := mul_right_cancel₀ see test
+  subst v
+  have ut : u = t := by
+    have eq : (u-t) • x = 0 := by
+      rw [sub_smul,sub_eq_zero]
+      exact add_right_cancel hv
+    exact sub_eq_zero.mp ((smul_eq_zero.mp eq).resolve_right hx)
+  exact hu.symm.trans (by rw [ut])
+
+variable (V : SmoothProjectiveComplexScheme) (p : ℕ)
+  (cl : (codimensionCycles V.X p) →ₗ[ℚ] M)
+
+/-- Test one point or the reduced union of two points on X. A word which
+moves no such line is necessarily scalar on all native classes. -/
+theorem two_point_test (T : Module.End ℚ M) :
+    (∃ t : ℚ, ∀ a, T (cl a) = t • cl a) ∨
+    ∃ a : codimensionCycles V.X p, a ∈ pulseSet V p ∧ ReducedPair V p a ∧
+      T (cl a) ∉ Submodule.span ℚ {cl a} := by
+  classical
+  by_cases move : ∃ a : codimensionCycles V.X p, a ∈ pulseSet V p ∧ ReducedPair V p a ∧
+      T (cl a) ∉ Submodule.span ℚ {cl a}
+  · exact Or.inr move
+  left
+  let e := codimensionPointCycle V.X p
+  have stay (a : codimensionCycles V.X p) (ha : a ∈ pulseSet V p) (pair : ReducedPair V p a) :
+      T (cl a) ∈ Submodule.span ℚ {cl a} :=
+    Classical.byContradiction fun h => move ⟨a,ha,pair,h⟩
+  have atom (x : CodimensionPoint V.X p) :
+      T (cl (e x)) ∈ Submodule.span ℚ {cl (e x)} :=
+    stay _ (genuine_atom_mem V p x) (Or.inr ⟨x,Or.inl rfl⟩)
+  by_cases active : ∃ x : CodimensionPoint V.X p, cl (e x) ≠ 0
+  · obtain ⟨x,hx⟩ := active
+    obtain ⟨t,ht⟩ := Submodule.mem_span_singleton.mp (atom x)
+    have all (y : CodimensionPoint V.X p) : T (cl (e y)) = t • cl (e y) := by
+      by_cases h : x = y
+      · subst y
+        exact ht.symm
+      have joint := stay (e x + e y) (pair_pulse V p x y h)
+        (Or.inr ⟨x,Or.inr ⟨y,h,rfl⟩⟩)
+      rw [map_add] at joint
+      exact same_rate T _ _ t hx ht.symm (atom y) joint
+    let P := LinearMap.ker (T - t • LinearMap.id)
+    have sub : LinearMap.range cl ≤ P := by
+      apply atoms_cover V p cl
+      intro y
+      exact LinearMap.mem_ker.mpr (sub_eq_zero.mpr (all y))
+    refine ⟨t,fun a => ?_⟩
+    have eq := LinearMap.mem_ker.mp (sub ⟨a,rfl⟩)
+    rw [LinearMap.sub_apply] at eq
+    exact sub_eq_zero.mp eq
+  · have sub : LinearMap.range cl ≤ (⊥ : Submodule ℚ M) := by
+      apply atoms_cover V p cl
+      intro y
+      exact Submodule.mem_bot.mpr (Classical.byContradiction fun ne => active ⟨y,ne⟩)
+    refine ⟨0,fun a => ?_⟩
+    have eq : cl a = 0 := Submodule.mem_bot.mp (sub ⟨a,rfl⟩)
+    rw [eq,map_zero,smul_zero]
+
+#print axioms two_point_test
+end TwoPoints
+
+section Plane
+variable {M : Type*} [AddCommGroup M] [Module ℚ M]
+
+theorem plane_fill (U P : Submodule ℚ M) [FiniteDimensional ℚ U]
+    (small : Module.finrank ℚ U ≤ 2) (sub : P ≤ U)
+    (x y : M) (hx : x ∈ P) (hy : y ∈ P) (nz : x ≠ 0)
+    (off : y ∉ Submodule.span ℚ {x}) : P = U := by
+  let L := Submodule.span ℚ {x}
+  have lp : L ≤ P := by
+    apply Submodule.span_le.mpr
+    intro a ha
+    rw [Set.mem_singleton_iff] at ha
+    exact ha.symm ▸ hx
+  have step : L < P := lt_of_le_not_ge lp fun back => off (back hy)
+  have start : (⊥ : Submodule ℚ M) < L := by
+    refine lt_of_le_not_ge bot_le ?_
+    intro back
+    exact nz (Submodule.mem_bot.mp (back (Submodule.subset_span (Set.mem_singleton _))))
+  let _ : FiniteDimensional ℚ P := Submodule.finiteDimensional_of_le sub
+  let _ : FiniteDimensional ℚ L := Submodule.finiteDimensional_of_le lp
+  have h₁ := Submodule.finrank_lt_finrank_of_lt start
+  have h₂ := Submodule.finrank_lt_finrank_of_lt step
+  exact Submodule.eq_of_le_of_finrank_le sub (by omega)
+
+variable (inp : ClassicalG0Inputs) (V : SmoothProjectiveComplexScheme) (p : ℕ)
+local notation "H" => canonicalGenuineFamilyOf inp V
+local notation "U" => rationalHodgeSubspace (inp.hodgeBigrading V p)
+local notation "d" => Module.finrank ℚ (ClassicalHodgeFiber V H p)
+
+/-- In Hodge dimension at most two, every single realized correspondence
+either acts by one scalar on every native class or supplies the actual
+cyclic word with a seed of at most two points. -/
+theorem one_letter_plane [FiniteDimensional ℚ (ClassicalHodgeFiber V H p)] (small : d ≤ 2)
+    (R : RealizedFiniteClosedCorrespondence V H p) :
+    (∃ t : ℚ, ∀ a, R.cohomologyOperator ((H).cycleClass p a) = t • (H).cycleClass p a) ∨
+    ∃ C : RealizedCorrespondenceKrylovCertificate V H p,
+      C.word = [(1,R)] ∧ C.seedCycle ∈ pulseSet V p ∧
+      ReducedPair V p C.seedCycle ∧ C.IsKrylovCyclic := by
+  rcases two_point_test V p ((H).cycleClass p) R.cohomologyOperator with scalar|move
+  · exact Or.inl scalar
+  right
+  obtain ⟨a,ha,pair,off⟩ := move
+  let x := (H).cycleClass p a
+  let y := R.cohomologyOperator x
+  have nz : x ≠ 0 := by
+    intro e
+    apply off
+    change R.cohomologyOperator x ∈ Submodule.span ℚ {x}
+    rw [e,map_zero]
+    exact Submodule.zero_mem _
+  have full : LinearMap.range ((H).cycleClass p) = U :=
+    plane_fill (U) _ small (native_le inp V p) x y ⟨a,rfl⟩
+      ⟨R.geometry.nativeOperator p a,R.cycleClass_natural a⟩ nz off
+  let W : RealizedCorrespondenceWord V H p := [(1,R)]
+  have act : (realizedWordPair W).cohomologyOperator = R.cohomologyOperator := by
+    change (1 : ℚ) • R.cohomologyOperator + 0 = _
+    rw [one_smul,add_zero]
+  have keep : ∀ α : ClassicalHodgeFiber V H p,
+      (realizedWordPair W).cohomologyOperator α.val ∈ U := by
+    intro α
+    have hα : α.val ∈ LinearMap.range ((H).cycleClass p) := by
+      rw [full]
+      exact α.property
+    exact native_le inp V p (realizedWord_range_stable W _ hα)
+  let C : RealizedCorrespondenceKrylovCertificate V H p :=
+    ⟨W,keep,a,canonical_algebraic_is_hodge inp V p a⟩
+  refine ⟨C,rfl,ha,pair,?_⟩
+  let P := Submodule.span ℚ (Set.range C.hodgeOrbit)
+  have hp : P.map (U).subtype ≤ U := by
+    rintro _ ⟨b,_,rfl⟩
+    exact b.property
+  have x0 : (C.hodgeOrbit 0).val = x := rfl
+  have y1 : (C.hodgeOrbit 1).val = y := by
+    change (realizedWordPair W).cohomologyOperator x = R.cohomologyOperator x
+    rw [act]
+  have eq : P.map (U).subtype = U :=
+    plane_fill (U) _ small hp x y
+      ⟨C.hodgeOrbit 0,Submodule.subset_span ⟨0,rfl⟩,x0⟩
+      ⟨C.hodgeOrbit 1,Submodule.subset_span ⟨1,rfl⟩,y1⟩ nz off
+  apply top_unique
+  intro α _
+  have mem : α.val ∈ P.map (U).subtype := by
+    rw [eq]
+    exact α.property
+  obtain ⟨b,hb,eb⟩ := mem
+  exact (show b = α from Subtype.ext eb) ▸ hb
+
+#print axioms one_letter_plane
+
+/-- If the sum leaves a subspace, a letter in the list already leaves it. -/
+theorem leave (W : RealizedCorrespondenceWord V H p)
+    (x : RationalSingularCohomology (H).analytification (2*p))
+    (P : Submodule ℚ (RationalSingularCohomology (H).analytification (2*p)))
+    (off : (realizedWordPair W).cohomologyOperator x ∉ P) :
+    ∃ (t : ℚ) (R : RealizedFiniteClosedCorrespondence V H p),
+      (t,R) ∈ W ∧ R.cohomologyOperator x ∉ P := by
+  classical
+  induction W with
+  | nil => exact False.elim (off (Submodule.zero_mem P))
+  | cons a w ih =>
+    obtain ⟨q,R⟩ := a
+    by_cases h : R.cohomologyOperator x ∈ P
+    · have rest : (realizedWordPair w).cohomologyOperator x ∉ P := by
+        intro hw
+        exact off (Submodule.add_mem P (Submodule.smul_mem P q h) hw)
+      obtain ⟨t,S,mem,hit⟩ := ih rest
+      exact ⟨t,S,List.mem_cons_of_mem _ mem,hit⟩
+    · exact ⟨q,R,by simp,h⟩
+
+/-- At dimension two a cyclic word of arbitrary length compresses to
+one of its actual letters, with a whole one- or two-point seed. -/
+theorem compress_plane [FiniteDimensional ℚ (ClassicalHodgeFiber V H p)] (two : d = 2)
+    (C : RealizedCorrespondenceKrylovCertificate V H p) (cyclic : C.IsKrylovCyclic) :
+    ∃ (t : ℚ) (R : RealizedFiniteClosedCorrespondence V H p)
+      (D : RealizedCorrespondenceKrylovCertificate V H p),
+      (t,R) ∈ C.word ∧ D.word = [(1,R)] ∧ D.seedCycle ∈ pulseSet V p ∧
+      ReducedPair V p D.seedCycle ∧ D.IsKrylovCyclic := by
+  let x := (H).cycleClass p C.seedCycle
+  have off : (realizedWordPair C.word).cohomologyOperator x ∉ Submodule.span ℚ {x} := by
+    intro onLine
+    obtain ⟨t,ht⟩ := Submodule.mem_span_singleton.mp onLine
+    have eigen : C.hodgeOperator C.seed = t • C.seed := Subtype.ext ht.symm
+    let L := Submodule.span ℚ {C.seed}
+    have orbit (j : ℕ) : C.hodgeOrbit j ∈ L := by
+      induction j with
+      | zero => exact Submodule.subset_span (Set.mem_singleton _)
+      | succ j ih =>
+        obtain ⟨s,hs⟩ := Submodule.mem_span_singleton.mp ih
+        change C.hodgeOperator (C.hodgeOrbit j) ∈ L
+        rw [← hs,map_smul,eigen]
+        exact Submodule.smul_mem _ _ (Submodule.smul_mem _ _ (Submodule.subset_span
+          (Set.mem_singleton _)))
+    have le : Submodule.span ℚ (Set.range C.hodgeOrbit) ≤ L := by
+      apply Submodule.span_le.mpr
+      rintro _ ⟨j,rfl⟩
+      exact orbit j
+    change Submodule.span ℚ (Set.range C.hodgeOrbit) = ⊤ at cyclic
+    rw [cyclic] at le
+    have small : d ≤ 1 := finrank_le_one_iff.mpr
+      ⟨C.seed,fun y => Submodule.mem_span_singleton.mp (le (show y ∈ (⊤ : Submodule ℚ (ClassicalHodgeFiber V H p)) from trivial))⟩
+    omega
+  obtain ⟨t,R,mem,hit⟩ := leave inp V p C.word x _ off
+  rcases one_letter_plane inp V p (le_of_eq two) R with ⟨s,scalar⟩|⟨D,word,ha,pair,ok⟩
+  · exact False.elim (hit (Submodule.mem_span_singleton.mpr ⟨s,(scalar C.seedCycle).symm⟩))
+  · exact ⟨t,R,D,mem,word,ha,pair,ok⟩
+
+#print axioms compress_plane
+end Plane
 end GSTSConstructionField.QuantaFlux.Return
