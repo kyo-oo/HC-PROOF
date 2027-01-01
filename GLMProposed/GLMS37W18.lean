@@ -72,7 +72,7 @@ theorem nondegenerate_iff_forall_probe (B : F →ₗ[ℚ] F →ₗ[ℚ] ℚ) :
 theorem pair_eq_vecMul_gram (B : F →ₗ[ℚ] F →ₗ[ℚ] ℚ) {k : ℕ} (v : Fin k → F)
     (c : Fin k → ℚ) (i : Fin k) :
     B (∑ j, c j • v j) (v i) = Matrix.vecMul c (gram B v) i := by
-  rw [map_sum, Finset.sum_apply]
+  rw [map_sum, LinearMap.sum_apply]
   show (∑ j, B (c j • v j) (v i)) = (∑ j, c j * B (v j) (v i))
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [map_smul, LinearMap.smul_apply, smul_eq_mul]
@@ -148,7 +148,7 @@ of a probe `w`. -/
 theorem detector_of_nondegenerate (B : F →ₗ[ℚ] F →ₗ[ℚ] ℚ) (hnd : PairingNondegenerate B)
     {u : F} (hu : u ≠ 0) : ∃ q : F →ₗ[ℚ] ℚ, q u ≠ 0 := by
   obtain ⟨w, hw⟩ := probe_of_nondegenerate B hnd hu
-  refine ⟨(LinearMap.applyₗ (R := ℚ) (M := F) (M₂ := F →ₗ[ℚ] ℚ) w).comp B, ?_⟩
+  refine ⟨LinearMap.flip B w, ?_⟩
   show B u w ≠ 0
   exact hw
 

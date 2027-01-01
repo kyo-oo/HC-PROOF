@@ -41,7 +41,10 @@ theorem transport_visible_of_unit_weight (π : E →ₗ[ℚ] F) (q : F →ₗ[�
   rw [transport_of_existing π q cl v c Z h]
   constructor
   · intro h0 h1; exact h0 (mul_eq_zero.2 (Or.inr h1))
-  · intro h1 h0; exact h1 (mul_eq_zero.1 h0).resolve_left hc
+  · intro h1 h0
+    rcases mul_eq_zero.1 h0 with h | h
+    · exact absurd h hc
+    · exact h1 h
 
 /-- (b) Weighted form ("weighted p-cycle"): the reading is the weighted sum of readings. -/
 theorem transport_of_weighted (π : E →ₗ[ℚ] F) (q : F →ₗ[ℚ] ℚ) (cl : C →ₗ[ℚ] F)

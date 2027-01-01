@@ -38,7 +38,7 @@ range.  Owner call shape: `GSTRelativeGramTrace.lean:102-109`
 theorem exists_detector_vanishing_on_range (cl : C →ₗ[ℚ] F) {α : F}
     (hα : α ∉ LinearMap.range cl) :
     ∃ f : F →ₗ[ℚ] ℚ, (∀ x ∈ LinearMap.range cl, f x = 0) ∧ f α ≠ 0 := by
-  obtain ⟨f, hmap, hfα⟩ :=
+  obtain ⟨f, hfα, hmap⟩ :=
     Submodule.exists_dual_map_eq_bot_of_notMem hα inferInstance
   refine ⟨f, fun x hx => ?_, hfα⟩
   have hmem : f x ∈ (LinearMap.range cl).map f := ⟨x, hx, rfl⟩

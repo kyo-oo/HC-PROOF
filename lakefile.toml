@@ -2813,6 +2813,14 @@ roots = [
   "GLMProposed.GLMS37W13",
   "GLMProposed.GLMS37W15",
   "GLMProposed.GLMS37W35",
+  "GLMProposed.GLMS37W14",
+  "GLMProposed.GLMS37W16",
+  "GLMProposed.GLMS37W25",
+  "GLMProposed.GLMS37W26",
+  "GLMProposed.GLMS37W27",
+  "GLMProposed.GLMS37W28",
+  "GLMProposed.GLMS37W29",
+  "GLMProposed.GLMS37W30",
 ]
 
 # GLM (January closure): owner modules that GLM-PROPOSED files import but that no
@@ -2825,6 +2833,7 @@ name = "GLMOwnerSupportLib"
 roots = [
   "GSTQuantaFluxClosure", "GSTHodgeWaveAllNGeometricLanding",
   "GSTNativeActualQFSL", "GSTHodgeWaveAllNHoleReadout",
+  "GSTHodgeGSTWaveGeometricCompiler", "GSTGraphV2WaveNShapeCompiler", "GSTHodgeWaveFiniteCyclicCompletion", "GSTGraphV2NativeCurvatureBirth", "GSTUniversalCodimensionTwoPrimitiveExtraction", "GSTGraphV2CMWaveFusion", "GSTGraphV2CMInfiniteCurvatureBridge", "GSTUniversalPrimitiveDivisorConstruction", "GSTGraphV2InformationRecovery", "GSTInfiniteTowerCurvatureCascade", "GSTUniversalLefschetzCurveCycles", "GSTFoldTowerSquare", "GSTFoldFourthOrderMemoryTower", "GSTFoldChainThirdOrderMemory", "GSTFoldMemoryTower",
 ]
 
 

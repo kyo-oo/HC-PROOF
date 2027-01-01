@@ -38,6 +38,7 @@ theorem span_le_singleton (cl : C →ₗ[ℚ] F) (h : F) (Z : ι → C)
   apply Submodule.span_le.mpr
   rintro y ⟨i, rfl⟩
   obtain ⟨a, ha⟩ := hZ i
+  show cl (Z i) ∈ ↑(ℚ ∙ h)
   rw [ha]
   exact Submodule.smul_mem _ a
     (Submodule.subset_span (Set.mem_singleton_iff.mpr rfl))

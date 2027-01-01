@@ -60,11 +60,10 @@ theorem w_top (p c : ℕ) (hc : c ≤ p) : w (p - c + c) c = ∑ j ∈ Finset.ra
 theorem w_example_p3_c2_l2 : w (3 - 2 + 2) 2 = 4 := by
   show w (3 - 2 + 2) (1 + 1) = 4
   rw [w_succ, w_one, Nat.choose_one_right]
-  omega
 
 /-- (e) The sign alternation: `(-1)^(p+1) = -(-1)^p`. -/
 theorem neg_one_pow_succ (p : ℕ) : (-1 : ℤ) ^ (p + 1) = -((-1 : ℤ) ^ p) := by
-  rw [pow_succ, mul_neg, one_mul]
+  rw [pow_succ, mul_neg, mul_one]
 
 /-- DOT writes the sign as `(-1)^(p-1)`; for `p ≥ 1` it equals `(-1)^(p+1)`. -/
 theorem sign_shift (p : ℕ) (hp : 1 ≤ p) : (-1 : ℤ) ^ (p - 1) = (-1 : ℤ) ^ (p + 1) := by

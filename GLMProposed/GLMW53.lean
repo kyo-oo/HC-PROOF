@@ -155,7 +155,7 @@ theorem finrank_past_eq (x : ℕ → F) (h0 : x 0 ≠ 0) {n : ℕ} (hf : Fresh x
           haveI : FiniteDimensional ℚ (ℚ ∙ x (i+1)) :=
             Submodule.finiteDimensional_of_le hsingle
           haveI : FiniteDimensional ℚ (past x i ⊔ (ℚ ∙ x (i+1))) :=
-            Submodule.finiteDimensional_of_le (sup_le h_i hsingle)
+            Submodule.finiteDimensional_of_le (sup_le (α := Submodule ℚ F) h_i hsingle)
           have prev : Module.finrank ℚ (past x i) = i + 1 :=
             ih i (Nat.lt_succ_self i) (by omega)
           have hlt : past x i < past x (i+1) := past_lt_past x (hf i (by omega))

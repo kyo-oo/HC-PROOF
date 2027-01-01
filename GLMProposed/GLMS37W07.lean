@@ -39,15 +39,19 @@ theorem only_one_component_survives (q : F →ₗ[ℚ] ℚ) (π : C →ₗ[ℚ] 
     (x : F) : q (pushMap π v c x) = c p x * q (π (v p)) := by
   rw [push_apply, map_sum, Finset.sum_eq_single p]
   · rw [map_smul, smul_eq_mul]
-  · intro i _ hi; rw [hq i hi, smul_zero, map_zero]
-  · intro h; exact absurd h (Finset.mem_univ p)
+  · intro i _ hi; rw [map_smul, smul_eq_mul, hq i hi, mul_zero]
+  · intro h; simp at h
 
 /-- (c) The reading is nonzero exactly when BOTH factors are nonzero. -/
 theorem read_needs_both_factors (q : F →ₗ[ℚ] ℚ) (π : C →ₗ[ℚ] F) (v : Fin (n + 1) → C)
     (c : Fin (n + 1) → F →ₗ[ℚ] ℚ) (p : Fin (n + 1)) (hq : ∀ i, i ≠ p → q (π (v i)) = 0)
     (x : F) : q (pushMap π v c x) ≠ 0 ↔ c p x ≠ 0 ∧ q (π (v p)) ≠ 0 := by
   rw [only_one_component_survives q π v c p hq x]
-  exact mul_ne_zero
+  constructor
+  · intro h
+    exact ⟨fun h0 => h (by rw [h0, zero_mul]), fun h0 => h (by rw [h0, mul_zero])⟩
+  · rintro ⟨h1, h2⟩
+    exact mul_ne_zero h1 h2
 
 end Push
 
