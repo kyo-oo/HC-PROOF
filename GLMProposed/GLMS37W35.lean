@@ -184,7 +184,7 @@ theorem shift_mem_U (hα : ∀ i j, e i (α j) = if i = j then 1 else 0)
     · rw [shift_apply_castSucc α e hα i]
       have hmem : α i.succ ∈ Submodule.span ℚ (Set.range α) :=
         Submodule.subset_span (Set.mem_range_self i.succ)
-      rw [hU]
+      rw [← hU]
       exact hmem
   · rw [map_zero]; exact Submodule.zero_mem U
   · intro x y _ _ hx hy; rw [map_add]; exact Submodule.add_mem _ hx hy
