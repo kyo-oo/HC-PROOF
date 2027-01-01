@@ -93,7 +93,7 @@ theorem coeff_det (w : ℕ → ℕ) (n : ℕ) :
   rw [Matrix.det_succ_row_zero,Fin.sum_univ_succ]
   simp only [coeff,Matrix.of_apply,Fin.cases_zero,Fin.cases_succ,
     if_true,Fin.val_zero,pow_zero,one_mul,mul_zero,zero_mul,
-    Finset.sum_const_zero,add_zero,Fin.succ_zero_eq_one,Fin.zero_succAbove]
+    Finset.sum_const_zero,add_zero]
   unfold receipt probes
   exact Matrix.det_mul_column (fun i : Fin n => (w i.val : ℚ))
     (Matrix.of fun i j : Fin n => f i.val ((fuse v f w n)^[j.val] z))
@@ -250,12 +250,371 @@ theorem recover_on_X (a : codimensionCycles V.X p) (ha : H.cycleClass p a ∈ U)
 
 #print axioms recover_on_X
 end GSTSConstructionField.QuantaFlux.Fusion
-fix('FundamentalClassWeightOne',[],{321:'    ((pointCycleProgram p cl).response (fun _ => ()) 1).2'})
-fix('C1FinitenessOwnerRoute',[
-('      (Z : ∀ q : ℕ, codimensionCycles (GSTQuadricWorld.quadricWorld m).X q),','      ∀ (Z : ∀ q : ℕ, codimensionCycles (GSTQuadricWorld.quadricWorld m).X q),'),
-('      (Z_A Z_B : codimensionCycles (GSTQuadricWorld.quadricWorld m).X m),','      ∀ (Z_A Z_B : codimensionCycles (GSTQuadricWorld.quadricWorld m).X m),'),
-('  infer_instance\n\n\n\n\n/-- **THE CONVERSION','  infer_instance\n\n/-- **THE CONVERSION')],{
-184:'    inferInstance',194:'  change FiniteDimensional ℚ (Fin (chartShape k).holes → ℚ)\n  infer_instance',195:'',196:'',197:'',
-351:'      (RationalSingularCohomology GSTTwelvePointHodgeData.twelvePointHodgeData.analytification (2 * 0)) :=',
-396:'      (RationalSingularCohomology (GSTFinitePointHodgeData.finitePointHodgeData N).analytification (2 * 0)) :=',
-408:'    exact GSTFinitePointHodgeData.zeroFiber_eq_top N'})
+
+namespace GSTSConstructionField.QuantaFlux.Fusion
+section
+set_option maxHeartbeats 4000000
+variable {H : Type*} [AddCommGroup H] [Module ℚ H]
+  (z : H) (v : ℕ → H) (f : ℕ → H →ₗ[ℚ] ℚ)
+
+def prior (n : ℕ) : Submodule ℚ H :=
+  Submodule.span ℚ {y | ∃ i < n, raw z v i = y}
+
+theorem prior_mono {n m : ℕ} (h : n ≤ m) : prior z v n ≤ prior z v m := by
+  apply Submodule.span_mono
+  rintro _ ⟨i,hi,rfl⟩
+  exact ⟨i,lt_of_lt_of_le hi h,rfl⟩
+
+theorem member {i m : ℕ} (h : i < m) : raw z v i ∈ prior z v m :=
+  Submodule.subset_span ⟨i,h,rfl⟩
+
+def controls (n : ℕ) : Prop :=
+  ∀ b : Fin n → ℚ, ∃ y ∈ prior z v n, ∀ i : Fin n, f i.val y = b i
+
+theorem incoming {n : ℕ} (h : controls z v f n) :
+    (table z v (probes f n)).det ≠ 0 := by
+  let D := table z v (probes f n)
+  let R : H →ₗ[ℚ] (Fin n → ℚ) := LinearMap.pi (probes f n)
+  have sub : prior z v n ≤ (LinearMap.range D.mulVecLin).comap R := by
+    apply Submodule.span_le.mpr
+    rintro _ ⟨i,hi,rfl⟩
+    change R (raw z v i) ∈ LinearMap.range D.mulVecLin
+    rw [Matrix.range_mulVecLin]
+    exact Submodule.subset_span ⟨⟨i,hi⟩,rfl⟩
+  have sur : Function.Surjective D.mulVec := by
+    intro b
+    obtain ⟨y,hy,eq⟩ := h b
+    have e : R y = b := funext eq
+    rw [← e]
+    exact sub hy
+  exact isUnit_iff_ne_zero.mp ((Matrix.isUnit_iff_isUnit_det D).mp
+    (Matrix.mulVec_surjective_iff_isUnit.mp sur))
+
+/-- Cancel all previous incoming reads on the most recent output.
+The difference is still native when the outputs are native. -/
+theorem pivot {n : ℕ} (h : controls z v f n) (fresh : raw z v n ∉ prior z v n) :
+    ∃ u ∈ prior z v (n+1), u ≠ 0 ∧ ∀ i < n, f i u = 0 := by
+  obtain ⟨y,hy,eq⟩ := h (fun i => f i.val (raw z v n))
+  refine ⟨raw z v n - y,Submodule.sub_mem _ (member z v (Nat.lt_succ_self _))
+    (prior_mono z v (Nat.le_succ _) hy),?_,?_⟩
+  · intro he
+    exact fresh ((sub_eq_zero.mp he).symm ▸ hy)
+  · intro i hi
+    rw [map_sub]
+    exact sub_eq_zero.mpr (eq ⟨i,hi⟩).symm
+
+theorem extend_controls {n : ℕ} (h : controls z v f n)
+    (u : H) (hu : u ∈ prior z v (n+1))
+    (blind : ∀ i < n, f i u = 0) (live : f n u ≠ 0) :
+    controls z v f (n+1) := by
+  intro b
+  obtain ⟨y,hy,eq⟩ := h (fun i => b i.castSucc)
+  let c := (b (Fin.last n) - f n y) / f n u
+  refine ⟨y + c • u,Submodule.add_mem _ (prior_mono z v (Nat.le_succ _) hy)
+    (Submodule.smul_mem _ _ hu),?_⟩
+  intro i
+  refine Fin.lastCases ?_ (fun j => ?_) i
+  · change f n (y + c • u) = b (Fin.last n)
+    rw [map_add,map_smul,smul_eq_mul,show c * f n u = b (Fin.last n) - f n y from
+      div_mul_cancel₀ _ live]
+    ring
+  · change f j.val (y + c • u) = b j.castSucc
+    rw [map_add,map_smul,blind j.val j.isLt,smul_zero,add_zero,eq j]
+
+theorem prior_update {n m : ℕ} (h : m ≤ n+1) (b : H) :
+    prior z (Function.update v n b) m = prior z v m := by
+  have e (i : ℕ) (hi : i < m) : raw z (Function.update v n b) i = raw z v i := by
+    cases i with
+    | zero => rfl
+    | succ j =>
+      exact Function.update_of_ne (show j ≠ n by omega) b v
+  unfold prior
+  congr 1
+  ext y
+  constructor
+  · rintro ⟨i,hi,rfl⟩
+    exact ⟨i,hi,(e i hi).symm⟩
+  · rintro ⟨i,hi,rfl⟩
+    exact ⟨i,hi,e i hi⟩
+
+variable (L : Module.End ℚ H → Prop)
+
+structure Train (n : ℕ) : Prop where
+  letters : ∀ i < n, L (letter v f i)
+  ready : ∀ m ≤ n, controls z v f m
+  fresh : ∀ i ≤ n, raw z v i ∉ prior z v i
+
+theorem append_fold {n : ℕ} (t : Train z v f L n)
+    (u : H) (hu : u ∈ prior z v (n+1)) (silent : ∀ i < n, f i u = 0)
+    (g : H →ₗ[ℚ] ℚ) (b : H) (auth : L (g.smulRight b))
+    (hit : g.smulRight b u ∉ prior z v (n+1)) :
+    Train z (Function.update v n b) (Function.update f n g) L (n+1) := by
+  let V := Function.update v n b
+  let F := Function.update f n g
+  have fv (i : ℕ) (hi : i < n) : F i = f i :=
+    Function.update_of_ne (Nat.ne_of_lt hi) _ _
+  have vv (i : ℕ) (hi : i < n) : V i = v i :=
+    Function.update_of_ne (Nat.ne_of_lt hi) _ _
+  have same (m : ℕ) (hm : m ≤ n) : controls z V F m := by
+    intro a
+    obtain ⟨y,hy,eq⟩ := t.ready m hm a
+    refine ⟨y,?_,fun i => ?_⟩
+    · unfold V
+      rw [prior_update z v (Nat.le_succ_of_le hm)]
+      exact hy
+    · rw [fv i.val (lt_of_lt_of_le i.isLt hm)]
+      exact eq i
+  have live : g u ≠ 0 := by
+    intro e
+    apply hit
+    rw [LinearMap.smulRight_apply,e,zero_smul]
+    exact Submodule.zero_mem _
+  change Train z V F L (n+1)
+  constructor
+  · intro i hi
+    rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hi) with lt|eq
+    · unfold letter
+      rw [fv i lt,vv i lt]
+      exact t.letters i lt
+    · subst i
+      simpa only [letter,F,V,Function.update_self] using auth
+  · intro m hm
+    rcases Nat.lt_or_eq_of_le hm with lt|eq
+    · exact same m (Nat.le_of_lt_succ lt)
+    · subst m
+      refine extend_controls z V F (same n le_rfl) u ?_ ?_ ?_
+      · unfold V
+        rw [prior_update z v le_rfl]
+        exact hu
+      · intro i hi
+        rw [fv i hi,silent i hi]
+      · simpa only [F,Function.update_self] using live
+  · intro i hi
+    unfold V
+    rw [prior_update z v hi]
+    rcases Nat.lt_or_eq_of_le hi with lt|eq
+    · have e : raw z (Function.update v n b) i = raw z v i := by
+        cases i with
+        | zero => rfl
+        | succ j => exact vv j (by omega)
+      rw [e]
+      exact t.fresh i (Nat.le_of_lt_succ lt)
+    · subst i
+      intro hb
+      have h : b ∈ prior z v (n+1) := by
+        simpa only [raw,Function.update_self] using hb
+      exact hit (Submodule.smul_mem _ (g u) h)
+
+/-- Either the train reaches the requested length or one nonzero
+pivot is trapped under every licensed rank-one action. -/
+theorem grow_train (hz : z ≠ 0) (budget : ℕ) :
+    ∃ (n : ℕ) (v : ℕ → H) (f : ℕ → H →ₗ[ℚ] ℚ),
+      Train z v f L n ∧ (n = budget ∨
+        ∃ u ∈ prior z v (n+1), u ≠ 0 ∧
+          ∀ (g : H →ₗ[ℚ] ℚ) (b : H), L (g.smulRight b) →
+            g.smulRight b u ∈ prior z v (n+1)) := by
+  classical
+  induction budget with
+  | zero =>
+    refine ⟨0,fun _ => 0,fun _ => 0,⟨by intros; omega,?_,?_⟩,Or.inl rfl⟩
+    · intro m hm
+      have : m = 0 := by omega
+      subst m
+      exact fun _ => ⟨0,Submodule.zero_mem _,fun i => Fin.elim0 i⟩
+    · intro i hi
+      have : i = 0 := by omega
+      subst i
+      simpa [raw,prior] using hz
+  | succ k ih =>
+    obtain ⟨n,V,F,t,stop⟩ := ih
+    rcases stop with eq|done
+    · subst k
+      obtain ⟨u,hu,hn,hb⟩ := pivot z V F (t.ready n le_rfl) (t.fresh n le_rfl)
+      by_cases stuck : ∀ (g : H →ₗ[ℚ] ℚ) (b : H), L (g.smulRight b) →
+          g.smulRight b u ∈ prior z V (n+1)
+      · exact ⟨n,V,F,t,Or.inr ⟨u,hu,hn,stuck⟩⟩
+      push Not at stuck
+      obtain ⟨g,b,auth,hit⟩ := stuck
+      exact ⟨n+1,_,_,append_fold z V F L t u hu hb g b auth hit,Or.inl rfl⟩
+    · exact ⟨n,V,F,t,Or.inr done⟩
+end
+
+section
+/-- A return from the second output interferes with the first letter.
+Both incoming reads see the seed. Unit repetition stalls at tick two. -/
+def coupled (t : ℚ) : Matrix (Fin 3) (Fin 3) ℚ :=
+  !![0,0,0; 1,0,1; t,t,0]
+
+def testVolume (t : ℚ) : ℚ :=
+  let z : Fin 3 → ℚ := ![1,0,0]
+  let u := (coupled t).mulVec z
+  let y := (coupled t).mulVec u
+  Matrix.det !![z 0, u 0, y 0; z 1, u 1, y 1; z 2, u 2, y 2]
+
+theorem volume_formula (t : ℚ) : testVolume t = t * (1-t) := by
+  simp [testVolume, coupled, Matrix.det_fin_three, Matrix.mulVec, dotProduct,Fin.sum_univ_succ]
+  ring
+
+theorem one_stalls_two_grows : testVolume 1 = 0 ∧ testVolume 2 = -2 := by
+  rw [volume_formula,volume_formula]
+  norm_num
+
+#print axioms one_stalls_two_grows
+end
+
+section
+open AlgebraicGeometry GSTProjectiveOverC GSTGeometricRealizationStage2D
+open GSTGeometricRealizationStage2F GSTGeometricRealizationStage2G
+open GSTClassicalHodgeFiberedCosmology GSTClassicalHodgeAtomicAnnihilator
+open GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra
+open GSTClassicalHodgeRealizedCorrespondenceKrylovFinale
+open GSTPermanentDivision.S
+set_option maxHeartbeats 6000000
+variable {V : SmoothProjectiveComplexScheme} (H : HodgeBigradedBettiData V) (p : ℕ)
+local notation "E" => RationalSingularCohomology H.analytification (2*p)
+local notation "U" => rationalHodgeSubspace (H.hodgeBigrading p)
+
+/-- Starting at any live native Hodge seed, construct one common word
+or a nonzero native cycle whose images under ALL licensed rank-one
+operators are invisible to the same missing-class detector. -/
+theorem word_or_native_trap [FiniteDimensional ℚ (ClassicalHodgeFiber V H p)]
+    (a : codimensionCycles V.X p) (ha : H.cycleClass p a ∈ U) (hz : H.cycleClass p a ≠ 0) :
+    (∃ C : RealizedCorrespondenceKrylovCertificate V H p,
+      C.seedCycle = a ∧ C.IsKrylovCyclic) ∨
+    ∃ (α : ClassicalHodgeFiber V H p) (q : E →ₗ[ℚ] ℚ) (b : codimensionCycles V.X p),
+      q α.val ≠ 0 ∧ H.cycleClass p b ∈ U ∧ H.cycleClass p b ≠ 0 ∧
+      q (H.cycleClass p b) = 0 ∧
+      ∀ (g : E →ₗ[ℚ] ℚ) (y : E), licensed H p (g.smulRight y) →
+        q (g.smulRight y (H.cycleClass p b)) = 0 := by
+  classical
+  let z := H.cycleClass p a
+  obtain ⟨n,v,f,t,stop⟩ := grow_train z (licensed H p) hz (Module.finrank ℚ U + 1)
+  obtain ⟨C,w,seed,_,_,inside⟩ :=
+    recover_on_X H p a ha v f n t.letters (fun m _ hm => incoming z v f (t.ready m hm))
+  by_cases ok : C.IsKrylovCyclic
+  · exact Or.inl ⟨C,seed,ok⟩
+  right
+  let P := Submodule.span ℚ (Set.range (fun j => (C.hodgeOrbit j).val))
+  have sub : prior z v (n+1) ≤ P := by
+    apply Submodule.span_le.mpr
+    rintro _ ⟨i,hi,rfl⟩
+    refine (Submodule.span_mono ?_) (inside i (Nat.le_of_lt_succ hi))
+    rintro _ ⟨j,rfl⟩
+    exact ⟨j.val,rfl⟩
+  have pin : P ≤ U := by
+    apply Submodule.span_le.mpr
+    rintro _ ⟨j,rfl⟩
+    exact (C.hodgeOrbit j).property
+  have cap (m : ℕ) (hm : m ≤ n) : m ≤ Module.finrank ℚ (prior z v m) := by
+    induction m with
+    | zero => exact Nat.zero_le _
+    | succ m ih =>
+      have lt : prior z v m < prior z v (m+1) :=
+        lt_of_le_not_ge (prior_mono z v (Nat.le_succ m))
+          (fun back => t.fresh m (Nat.le_of_succ_le hm)
+            (back (member z v (Nat.lt_succ_self m))))
+      let _ : FiniteDimensional ℚ (prior z v (m+1)) :=
+        Submodule.finiteDimensional_of_le
+          ((prior_mono z v (Nat.le_succ_of_le hm)).trans (sub.trans pin))
+      exact Nat.succ_le_of_lt (lt_of_le_of_lt (ih (Nat.le_of_succ_le hm))
+        (Submodule.finrank_lt_finrank_of_lt lt))
+  have bound : n ≤ Module.finrank ℚ U :=
+    (cap n le_rfl).trans (Submodule.finrank_mono
+      ((prior_mono z v (Nat.le_succ n)).trans (sub.trans pin)))
+  obtain ⟨u,hu,nonzero,stuck⟩ := stop.resolve_left
+    (Nat.ne_of_lt (Nat.lt_succ_of_le bound))
+  have native : P ≤ LinearMap.range (H.cycleClass p) := by
+    apply Submodule.span_le.mpr
+    rintro _ ⟨j,rfl⟩
+    exact ⟨C.nativeOrbit j,C.nativeOrbit_cycleClass j⟩
+  obtain ⟨b,hb⟩ := native (sub hu)
+  have missing : ∃ α : ClassicalHodgeFiber V H p, α.val ∉ P := by
+    let R := Submodule.span ℚ (Set.range C.hodgeOrbit)
+    have lift : P ≤ R.map (U).subtype := by
+      apply Submodule.span_le.mpr
+      rintro _ ⟨j,rfl⟩
+      exact ⟨C.hodgeOrbit j,Submodule.subset_span ⟨j,rfl⟩,rfl⟩
+    by_contra none
+    apply ok
+    apply top_unique
+    intro α _
+    have he : α.val ∈ P := Classical.byContradiction fun h => none ⟨α,h⟩
+    obtain ⟨y,hy,eq⟩ := lift he
+    exact (show y = α from Subtype.ext eq) ▸ hy
+  obtain ⟨α,out⟩ := missing
+  obtain ⟨q,blind,see⟩ := exists_linearFunctional_separating_submodule P _ out
+  refine ⟨α,q,b,see,?_⟩
+  rw [hb]
+  exact ⟨pin (sub hu),nonzero,blind _ (sub hu),
+    fun g y auth => blind _ (sub (stuck g y auth))⟩
+
+#print axioms word_or_native_trap
+
+open GSTClassicalHodgeCycleOperatorNaturality
+
+/-- If the detector still sees a native target, build an exact
+square-zero transfer on both sides of the cycle-class map. -/
+def transferPair (g : E →ₗ[ℚ] ℚ) (c : codimensionCycles V.X p) :
+    CycleClassOperatorPair V H p where
+  cycleOperator := (g.comp (H.cycleClass p)).smulRight c
+  cohomologyOperator := g.smulRight (H.cycleClass p c)
+  cycleClass_natural := by
+    apply LinearMap.ext
+    intro x
+    simp only [LinearMap.comp_apply,LinearMap.smulRight_apply,map_smul]
+
+/-- Failure splits into a class outside the native range, or an
+explicit square-zero map with no matching correspondence word. -/
+theorem failure_split [FiniteDimensional ℚ (ClassicalHodgeFiber V H p)]
+    (a : codimensionCycles V.X p) (ha : H.cycleClass p a ∈ U) (hz : H.cycleClass p a ≠ 0)
+    (fail : ¬ ∃ C : RealizedCorrespondenceKrylovCertificate V H p,
+      C.seedCycle = a ∧ C.IsKrylovCyclic) :
+    (∃ α : ClassicalHodgeFiber V H p, α.val ∉ LinearMap.range (H.cycleClass p)) ∨
+    ∃ (b c : codimensionCycles V.X p) (g : E →ₗ[ℚ] ℚ),
+      H.cycleClass p b ∈ U ∧ H.cycleClass p b ≠ 0 ∧
+      H.cycleClass p c ∈ U ∧ H.cycleClass p c ≠ 0 ∧
+      (transferPair H p g c).cycleOperator b = c ∧
+      (∀ x, (transferPair H p g c).cycleOperator
+        ((transferPair H p g c).cycleOperator x) = 0) ∧
+      (∀ x, (transferPair H p g c).cohomologyOperator
+        ((transferPair H p g c).cohomologyOperator x) = 0) ∧
+      ∀ W : RealizedCorrespondenceWord V H p,
+        (realizedWordPair W).cohomologyOperator ≠
+          (transferPair H p g c).cohomologyOperator := by
+  classical
+  obtain ⟨α,q,b,see,hb,nz,blind,trap⟩ :=
+    (word_or_native_trap H p a ha hz).resolve_left fail
+  by_cases native : α.val ∈ LinearMap.range (H.cycleClass p)
+  · right
+    obtain ⟨c,hc⟩ := native
+    have vc : q (H.cycleClass p c) ≠ 0 := by rw [hc]; exact see
+    have live : H.cycleClass p c ≠ 0 := fun e => vc (by rw [e,map_zero])
+    have inside : H.cycleClass p c ∈ U := by rw [hc]; exact α.property
+    obtain ⟨r,_,rb⟩ := exists_linearFunctional_separating_submodule
+      (⊥ : Submodule ℚ E) (H.cycleClass p b) (by simpa using nz)
+    let g := (r (H.cycleClass p b))⁻¹ •
+      (r - (r (H.cycleClass p c) / q (H.cycleClass p c)) • q)
+    have gb : g (H.cycleClass p b) = 1 := by
+      simp only [g,LinearMap.smul_apply,LinearMap.sub_apply,smul_eq_mul,blind,
+        mul_zero,sub_zero,inv_mul_cancel₀ rb]
+    have gc : g (H.cycleClass p c) = 0 := by
+      simp only [g,LinearMap.smul_apply,LinearMap.sub_apply,smul_eq_mul,
+        div_mul_cancel₀ _ vc,sub_self,mul_zero]
+    refine ⟨b,c,g,hb,nz,inside,live,?_,?_,?_,?_⟩
+    · simp only [transferPair,LinearMap.smulRight_apply,LinearMap.comp_apply,gb,one_smul]
+    · intro x
+      simp only [transferPair,LinearMap.smulRight_apply,LinearMap.comp_apply,map_smul,
+        gc,smul_zero,zero_smul]
+    · intro x
+      simp only [transferPair,LinearMap.smulRight_apply,map_smul,
+        gc,smul_zero,zero_smul]
+    · intro W hw
+      have ok : licensed H p (g.smulRight (H.cycleClass p c)) :=
+        ⟨⟨W,hw⟩,fun x _ => Submodule.smul_mem _ (g x) inside⟩
+      apply vc
+      simpa only [LinearMap.smulRight_apply,gb,one_smul] using trap g (H.cycleClass p c) ok
+  · exact Or.inl ⟨α,native⟩
+
+#print axioms failure_split
+end
+end GSTSConstructionField.QuantaFlux.Fusion
