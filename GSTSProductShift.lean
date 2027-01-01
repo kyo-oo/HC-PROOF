@@ -436,7 +436,9 @@ theorem native_projection :
     have sub : P ≤ LinearMap.ker (A - LinearMap.id) := by
       apply Submodule.span_le.mpr
       rintro _ ⟨i,rfl⟩
-      rw [LinearMap.mem_ker,LinearMap.sub_apply,LinearMap.id_apply,sub_eq_zero]
+      apply LinearMap.mem_ker.mpr
+      change A ((H).cycleClass p (z i)) - (H).cycleClass p (z i) = 0
+      apply sub_eq_zero.mpr
       unfold A
       rw [hW]
       exact diagonal_axis σ c hc n V e baseEq inp p s grade drop i
