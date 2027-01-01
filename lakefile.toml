@@ -2408,6 +2408,374 @@ roots = ["GSTNativeWaveIIExteriorBirth"]
 [[lean_lib]]
 name = "GSTNativeCenteredPatchBirthLib"
 roots = ["GSTNativeMarkedFirstJet", "GSTNativeMarkedFiniteJet", "GSTNativeCenteredPatchBirth"]
+
+[[lean_lib]]
+name = "GSTNativeCenteredPatchSeamLib"
+roots = ["GSTNativeCenteredPatchSeam"]
+
+[[lean_lib]]
+name = "GSTNativeCenteredPrimePatchLib"
+roots = ["GSTNativeCenteredPrimePatch"]
+
+[[lean_lib]]
+name = "GSTNativeJointWaveBoundaryLib"
+roots = ["GSTNativeJointWaveBoundary"]
+
+[[lean_lib]]
+name = "GSTNativeSharedUnitMultijetLib"
+roots = ["GSTNativeSharedUnitMultijet"]
+
+[[lean_lib]]
+name = "GSTNativeBilinearPrimePencilLib"
+roots = ["GSTNativeBilinearPrimePencil"]
+
+
+# Native exact original-X multi-axis support creation and verified local Jacobian dependency spine.
+[[lean_lib]]
+name = "GSTNativeMultiAxisBirthLib"
+roots = [
+  "GSTNativeActualAffineBilinear",
+  "GSTNativeActualHomogeneousLength",
+  "GSTNativeActualModelJets",
+  "GSTNativeActualNormalDimension",
+  "GSTNativeActualOffBankJets",
+  "GSTNativeActualPencilEquations",
+  "GSTNativeActualPointScalar",
+  "GSTNativeActualPrimeBank",
+  "GSTNativeActualSupportJet",
+  "GSTNativeAugmentedAxisCover",
+  "GSTNativeBilinearCenterSource",
+  "GSTNativeBilinearSupportCreation",
+  "GSTNativeCommonCoefficientModel",
+  "GSTNativeCommonMaskFamily",
+  "GSTNativeGeometricPerturbBank",
+  "GSTNativeGlobalPencilEncoder",
+  "GSTNativeGlobalPerturbBank",
+  "GSTNativeHomogeneousBilinearPencil",
+  "GSTNativeHomogeneousCutGeneration",
+  "GSTNativeLocalCutGeneration",
+  "GSTNativeModelJetCertificate",
+  "GSTNativeModelTangentBasis",
+  "GSTNativeMultiaxisSupportField",
+  "GSTNativeNormalDerivationRegularity",
+  "GSTNativeNormalizedGenerator",
+  "GSTNativePaddedPencilScreen",
+  "GSTNativePencilCoefficientModel",
+  "GSTNativePencilExactSupport",
+  "GSTNativePencilPointMatrices",
+  "GSTNativePhaseSupportFamily",
+  "GSTNativePointRankScreen",
+  "GSTNativePointTangentRank",
+  "GSTNativeProjectiveScalar",
+  "GSTNativePulseCycleAssembly",
+  "GSTNativeScreenedPencilEncoder",
+  "GSTNativeSevenAxisBirth",
+]
+
+
+# Native matching, tangent/vertical and actual critical contact transfer.
+[[lean_lib]]
+name = "GSTNativeTangentMatchingTransferLib"
+roots = [
+  "GSTNativeChosenTangentLift",
+  "GSTNativeCombinedTangentRows",
+  "GSTNativeCommonOpenDescent",
+  "GSTNativeCriticalProductExtraction",
+  "GSTNativeDetectorCyclePairing",
+  "GSTNativeFiniteChainCalibration",
+  "GSTNativeGeneralQuadraticPulse",
+  "GSTNativeMatchingTensor",
+  "GSTNativeMatchingWorld",
+  "GSTNativeRelativeDetectorDecomposition",
+  "GSTNativeSimultaneousSharpBank",
+  "GSTNativeSingularDetectorChain",
+  "GSTNativeVerticalPhasePulse",
+  "GSTNativeWeightedPrimitive",
+]
+
+
+# Exact full relative vertical ideal, residue and fixed-seam actual read.
+[[lean_lib]]
+name = "GSTNativeRelativeVerticalLib"
+roots = [
+  "GSTNativeRelativeVertical",
+  "GSTNativeRelativeVerticalResidue",
+  "GSTNativeHomogeneousVerticalPulse",
+  "GSTNativeFixedActualSeamRead",
+]
+
+
+# Genuine all-scalar phase extinction and finite projection for singular images.
+[[lean_lib]]
+name = "GSTNativeActualExtinctionProjectionLib"
+roots = [
+  "GSTNativeActualFiniteProjection",
+  "GSTNativeActualMixedBranchBank",
+  "GSTNativeActualMultiAxisExtinction",
+  "GSTNativeAllGradeBranchSelector",
+  "GSTNativeBasepointFreeExtension",
+  "GSTNativeFiniteProjectionLicense",
+  "GSTNativeGlobalProperCutAvoidance",
+  "GSTNativeIncidenceBranchBank",
+  "GSTNativeOrdinaryCutGrade",
+  "GSTNativeProjectionGlue",
+  "GSTNativeProperCutStep",
+  "GSTNativeScaledHomogeneousMap",
+  "GSTNativeSingularFiniteProjection",
+  "GSTNativeSupportIncidenceNavigation",
+]
+
+
+[[lean_lib]]
+name = "GSTNativeJan1DualFlagBarrierLib"
+roots = [
+  "GSTNativeFiniteEnvelopeSelection",
+  "GSTNativeDetectorBarrier",
+  "GSTNativeCriticalResidueCorrection",
+  "GSTNativeTailoredRootFracture",
+  "GSTNativeSharedSeamRead",
+  "GSTNativeDualFlagOrientation",
+  "GSTNativeDualBlockComponentQuotient",
+  "GSTNativeWeightedOverlapCore",
+  "GSTNativeCanonicalDiskClass",
+  "GSTNativeCriticalBarrierExtraction",
+  "GSTNativeActualCapPort",
+  "GSTNativeNormalizedDiskExistence",
+  "GSTNativeNormalClassUniqueness",
+  "GSTNativeActualCapNaturality",
+  "GSTNativeActualCapBoundaryBasis",
+]
+
+
+[[lean_lib]]
+name = "GSTNativeJan1CapCarrierDescentLib"
+roots = [
+  "GSTNativeActualBarrierTransport",
+  "GSTNativeJointSeamObstruction",
+  "GSTNativeBarycentricComplementRetraction",
+  "GSTNativeCanonicalPacketClass",
+  "GSTNativeActualRelativeCompression",
+  "GSTNativeActualComplementIntersection",
+  "GSTNativeBarycentricDeformationEquiv",
+  "GSTNativeJointSeamAcyclic",
+  "GSTNativeActualCapDifferential",
+  "GSTNativeActualCapCycleMap",
+  "GSTNativeActualUnionGradeSplit",
+  "GSTNativePolarKernelCarrierLift",
+  "GSTNativePolarKernelSplit",
+  "GSTNativeHodgeTangentType",
+  "GSTNativeActualJointSeam",
+  "GSTNativeProjectionRankEnvelope",
+  "GSTNativeActualCapCochainDescent",
+  "GSTNativeCubicNavigationClearance",
+  "GSTNativeActualCapHomology",
+  "GSTNativeActualCapPairing",
+  "GSTNativeActualCapHomologyNaturality",
+  "GSTNativeActualCapCarrierLift",
+  "GSTNativeActualCapClassNaturality",
+  "GSTNativeActualCapGysin",
+  "GSTNativeFiniteRootNavigation",
+]
+
+
+[[lean_lib]]
+name = "GSTNativeJan1DualGeometrySupplementLib"
+roots = [
+  "GSTNativeFilteredConeComparison",
+  "GSTNativeDualCapFlagGrouping",
+  "GSTNativeDualFlagBlockSets",
+  "GSTNativeRelativeDiskAbsoluteBarrier",
+  "GSTNativeNormalChartOverlapHomotopy",
+  "GSTNativeNormalChartDerivativeBound",
+  "GSTNativeNonlinearComplexOrientation",
+  "GSTNativeComplexOrientationPath",
+  "GSTNativeComplexSphereOrientation",
+]
+
+
+[[lean_lib]]
+name = "GSTNativeJan1LiteralFlagCapLib"
+roots = [
+  "GSTNativeMiddleFlagEnumeration",
+  "GSTNativeActualAffinePorts",
+  "GSTNativeActualBarycentricPorts",
+  "GSTNativeActualBarycentricCapFormula",
+  "GSTNativeActualAffineCone",
+]
+
+
+[[lean_lib]]
+name = "GSTNativeJan1DualMonodromyLib"
+roots = [
+  "GSTNativeActualBinaryCoverSmallness",
+  "GSTNativeActualChartRelativeExcision",
+  "GSTNativeActualDualRelativeFlag",
+  "GSTNativeActualLocalRelativeComparison",
+  "GSTNativeActualPuncturedBallRetraction",
+  "GSTNativeActualTopOrientationBank",
+  "GSTNativeAugmentedJoinContraction",
+  "GSTNativeAutomaticLocalExcision",
+  "GSTNativeBranchMonodromyOrbit",
+  "GSTNativeClosedCarrierCechContraction",
+  "GSTNativeCyclicHodgeFourierFirewall",
+  "GSTNativeGlobalNavigationCocycle",
+  "GSTNativeHighestSeamElimination",
+  "GSTNativeNodalChartJacobian",
+  "GSTNativeNodalPolynomialDerivative",
+  "GSTNativePartialCoverCollisionLength",
+  "GSTNativePartialCoverCompletedLength",
+  "GSTNativeRelativeChartQuotientEquiv",
+  "GSTNativeRelativeSheetChain",
+  "GSTNativeRelativeSmallChainExcisionCore",
+  "GSTNativeRelativeTraceZeroExtinction",
+  "GSTNativeTissueAreaLimit",
+  "GSTNativeTissueIntegration",
+  "GSTNativeTwoRulingGram",
+  "GSTNativeActualClosedCarrierExcision",
+  "GSTNativeActualClosedCarrierCocycle",
+  "GSTNativeActualClosedCarrierDetectorLocal",
+  "GSTNativeCechRelabel",
+  "GSTNativeDependentCechFace",
+  "GSTNativeDependentCechGrade",
+  "GSTNativeDependentCechLabels",
+  "GSTNativeIteratedSubdivisionNaturality",
+  "GSTNativeLocalSupportedCocycle",
+  "GSTNativeOrderedCechChains",
+]
+
+
+[[lean_lib]]
+name = "GSTNativeJan1CompactAvoidanceLib"
+roots = ["GSTNativeCompactCarrierHit"]
+
+
+[[lean_lib]]
+name = "GSTNativeJan1ActualPeriodCarrierLib"
+roots = [
+  "GSTNativeActualBoundaryReadObstruction",
+  "GSTNativeActualJetPreservingCut",
+  "GSTNativeActualNormalClassRead",
+  "GSTNativeActualUnionRelativeComparison",
+  "GSTNativeBlindGraphTangent",
+  "GSTNativeCompactFaceBank",
+  "GSTNativeCompactProjectedTrace",
+  "GSTNativeComplexAxisContact",
+  "GSTNativeMonogenicOrbitFactor",
+  "GSTNativeMultiPhaseProjector",
+  "GSTNativeMultiPhaseTrace",
+  "GSTNativeMultiRootTorsionGram",
+  "GSTNativeNormalTubeCancellation",
+  "GSTNativePhaseReturnCore",
+  "GSTNativePhaseReturnFirewall",
+  "GSTNativePhaseSliceContrast",
+  "GSTNativePhaseWordReturn",
+  "GSTNativeRankOneTissueMotion",
+  "GSTNativeRelativeReadPairingCore",
+  "GSTNativeRelativeSupportedPairing",
+  "GSTNativeTransverseParameterIncidence",
+  "GSTNativeTwistedPhaseGraphGram",
+  "GSTNativeUniformBoundaryHit",
+  "GSTNativeUniformFacePrism",
+  "GSTNativeUnionFundamentalCocycle",
+  "GSTNativeUnionFundamentalRead",
+  "GSTNativeVertexInterpolationBound",
+  "GSTNativeWhitneyPrependNormalization",
+  "GSTNativeAffineContactJets",
+  "GSTNativeFiniteContactJets",
+  "GSTNativeProperFamily",
+  "GSTNativeAmbientSeamHarmonicDescent",
+  "GSTNativeAntiGraphDfold",
+  "GSTNativeBranchedConductorPushout",
+  "GSTNativeComplexifiedCellAlgebra",
+  "GSTNativeContinuousPrefixPhase",
+  "GSTNativeDualSeamAnnihilation",
+  "GSTNativeFiniteJetSplitFirewall",
+  "GSTNativeGlobalSampleCut",
+  "GSTNativeHarmonicResidual",
+  "GSTNativePlaneMomentGrid",
+  "GSTNativeSheetWaveRectification",
+  "GSTNativeSignedRootMomentClosure",
+  "GSTNativeSplitBundleFlagWave",
+  "GSTNativeRootMomentSharpness",
+  "GSTNativeAlignedBranchPhaseWave",
+  "GSTNativeBinaryPhaseCode",
+  "GSTNativeCorrelatedPhaseTrace",
+  "GSTNativeFiniteLinearFormGrid",
+  "GSTNativeFiniteNavigationAmbient",
+  "GSTNativeFlagRankRectangle",
+  "GSTNativeFoldProjectionBudget",
+  "GSTNativeHankelMomentRecovery",
+  "GSTNativeIntegralWaveBudget",
+  "GSTNativeMixedNormalWinding",
+  "GSTNativePartialRamificationGate",
+  "GSTNativePrimitiveNeckBudget",
+  "GSTNativeSeamInformationBudget",
+  "GSTNativeSingularFiberGradeTransfer",
+  "GSTNativeSixPartialBranchGate",
+  "GSTNativeSymplecticTransvection",
+  "GSTNativeTorusDualGrade",
+  "GSTNativeTorusFiberShear",
+  "GSTNativeTorusPolarizedWave",
+  "GSTNativeWaveGraphDegree",
+  "GSTNativeAntideckFusion",
+  "GSTNativeAtomicMomentFirewall",
+  "GSTNativeBlowupGradeSplit",
+  "GSTNativeCharacterGramBank",
+  "GSTNativeCommonCurveGram",
+  "GSTNativeCyclicResidueExit",
+  "GSTNativeDegreeCenterSieve",
+  "GSTNativeDiffuseCutoffBudget",
+  "GSTNativeFreeCyclicCode",
+  "GSTNativeInducedTranslationOrbit",
+  "GSTNativeLocalMassTraffic",
+  "GSTNativeMixedWeightSquare",
+  "GSTNativeNegativeBankCompletion",
+  "GSTNativeOffTypeSeamBudget",
+  "GSTNativePairedSideRepair",
+  "GSTNativePencilMixedSeam",
+  "GSTNativePositiveShift",
+  "GSTNativeQuadraticPositiveSource",
+  "GSTNativeRationalGramCorrection",
+  "GSTNativeSeamRepairPacketBudget",
+  "GSTNativeSeparatorLowerTraffic",
+  "GSTNativeSevenSignCode",
+  "GSTNativeTightPacketExit",
+  "GSTNativeTraceSquareSchur",
+  "GSTNativeTrianglePrismFusion",
+  "GSTNativeUnorderedPhaseOrbit",
+  "GSTNativeActualProbeExit",
+  "GSTNativeAveragedMonodromyDiscard",
+  "GSTNativeBranchParitySignature",
+  "GSTNativeClusterDegreeRetraction",
+  "GSTNativeClusterDoubleBoundary",
+  "GSTNativeCompleteSectionLeading",
+  "GSTNativeCyclicPartialGram",
+  "GSTNativeCyclicSignatureGate",
+  "GSTNativeIntegralSectorContinuity",
+  "GSTNativeNewtonMomentStability",
+  "GSTNativePacketMarkovExit",
+  "GSTNativePhaseBalanceMatrix",
+  "GSTNativeResidualTrafficBound",
+  "GSTNativeRootProductCloseness",
+  "GSTNativeSharedReadKernel",
+  "GSTNativeSharedSectionGram",
+  "GSTNativeSharedSectionPolynomialRead",
+  "GSTNativeSignedMomentBalance",
+  "GSTNativeAlternateDeckReturn",
+  "GSTNativeGaussianPhaseGrid",
+  "GSTNativeGenericHankelRank",
+  "GSTNativeIncidenceWalshRead",
+  "GSTNativeIrrationalLeafDegree",
+  "GSTNativeIrreducibleResidueConstancy",
+  "GSTNativeLocalBirthTraffic",
+  "GSTNativeMultiPhaseCoverGram",
+  "GSTNativePhaseColorIdeal",
+  "GSTNativePhysicalGraphDual",
+  "GSTNativePhysicalPivotRepair",
+  "GSTNativeStandardMultiplicity",
+  "GSTNativeTangentChernWordBank",
+]
+
 # GLM (Session 036/037): the single-word obligation, abstract Mathlib-only lemmas,
 # the repo-typed ruling-fold instantiation, and the swarm's GLM-PROPOSED modules.
 [[lean_lib]]
@@ -2427,12 +2795,13 @@ roots = [
 ]
 
 # GLM (January closure): owner modules that GLM-PROPOSED files import but that no
-# owner library registered as a lake root (lake then fails with "unknown module
-# prefix"). Registering them here changes no owner library; it only lets `lake build`
-# resolve the imports so that the owner modules are compiled and audited by CI.
+# owner library registered as a lake root at the time of the merge base (lake then
+# fails with "unknown module prefix"). Registering them here changes no owner library;
+# it only lets `lake build` resolve the imports so that the owner modules are compiled
+# and audited by CI. GSTNativeActualPrimeBank is registered by the owner since 669910c7.
 [[lean_lib]]
 name = "GLMOwnerSupportLib"
 roots = [
   "GSTQuantaFluxClosure", "GSTHodgeWaveAllNGeometricLanding",
-  "GSTNativeActualQFSL", "GSTNativeActualPrimeBank",
+  "GSTNativeActualQFSL",
 ]
