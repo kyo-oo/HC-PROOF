@@ -1,0 +1,73 @@
+/- Exact 05:23 IST registry/axiom replay, base da374a4. -/
+import GSTNativeAlternateDeckReturn
+import GSTNativeGaussianPhaseGrid
+import GSTNativeGenericHankelRank
+import GSTNativeIncidenceWalshRead
+import GSTNativeIrrationalLeafDegree
+import GSTNativeIrreducibleResidueConstancy
+import GSTNativeLocalBirthTraffic
+import GSTNativeMultiPhaseCoverGram
+import GSTNativePhaseColorIdeal
+import GSTNativePhysicalGraphDual
+import GSTNativePhysicalPivotRepair
+import GSTNativeStandardMultiplicity
+import GSTNativeTangentChernWordBank
+
+#print axioms GSTNativeAlternateDeckReturn.conjugate_escape
+#print axioms GSTNativeAlternateDeckReturn.primitive_cross_return
+#print axioms GSTNativeAlternateDeckReturn.primitive_phase_contrast
+#print axioms GSTNativeGaussianPhaseGrid.four_point_zero
+#print axioms GSTNativeGaussianPhaseGrid.affine_pair_mixed
+#print axioms GSTNativeGaussianPhaseGrid.mixed_add
+#print axioms GSTNativeGaussianPhaseGrid.mixed_const_mul
+#print axioms GSTNativeGaussianPhaseGrid.mixed_moment
+#print axioms GSTNativeGaussianPhaseGrid.grid_normSq_le
+#print axioms GSTNativeGaussianPhaseGrid.sparse_column_bound
+#print axioms GSTNativeGaussianPhaseGrid.grid_vanishing
+#print axioms GSTNativeGaussianPhaseGrid.grid_nonzero
+#print axioms GSTNativeGenericHankelRank.finite_bank_uniform
+#print axioms GSTNativeGenericHankelRank.generic_threshold
+#print axioms GSTNativeIncidenceWalshRead.exact_eigenread
+#print axioms GSTNativeIncidenceWalshRead.exact_contrast_read
+#print axioms GSTNativeIncidenceWalshRead.flip_sum_zero
+#print axioms GSTNativeIrrationalLeafDegree.lattice_norm_gap
+#print axioms GSTNativeIrrationalLeafDegree.quotient_real_rational
+#print axioms GSTNativeIrrationalLeafDegree.gaussian_sqrt_two_gap
+#print axioms GSTNativeIrrationalLeafDegree.degree_lower_bound
+#print axioms GSTNativeIrrationalLeafDegree.paired_normalized_read
+#print axioms GSTNativeIrrationalLeafDegree.paired_read_error
+#print axioms GSTNativeIrreducibleResidueConstancy.irreducible_dvd_of_common_root
+#print axioms GSTNativeIrreducibleResidueConstancy.residue_constancy
+#print axioms GSTNativeLocalBirthTraffic.macro_exit
+#print axioms GSTNativeMultiPhaseCoverGram.shifted_kernel_zero
+#print axioms GSTNativeMultiPhaseCoverGram.tensor_kernel_zero
+#print axioms GSTNativePhaseColorIdeal.positive_power_into_cut
+#print axioms GSTNativePhaseColorIdeal.common_split
+#print axioms GSTNativePhaseColorIdeal.positive_read
+#print axioms GSTNativePhaseColorIdeal.negative_read
+#print axioms GSTNativePhaseColorIdeal.radical_phase_color
+#print axioms GSTNativePhysicalGraphDual.potential_pairing
+#print axioms GSTNativePhysicalGraphDual.divergence_conserved
+#print axioms GSTNativePhysicalGraphDual.read_le_half_defect
+#print axioms GSTNativePhysicalGraphDual.no_bounded_potential
+#print axioms GSTNativePhysicalGraphDual.actual_walk_boundary
+#print axioms GSTNativePhysicalGraphDual.actual_closed_walk
+#print axioms GSTNativePhysicalPivotRepair.det_entry_bound
+#print axioms GSTNativePhysicalPivotRepair.pivot_correction
+#print axioms GSTNativePhysicalPivotRepair.integer_det_gap
+#print axioms GSTNativePhysicalPivotRepair.rectangular_pivot_correction
+#print axioms GSTNativePhysicalPivotRepair.margins
+#print axioms GSTNativePhysicalPivotRepair.full_bank_repair
+#print axioms GSTNativeStandardMultiplicity.swap_sub_eq
+#print axioms GSTNativeStandardMultiplicity.pairVector_sum
+#print axioms GSTNativeStandardMultiplicity.coordinate_average
+#print axioms GSTNativeStandardMultiplicity.coordinate_mem
+#print axioms GSTNativeStandardMultiplicity.all_pairs_mem
+#print axioms GSTNativeStandardMultiplicity.bank_iff
+#print axioms GSTNativeStandardMultiplicity.multiplicity_eq_coordinate_span
+#print axioms GSTNativeTangentChernWordBank.word_mem
+#print axioms GSTNativeTangentChernWordBank.coeff_mem
+#print axioms GSTNativeTangentChernWordBank.bank_mul_mem
+#print axioms GSTNativeTangentChernWordBank.coeff_inverse_mem
+#print axioms GSTNativeTangentChernWordBank.word_bank_le
+#print axioms GSTNativeTangentChernWordBank.inverse_word_bank_eq
