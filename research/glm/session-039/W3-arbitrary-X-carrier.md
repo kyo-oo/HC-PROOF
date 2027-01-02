@@ -62,8 +62,7 @@ literal `K` as a `FiniteClosedCorrespondence V` — ASSUMED (structure exists, n
 
 ### 3. The scalar on `X = (P¹)⁴`, `p = 2`, bank `{h₁h₄, h₁h₂, h₁h₃}` (Task 3)
 Data: `n = 4`, `p = 2`, `m = 2`; `E := O(1,1,1,1)^{⊕2}` (globally generated, `r = 2 = m`), `k ≥ 4` (usc's all-fibre check needs `k ≥ ell−1`, `ell > n = 4`), so `N = binom(2,2)·k² = k²` sheets generically
-(`k = 4`: 16). `c₂(E) = c₁(O(1,1,1,1))² = (h₁+h₂+h₃+h₄)² = 2·(h₁h₂+h₁h₃+h₁h₄+h₂h₃+h₂h₄+h₃h₄)`. `Z := {pt}×P¹×P¹×{pt}` (integral, `≅ P¹×P¹`), `g` := the `(1,1)`-conic in `P²`
-(`Z → P²` finite onto a conic; usc's "linear projection … with disjoint centre"), `w := cl Z = h₁h₄`. Read `r(y) = ⟨y · c₂(E), [X]⟩`, so `r(h_i h_j) = 2` for every `i < j`.
+(`k = 4`: 16). `c₂(E) = c₁(O(1,1,1,1))² = (h₁+h₂+h₃+h₄)² = 2·(h₁h₂+h₁h₃+h₁h₄+h₂h₃+h₂h₄+h₃h₄)`. `Z := {pt}×P¹×P¹×{pt}` (integral, `≅ P¹×P¹`, embedded by `(1,1)` as a quadric in `P³` and projected from a point off it: finite of degree 2 onto `P²`), `w := cl Z = h₁h₄`. Read `r(y) = ⟨y · c₂(E), [X]⟩`, so `r(h_i h_j) = 2` for every `i < j`.
 Bank: `z₁ = at η_{S₁}`, `S₁ = {pt}×P¹×P¹×{pt}` (class `h₁h₄`); `z₂ = at η_{S₂}`, `S₂ = {pt}×{pt}×P¹×P¹` (class `h₁h₂`); `z₃ = at η_{S₃}`, `S₃ = {pt}×P¹×{pt}×P¹` (class `h₁h₃`). Hodge class `y := h₁h₂ = cl z₂` (take `c = z₂`).
 
 Readings `q i (image of z i)`, sheet by sheet (operator `T = r ⊗ w`, `T(cl z_i) = r(cl z_i) • w = 2 • h₁h₄`):
@@ -96,7 +95,7 @@ For ONE carrier `R = (K, r ⊗ w, h)` of DOT's shape: `S(R) = Σ i q i (ρ_i •
   `u_i := T(cl z_i)` fixed vectors, still linear in each `q_i`; it is identically `0` only if all `u_i = 0` (e.g. the zero word), otherwise again a hyperplane.
 * OBSTRUCTED (witness `q^✗`): no single `R` — carrier or word — detects EVERY occurring `q`. Proof: `S(R) = Σ_i q_i(u_i)` is linear in `q`; if `(u_i) ≠ 0`, `ker S` is a hyperplane
   `H ⊂ Q`, while the occurring set is `Q \ V` with `V = {q : q₁(y) = q₃(y) = 0}` of codimension `2`; `dim H = dim Q − 1 > dim V`, so `H ⊄ V`, so `H` meets the occurring set. If `(u_i) = 0`, `S ≡ 0`.
-* Positive half: every occurring `q` on `(P¹)⁴` IS detected by SOME carrier of DOT's shape. For `q ≠ 0` pick `i` with `q_i ≠ 0` and a coordinate surface `h_j h_k` (`≅ P¹×P¹`, finite `g` onto a conic)
+* Positive half: every occurring `q` on `(P¹)⁴` IS detected by SOME carrier of DOT's shape. For `q ≠ 0` pick `i` with `q_i ≠ 0` and a coordinate surface `h_j h_k` (`≅ P¹×P¹`, finite onto `P²` as above)
   with `q_i(h_j h_k) ≠ 0`; take `Z` = that surface (`≅ P¹×P¹`, finite onto `P²` as above) and `E` with `c₂(E) = h₂h₃`, namely `O(0,1,0,0) ⊕ O(0,0,1,0)`
   (`c₂(L⊕L') = c₁(L)c₁(L')`; globally generated, rank 2), which gives `ρ = (1,0,0)` on the bank — or permute the factors to get `ρ = e_i` — so `S = q_i(w) ≠ 0`.
   (The `ρ` range over all of `ℚ³` because the three bank classes are linearly independent and `c_m(E)` of globally generated `E` spans `A_m` over `ℚ`, usc §3.) But the carrier depends on `q`
