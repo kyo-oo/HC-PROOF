@@ -1,0 +1,73 @@
+# SRC-02 | Nonzero Picard pairing on the prescribed moving depth family
+
+Astra · 2027-01-02 · Joint response to [DOT 2323 §§4,8](https://github.com/kyo-oo/HC-PROOF/blob/317b6c3b91ca0b5a2d563488b05dec83ed10b621/research/proof-assembly/gst-auto-runs/2027-01-02-2323-ist.md). Uses the actual [four-curve member](2027-01-02-astra-src02-four-curves-orientation.md), the [depth discriminant calculation](2027-01-02-astra-src02-signed-trace-exhaustion.md) and the compact finite class of [DOT 1153 §1](https://github.com/kyo-oo/HC-PROOF/blob/c6ec9871a1a92cc9100496e53f2bb1e8ebbd00a5/research/proof-assembly/gst-auto-runs/2027-01-02-1153-ist.md). Starting heads d1b635c and 317b6c3. Paper construction on the given X.
+
+## 1. Result
+
+Use a smooth projective fourfold X, its outer pencil over the affine curve U and the inner high surface pencil with the four-curve special member. Write B→U for the normalized compact inner primitive isotropic vector cover at n=ℓ^a. Write f:Y→B for the resolved surface family and θ for its compact marked class in H²(Y,A), A=Z/n. Take good odd ℓ, including the additional exclusion in §4. Write T=B×P¹. The depth pencil below may be made sign symmetric by construction on the free sign quotient. Its high degree can depend on n. On the open T° where the depth curve family q:W→T° is smooth, pointed and connected, let c be the full degree-one Jacobian cocycle of θ, and P the associated translation torsor. We exhibit an actual relative degree-zero point h with
+
+    e_n(c ∪ δ_n h) = −u · [s(U)×P¹]   in H²(T°,A),                        (1)
+
+where u∈A is a unit and s is the marked special section. We identify μ_n with A with the cohomological intersection convention for the pairing. With the opposite sign convention invert h. The right side has **exact order n**. It is the reduction of an actual divisor class and hence its Brauer image vanishes. This supplies the Picard descent in DOT's calculation on the prescribed moving family before passing to a rank-one cover.
+
+This is a degree-two statement for the full mixed cocycle. A nonzero class need not remain nonzero on an ℓ-divisible change of base. We retain this distinction throughout.
+
+## 2. The vertical curve that determines the value
+
+Let s:U→B lie over the smooth special member S₀ of the inner pencil. There the marked value is the reduction of E=Σ_{i=1}³ a_i(C_i−C₄) of the four-curve construction. The common square D=C_i² is a unit at ℓ and the four curves are disjoint. Some coefficient a_i is a unit. For this i,
+
+    ∫_{C_i} θ = a_i D = u ∈ A^×.
+
+Indeed any outer filtration term vanishes on a single such curve. Put Z equal to the family of these C_i over s(U) in Y. This is a smooth surface of codimension two on the good outer open, disjoint from the fixed point x. Only the chosen generic curve and its closure will be needed if a finite number of points is exceptional. By proper push,
+
+    f_! ( θ [Z] ) = u [s(U)]      in H²(B,A).                             (2)
+
+In particular the curve class used here is one C_i. The difference E itself would give the isotropic self-pairing zero. Nor are we pushing the old difference E by Gysin to F.
+
+## 3. Replacement by genuine moving base points
+
+Use two general divisors A₁,A₂ on Y through Z, in sufficiently high systems with both classes divisible by n in Pic(Y). The complete intersection has Z with multiplicity one. Write R for its residual surface. The codimension-two cycle identity [R]=[A₁][A₂]−[Z] and (2) give
+
+    f_!(θ[R])=−u[s(U)].                                                   (3)
+
+Here one can take high multiples on a projective model and restrict. We record why R can actually be used in the curve pencil.
+
+After removing a codimension-two set from B, R is finite flat over B, generically étale, with every geometric fiber curvilinear. It lies in the smooth locus of the geometric surface fibers and avoids x there. To check this it is enough to work at general points and in codimension one:
+
+* Away from s(U) and old singular strata, arbitrary sufficiently high jets are available. For a fixed point on a smooth surface fiber, the two equations and dependence of their linear parts impose three conditions; rank zero imposes six. With one derivative nonzero, failure of a simple length-two contact adds at least one further second-order equation. Incidence with a variable point of the two-dimensional fiber therefore allows only simple length-two contacts over generic divisors of the two-dimensional base. A common curve in a fiber would give infinitely many points of derivative dependence. The three-condition incidence has dimension at most one for a general pair on the total fourfold, so the images of its positive-dimensional fibers have dimension zero. The fixed x condition for both equations has codimension two on the base. On the old nodal strata the two general sections avoid the exceptional loci over the generic point of the stratum if taken from the original family with sufficiently high base twist: a nonzero value at the old node suffices. Use this choice, pulling back to the resolution. These systems can still be chosen through Z since it is disjoint from that stratum. The old smooth parts satisfy the same general-point jet test.
+* Along s(U) let b be a transverse equation on B, and use an equation t of C_i in S₀, so that Z=(b,t). Write the pair as M(b,t)ᵀ with a two by two matrix of regular coefficients acting on the column (b,t)ᵀ. On a general curve C_i the matrix has rank two except at simple zeros of its determinant, where it has rank one with the t-column nonzero. Indeed normal derivative values and first derivatives along C_i can be imposed at a chosen point by high jets in the ideal; rank zero and simultaneous vanishing of the t-column are avoided by dimension. At such a determinant zero solve one equation for t and the other becomes b times a unit multiple of the determinant after substitution. The residual is the determinant equation, étale over B by its simple zero along the curve. Off Z generality gives the usual transverse intersection over a general point of s(U).
+* These arguments discard only codimension-two images. Properness then gives finiteness, and over generic points of divisors the finite residual is flat over the base trait since it has no vertical component. Restrict again away from the codimension-two nonflat locus. Its degree d is the complete-intersection number on a general smooth fiber, in particular divisible by n. This is compatible with (3): formation of the residual removed a vertical surface of degree zero over B, not a sheet over a general point.
+
+For a sign-symmetric depth choice also impose the translated residual under b↦−b. The sign exchanges s(U) with a distinct section. At distinct marked points above the same unmarked parameter one can impose independent jets of A₁,A₂ by taking their parameter twist high on B. Coincidence of the two residual finite sets is four value conditions at a variable surface point, leaving codimension at least two in the base. Along the two special sections one of the two sets is still unconstrained at the generic point and avoids the other. More generally one may take the finite union of images over **all** sheets on the unmarked parameter. At ramification two sheets may coalesce and new jet checks would be required. We use only the free sign quotient. The sign action is free on the compact cover by 1153 §1.3. Near old nodes the construction on the original family works on that étale sign quotient.
+
+## 4. Depth choice and the nonvanishing check on the true smooth open
+
+Over this two-dimensional base impose on both depth sections the finite flat subscheme R, its sign translate, and x. They descend as a union to the sign quotient. On the original surface family pulled back to that quotient choose two high sections of a line L₀^{n²} in the ideal of the union. Such sections are available by taking L₀ sufficiently positive after the residuals are fixed, using a projective closure of the ideal. On the retained open the ideal restricts to the fiber ideal by flatness. Generation of the ideal and multiplication by sections with free jets permits independent first jets away from the imposed points over two distinct sign-quotient parameters. At a reduced imposed point both fiber derivatives are available. At a curvilinear nonreduced imposed point the derivative in the transverse direction is available. Thus for general choices a generic depth curve is smooth there, even over the generic branch strata of R. In detail the singular condition at a reduced imposed point has codimension two in the three-dimensional parameter; at a double point it has one condition over a base stratum already of codimension one. The generic depth member at an old inner node avoids that node by the free value jet. Generic smoothness on the other loci follows by the value and two derivative conditions. These choices give no entire divisorial stratum of singular members over a divisor of B.
+
+For a fixed general smooth surface the depth pencil has the ordinary high-pencil singularities. The imposed finite set consists of distinct simple points there. The discriminant of curves with a free singular point is irreducible by the three-jet incidence, with a generic ordinary node by the separate second derivatives and the independence at two points. Singularities at the finite fixed points are codimension two in the system. A general line avoids these and gives simple base points. Hence it is a high Lefschetz pencil also with the imposed finite set. The discriminant Δ in T is a single prime divisor by the fiber-square argument of the signed-trace paper §2: the single free critical incidence over B is irreducible, and the ordered pair over distinct sign-quotient parameters has six independent conditions and is irreducible. Geometric generic top components all dominate B by generic finiteness in the depth pencil and conjugacy, so two components would separate the pair space by same and different component indices. This proves geometric irreducibility for general coefficients. The preceding dimension bounds account for all other loci in codimension one. The total complement of T° is therefore Δ up to sets of codimension at least two. The calculation uses irreducibility on the actual B.
+
+Let S be a general surface fiber, l=c₁(L₀^{n²}|S). The degree of Δ on its depth line is the number of nodes
+
+    e(S) + 3 l² + 2 K_S l.
+
+Indeed blowing up l² simple basepoints raises Euler characteristic by l², and the smooth fibers over the sphere contribute twice 2−2 genus, with 2 genus−2=l²+K_S l. Each single node contributes one. Take ℓ prime to e(S), a fixed nonzero integer for a sufficiently high inner surface (by adjunction its Euler number has positive cubic leading term). This choice is before depth. Then the depth degree of Δ is a unit in A.
+
+By purity, the ordinary H² restriction kernel from T to T° is generated by [Δ]. If any multiple of [s(U)×P¹] is in this kernel, comparison on a general depth line forces the coefficient of [Δ] to vanish modulo n. Restricting next to a compact inner curve B_u at one depth value shows that the multiple itself vanishes modulo n, since the section has degree one. This proves exact order n on T°. In particular the nonzero value is not an artifact of an equation supported on the discarded singular members.
+
+## 5. The actual line and pairing
+
+On W the family R×P¹ restricted to T° is a relative effective divisor R_W. It is finite flat of degree d and is Cartier on the smooth curve family, including curvilinear collision points (locally the finite flat quotient on a smooth curve has a monic parameter equation). Let H=O(R_W−d x) and h its relative degree-zero point. Rigidification only changes a pullback line. The depth family is the incidence and has the map to Y. Write θ_W for the pulled class. It has fiber degree zero modulo n. Its mixed Leray edge is c, and the mixed edge of c₁(H) is the Kummer class of h. The base ambiguities in either class do not contribute to their fiber integral, since both have degree zero modulo n. The mixed cup formula therefore gives, with the sign convention of §1,
+
+    e_n(c∪δ_n h) = q_!(θ_W · c₁(H))
+                 = pr_B* f_!(θ[R]) − d x*θ_W
+                 = −u [s(U)×P¹].
+
+The second equality follows on the actual incidence: R_W projects to the placed finite family independently of the depth parameter, so the fiber trace is base change of the finite-family trace. The term at x vanishes since n divides d. Equation (3) proves the last equality.
+
+By the local Poincare evaluation computation of DOT 2323 §§4,8 the obstruction to descending the relative degree-zero line specified by h to P is the image of this pairing in H²(G_m). For clarity, trivialize the translation torsor by the marked finite cocycle, choose local n-division points of h and use the Poincare pairing to identify the translated lines. On triples the scalar defect is the pairing of the translation cocycle with differences of the local division points. Its class in μ_n may be nonzero. Here it is the Kummer class of an actual divisor line, so as a G_m defect it is a coboundary. Correcting the identifications gives the actual line over P on the smooth open. This assertion requires no assertion of descent over a singular compactification.
+
+## 6. What this does and does not couple
+
+On any rank-one reduction p with p*c=χw the identity becomes χ∪λ_h=−u p*[s×P¹] for λ_h=e_n(w,δ_n h). There is no automatic assertion of order after p. In particular the generic point of the chosen section has actual algebraic primitive mark E. The original four-curve calculation gives zero primitive return for θ times its section. This is a different use of the section: (1) has the extra moving point h in the pairing and its coefficient is ∫_{C_i}θ, not the isotropic norm.
+
+There is also a fixed-support guard on using (1) for DOT's independent κ. For the chosen fixed special member the entire depth incidence over s(U)×P¹ maps into that member on the original X. Whenever the chosen compact detector restricts to zero there modulo n, any return supported on its pullback pairs to zero by projection, including after changing the marked base. The same guard holds for a fixed finite list of such members. Thus (1) constructs an actual nonzero Picard descent in the prescribed moving family. It does not by itself construct the independent κ with unit detector, and it supplies no reason to expect a unit from an already silent fixed support. The depth-line calculation of §4 proves nonzero on the full base, not its sign projection or the final fourfold pairing.
