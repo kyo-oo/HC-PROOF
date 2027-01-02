@@ -141,7 +141,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        target: [GLMRulingFold, GLMProposed.GLMPairC, GLMProposed.GLMPairD, GLMProposed.GLMPairE, GLMProposed.GLMPairW3A, GLMProposed.GLMPairW3Atk, GLMProposed.GLMW51, GLMProposed.GLMW52, GLMProposed.GLMW62, GLMProposed.GLMJanW11, GLMProposed.GLMJanW16, GLMProposed.GLMJanAcceptance, GLMProposed.GLMUCW37, GLMProposed.GLMS38W01, GLMProposed.GLMS38W06, GLMProposed.GLMS38W10]
+        target: [GLMRulingFold, GLMProposed.GLMPairC, GLMProposed.GLMPairD, GLMProposed.GLMPairE, GLMProposed.GLMPairW3A, GLMProposed.GLMPairW3Atk, GLMProposed.GLMW51, GLMProposed.GLMW52, GLMProposed.GLMW62, GLMProposed.GLMJanW11, GLMProposed.GLMJanW16, GLMProposed.GLMJanAcceptance, GLMProposed.GLMUCW37, GLMProposed.GLMS38W01, GLMProposed.GLMS38W06, GLMProposed.GLMS38W10, GLMProposed.GLMS39W00]
     steps:
       - uses: actions/checkout@v5
       - name: Restore pinned Lean toolchain
