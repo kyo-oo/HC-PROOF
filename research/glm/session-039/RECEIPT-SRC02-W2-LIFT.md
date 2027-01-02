@@ -1,264 +1,284 @@
 # GLM receipt — the integral weight-two Hodge lift on actual modular supports (SRC-02, 0653 §7)
 
-**Session 039, coordination order of 2027-01-02 (Astra / Nidhish).** Branch `glm53/universal-gst-word`.
-Source read: `integration/gst-hodge-proof-spine` at `0dd8afd6` — `research/proof-assembly/JOINT_GST_CLOSURE.md`
-§11–§17, `gst-auto-runs/2027-01-02-0653-ist.md` §4 and §7, `gst-auto-runs/2027-01-02-0723-ist.md` §2, PR #5.
-Original target `GSTHodgeProofSpine.GSTHypothesis` unchanged. SRC-02 unchanged: arbitrary smooth projective
-fourfold `X`, primitive rational (2,2) class `α`, `q(Z) = ∫_X α ∪ cl(Z)`; one needs an actual `q`-visible prime
-surface without assuming a target cycle.
+**CORRECTED VERSION (session 039b, 2027-01-02).** This file replaces the receipt of commit `522ff853`, which
+labelled claims PROVED-PAPER without checking their hypotheses. Astra's audit (PR #5 comments 8297764160,
+8297782768, 8297801150) and DOT's note (8298026513) are incorporated. The list of withdrawn claims is in §0.
+Branch `glm53/universal-gst-word`. Source heads read: `integration/gst-hodge-proof-spine` at `b581f3cf`
+(`JOINT_GST_CLOSURE.md` §18–§20, `gst-auto-runs/2027-01-02-0823-ist.md` §7–§8 and late additions,
+`2027-01-02-0753-ist.md`, `2027-01-02-0653-ist.md` §4–§7, `2027-01-02-0723-ist.md` §2). During the round the
+heads moved to `1c8fdd7f` (integration) and `18e79e3d` (Astra); PR5 comments up to 8298910015 were read.
+Original target
+`GSTHypothesis` unchanged. SRC-02 unchanged: arbitrary smooth projective fourfold `X`, primitive rational (2,2)
+`α`, `q(Z) = ∫_X α ∪ cl(Z)`; one needs an actual `q`-visible prime surface without assuming a target cycle.
 
-**Assignment taken:** the integral weight-two Hodge lift on actual modular supports (0653 §7): a modular
-presentation `γ mod n = Σ_i G_{S_i}(u_{i,n})` over actual base divisors `S_i ⊂ P³`, with
-`u_{i,n} ∈ H¹(S_i°, J[n])` reducing from an integral class. Four workers: (1) supports with moving modulus,
-(2) the lift via Picard sections, (3) the saturation audit, (4) an independent original-`X` Gysin check.
-Integrator: the GLM coordinator of this chat. Workers 2, 3, 4 delivered reports; worker 1 did not (§7).
+**Assignment:** the integral weight-two Hodge lift on actual modular supports (0653 §7). Workers in this
+correction round: C1 (rational silence), C2 (sextic cone), C3 (saturation and boundary), C4 (charged support).
+**C1 and C4 delivered reports** (`research/glm/session-039/C1-rational-silence.md`,
+`C4-charged-support.md`). **C2 and C3 did not deliver**: each stalled with no progress for more than 15 minutes,
+did not write when asked, and was stopped; sections 3 and 6 stand on the integrator's own derivations and on
+Astra's cited results. Brief: `BRIEF-039b-CORRECTION.md`. Every inference below was re-derived by the
+integrator; where a worker's proof step failed, that is stated.
 
-**Labels.** `PROVED-PAPER` — a complete paper argument is written in the cited report; no Lean checked it.
-`REDUCED` — proved once a named input is supplied. `OBSTRUCTED (witness)` — a checked example shows the
-hypothesis can fail. `OPEN` — not settled. `CORRECTION` — a statement in a source document or in a worker
-prompt that is wrong as written.
+**Labels.** `PROVED-PAPER` — a complete paper argument is written here or in the cited report, and every
+hypothesis of every invoked theorem has been checked (named in the text). `REDUCED` — proved once a named
+input is supplied. `OBSTRUCTED (witness)` — a checked example shows a hypothesis can fail. `OPEN`.
+`WITHDRAWN` — a claim of the earlier receipt that is false or unproved.
 
-**What was not done, by order.** No Lean file was added or changed in this receipt; no CI was dispatched
-("Do not dispatch shared CI"); no other branch was touched. Nothing below is kernel-checked.
+**Not done, by order.** No Lean file added or changed; no CI dispatched; no other branch touched. Nothing here
+is kernel-checked.
 
-## 1. The lift, stated precisely (SRC02-2, `SRC02-2-picard-w2-lift.md` §a)
+## 0. Withdrawn and corrected claims
 
-Fix an actual divisor `S ⊂ P³`, the smooth part `S°` of `S ∩ U`, and the restricted family
-`f_S : Y_S := Y ×_{P³} S° → S°` (genus-`g` curves, with the section). `J → U` is the relative Jacobian,
-`J[n] = R¹f_*μ_n ≅ (Λ/n)(1)`, `Λ = R¹f_*ℤ`.
+| earlier claim (522ff853) | status | why |
+|---|---|---|
+| §6.1: silence ⇒ `α` primitive ⇒ `α² > 0` for real (2,2) `α` | **WITHDRAWN (false)** | Astra's example: `S = E×E` non-CM, `t` real (1,1) orthogonal to `NS(S)`, `X = S×ℙ²`, `α = t·h`. Silent, but `(H_S+h)α = t·h² ≠ 0`. Divisor classes do not span the real (1,1) classes. Correct for rational `α` (§5.1). |
+| §5(d): every real (1,1) class is a real combination of line-bundle Chern classes | **WITHDRAWN (false)** | Same `t`. Correct for rational classes (§4(d)). |
+| §5(a): the constant part is harmless because `H³(ℙ³) = 0` | **WITHDRAWN (wrong reason)** | `H³(U) ≠ 0` in general (`U = ℙ³` minus a smooth cubic surface: `H³(U) ≅ ℤ⁶`). Conclusion survives over ℚ for a different reason (§4(a)). |
+| §6.3: `H¹(D, Λ(1)) = H¹(E)⊗Λ₀(1)`, torsion-free, every class reduces from a type-(1,1) class | **WITHDRAWN (false)** | `D` is the affine cone with vertex (contractible). Purity uses `D°`, a circle bundle of Euler −6: `0 → H¹(E,Λ/n) → H¹(D°,Λ/n) → (Λ/n)[6] → 0`. Weight zero after twisting has types (1,−1),(0,0),(−1,1); only the graph part is algebraic (§6). |
+| §4(b): odd `n` makes the deck group odd | **WITHDRAWN (false)** | `Sp(2g,ℤ/n)` contains `−I`. The correct statement is `2·image = 0` (§3). |
+| §4(d): global lift automatic "exactly when" `H⁰(Z_reg,Λ_ℚ) = 0` | **corrected** | Vanishing is sufficient; necessity needs a nonzero obstruction map (§3). |
+| §6.2: the boundary divisor carries nonzero `P₁`-classes | **WITHDRAWN (unproved)** | Numerically trivial on fibres does not prove the push is nonzero. The boundary term is instead avoided entirely (§5.4). |
+| §8(1): the modular relation must hold globally on compact `Y` | **eliminated** | Pairing the relation on `U` with the compact detector never meets a boundary term (§5.4). |
+| §2(3): the non-(1,1)-reducible classes are reached only by type (2,0)+(0,2) lifts | **corrected** | Nonzero `κ_n` can also come from mixed weight-3 integral lifts, or from having no integral lift at all. |
+| §7: supports with moving modulus | **replaced** | Movable supports are invisible to every compact detector (§7); only non-movable supports can carry the target. |
 
-* **Leray edge.** `τ_n : H²(Y_S, ℤ) → H¹(S°, J[n])` is the edge map of the Leray spectral sequence of `f_S`
-  with coefficients `μ_n`, preceded by `c₁ mod n`.
-* **Definition (the hypothesis of 0653 §7).** `u ∈ H¹(S°, J[n])` *reduces from an integral minimal-weight-two
-  type-(1,1) class* iff `u = τ_n(β)` for an integral `β` whose transcendental projection `τ(β) ∈ H¹(S°, Λ)`.
-  lies in `W₂` and has type (1,1). Equivalently (grade 1, when `Y_S` is smooth projective): `u = τ_n(c₁ A)`
-  for an actual line bundle `A` on `Y_S`.
-* **Kummer map.** `κ_n : H¹(S°, J[n]) → H¹(S°, J)[n]`, from `0 → J[n] → J →^n J → 0`.
+## 1. The lift, stated precisely (SRC02-2, corrected)
 
-## 2. What is proved about the lift
+For an actual divisor `S ⊂ ℙ³`, `S°` the smooth part of `S ∩ U`, and the restricted family
+`f_S : Y_S → S°`: `τ_n : H²(Y_S,ℤ) → H¹(S°, J[n])` is the Leray edge map after `c₁ mod n`; `u` *reduces from
+an integral minimal-weight-two type-(1,1) class* iff `u = τ_n(β)` with `β` integral and `τ(β)` of weight 2 and
+type (1,1); `κ_n : H¹(S°,J[n]) → H¹(S°,J)[n]` is the Kummer map of `0 → J[n] → J →^n J → 0`.
 
-**Theorem (SRC02-2 §b, PROVED-PAPER).**
-1. (Necessity, no grade 1 needed.) For every line bundle `A` on `Y_S`: `κ_n(τ_n(c₁ A)) = 0`, and
-   `τ_n(c₁ A) = ∂(σ_A)` is the Kummer class of the normalized relative Picard section `σ_A` of `A`.
-2. (Description of the obtained classes.) With grade 1, the classes reducing from an integral type-(1,1)
-   class are exactly `∂(Σ_n)`, where `Σ_n` is the image of `Pic(Y_S) → Pic⁰_{Y/S°}(S°)` modulo `n`.
-3. (The complement.) The classes with `κ_n(u) ≠ 0` are never reductions of an integral type-(1,1) class.
-   They form the group `H¹(S°, J)[n]`. They can only be reached by integral classes whose transcendental
-   projection has type (2,0) + (0,2). This is exactly the "non-Picard-section part" of 0653 §7, and it
-   confirms that the (1,1) requirement is the exact kernel of `κ_n`, not a cosmetic condition.
+**Theorem (SRC02-2 §b, PROVED-PAPER).** For every line bundle `A` on `Y_S`: `κ_n(τ_n(c₁A)) = 0`, and
+`τ_n(c₁A)` is the Kummer class of the normalized Picard section of `A`. With grade 1 on a smooth projective
+total space, the type-(1,1)-reducible classes are exactly the Kummer classes of normalized Picard sections
+extending to a line bundle. The classes with `κ_n(u) ≠ 0` are never reductions of a type-(1,1) class; they form
+`H¹(S°,J)[n]`. **Correction (Astra):** such a class may still be the reduction of an integral class of another
+Hodge type, including a mixed weight-3 class, not only of type (2,0)+(0,2).
 
-`CORRECTION (prompt).` The worker prompt for task (2) suggested that `κ_n` is an isomorphism when
-`H⁰(S, J[n]) = 0`. That is false: `H⁰(S, J[n])` is the group of `n`-torsion sections and is irrelevant.
-The correct statement is that `κ_n` is an isomorphism exactly when `J(S°)` is `n`-divisible.
+Obstruction witness (OBSTRUCTED, not a web): constant family of genus ≥ 3 over `ℙ² ∖ C_d`; for `n | d` no
+nonzero class reduces from any integral class. Scope: for a web with **constant** Jacobian over
+`U = ℙ³ ∖ D` (`D` smooth), the minimal weight-4 type-(2,2) class is zero, because `H³(U,Λ₀(2))` is pure of
+weight 1; so the witness does not obstruct a non-vacuous constant case. It does not cover isotrivial webs with
+nontrivial finite monodromy (§6).
 
-## 3. Rigorous obstruction and its scope (SRC02-2 §d, OBSTRUCTED (witness))
+## 2. Setup for the original-`X` chain
 
-Take `g ≥ 3`, a constant curve `C_g`, a smooth plane curve `C ⊂ P²` of degree `d`, and `S° = P² ∖ C`, with the
-constant family `C_g × S° → S°`. For every `n | d`:
+`π : Y = Bl_{p_i} X → X`, web `f : Y → ℙ³` with section `s`, dense affine `U`, `Λ = R¹f_*ℤ`, boundary
+`V = f⁻¹(ℙ³∖U)`, `β := π*α`. Clemens–Kerr projectors `P₀ = f^*s^*`, `P₂ = (s_* − f^*κ)∫_f`, `P₁ = 1 − P₀ − P₂`,
+self-adjoint, `P₁ ⊥ P₀, P₂` (SRC02-4 §b). Leray: `P₁H⁴(Y_U,ℚ) ≅ H³(U,Λ_ℚ)`; `γ` is the class of `(P₁β)|_{Y_U}`.
+Taken as given (Astra, PR5 8297782768, not re-verified here): the projectors are integral with fixed
+denominators.
 
-* `H¹(S°, Λ) = 0`, so there is no integral class in `H¹(S°, Λ)` at all;
-* `H¹(S°, J[n]) ≅ (ℤ/n)^{2g}`;
-* `τ_n(H²(Y_S, ℤ)) = 0`.
+## 3. Saturation (corrected)
 
-So no nonzero `u` reduces from any integral class, of any Hodge type. **Scope (honest).** This constant family
-is not the restriction of the campaign's web to a divisor. The witness shows the lift hypothesis can fail for an
-actual family of smooth integral curves with a section. It does not show that it fails for the campaign's webs.
-The integrator adds a scope remark. For a web with **constant** Jacobian (trivial monodromy) over
-`U = ℙ³ ∖ D` with `D` a smooth surface, the minimal weight-four type-(2,2) class `γ` is zero: `H³(U)` has only
-the (2,2) part because `H¹(D, 𝒪_D) = 0`, and `Λ₀` has no (0,0)-part; the criterion is vacuous there. This does
-not cover isotrivial webs with nontrivial finite monodromy such as the weighted sextic (§6.3), where `γ` is
-nonzero. The non-isotrivial variant in the report is a sketch with one unverified step
-(discreteness of the period lattice) and is not claimed.
+* **Quotient formula** `Sat L′/L′ ≅ C′_tors/δ(T_B)` — PROVED-PAPER (SRC02-3 §a).
+* **Levels.** The deck group of the level-`n` cover is the image of `π₁(U)` in `Sp(2g,ℤ/n)`, which contains `−I`
+  for every `n`; odd `n` does not remove order-2 elements. The residue argument must go through the
+  swap-stabilized strata. Correct target (Astra, PR5 8297801150): `2 · image(H³_D(U,Λ/n) → H³(U,Λ/n)) = 0` at
+  the constructed level, hence zero for odd `n`, provided the branch-nerve spectral sequence, connected pair
+  curves (two-point incidence for high-jet generic sections), oriented normalized pair curves, full
+  normalization, and affine Lefschetz are all paid. Each is a hypothesis; the integrator has not verified
+  them. Label: **REDUCED** to those hypotheses. The modular criterion needs only odd `n`, so even levels are
+  not needed. Worker C3, assigned to audit these hypotheses, did not deliver; they remain unpaid here.
+* **Denominators** — PROVED-PAPER (SRC02-3 §c): for fixed `U`, `Δ`, `deg S` all denominators are fixed except
+  the cover degree.
+* **Singular strata** — PROVED-PAPER (SRC02-3 §d, quantifiers corrected): `H⁰(Z_reg,Λ_ℚ) = 0` is **sufficient**
+  for the global lift across `Z` to be automatic. Necessity is **OPEN**: it requires an actual nonzero
+  obstruction map `∂`; no witness was constructed this round.
 
-## 4. Saturation audit (SRC02-3, `SRC02-3-saturation-audit.md`)
+## 4. Original-`X` Gysin check (SRC02-4, corrected)
 
-* **(a) Quotient formula, PROVED-PAPER.** `Sat L′ / L′ ≅ C′_tors / δ(T_B)` is correct as stated in 0653 §7,
-  with the refinement `0 → T_B/(T_B ∩ L) → Sat_B(L)/L → Sat L′/L′ → 0`. Only the second term is a free defect
-  visible to the minimal weight-four lift.
-* **(b) Odd levels, PROVED-PAPER modulo one standard input** (affine Lefschetz `π₁`-isomorphism for the
-  upstairs strata). For odd `n`, in the generic level-`n` principal normal-crossing architecture of 0653 §7,
-  every mod-`n` support class of total degree 3 is `δ_n` of a complement class, so
-  `H³_D(U, Λ/n) → H³(U, Λ/n)` is zero and restriction to the complement is injective.
-* **(b) Even levels `n = 2^k`, OPEN.** The halving at swap-stabilized same-colour strata is unavailable, so a
-  2-primary saturation defect at the `μ₂/μ₄` level is not excluded. **No loss for the criterion:** divisibility
-  by unbounded odd `n` in a finitely generated group already forces zero. The integrator did not re-verify the
-  residue computation of (b); it is recorded as the worker's paper proof with its named input.
-* **(c) Denominators, PROVED-PAPER (classification).** For fixed `U`, `Δ`, `deg S`: the torsion exponent `e`,
-  the ambient tangency exponent `e₀`, `lcm(m_i)`, the Bezout bound, `α²` and the fixed complement `W_K` are all
-  fixed. The only factor growing with `n` is the neutralizing cover degree `d`. No growing lattice denominator
-  exists for odd `n`; the criterion can only fail because the hypothesis (integral global lifts on actual
-  supports) is false. `CORRECTION (wording, worker):` the "equivalently" clause in §c of the report is loosely
-  worded and should be dropped; the conclusion is unaffected.
-* **(d) Singular supports, PROVED-PAPER with two precisions.** The 0723 localization is correct:
-  `H³_D(U, Λ) → H³_{D_reg}(U ∖ Z, Λ)` is injective by purity, and `H⁴_Z(U, Λ) ≅ H⁰` of the normalised
-  codimension-two strata, torsion-free. Precisions: `Z_reg` must mean normalised strata; the global lift across
-  the singular stratum is automatic exactly when `H⁰(Z_reg, Λ_ℚ) = 0`, and can fail otherwise.
+* **(a) Twist.** The composite is `H¹(S°,J[n]) = H¹(S°,Λ/n(1)) → H³(U,Λ/n(2))`: Gysin twists by +1. The reason
+  "the constant part lands in a zero group" is withdrawn. Over ℚ: `H³(U,Λ₀(2))` is pure of weight 1 (`H³(U)` is
+  pure of weight 4 because `W₃H³(U) = im H³(ℙ³) = 0`, and `Λ₀` is pure of weight 1), so it has no weight-0 part
+  and the minimal class lies entirely in the vanishing part — PROVED-PAPER. With finite coefficients no weight
+  argument exists: `H³(U,Λ₀/n) ≠ 0` in general, and the constant component of `γ mod n` is only **torsion killed
+  by the fixed index `e = [Λ : Λ₀ ⊕ Λ_van]`** (PROVED-PAPER, C1 R6). So `J[n]` need not be replaced by
+  `J_van[n]` up to a fixed factor.
+* **(b) Descent to `X`** — PROVED-PAPER (SRC02-4 §b): the pushed cycle is an actual codimension-two cycle on `X`;
+  `N·q(Z) = ⟨A,c_{P₀}⟩ + ⟨A,c_{P₁}⟩ + ⟨A,c_{P₂}⟩`; without silence the fixed integer is `N²α² − 2λμ(1 − deg κ)`.
+* **(d) The 0723 weakening** — PROVED-PAPER for **rational** classes only: the (1,1) component of a rational
+  class is rational, hence a rational combination of Chern classes by grade 1. For real classes the claim is
+  withdrawn.
 
-## 5. Independent original-`X` Gysin check (SRC02-4, `SRC02-4-gysin-check.md`)
+## 5. Integrator results (rational `α`; every hypothesis checked)
 
-* **(a) Gysin composite, PROVED-PAPER, with a twist correction.** The composite is
-  `H¹(S°, J[n]) = H¹(S°, Λ/n(1)) → H³(U, Λ/n(2))`. The Gysin map for the codimension-one immersion twists by
-  **+1**. `CORRECTION (0653 §7 wording / brief):` the composite is not "cup with the vanishing local system";
-  the local system is carried along and the class is cupped with `[S°]`. No sign appears.
-  `J[n]` need not be replaced by `J_van[n]`: the constant part lands in a group that is zero because
-  `H³(ℙ³) = 0`.
-* **(b) Descent to `X`, PROVED-PAPER.** The pushed cycle is an actual codimension-two cycle on the original `X`;
-  the exceptional part pushes to zero. With `A = N·π^*α` and the Clemens–Kerr decomposition on `Y`:
-  `N·q(Z) = ⟨A, c_{P₀}⟩ + ⟨A, c_{P₁}⟩ + ⟨A, c_{P₂}⟩`. The `P₀` and `P₂` terms are reductions of integral divisor
-  products. `P₁` is orthogonal to both; `P₀` and `P₂` are isotropic but not mutually orthogonal.
-* **(c) Where the chain stops, REDUCED.** Under source silence every pushed term reads zero and
-  `⟨A, P₁ c_i⟩ = 0` exactly. The worker named two gaps before `n | N²·α²` follows: the boundary term and the
-  nonvanishing of `α²`. The second is closed in §6.1; the first is input (1) of §8.
-* **(d) The 0723 weakening, PROVED-PAPER.** A global integral support class of arbitrary Hodge type pairs with
-  `A` only through its type-(1,1) component; that component is a real combination of Chern classes of line
-  bundles, so silence kills it. `CORRECTION (0653 §7):` without silence the fixed integer is
-  `N²α² − 2λμ(1 − deg κ)` with `λ = s^*A/h²`, `μ = ∫_f A/h`; under silence it is `N²·α²`.
+### 5.1 Silence forces primitivity and a positive square — PROVED-PAPER (corrects §6.1; C1 R1, re-derived)
 
-## 6. Integrator findings (PROVED-PAPER, integrator; each argument written here)
+*Lemma.* `X` smooth projective fourfold, `α ∈ H⁴(X,ℚ)` of type (2,2), `⟨α,[W]⟩ = 0` for every prime surface
+`W ⊂ X`. Then for every ample class `L`: `L·α = 0`, and `∫_X α² > 0` if `α ≠ 0`.
 
-### 6.1 The "α² = 0" gap is closed
+*Proof.* Hard Lefschetz: `L² : H²(X,ℚ) → H⁶(X,ℚ)` is an isomorphism of Hodge structures (`n = 4`, `k = 2`).
+So `b := (L²)⁻¹(Lα)` is a rational (1,1) class. Grade 1 (paid): `b ∈ NS(X)_ℚ`. A general member of `|L|` and
+one of `|D+kL|` (`k ≫ 0`) cut out a smooth surface of class `L(D+kL)`; silence and linearity give
+`∫ b·D·L² = 0` for every divisor class `D` (the `k`-term vanishes by the same argument with two members of
+`|L|`). The Hodge index form `(x,y) ↦ ∫ x·y·L²` on `NS(X)_ℚ` is nondegenerate: `NS_ℚ = ℚL ⊕ (NS_ℚ ∩ L^⊥)`,
+positive on `ℚL` and negative definite on the primitive part. With `D = L`, `b` is primitive; with `D = b`,
+`∫b²L² = 0`; so `b = 0` and `Lα = 0`. Hodge–Riemann for `k = n = 4`: `∫x·ȳ` is positive definite on primitive
+(2,2) classes, so `∫α² > 0` unless `α = 0`. ∎
 
-SRC02-4 observed that the contradiction needs `α² ≠ 0` and that a silent class with `α² = 0` would make the
-criterion vacuous. This cannot happen.
+*Hypotheses checked:* hard Lefschetz (`X` smooth projective, `L` ample, `k ≤ n`); Lefschetz (1,1) (integral
+(1,1) class on smooth projective `X`); Bertini (basepoint-free systems on smooth `X`); Hodge index (polarized by
+ample `L`, rational classes); Hodge–Riemann (primitive real (2,2) class). *Where rationality is used:* only to
+make `b` a rational (1,1) class, so that grade 1 puts it in `NS_ℚ`. For real `α`, `b` lands in the
+transcendental (1,1) space of dimension `h^{1,1} − ρ`, which silence does not control. *Scope:* ample divisor
+classes, not general Kähler classes.
 
-*Lemma.* Let `X` be a smooth projective fourfold, `L` a very ample class, and `α` a real (2,2) class with
-`⟨α, [W]⟩ = 0` for every prime surface `W ⊂ X`. Then `α` is `L`-primitive, and `∫_X α² > 0` unless `α = 0`.
+*Corollary.* A nonzero silent rational (2,2) class is never algebraic (`α = Σm_i[W_i]` would give
+`∫α² = Σm_i⟨α,[W_i]⟩ = 0`). So "no nonzero silent rational (2,2) class" is equivalent to the Hodge conjecture
+for (2,2) classes on fourfolds: Hodge-strength.
 
-*Proof.* For two very ample divisor classes `L` and `D`, two general members cut out a smooth connected surface
-`W` of class `L·D`, so `⟨α, L·D⟩ = 0`; by linearity this holds for every divisor class `D`. By Poincaré duality
-on `H⁶ × H²` this says `L·α = 0`, which is primitivity for `H⁴` on a fourfold. The Hodge–Riemann form is definite
-on the primitive (2,2) part; it is positive there (already on the primitive algebraic classes of
-`(ℙ¹)⁴`), so `∫_X α² > 0` for `α ≠ 0`. ∎
+### 5.2 Silence forces vanishing on every proper support — PROVED-PAPER (C1 R2, re-derived)
 
-Consequences. (i) The hypothesis "primitive" of 0653 line 31 is implied by silence, so it is no restriction.
-(ii) Under silence `λ = μ = 0` in §5(d) and the fixed integer is `N²·α² ≠ 0`. (iii) The remaining gap in the
-original-`X` chain is the boundary term alone, plus the genuine input of §8.
+*Lemma.* Under the hypotheses of 5.1, for every morphism `g : Y′ → X` from a smooth quasi-projective `Y′` of
+dimension ≤ 3: `g*α = 0` in `H⁴(Y′,ℚ)`. In particular `β = π*α` restricts to zero rationally on every smooth
+component of a log resolution of the boundary divisor of `Y`, and `β` is itself silent on `Y`.
 
-### 6.2 The boundary term is the one structural gap in the original-`X` chain
+*Proof.* `dim ≤ 1`: `H⁴ = 0`. `dim = 2`: `∫_{Y′} g*α = ⟨α, g_*[Y′]⟩ = 0`. `dim = 3`, `Y′` projective: hard
+Lefschetz `L′ : H²(Y′) → H⁴(Y′)` on the threefold; `b = (L′)⁻¹(g*α)` is rational (1,1), so `b ∈ NS(Y′)_ℚ` by
+grade 1; for every divisor `D` on `Y′`, `∫_{Y′} b·D·L′ = ∫_{Y′}(g*α)c₁(D) = ⟨α, g_*[D]⟩ = 0` because `g_*[D]` is a
+surface cycle on `X`; the Hodge index form on divisors of a threefold is nondegenerate, so `b = 0`. The
+quasi-projective case follows by compactifying and resolving the indeterminacy inside the boundary. For `β` on
+`Y`: `⟨β,[W]⟩ = ⟨α, π_*[W]⟩ = 0` for every surface `W ⊂ Y` (or `π_*[W] = 0`). ∎
 
-The modular relation is an equation on the open `U`; the pairing is on compact `Y`. Let `B = ℙ³ ∖ U` with
-preimage `V = f^{-1}(B) ⊂ Y`. Then `b_n := P₁A − Σ_i P₁ c_i` is a class on `Y` that dies on `Y_U`, so it comes
-from `H⁴_V(Y, ℤ/n(2))`.
+### 5.3 `β` kills every boundary-supported class — PROVED-PAPER (C1 R3, integrator's proof)
 
-*Sharpening (PROVED-PAPER, integrator).* The suggested repair "prove `P₁H⁴(Y) → H³(U, Λ/n)` injective" is not
-available in general. For `V` smooth and `β ∈ H²(V, ℤ/n(1))`, the class `i_* β` lies in `P₁H⁴(Y)` as soon as
-  (i) `∫_{C_t} β|_{C_t} = 0` for a general fibre `C_t` over `B`, and (ii) `∫_{s(B)} β|_{s(B)} · h = 0`,
-and such `β` exist (for instance line bundles on `V` numerically trivial on those fibres). So the boundary
-divisor does carry nonzero `P₁`-classes.
-*What silence controls.* If `β` is the reduction of `c₁(M)` for a line bundle `M` on `V`, then
-`⟨A, i_* β⟩ = N · q(π_* i_* [c₁(M)])`, a reading of an actual surface cycle on `X`, hence zero. Silence does
-not control the pairing with residues `β` that do not reduce from a line bundle on `V`.
+*Lemma.* `Ỹ` smooth projective fourfold, `Ṽ ⊂ Ỹ` a closed subset, `a ∈ H⁴(Ỹ,ℚ)` restricting to zero rationally on
+every smooth component of a log resolution of `Ṽ`. Then `⟨d, a⟩ = 0` for every `d ∈ H⁴(Ỹ,ℚ)` vanishing on
+`Ỹ ∖ Ṽ`. The same holds with coefficients `ℤ/n` for the reduction of `N·a`.
 
-So the relation must be established as an equality of global classes on compact `Y` (not only of their
-restrictions to `Y_U`), or the pairing of `A` with the non-line-bundle boundary residues must be computed for the
-actual web. This is input (1) of §8.
+*Proof (integrator).* By Poincaré–Lefschetz duality `H⁴_Ṽ(Ỹ) ≅ H₄(Ṽ)`, and `⟨d,a⟩` is the evaluation of `a|_Ṽ` on
+the corresponding `δ ∈ H₄(Ṽ)`. Replace `Ṽ` by its log resolution: a simple normal-crossing union of smooth
+threefolds `Ṽ_j` meeting along surfaces. The group `H₄(Ṽ)` is generated by component classes and by "jump"
+classes: a 3-cycle `γ` on a double surface `Σ = Ṽ_i ∩ Ṽ_j`, thickened by the normal circle inside `Ṽ_i` and,
+with the opposite sign, inside `Ṽ_j`. Component classes pair to zero with `a` by hypothesis (5.2). A jump class
+pushes to zero in `H₄(Ỹ)`: each thickening is `γ × ∂D`, the boundary of the 5-chain `γ × D` in the normal disc
+inside `Ỹ`. Hence every `δ` pairs to zero. With `ℤ/n` coefficients: `N·a|_{Ṽ_j}` is torsion, and a torsion class
+in `H⁴(Ṽ_j,ℤ)` pairs to zero with every class in `H²(Ṽ_j,ℤ/n(1))` (both universal-coefficient parts). ∎
 
-### 6.3 Target-specific non-generic web attempt
+*Note.* C1's own proof of this lemma used an "equalizer" description of `H⁴` of a normal-crossing union; that
+description is wrong (the union has jump classes from `H¹` of the double surfaces). The statement stands with the
+proof above.
 
-The order asked for a rigorous obstruction if blocked and an attempt on a target-specific non-generic web.
+### 5.4 Consequence: the criterion with the compact detector — REDUCED to one input (C1 R4–R5, re-derived)
 
-* Obstruction: §3 (constant family over `ℙ² ∖ C`), with its scope stated.
-* The campaign's own non-generic web is the weighted sextic of 0653 §6:
-  `X = {z² = u³ + G₆(y)} ⊂ ℙ(1,1,1,1,2,3)`, an all-integral-fibre web with `j = 0` elliptic fibres, where
-  the moving-support principle is false and `γ` sits on the singular cone. That is the web tested here.
+Under silence: `P₀β = P₂β = 0` (restrict `α` to `ℙ³` via `π∘s` and to the fibres, 5.2), so `β = P₁β` and
+`⟨β,β⟩_Y = ∫_X α²`. Every class on `Y` pushed from an integral class of **any** Hodge type on a resolution of
+some `Y_S` (`S` an actual divisor of `ℙ³`) pairs to zero with `β`, by 5.2 on the threefold. Hence a compact
+detector `λ ∈ H³_c(U,Λ_ℚ)` exists with `⟨γ,λ⟩ = α²` and with `⟨G_S(v),λ⟩ = 0` for every such support class
+(Poincaré duality on the smooth `U`; `M·λ` integral for a fixed `M`).
 
-**Proposition (PROVED-PAPER, integrator).** *On that web, let `D` be the singular cone
-`{y₀⁶ + y₁⁶ + y₂⁶ = 0} ∩ U`. Then `Λ|_D` is the constant local system `Λ₀ = H¹(C, ℤ)`, the group
-`H¹(D, Λ(1))` is `H¹(E, ℤ) ⊗ Λ₀(1)` (torsion-free, weight zero), and the reduction map
-`H¹(D, Λ(1)) → H¹(D, Λ/n(1))` is onto for every `n`. So every mod-`n` class on `D` is the reduction of an
-integral minimal-weight-two type-(1,1) class, and its Gysin image lies in the part of `H³(U, Λ)` supported on
-the cone.* Here "integral minimal-weight-two type-(1,1) class" is meant as in SRC02-2 §a: an integral class of
-`H¹(D, Λ(1))` of weight zero, which by SRC02-2 §a is, up to the fixed Clemens–Kerr denominators and grade 1 on
-a resolution, the reduction of an integral type-(1,1) class in the relative `H²`.
+**Input A (the only remaining input; Hodge-strength).** For unbounded `n`, `N·γ mod n = Σ_i G_{S_i}(u_{i,n})` in
+`H³(U,Λ/n)`, over actual divisors, with every `u_{i,n}` the reduction of an integral class on a resolution of
+`Y_{S_i}`, of any Hodge type.
 
-*Proof.* `U = {G ≠ 0}` and on the cone `G = y₃⁶`, so `w/y₃ ∈ μ₆` trivializes the order-six monodromy torsor and
-`Λ` is constant on `D`. The cone meets the boundary `{G = 0}` exactly where `y₃ = 0`; removing that curve leaves
-the affine cone over the smooth sextic plane curve `E`, which is a line bundle over `E` with the vertex as zero
-section, so it retracts onto `E`. Hence `H¹(D, ℤ) = H¹(E, ℤ)` and `H²(D, ℤ) = H²(E, ℤ)` is torsion-free; the
-Bockstein of `0 → Λ →^n Λ → Λ/n → 0` therefore vanishes on `H¹`, which is the surjectivity of reduction. The
-weight is `1 − 2 + 1 = 0`. The Gysin map of the Cartier divisor `D ⊂ U` sends `H¹(D, Λ(1))` to `H³(U, Λ)` and
-its image dies on `U ∖ D`. ∎
+Given Input A: pairing with `Mλ` gives `n | N·M·α²` for unbounded `n`, hence `α² = 0`, hence `α = 0` by 5.1.
 
-*Scope.* This verifies the lift hypothesis on the one support where the campaign's `γ` lives, on an actual
-all-integral web; it is a consistency check of the singular-support clause of 0653 §7 ("resolve and
-prime-to-`n` transfer"). It is not a verification for a silent class: no silent class is known on that `X`,
-where `α` is algebraic. Whether the `γ` of a given `α` is a Gysin sum over the cone and the smooth supports
-(equivalently, whether the Gysin map of the cone is injective and surjects onto the supported part) is not
-settled.
+The relation is used **only on `U`**. No boundary term appears: the earlier demands (injectivity on compact `Y`,
+compact equality of lifts, a boundary Bockstein exponent) are not needed for this route. Inputs not verified
+here: the Leray isomorphism, the integrality of the Clemens–Kerr projectors, and that the base Gysin image of a
+lifted class is the `P₁`-part of its compact pushforward (SRC02-4 §a).
 
-* Degenerate webs, recorded so they are not retried: the trivial web `C × ℙ³ → ℙ³` has `γ = 0` by Hodge type
-  (the criterion is vacuous); on a hyperplane support with `π₁(S°) = ℤ/d`, the Kummer map is injective, so
-  only `u = 0` reduces from a type-(1,1) class, which is consistent with the vacuity. Conic-bundle webs (quadric
-  or cubic fourfold projected from a line) have `Λ = 0`, and the cubic case also has reducible fibres.
-* Not done: a non-isotrivial web with positive-genus fibres. **OPEN.**
+## 6. The weighted sextic web: corrected computation (integrator; worker C2)
 
-## 7. Supports with moving modulus
+Web of 0653 §6: `X = {z² = u³ + G₆(y)} ⊂ ℙ(1,1,1,1,2,3)`, `G = Σ_{i=0}^{3} y_i⁶`, isotrivial `j = 0` fibres,
+`Λ` of rank 2 with monodromy of order 6. `B = {y₀⁶+y₁⁶+y₂⁶ = 0}`; `D = B ∩ U` is the affine cone **with its
+vertex** `p = [0:0:0:1] ∈ U`; it is contractible. `Bl_p D = Tot O_E(−1)`, `E` the smooth Fermat sextic plane curve
+(genus 10); `D° = D∖{p}` is a circle bundle over `E` of Euler −6.
 
-**Worker SRC02-1 did not deliver.** It ran 48 minutes, made no progress for its last 15 minutes and did not
-write its file when asked; it was stopped. No report exists. This section is the integrator's reading of the
-source; it is not a new result.
+* **PROVED-PAPER (integrator).** On `D`, `G = y₃⁶`, so `w/y₃ ∈ μ₆` trivializes the monodromy torsor and `Λ|_D` is
+  constant. Purity at the Cartier divisor `D` (singular at `p`) uses the smooth locus:
+  `H³_D(U,Λ/n) ≅ H¹(D°,Λ/n)(−1)`, and the Gysin sequence of the circle bundle gives
+  `0 → H¹(E,Λ/n) → H¹(D°,Λ/n) → (Λ/n)[6] → 0`. Integrally `H¹(D°,Λ) ≅ H¹(E,Λ)` and `H²(D°,Λ) ≅ Λ²⁰ ⊕ Λ/6Λ`.
+  So every class reduces from an integral class when `n` is coprime to 6; the extra `(Λ/n)[6]` has nonzero
+  Bockstein and is killed by 6.
+* **Hodge types.** `H¹(E,Λ₀(1))` has weight 0 and types (1,−1), (0,0), (−1,1). Weight zero does not mean type
+  (0,0). The type-(0,0) part is `H^{1,0}(E)⊗H^{0,1}(C) ⊕ H^{0,1}(E)⊗H^{1,0}(C)`.
+* **Algebraic part.** For the constant family, the reductions of integral type-(1,1) classes are the Kummer
+  classes of normalized Picard sections extending to a line bundle, i.e. the image of the graph lattice
+  `Hom(J(E), J(C))`. It contains the graph of the coordinate-squares map `E → C`, `[x:y:z] ↦ [x²:y²:z²]`
+  (degree 4 onto the Fermat cubic). Not all of `H¹(E)⊗H¹(C)` is algebraic; the (2,0) and (0,2) parts are not.
+  **Rank (Astra, PR5 8298445741, cited, not re-verified):** for the Fermat sextic the integral Hodge graph
+  lattice has rank 20, not 40.
+* **Kummer map, checked separately.** `κ_n` vanishes exactly on the Kummer image; the `(Λ/n)[6]` summand has
+  `κ_n ≠ 0`. Nonzero `κ_n` can come from a mixed weight-3 integral lift or from no integral lift.
+* **Supported image.** By 0653 §6 (quoted, not recomputed) the Gysin image of the cone contains the campaign's
+  `γ`. **Astra (PR5 8298410895, 8298445741, cited, not re-verified):** the Gysin map `H³_D(U,Λ/n) → H³(U,Λ/n)`
+  is injective for **every** modulus, including multiples of 6 (argument: `V = U ∖ D` fibres over
+  `ℙ² ∖ E` with fibre an affine line minus six points; the fibre `H⁰` vanishes and `{F₆ = 1}` is simply
+  connected, so `H²(V,Λ/n) = 0`); the supported image is exactly `ker(h−1)`; the extra `(Λ/n)[6]` classes
+  survive globally but are not integral supported reductions. This supersedes the integrator's weaker
+  "prime to 6" statement and is recorded as Astra's.
+* **Scope.** On this web `α` is algebraic and `γ` is supported on actual cycles. Nothing here tests a silent class.
 
-* **What the supports are (0653 §4, §7).** Actual divisors of `ℙ³`: smooth transverse hypersurfaces `S` of any
-  degree (with `S° = S ∩ U`), transverse normal-crossing unions of them, the reduced images `D₁, D₂` of two
-  generic upstairs divisors of the level-`n` cover, and singular supports such as the cones of §5 and §6.
-  "Moving modulus" means letting the degree and position of `S` vary with `n`.
-* **What moving buys (source, audited in §4(c)).** A fixed `U` gives a uniform torsion exponent for smooth
-  transverse `S` of any degree, by affine Lefschetz. No denominator grows with `n` except the cover degree.
-  So moving the modulus never produces a growing lattice denominator; the criterion can only fail because the
-  integral lifts do not exist.
-* **What moving cannot buy (source §5, §6; recorded, not re-verified here).** In the Fermat cubic threefold and
-  in the weighted sextic web, the actual `γ` stays nonzero after every smooth transverse cut and lives on a
-  singular support. Smooth supports alone are insufficient; the singular supports must be allowed, which is
-  why the lift on the cone (§6.3) matters.
-* **Integrator addition.** The two non-generic webs where the lift can be computed by hand are settled: the
-  trivial web (vacuous) and the weighted sextic (lift holds on the cone support, §6.3). For smooth supports of
-  an isotrivial web the monodromy torsor is not trivialized and the computation is different; it was not done.
+**DOT's non-coordinate support** (PR5 8298026513, cited, not redone): for the weighted `C = {u^m + z² + t^n = 0}`,
+`n = 2m`, the exceptional hyperplane cone `y₂ = v·y₃` (`vⁿ = −1`) over the Fermat link, with Gram `J − nI`;
+for `n = 6` it carries charge on the hyperplane where the branch lines concur. It is a non-movable *smooth*
+fibre whose exception is at the boundary; it is disjoint from the Milnor-radical case of §7.
+
+## 7. Charged supports and moving modulus (worker C4, re-derived)
+
+* **PROVED-PAPER: movable supports are invisible.** If `D_t = F⁻¹(t)` is a generic fibre of a regular `F : U → 𝔸¹`
+  and the compactified family is properly stratified-isotopic over a cofinite stratum, then every Gysin row of
+  `D_t` pairs to zero with every compact detector: transport the class along a path to a value beyond `F(K)`
+  (`K` the support of the detector); the row is locally constant because properly homotopic maps agree on `H_c^*`
+  and the pairing groups are finite. Hence a detector-visible component of `γ mod n` can only sit on a
+  non-movable support: an exceptional fibre, a fibre exceptional at the boundary, or a cone.
+* **PROVED-PAPER (target-independent): exceptional fibres with isolated singularities.** For `D₀ = F⁻¹(0)` with
+  isolated singular points, Milnor fibres `M_i`, Seifert forms `Q_i`, and no topology change at infinity:
+  `H³_{D₀}(U,V/n) ≅ H¹(D₀′,V/n)(−1)`; the classes coming from the generic fibre are `ker j^*`; the quotient
+  injects into `⊕ H¹(L_i, V/n) ≅ ⊕ ker(Q_i ⊗ id mod n) ⊗ V/n` (the Milnor radical). Every detector-visible row
+  factors through the radical; `e = lcm|det Q_i|` kills it; ADE fibres carry nothing for every `n`. Up to the
+  fixed torsion exponent `τ = exp Tor H²(D₀′,V)`, every class reduces from an integral class.
+* **The sextic cone** (C4, quoted Milnor formulae): the germ `x⁶+y⁶+z⁶` has `μ = 125`, `p_g = 10`, intersection
+  form with radical of rank 20 and `|det| = 6` on the nondegenerate quotient. The support group is
+  `(Λ/n)²⁰ ⊕ (Λ/n)[6]` (agreeing with §6). **Integrator correction:** `τ = 6`, not 1 — `H²(D°,Λ)` contains
+  `Λ/6Λ` from the Euler class. The charged class is the algebraic graph class; its period is `c·α²` with `c`
+  a fixed integer not evaluated. It is fixed, independent of `n`.
+* **Verdict (REDUCED).** The Milnor-radical mechanism is a localization, not an acquisition: it uses only the
+  local singularity type, not the target; it restates Input A as "the detector-visible component of `γ mod n`
+  on each singular support lies in the radical and is Bockstein-zero up to `τ`"; and it cannot create unbounded
+  period, because `τ` times every support class reduces from an integral class whose row is a fixed integer.
+  On the weighted sextic web there are two non-movable charged supports (the coordinate cone; DOT's hyperplane),
+  both algebraic, both of bounded period. Neither tests a silent class.
+* **Best detector-visible construction this round.** None that reaches a silent class. The strongest positive
+  statement is §5: the original-`X` chain closes from Input A alone.
 
 ## 8. Exact remaining inputs
 
-1. **Global form of the modular relation.** Show that, for the actual web, the Gysin presentation of `γ mod n`
-   holds as an equality of global classes on compact `Y` (so `b_n = 0`), or compute the pairing of `A` with the
-   boundary residues that do not reduce from line bundles on `V`. Without this the pairing on compact `Y` picks
-   up the uncontrolled term `⟨A, b_n⟩` (§6.2).
-2. **The lift itself (the genuine input, unchanged from 0653 §7).** For unbounded `n`, produce a presentation
-   of `γ mod n` as a Gysin sum over actual base divisors `S_i` in which every `u_{i,n}` is global across
-   `S_i ∩ Δ` and reduces from an integral class. The type-(1,1) condition may be dropped (0723 line 21,
-   §5(d)); by §2 the classes that do not reduce from a type-(1,1) class are exactly those with
-   `κ_n(u) ≠ 0`, so the input is equivalent to producing, for unbounded `n`, the presentation with
-   `κ_n(u_{i,n}) = 0` or with an explicit (2,0) + (0,2) integral lift of each term.
-3. **Singular supports with `H⁰(Z_reg, Λ_ℚ) ≠ 0`.** Produce the vanishing for an actual modular support with
-   singularities, or show the residue image is `n`-saturated for unbounded odd `n` (§4(d)).
-4. **Even levels.** Decide whether a 2-primary saturation defect exists at swap-stabilized strata. Not needed
-   for the criterion (odd `n` suffice).
+1. **Input A** (§5.4): the modular presentation of `γ mod n` on actual divisors with integral lifts of any
+   Hodge type, for unbounded `n`. Hodge-strength. Movable supports and ADE fibres contribute nothing (§7), so
+   the presentation, if it exists, lives on non-movable, non-ADE supports.
+2. **Residue argument at odd levels** (§3): pay the branch-nerve, connectedness, normalization and affine
+   Lefschetz hypotheses, or replace the step.
+3. **Singular supports with `H⁰(Z_reg,Λ_ℚ) ≠ 0`**: an actual nonzero obstruction map, or saturation.
+4. Not needed for the criterion: even levels; the global form of the modular relation on compact `Y`.
 
-Given (1) and (2), the chain is: silence gives `q(Z_{i,n}) = 0` for every pushed cycle; the pairing identity
-gives `n | N²·α²`; §6.1 gives `N²·α² ≠ 0`; unbounded `n` is a contradiction. So (1) + (2) would prove that no
-nonzero silent (2,2) class exists on `X`. This is Hodge-strength, as the campaign's own documents state, and
-this receipt does not claim it.
+## 9. Ledger (corrected)
 
-## 9. Ledger
-
-| item | label | who | report |
+| item | label | who | where |
 |---|---|---|---|
-| lift stated; Kummer sequence; `κ_n(τ_n c₁ A) = 0` | PROVED-PAPER | SRC02-2 | `SRC02-2-picard-w2-lift.md` §a–b |
-| (1,1)-reducible classes = Picard-section Kummer classes | PROVED-PAPER (grade 1 on smooth projective total space) | SRC02-2 | §b |
-| complement = classes with `κ_n(u) ≠ 0` | PROVED-PAPER | SRC02-2 | §b(iii) |
-| constant-family witness | OBSTRUCTED (witness), not a web | SRC02-2 | §d |
-| non-isotrivial variant | sketch, one step unverified | SRC02-2 | §d |
-| `Sat L′/L′ ≅ C′_tors/δ(T_B)` | PROVED-PAPER | SRC02-3 | §a |
-| odd-`n` support classes are complement classes | PROVED-PAPER modulo affine Lefschetz | SRC02-3 | §b |
-| even-`n` saturation | OPEN | SRC02-3 | §b |
-| denominator classification | PROVED-PAPER | SRC02-3 | §c |
-| singular-stratum localization | PROVED-PAPER, two precisions | SRC02-3 | §d |
-| Gysin twist `+1`; `J[n]` vs `J_van[n]` | PROVED-PAPER + CORRECTION | SRC02-4 | §a |
-| pushed cycle is an actual cycle on `X`; pairing identity | PROVED-PAPER | SRC02-4 | §b |
-| fixed integer without silence | CORRECTION to 0653 §7 | SRC02-4 | §b |
-| 0723 weakening (any Hodge type) | PROVED-PAPER | SRC02-4 | §d |
-| silence ⇒ primitive ⇒ `α² > 0` | PROVED-PAPER | integrator | §6.1 |
-| boundary divisor carries nonzero `P₁`-classes | PROVED-PAPER | integrator | §6.2 |
-| global modular relation on compact `Y` | OPEN (input 1) | — | §8 |
-| integral lifts on actual supports for unbounded `n` | OPEN (input 2, Hodge-strength) | — | §8 |
-| non-generic web: lift holds on the singular cone of the weighted sextic web | PROVED-PAPER | integrator | §6.3 |
-| non-generic web: presentation of `γ` over cone plus smooth supports | OPEN | — | §6.3 |
-| non-isotrivial web with positive-genus fibres | OPEN | — | §6.3 |
-| supports with moving modulus | no worker result; source summary only | integrator | §7 |
+| lift stated; `κ_n(τ_n c₁A) = 0`; (1,1)-reducible = Picard-section Kummer classes | PROVED-PAPER | SRC02-2 | §1 |
+| complement = classes with `κ_n ≠ 0`; reached only by (2,0)+(0,2) lifts | first part PROVED; second part **corrected** | SRC02-2 / Astra | §1 |
+| constant-family witness | OBSTRUCTED (not a web) | SRC02-2 | §1 |
+| `Sat L′/L′ ≅ C′_tors/δ(T_B)`; fixed denominators | PROVED-PAPER | SRC02-3 | §3 |
+| odd `n` ⇒ deck group odd | **WITHDRAWN** | SRC02-3 | §0 |
+| `2·image = 0` at the constructed level | REDUCED to named hypotheses | Astra / C3 | §3 |
+| `H⁰(Z_reg,Λ_ℚ) = 0` automatic lift: sufficient; "exactly when" | sufficient PROVED; necessity OPEN | SRC02-3 | §3 |
+| Gysin twist +1; constant part harmless because `H³(ℙ³)=0` | twist PROVED; reason **WITHDRAWN**, replaced | SRC02-4 / C1 | §4(a) |
+| pushed cycle actual on `X`; pairing identity | PROVED-PAPER | SRC02-4 | §4(b) |
+| 0723 weakening for real classes | **WITHDRAWN** for real; PROVED for rational | SRC02-4 / C1 | §4(d) |
+| silence ⇒ primitive ⇒ `α²>0`, real `α` | **WITHDRAWN (false)** | integrator 039 | §0 |
+| silence ⇒ primitive ⇒ `α²>0`, rational `α` | PROVED-PAPER | C1 / integrator | §5.1 |
+| silence ⇒ zero on every proper support (dim ≤ 3) | PROVED-PAPER | C1 / integrator | §5.2 |
+| `β` kills boundary-supported classes (also mod `n`) | PROVED-PAPER (integrator's proof) | C1 / integrator | §5.3 |
+| compact detector; criterion reduced to Input A | REDUCED | C1 / integrator | §5.4 |
+| boundary term / global relation on compact `Y` | **eliminated** | — | §5.4 |
+| boundary divisor carries nonzero `P₁`-classes | **WITHDRAWN (unproved)** | integrator 039 | §0 |
+| sextic cone: every class reduces from a (1,1) class | **WITHDRAWN (false)**; corrected computation | integrator / C2 | §6 |
+| rank of the graph lattice `Hom(J(E),C)` = 20; Gysin injective for every modulus | Astra's result, cited, not re-verified | Astra | §6 |
+| movable supports invisible to compact detectors | PROVED-PAPER | C4 | §7 |
+| exceptional-fibre rows factor through the Milnor radical; ADE carry nothing | PROVED-PAPER | C4 | §7 |
+| Milnor-radical mechanism produces the lifts | **no**: localization only | C4 | §7 |
+| a detector-visible construction reaching a silent class | OPEN | — | §7 |
